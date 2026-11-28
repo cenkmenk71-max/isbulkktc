@@ -8,7 +8,9 @@ delete from public.jobs where company_id in (
     'serena-group',
     'kktc-restoran-kafe-isletmesi',
     'gozel-beauty',
-    'benli-supermarket'
+    'benli-supermarket',
+    'oral-companies',
+    'nazif-misel-nail-studio'
   )
 );
 delete from public.companies where slug in (
@@ -17,7 +19,9 @@ delete from public.companies where slug in (
   'serena-group',
   'kktc-restoran-kafe-isletmesi',
   'gozel-beauty',
-  'benli-supermarket'
+  'benli-supermarket',
+  'oral-companies',
+  'nazif-misel-nail-studio'
 );
 
 select plan(11);
