@@ -1342,6 +1342,12 @@
       }
     }
   },
+  "resumeRegister": {
+    "label": "Bu CV'yi başvurularımda kullan",
+    "registering": "Kaydediliyor…",
+    "registered": "{filename} artık başvurularınızda kayıtlı CV'niz.",
+    "defaultLabel": "Varsayılan"
+  },
   "AccountPanel": {
     "title": "Hesap bilgileri",
     "givenNameLabel": "Ad",

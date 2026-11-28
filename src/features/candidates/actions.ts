@@ -1,9 +1,33 @@
 "use server";
 
 import { candidateProfileUpdateSchema, type CandidateProfileFormState } from "./schemas";
+import { createResumeSchema } from "./resume-schemas";
 import { getCurrentUser } from "@/server/dal/user";
-import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import { registerResume } from "@/server/dal/resumes";
+import {
+  createSupabaseServerClient,
+  createSupabaseServiceClient,
+} from "@/server/db/supabase-server";
 import { sendResumeReceivedEmail } from "@/server/email/mailer";
+
+export type RegisterCandidateResumeState = {
+  status: "idle" | "error" | "success";
+  message:
+    | "idle"
+    | "unauthorized"
+    | "inactive"
+    | "invalid"
+    | "uploadFailed"
+    | "registerFailed"
+    | "saved";
+  resumeId?: string;
+  originalFilename?: string;
+};
+
+const initialRegisterCandidateResumeState: RegisterCandidateResumeState = {
+  status: "idle",
+  message: "idle",
+};
 
 function parseSection(formData: FormData, name: string): unknown {
   const value = formData.get(name);
@@ -119,4 +143,87 @@ export async function saveCandidateProfile(
   }
 
   return { status: "success", message: "saved" };
+}
+
+export async function registerCandidateResume(
+  _previousState: RegisterCandidateResumeState,
+  formData: FormData,
+): Promise<RegisterCandidateResumeState> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "unauthorized" };
+  }
+
+  if (user.status !== "active") {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "inactive" };
+  }
+
+  const file = formData.get("resumeFile");
+  if (!(file instanceof File)) {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "invalid" };
+  }
+  if (file.type !== "application/pdf") {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "invalid" };
+  }
+
+  const bytes = await file.arrayBuffer();
+  const parsed = createResumeSchema.safeParse({
+    storagePath: `${user.id}/${file.name}`,
+    originalFilename: file.name,
+    fileSizeBytes: bytes.byteLength,
+    mimeType: "application/pdf",
+    pageCount: null,
+  });
+  if (!parsed.success) {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "invalid" };
+  }
+
+  const service = createSupabaseServiceClient();
+  if (!service) {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "uploadFailed" };
+  }
+
+  const { error: uploadError } = await service.storage
+    .from("private-resumes")
+    .upload(parsed.data.storagePath, bytes, {
+      contentType: "application/pdf",
+    });
+  if (uploadError) {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "uploadFailed" };
+  }
+
+  let resumeId: string;
+  try {
+    resumeId = await registerResume(parsed.data);
+  } catch {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "registerFailed" };
+  }
+
+  // `update_resume_status` runs as `service_role` and performs no ownership
+  // check, so the action must confirm the row belongs to the caller before
+  // promoting it to `parsed`.
+  const { data: resume, error: resumeError } = await service
+    .from("resumes")
+    .select("candidate_id")
+    .eq("id", resumeId)
+    .maybeSingle();
+  if (resumeError || !resume || resume.candidate_id !== user.id) {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "registerFailed" };
+  }
+
+  const { error: statusError } = await service.rpc("update_resume_status", {
+    _resume_id: resumeId,
+    _status: "parsed",
+  });
+  if (statusError) {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "registerFailed" };
+  }
+
+  return {
+    status: "success",
+    message: "saved",
+    resumeId,
+    originalFilename: parsed.data.originalFilename,
+  };
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { AccountAudiencePicker } from "@/components/layout/account-audience-picker";
+import { AccountAudienceGate } from "@/components/layout/account-audience-picker";
 import { EditorialFormPage } from "@/components/layout/editorial-form-page";
 import { SignUpForm } from "@/features/identity/sign-up-form";
 import { accountAudienceSchema } from "@/features/identity/schemas";
@@ -25,9 +25,9 @@ export async function generateMetadata({
   const locale =
     routing.locales.find((supported) => supported === requestedLocale) ??
     routing.defaultLocale;
-  const audience = accountAudienceSchema
-    .catch("candidate")
-    .parse(requestedAudience);
+  // Metadata needs a concrete audience for the page title; it is not the user
+  // gate, so fall back to the default audience only here.
+  const audience = accountAudienceSchema.catch("candidate").parse(requestedAudience);
   const copy = await getTranslations({
     locale,
     namespace: "AccountPages.register",
@@ -53,8 +53,13 @@ export default async function RegisterPage({
   const locale =
     routing.locales.find((supported) => supported === requestedLocale) ??
     routing.defaultLocale;
-  const audience = accountAudienceSchema.catch("candidate").parse(requestedAudience);
-  const destination = await getSignedInAuthDestination(audience, locale);
+  // No default audience: the visitor must pick candidate or employer through
+  // the gate unless a `?audience=` deep link is provided.
+  const audience = accountAudienceSchema.safeParse(requestedAudience);
+  const destination = await getSignedInAuthDestination(
+    audience.success ? audience.data : "candidate",
+    locale,
+  );
   if (destination) redirect(destination);
 
   const copy = await getTranslations("AccountPages.register");
@@ -66,17 +71,20 @@ export default async function RegisterPage({
     <EditorialFormPage
       backHref="/"
       backLabel={copy("back")}
-      description={copy(`${audience}.description`)}
-      eyebrow={copy(`${audience}.eyebrow`)}
+      description={copy(`${audience.success ? audience.data : "candidate"}.description`)}
+      eyebrow={copy(`${audience.success ? audience.data : "candidate"}.eyebrow`)}
       sceneMediaLabel={copy("sceneMediaLabel")}
       sceneVideoUnavailable={copy("sceneVideoUnavailable")}
-      storyBody={copy(`${audience}.storyBody`)}
-      storyEyebrow={copy(`${audience}.storyEyebrow`)}
-      storyTitle={copy(`${audience}.storyTitle`)}
-      title={copy(`${audience}.title`)}
+      storyBody={copy(`${audience.success ? audience.data : "candidate"}.storyBody`)}
+      storyEyebrow={copy(`${audience.success ? audience.data : "candidate"}.storyEyebrow`)}
+      storyTitle={copy(`${audience.success ? audience.data : "candidate"}.storyTitle`)}
+      title={copy(`${audience.success ? audience.data : "candidate"}.title`)}
     >
-      <AccountAudiencePicker audience={audience} page="/register" />
-      <SignUpForm audience={audience} providers={providers} />
+      {audience.success ? (
+        <SignUpForm audience={audience.data} providers={providers} />
+      ) : (
+        <AccountAudienceGate page="/register" />
+      )}
     </EditorialFormPage>
   );
 }

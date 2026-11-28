@@ -42,6 +42,7 @@ const OTHER = "00000000-0000-4000-8000-0000000000a2";
 const JOB = "00000000-0000-4000-8000-0000000000b1";
 const COMPANY = "00000000-0000-4000-8000-0000000000c1";
 const APPLICATION = "00000000-0000-4000-8000-0000000000d1";
+const RESUME = "00000000-0000-4000-8000-0000000000f1";
 
 function form(values: Record<string, string> = {}): FormData {
   const data = new FormData();
@@ -161,6 +162,33 @@ test("applyToJob sends the parsed form to the RPC and reports applied", async ()
     _share_contact_email: true,
   });
 });
+
+test("applyToJob attaches a registered parsed resume to the application", async () => {
+  signedIn({
+    tables: {
+      profiles: { data: fakeProfileRow({ id: USER }), error: null },
+      candidate_profiles: { data: { user_id: USER }, error: null },
+    },
+    rpcs: { apply_to_job: { data: null, error: null } },
+  });
+
+  const { applyToJob } = await actions();
+  const state = await applyToJob(
+    { status: "idle", message: "idle" },
+    validApplicationForm({ resumeId: RESUME }),
+  );
+
+  assert.deepEqual(state, { status: "success", message: "applied" });
+  const calls = rpcCalls("apply_to_job");
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].args, {
+    _job_id: JOB,
+    _cover_letter: "Bu role uygun bir fintech ekibinde ürün geliştirdim.",
+    _share_contact_email: false,
+    _resume_id: RESUME,
+  });
+});
+
 
 test("applyToJob maps each RPC error code to its own message", async () => {
   const cases: [string, string][] = [

@@ -1,58 +1,54 @@
-import { Building2, Check, UserRound } from "lucide-react";
+import { Building2, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import type { AccountAudience } from "@/features/identity/schemas";
 
-type AccountAudiencePickerProps = {
-  audience: AccountAudience;
+type AccountAudienceGateProps = {
   page: "/login" | "/register";
 };
 
-export async function AccountAudiencePicker({
-  audience,
+/**
+ * Explicit audience gate: two full cards, no pre-selected default. A visitor
+ * must pick "candidate" or "employer" before the sign-in / sign-up form is
+ * rendered, which prevents accidentally entering the wrong panel. The chosen
+ * audience is carried as `?audience=` so the destination and OAuth flow stay
+ * consistent.
+ */
+export async function AccountAudienceGate({
   page,
-}: AccountAudiencePickerProps) {
+}: AccountAudienceGateProps) {
   const copy = await getTranslations("AccountAudience");
   const options = [
     {
       value: "candidate" as const,
       icon: UserRound,
+      title: copy("candidate.title"),
+      description: copy("candidate.description"),
     },
     {
       value: "employer" as const,
       icon: Building2,
+      title: copy("employer.title"),
+      description: copy("employer.description"),
     },
   ];
 
   return (
-    <nav
-      aria-label={copy("chooseAudience")}
-      className="account-audience-picker"
-    >
-      {options.map(({ value, icon: Icon }) => {
-        const selected = audience === value;
-
-        return (
-          <Link
-            aria-current={selected ? "page" : undefined}
-            className="account-audience-option"
-            data-selected={selected}
-            href={`${page}?audience=${value}`}
-            key={value}
-          >
-            <span className="account-audience-icon" aria-hidden="true">
-              <Icon size={18} />
-            </span>
-            <span className="account-audience-copy">
-              <strong>{copy(`${value}.title`)}</strong>
-              <small>{copy(`${value}.description`)}</small>
-            </span>
-            <span className="account-audience-selection" aria-hidden="true">
-              {selected && <Check size={14} />}
-            </span>
-          </Link>
-        );
-      })}
+    <nav aria-label={copy("chooseAudience")} className="account-audience-gate">
+      {options.map(({ value, icon: Icon, title, description }) => (
+        <Link
+          key={value}
+          className="account-audience-card"
+          href={`${page}?audience=${value}`}
+        >
+          <span className="account-audience-icon" aria-hidden="true">
+            <Icon size={20} />
+          </span>
+          <span className="account-audience-copy">
+            <strong>{title}</strong>
+            <span>{description}</span>
+          </span>
+        </Link>
+      ))}
     </nav>
   );
 }

@@ -1339,8 +1339,14 @@
     "summary": {
       "title": "خلاصه",
       "add": "افزودن خلاصه",
-      "description": "یک توصیف کوتاه که پروفایل شما را متمایز می‌کند"
+      "description": "یک توضیح کوتاه که پروفایل شما را متمایز می‌کند"
     }
+  },
+  "resumeRegister": {
+    "label": "ثبت این رزومه برای درخواست‌ها",
+    "registering": "در حال ثبت…",
+    "registered": "{filename} اکنون رزومه ثبت‌شده شماست.",
+    "defaultLabel": "پیش‌فرض"
   },
   "AccountPanel": {
     "title": "اطلاعات حساب",

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { signOut } from "@/features/identity/actions";
 import { SignInForm } from "@/features/identity/sign-in-form";
 import { EditorialFormPage } from "@/components/layout/editorial-form-page";
-import { AccountAudiencePicker } from "@/components/layout/account-audience-picker";
+import { AccountAudienceGate } from "@/components/layout/account-audience-picker";
 import { accountAudienceSchema } from "@/features/identity/schemas";
 import { messageKeyForOAuthFailureReason } from "@/features/identity/auth-errors";
 import { createAuthPageMetadata } from "@/features/identity/auth-metadata";
@@ -37,9 +37,9 @@ export async function generateMetadata({
   const locale =
     routing.locales.find((supported) => supported === requestedLocale) ??
     routing.defaultLocale;
-  const audience = accountAudienceSchema
-    .catch("candidate")
-    .parse(requestedAudience);
+  // Metadata needs a concrete audience for the page title; it is not the user
+  // gate, so fall back to the default audience only here.
+  const audience = accountAudienceSchema.catch("candidate").parse(requestedAudience);
   const copy = await getTranslations({ locale, namespace: "AccountPages.login" });
 
   return createAuthPageMetadata({
@@ -64,9 +64,9 @@ export default async function LoginPage({
   const locale =
     routing.locales.find((supported) => supported === requestedLocale) ??
     routing.defaultLocale;
-  const audience = accountAudienceSchema
-    .catch("candidate")
-    .parse(requestedAudience);
+  // No default audience: the visitor must pick candidate or employer through
+  // the gate unless a `?audience=` deep link is provided.
+  const audience = accountAudienceSchema.safeParse(requestedAudience);
 
   if (error !== "account") {
     try {
@@ -92,7 +92,11 @@ export default async function LoginPage({
         ]);
 
         if (!profile || profile.status === "active") {
-          const resolvedAudience = membership ? "employer" : audience;
+          // An active company membership overrides the chosen audience; the
+          // chosen audience is used only when no membership exists.
+          const resolvedAudience = membership
+            ? "employer"
+            : (audience.success ? audience.data : "candidate");
           redirect(resolveAuthDestination(resolvedAudience, locale));
         }
       }
@@ -124,67 +128,75 @@ export default async function LoginPage({
   // already exists is told to sign in instead of being asked to "try again"
   // forever.
   const oauthMessageKey = messageKeyForOAuthFailureReason(reason);
+  // When no `?audience=` deep link is present the gate renders instead of the
+  // form; the page shell still needs a concrete audience for its copy.
+  const shellAudience = audience.success ? audience.data : "candidate";
 
   return (
     <EditorialFormPage
       backHref="/"
       backLabel={copy("back")}
-      description={copy(`${audience}.description`)}
-      eyebrow={copy(`${audience}.eyebrow`)}
+      description={copy(`${shellAudience}.description`)}
+      eyebrow={copy(`${shellAudience}.eyebrow`)}
       sceneMediaLabel={copy("sceneMediaLabel")}
       sceneVideoUnavailable={copy("sceneVideoUnavailable")}
-      storyBody={copy(`${audience}.storyBody`)}
-      storyEyebrow={copy(`${audience}.storyEyebrow`)}
-      storyTitle={copy(`${audience}.storyTitle`)}
-      title={copy(`${audience}.title`)}
+      storyBody={copy(`${shellAudience}.storyBody`)}
+      storyEyebrow={copy(`${shellAudience}.storyEyebrow`)}
+      storyTitle={copy(`${shellAudience}.storyTitle`)}
+      title={copy(`${shellAudience}.title`)}
     >
-      <AccountAudiencePicker audience={audience} page="/login" />
-      {error === "account" ? (
+      {audience.success ? (
         <>
-          <p className="editorial-page-alert" aria-live="polite" role="status">
-            {copy("inactiveMessage")}
-          </p>
-          <form action={signOut} className="editorial-signout">
-            <PendingActionSubmitButton className="button button-outline">
-              {copy("signOut")}
-            </PendingActionSubmitButton>
-          </form>
+          {error === "account" ? (
+            <>
+              <p className="editorial-page-alert" aria-live="polite" role="status">
+                {copy("inactiveMessage")}
+              </p>
+              <form action={signOut} className="editorial-signout">
+                <PendingActionSubmitButton className="button button-outline">
+                  {copy("signOut")}
+                </PendingActionSubmitButton>
+              </form>
+            </>
+          ) : (
+            <>
+              {reset === "1" ? (
+                <p
+                  className="editorial-page-alert"
+                  data-status="success"
+                  aria-live="polite"
+                  role="status"
+                >
+                  {copy("resetSuccessMessage")}
+                </p>
+              ) : error === "verification" || error === "oauth" ? (
+                <>
+                  <p
+                    className="editorial-page-alert"
+                    data-status={error === "oauth" ? "error" : undefined}
+                    aria-live="polite"
+                    role="status"
+                  >
+                    {copy(
+                      error === "oauth" ? oauthMessageKey : "verificationMessage",
+                    )}
+                  </p>
+                  {error === "oauth" && reason === "accountExists" ? (
+                    <Link
+                      className="button button-dark editorial-submit"
+                      href={{ pathname: "/forgot-password" }}
+                    >
+                      {copy("oauthAccountExistsAction")}
+                    </Link>
+                  ) : null}
+                </>
+              ) : null}
+              <SignInForm audience={audience.data} providers={providers} />
+            </>
+          )}
         </>
       ) : (
-        <>
-          {reset === "1" ? (
-            <p
-              className="editorial-page-alert"
-              data-status="success"
-              aria-live="polite"
-              role="status"
-            >
-              {copy("resetSuccessMessage")}
-            </p>
-          ) : error === "verification" || error === "oauth" ? (
-            <>
-              <p
-                className="editorial-page-alert"
-                data-status={error === "oauth" ? "error" : undefined}
-                aria-live="polite"
-                role="status"
-              >
-                {copy(
-                  error === "oauth" ? oauthMessageKey : "verificationMessage",
-                )}
-              </p>
-              {error === "oauth" && reason === "accountExists" ? (
-                <Link
-                  className="button button-dark editorial-submit"
-                  href={{ pathname: "/forgot-password" }}
-                >
-                  {copy("oauthAccountExistsAction")}
-                </Link>
-              ) : null}
-            </>
-          ) : null}
-          <SignInForm audience={audience} providers={providers} />
-        </>
+        <AccountAudienceGate page="/login" />
       )}
     </EditorialFormPage>
   );

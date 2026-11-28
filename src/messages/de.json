@@ -1342,6 +1342,12 @@
       }
     }
   },
+  "resumeRegister": {
+    "label": "Diesen Lebenslauf für Bewerbungen registrieren",
+    "registering": "Wird registriert…",
+    "registered": "{filename} ist nun Ihr registrierter Lebenslauf.",
+    "defaultLabel": "Standard"
+  },
   "AccountPanel": {
     "title": "Kontodetails",
     "givenNameLabel": "Vorname",
