@@ -13,7 +13,7 @@
     },
     {
       "path": "/api/cron/send-application-notifications",
-      "schedule": "* * * * *"
+      "schedule": "0 9 * * *"
     }
   ]
 }
