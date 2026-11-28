@@ -1,6 +1,6 @@
 begin;
 
--- This suite is independent of seed data: remove every profile/user it touches
+-- This suite is independent of seed data: clear all profiles/users it touches
 -- so the digest-recipient count reflects only the four fixtures inserted below;
 -- the transaction rolls back. Profiles are inserted explicitly (not via the
 -- `on_auth_user_created` trigger) so status and email_confirmed_at are
@@ -12,13 +12,7 @@ delete from public.notification_email_outbox;
 delete from public.notifications;
 delete from public.jobs;
 delete from public.companies;
-delete from public.profiles
-where id in (
-  '83000000-0000-4000-8000-000000000001',
-  '83000000-0000-4000-8000-000000000002',
-  '83000000-0000-4000-8000-000000000003',
-  '83000000-0000-4000-8000-000000000004'
-);
+delete from public.profiles;
 delete from auth.users
 where id in (
   '83000000-0000-4000-8000-000000000001',

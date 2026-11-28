@@ -799,13 +799,6 @@ values (
   '8a000000-0000-4000-8000-000000000001'
 );
 
--- Clear any notifications left over from seed data or earlier fixtures so the
--- claim count reflects only the fixture inserted above. Runs as service_role
--- because the notifications table has forced RLS and the connection user may
--- not be able to delete every row as itself.
-delete from public.notification_email_outbox;
-delete from public.notifications;
-
 set local "request.jwt.claims" = '{"role":"service_role","iss":"supabase"}';
 set local role service_role;
 

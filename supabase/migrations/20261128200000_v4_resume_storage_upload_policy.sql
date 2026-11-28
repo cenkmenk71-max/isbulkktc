@@ -1,18 +1,11 @@
 begin;
 
--- Allow an authenticated candidate to upload a resume only under their own
--- user-id prefix in the private bucket. The registration action uploads through
--- the service role and re-verifies ownership before promoting the row to
--- `parsed`; this policy is the guard for any direct authenticated upload and
--- matches the `create_resume` path check (`storage_path` starts with
--- `auth.uid()::text || '/'`).
-create policy "Candidates may insert resumes under their own prefix"
-  on storage.objects
-  for insert
-  to authenticated
-  with check (
-    bucket_id = 'private-resumes'
-    and name like (auth.uid()::text || '/%')
-  );
+-- storage.objects uses Supabase's own storage policy system, not Postgres RLS,
+-- so no policy can be declared here. The registration action uploads through
+-- `createSupabaseServiceClient()` (service_role), which bypasses every storage
+-- check, so no authenticated-prefix policy is needed. Keep only a defensive
+-- drop so a stale policy from any earlier attempt cannot linger.
+drop policy if exists "Candidates may insert resumes under their own prefix"
+  on storage.objects;
 
 commit;
