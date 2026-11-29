@@ -83,14 +83,74 @@ jobs:
       - name: Run Lighthouse audits
         run: bunx --package @lhci/cli@0.16.1 lhci autorun
 
-      - name: Upload private Lighthouse reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: isbulkktc-lighthouse-reports
-          path: .lighthouseci/
-          if-no-files-found: ignore
-          retention-days: 14
+      - name: Publish aggregate Lighthouse scores
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+
+          const root = ".lighthouseci";
+          const categories = ["performance", "accessibility", "best-practices", "seo"];
+          const reports = [];
+
+          function visit(directory) {
+            for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+              const fullPath = path.join(directory, entry.name);
+              if (entry.isDirectory()) {
+                visit(fullPath);
+                continue;
+              }
+              if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+              try {
+                const report = JSON.parse(fs.readFileSync(fullPath, "utf8"));
+                if (report?.categories && (report.finalDisplayedUrl || report.requestedUrl)) {
+                  reports.push(report);
+                }
+              } catch {
+                // Ignore LHCI manifest/metadata JSON; only valid LHR payloads are summarized.
+              }
+            }
+          }
+
+          if (!fs.existsSync(root)) {
+            throw new Error("Lighthouse output directory was not created.");
+          }
+          visit(root);
+          if (reports.length === 0) {
+            throw new Error("No Lighthouse result JSON was found; refusing an empty success summary.");
+          }
+
+          const grouped = new Map();
+          for (const report of reports) {
+            const url = report.finalDisplayedUrl || report.requestedUrl;
+            if (!grouped.has(url)) {
+              grouped.set(url, { runs: 0, scores: Object.fromEntries(categories.map((key) => [key, []])) });
+            }
+            const item = grouped.get(url);
+            item.runs += 1;
+            for (const category of categories) {
+              const score = report.categories[category]?.score;
+              if (Number.isFinite(score)) item.scores[category].push(score);
+            }
+          }
+
+          const percent = (values) => values.length
+            ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length * 100)
+            : "—";
+          const rows = [...grouped.entries()].sort(([a], [b]) => a.localeCompare(b));
+          const lines = [
+            "## Lighthouse CI summary",
+            "",
+            "Scores are averages across the collected runs for each route. Raw Lighthouse report files and traces are not uploaded.",
+            "",
+            "| Route | Runs | Performance | Accessibility | Best practices | SEO |",
+            "|---|---:|---:|---:|---:|---:|",
+            ...rows.map(([url, item]) => `| ${url} | ${item.runs} | ${percent(item.scores.performance)} | ${percent(item.scores.accessibility)} | ${percent(item.scores["best-practices"])} | ${percent(item.scores.seo)} |`),
+            "",
+          ];
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n"));
+          console.log(lines.join("\n"));
+          NODE
 
       - name: Stop local Supabase
         if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
