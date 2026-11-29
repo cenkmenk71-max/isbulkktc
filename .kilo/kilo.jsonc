@@ -1,6 +1,9 @@
+// Project-scoped Kilo Code configuration.
+// MCP entries intentionally use Kilo's documented flat mcp.<server> format.
+// Never place provider tokens or secrets in this tracked file; use Kilo OAuth or environment-based credentials.
 {
   "$schema": "https://app.kilo.ai/config.json",
-  "snapshot": false,
+  "snapshots": false,
   "mcp": {
     "context7": {
       "type": "remote",
