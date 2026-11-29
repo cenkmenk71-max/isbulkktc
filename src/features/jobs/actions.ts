@@ -504,23 +504,10 @@ export async function applyToJob(
   const result = applyToJobSchema.safeParse({
     jobId: formData.get("jobId"),
     coverLetter: formData.get("coverLetter") ?? "",
-    shareContactEmail: formData.get("shareContactEmail") === "on",
     resumeId: formData.get("resumeId") || null,
   });
   if (!result.success) {
     return { ...initialApplicationFormState, status: "error", message: "invalid" };
-  }
-
-  // The RPC raises `22023` both for an unverified contact address and for a
-  // closed job, so the two are indistinguishable from the error code alone.
-  // The viewer's own verification state is already in hand, so check it here
-  // and answer with copy that names the actual problem.
-  if (result.data.shareContactEmail && !user.emailConfirmed) {
-    return {
-      ...initialApplicationFormState,
-      status: "error",
-      message: "contactEmailUnverified",
-    };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -541,12 +528,10 @@ export async function applyToJob(
   const rpcArgs: {
     _job_id: string;
     _cover_letter: string;
-    _share_contact_email: boolean;
     _resume_id?: string;
   } = {
     _job_id: result.data.jobId,
     _cover_letter: result.data.coverLetter,
-    _share_contact_email: result.data.shareContactEmail,
   };
   if (result.data.resumeId) {
     rpcArgs._resume_id = result.data.resumeId;
