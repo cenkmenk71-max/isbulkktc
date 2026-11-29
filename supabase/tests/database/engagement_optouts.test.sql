@@ -12,7 +12,6 @@ delete from public.notification_email_outbox;
 delete from public.notifications;
 delete from public.jobs;
 delete from public.companies;
-delete from public.profiles;
 delete from auth.users
 where id in (
   '83000000-0000-4000-8000-000000000001',
@@ -27,6 +26,8 @@ select plan(13);
 -- to hold independently of any seed data: these rows are inserted inside the
 -- transaction and rolled back with it. Profiles are inserted explicitly below
 -- with deterministic status values; `on_auth_user_created` is not relied upon.
+-- Delete any profiles auto-created by the `on_auth_user_created` trigger from
+-- the user insert below so the explicit profile insert does not conflict.
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
   (
     '83000000-0000-4000-8000-000000000001',
@@ -52,6 +53,8 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
     pg_catalog.now(),
     '{"display_name":"Second One","locale":"de"}'
   );
+
+delete from public.profiles;
 
 insert into public.profiles (id, display_name, locale, status) values
   ('83000000-0000-4000-8000-000000000001', 'Subscriber One', 'en', 'active'),

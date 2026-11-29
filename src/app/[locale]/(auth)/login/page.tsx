@@ -128,76 +128,73 @@ export default async function LoginPage({
   // already exists is told to sign in instead of being asked to "try again"
   // forever.
   const oauthMessageKey = messageKeyForOAuthFailureReason(reason);
-  // When no `?audience=` deep link is present the gate renders instead of the
-  // form; the page shell still needs a concrete audience for its copy.
-  const shellAudience = audience.success ? audience.data : "candidate";
+  // When no `?audience=` deep link is present, the candidate form renders by
+  // default; the page shell still needs a concrete audience for its copy.
+  const resolvedAudience = audience.success ? audience.data : "candidate";
 
   return (
     <EditorialFormPage
       backHref="/"
       backLabel={copy("back")}
-      description={copy(`${shellAudience}.description`)}
-      eyebrow={copy(`${shellAudience}.eyebrow`)}
+      description={copy(`${resolvedAudience}.description`)}
+      eyebrow={copy(`${resolvedAudience}.eyebrow`)}
       sceneMediaLabel={copy("sceneMediaLabel")}
       sceneVideoUnavailable={copy("sceneVideoUnavailable")}
-      storyBody={copy(`${shellAudience}.storyBody`)}
-      storyEyebrow={copy(`${shellAudience}.storyEyebrow`)}
-      storyTitle={copy(`${shellAudience}.storyTitle`)}
-      title={copy(`${shellAudience}.title`)}
+      storyBody={copy(`${resolvedAudience}.storyBody`)}
+      storyEyebrow={copy(`${resolvedAudience}.storyEyebrow`)}
+      storyTitle={copy(`${resolvedAudience}.storyTitle`)}
+      title={copy(`${resolvedAudience}.title`)}
     >
-      {audience.success ? (
-        <>
-          {error === "account" ? (
-            <>
-              <p className="editorial-page-alert" aria-live="polite" role="status">
-                {copy("inactiveMessage")}
+      <AccountAudienceGate page="/login" />
+      <>
+        {error === "account" ? (
+          <>
+            <p className="editorial-page-alert" aria-live="polite" role="status">
+              {copy("inactiveMessage")}
+            </p>
+            <form action={signOut} className="editorial-signout">
+              <PendingActionSubmitButton className="button button-outline">
+                {copy("signOut")}
+              </PendingActionSubmitButton>
+            </form>
+          </>
+        ) : (
+          <>
+            {reset === "1" ? (
+              <p
+                className="editorial-page-alert"
+                data-status="success"
+                aria-live="polite"
+                role="status"
+              >
+                {copy("resetSuccessMessage")}
               </p>
-              <form action={signOut} className="editorial-signout">
-                <PendingActionSubmitButton className="button button-outline">
-                  {copy("signOut")}
-                </PendingActionSubmitButton>
-              </form>
-            </>
-          ) : (
-            <>
-              {reset === "1" ? (
+            ) : error === "verification" || error === "oauth" ? (
+              <>
                 <p
                   className="editorial-page-alert"
-                  data-status="success"
+                  data-status={error === "oauth" ? "error" : undefined}
                   aria-live="polite"
                   role="status"
                 >
-                  {copy("resetSuccessMessage")}
+                  {copy(
+                    error === "oauth" ? oauthMessageKey : "verificationMessage",
+                  )}
                 </p>
-              ) : error === "verification" || error === "oauth" ? (
-                <>
-                  <p
-                    className="editorial-page-alert"
-                    data-status={error === "oauth" ? "error" : undefined}
-                    aria-live="polite"
-                    role="status"
+                {error === "oauth" && reason === "accountExists" ? (
+                  <Link
+                    className="button button-dark editorial-submit"
+                    href={{ pathname: "/forgot-password" }}
                   >
-                    {copy(
-                      error === "oauth" ? oauthMessageKey : "verificationMessage",
-                    )}
-                  </p>
-                  {error === "oauth" && reason === "accountExists" ? (
-                    <Link
-                      className="button button-dark editorial-submit"
-                      href={{ pathname: "/forgot-password" }}
-                    >
-                      {copy("oauthAccountExistsAction")}
-                    </Link>
-                  ) : null}
-                </>
-              ) : null}
-              <SignInForm audience={audience.data} providers={providers} />
-            </>
-          )}
-        </>
-      ) : (
-        <AccountAudienceGate page="/login" />
-      )}
+                    {copy("oauthAccountExistsAction")}
+                  </Link>
+                ) : null}
+              </>
+            ) : null}
+            <SignInForm audience={resolvedAudience} providers={providers} />
+          </>
+        )}
+      </>
     </EditorialFormPage>
   );
 }

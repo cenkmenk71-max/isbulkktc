@@ -56,10 +56,10 @@ export default async function RegisterPage({
   // No default audience: the visitor must pick candidate or employer through
   // the gate unless a `?audience=` deep link is provided.
   const audience = accountAudienceSchema.safeParse(requestedAudience);
-  const destination = await getSignedInAuthDestination(
-    audience.success ? audience.data : "candidate",
-    locale,
-  );
+  // When no `?audience=` deep link is present, the candidate form renders by
+  // default; the page shell still needs a concrete audience for its copy.
+  const resolvedAudience = audience.success ? audience.data : "candidate";
+  const destination = await getSignedInAuthDestination(resolvedAudience, locale);
   if (destination) redirect(destination);
 
   const copy = await getTranslations("AccountPages.register");
@@ -71,20 +71,17 @@ export default async function RegisterPage({
     <EditorialFormPage
       backHref="/"
       backLabel={copy("back")}
-      description={copy(`${audience.success ? audience.data : "candidate"}.description`)}
-      eyebrow={copy(`${audience.success ? audience.data : "candidate"}.eyebrow`)}
+      description={copy(`${resolvedAudience}.description`)}
+      eyebrow={copy(`${resolvedAudience}.eyebrow`)}
       sceneMediaLabel={copy("sceneMediaLabel")}
       sceneVideoUnavailable={copy("sceneVideoUnavailable")}
-      storyBody={copy(`${audience.success ? audience.data : "candidate"}.storyBody`)}
-      storyEyebrow={copy(`${audience.success ? audience.data : "candidate"}.storyEyebrow`)}
-      storyTitle={copy(`${audience.success ? audience.data : "candidate"}.storyTitle`)}
-      title={copy(`${audience.success ? audience.data : "candidate"}.title`)}
+      storyBody={copy(`${resolvedAudience}.storyBody`)}
+      storyEyebrow={copy(`${resolvedAudience}.storyEyebrow`)}
+      storyTitle={copy(`${resolvedAudience}.storyTitle`)}
+      title={copy(`${resolvedAudience}.title`)}
     >
-      {audience.success ? (
-        <SignUpForm audience={audience.data} providers={providers} />
-      ) : (
-        <AccountAudienceGate page="/register" />
-      )}
+      <AccountAudienceGate page="/register" />
+      <SignUpForm audience={resolvedAudience} providers={providers} />
     </EditorialFormPage>
   );
 }

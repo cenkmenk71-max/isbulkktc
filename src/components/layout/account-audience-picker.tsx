@@ -7,11 +7,10 @@ type AccountAudienceGateProps = {
 };
 
 /**
- * Explicit audience gate: two full cards, no pre-selected default. A visitor
- * must pick "candidate" or "employer" before the sign-in / sign-up form is
- * rendered, which prevents accidentally entering the wrong panel. The chosen
- * audience is carried as `?audience=` so the destination and OAuth flow stay
- * consistent.
+ * Prominent audience picker: two side-by-side role cards rendered above the
+ * sign-in / sign-up form. Clicking a card navigates to the same page with
+ * `?audience=candidate` or `?audience=employer`, which sets the form audience
+ * and the post-sign-in redirect destination.
  */
 export async function AccountAudienceGate({
   page,
@@ -33,11 +32,11 @@ export async function AccountAudienceGate({
   ];
 
   return (
-    <nav aria-label={copy("chooseAudience")} className="account-audience-gate">
+    <nav aria-label={copy("chooseAudience")} className="account-audience-picker">
       {options.map(({ value, icon: Icon, title, description }) => (
         <Link
           key={value}
-          className="account-audience-card"
+          className="account-audience-option"
           href={`${page}?audience=${value}`}
         >
           <span className="account-audience-icon" aria-hidden="true">
