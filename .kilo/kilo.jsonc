@@ -5,48 +5,47 @@
     "context7": {
       "type": "local",
       "command": [
-        "npx",
-        "-y",
+        "bunx",
         "@upstash/context7-mcp"
       ],
       "environment": {
         "DEFAULT_MINIMUM_TOKENS": "{{DEFAULT_MINIMUM_TOKENS}}"
       },
-      "enabled": true
+      "enabled": true,
+      "timeout": 60000
     },
     "playwright": {
       "type": "local",
       "command": [
-        "npx",
-        "-y",
+        "bunx",
         "@playwright/mcp@0.0.38"
       ],
       "enabled": true,
-      "timeout": 30000
+      "timeout": 60000
     },
     "github": {
       "type": "remote",
       "url": "https://api.githubcopilot.com/mcp/x/all",
       "enabled": true,
-      "timeout": 30000
+      "timeout": 60000
     },
     "supabase": {
       "type": "remote",
-      "url": "https://mcp.supabase.com/mcp?project_ref=uwmhquvzbilbfzdrlxmb&features=database,docs,debugging,development,functions,storage,branching",
+      "url": "https://mcp.supabase.com/mcp?project_ref=uwmhquvzbilbfzdrlxmb&features=database,docs,debugging,development,functions,storage,branching,feedback,notebooks",
       "enabled": true,
-      "timeout": 30000
+      "timeout": 60000
     },
     "vercel": {
       "type": "remote",
       "url": "https://mcp.vercel.com",
       "enabled": true,
-      "timeout": 30000
+      "timeout": 60000
     },
     "cloudflare": {
       "type": "remote",
       "url": "https://mcp.cloudflare.com/mcp",
       "enabled": true,
-      "timeout": 30000
+      "timeout": 60000
     }
   }
 }

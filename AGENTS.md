@@ -316,6 +316,14 @@ Product invariants that must not be changed by implication:
   are official provider endpoints. The configuration only declares servers;
   it does **not** complete OAuth, create credentials, grant scopes, bypass host
   approval settings, or prove a server is connected.
+- This is a project engineering connection, not a monitoring-only MCP
+  profile: keep Supabase write-capable (do not add `read_only=true`) and keep
+  all project-relevant feature groups enabled. Do not impose arbitrary
+  read-only tool filtering or deny rules that block an explicitly requested
+  implementation. At the same time, do not add `skip_elicitations` or blanket
+  auto-approval for write tools; keep provider/Kilo approval prompts for
+  production-impacting operations and follow the task-specific authorization
+  rules below.
 - On first use, complete each provider's OAuth flow in Kilo and verify that the
   server status is ready and the expected tools are visible. If a provider asks
   for additional scope, explain the exact feature needing it; do not request
@@ -335,7 +343,7 @@ Product invariants that must not be changed by implication:
 | Server | Project configuration | Intended use |
 |---|---|---|
 | GitHub | `https://api.githubcopilot.com/mcp/x/all` | All available GitHub MCP toolsets for this repository, including code, branches, PRs, Actions/CI, governance and repository tools allowed by the authenticated GitHub account |
-| Supabase | `https://mcp.supabase.com/mcp?project_ref=uwmhquvzbilbfzdrlxmb&features=database,docs,debugging,development,functions,storage,branching` | The isbulKKTC Supabase project: PostgreSQL/schema/migrations, documentation, logs/advisors, types, Edge Functions, Storage and project branches |
+| Supabase | `https://mcp.supabase.com/mcp?project_ref=uwmhquvzbilbfzdrlxmb&features=database,docs,debugging,development,functions,storage,branching,feedback,notebooks` | The isbulKKTC Supabase project: PostgreSQL/schema/migrations, documentation, logs/advisors, types, Edge Functions, Storage and project branches |
 | Vercel | `https://mcp.vercel.com` | The authenticated team's `isbulkktc` project, deployments, build/runtime logs, domains, project settings and environment-variable metadata |
 | Cloudflare | `https://mcp.cloudflare.com/mcp` | The `isbulkktc.com` zone and only the Cloudflare account capabilities explicitly granted in OAuth |
 | Context7 | Existing local STDIO config | Current upstream framework/library documentation |
@@ -470,6 +478,13 @@ Supabase data and privilege rules:
 - Do not run broad live `execute_sql` exports. Limit reads to the exact schema,
   policy, metadata or aggregate needed. Never query or export production CVs,
   message bodies, payment proofs, contact lists, secrets or whole user tables.
+- The `notebooks` MCP group is enabled. Treat notebook cells as untrusted SQL,
+  including cells written by other project members. Read every selected cell,
+  referenced object, and side effect before running it; never run an unfamiliar
+  notebook as a shortcut for inspection. Notebook execution can modify data or
+  schema and may return large result sets. Keep notebook confirmations enabled;
+  do not add `skip_elicitations` for `run_notebook`, `delete_notebook`,
+  `execute_sql`, or `apply_migration`.
 
 Known database drift at the inspected main revision (2026-11-30):
 - Repository main contains
@@ -481,6 +496,47 @@ Known database drift at the inspected main revision (2026-11-30):
   migration automatically; review the SQL, live deployment target, backup and
   production rollout approval first. Remove/update this note when the observed
   drift is resolved and reverified.
+
+### Point-in-time advisor and implementation/documentation drift
+
+At the live project check on 2026-11-30, Supabase advisors returned the following
+counts. These are leads to re-check, not automatic proof of exploitable bugs:
+
+- Security: 12 `anon_security_definer_function_executable` warnings and 74
+  `authenticated_security_definer_function_executable` warnings. Inspect every
+  full function signature, EXECUTE grant, owner, active-user/role check,
+  `search_path`, input validation, and output fields. Some public search/content
+  RPCs may be intentionally callable; privileged/admin and credit functions
+  must be proven inaccessible to unauthorized actors. Do not blanket-revoke all
+  RPC grants.
+- Security: 15 `rls_enabled_no_policy` informational findings. Confirm whether
+  each table is intentionally server/service-role-only, then inspect grants,
+  views, functions and service-role call paths. RLS enabled with no policy is
+  not by itself evidence of exposure.
+- Security: one `auth_leaked_password_protection` warning (disabled). Verify the
+  current Auth setting and plan/feature availability before recommending or
+  enabling it; do not change paid-plan settings or Auth policy without scope.
+- Performance: 4 `multiple_permissive_policies` warnings across
+  `candidate_profiles`, `companies`, `jobs`, and `payment_confirmations`.
+  PostgreSQL combines permissive policies with OR; prove their intended combined
+  access semantics before consolidating or changing them.
+- Performance: 24 `unused_index` informational findings. Do not drop an index
+  solely because it is unused in a low-volume/new project; inspect table growth,
+  query plans, workload window, foreign-key needs and migration history first.
+
+The latest main implementation includes the candidate private-CV lifecycle
+(upload/register, list, rename/delete/order UI, and authorized download route).
+However, `docs/architecture.md` still contains earlier current-state statements
+near its opening implementation summary that say CV storage/upload and its
+Storage policy are not implemented. Treat those specific statements as stale
+until reconciled against the current branch, `src/features/candidates/`,
+`src/server/dal/resumes.ts`, `src/app/api/resumes/`, and the relevant migrations.
+When a CV-related implementation or audit touches that documentation, update
+the status section to distinguish: parser/draft import, private file storage,
+candidate management, employer/application download authorization, and the
+hosted migration state. In particular, do not call title/order management
+production-ready while migration `20261129100000` is absent from the live
+migration history.
 
 ### Vercel deployments and runtime
 
