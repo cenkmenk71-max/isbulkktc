@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { Link } from "@/i18n/navigation";
 import CVManagementClient from "@/features/candidates/cv-management-client";
 import { listMyResumes } from "@/server/dal/resumes";
 import { requireAuthenticatedUser } from "@/server/dal/user";

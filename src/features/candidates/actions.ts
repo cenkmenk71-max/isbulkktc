@@ -227,3 +227,177 @@ export async function registerCandidateResume(
     originalFilename: parsed.data.originalFilename,
   };
 }
+
+export type ResumeActionState = {
+  status: "idle" | "error" | "success";
+  message:
+    | "idle"
+    | "unauthorized"
+    | "inactive"
+    | "notFound"
+    | "deleteFailed"
+    | "updateFailed"
+    | "reorderFailed"
+    | "deleted"
+    | "updated"
+    | "reordered";
+  resumeId?: string;
+};
+
+const initialResumeActionState: ResumeActionState = {
+  status: "idle",
+  message: "idle",
+};
+
+export async function deleteCandidateResume(
+  _previousState: ResumeActionState,
+  formData: FormData,
+): Promise<ResumeActionState> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { ...initialResumeActionState, status: "error", message: "unauthorized" };
+  }
+
+  if (user.status !== "active") {
+    return { ...initialResumeActionState, status: "error", message: "inactive" };
+  }
+
+  const resumeId = formData.get("resumeId");
+  if (typeof resumeId !== "string" || !resumeId) {
+    return { ...initialResumeActionState, status: "error", message: "notFound" };
+  }
+
+  const service = createSupabaseServiceClient();
+  if (!service) {
+    return { ...initialResumeActionState, status: "error", message: "deleteFailed" };
+  }
+
+  // Verify ownership before deleting (service client bypasses RLS).
+  const { data: resume, error: resumeError } = await service
+    .from("resumes")
+    .select("candidate_id")
+    .eq("id", resumeId)
+    .maybeSingle();
+  if (resumeError || !resume || resume.candidate_id !== user.id) {
+    return { ...initialResumeActionState, status: "error", message: "notFound" };
+  }
+
+  const { error } = await service.from("resumes").delete().eq("id", resumeId);
+  if (error) {
+    return { ...initialResumeActionState, status: "error", message: "deleteFailed" };
+  }
+
+  return { ...initialResumeActionState, status: "success", message: "deleted", resumeId };
+}
+
+export async function updateCandidateResumeTitle(
+  _previousState: ResumeActionState,
+  formData: FormData,
+): Promise<ResumeActionState> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { ...initialResumeActionState, status: "error", message: "unauthorized" };
+  }
+
+  if (user.status !== "active") {
+    return { ...initialResumeActionState, status: "error", message: "inactive" };
+  }
+
+  const resumeId = formData.get("resumeId");
+  const title = formData.get("title");
+
+  if (typeof resumeId !== "string" || !resumeId) {
+    return { ...initialResumeActionState, status: "error", message: "notFound" };
+  }
+  if (typeof title !== "string" || title.trim().length < 1 || title.trim().length > 255) {
+    return { ...initialResumeActionState, status: "error", message: "updateFailed" };
+  }
+
+  const service = createSupabaseServiceClient();
+  if (!service) {
+    return { ...initialResumeActionState, status: "error", message: "updateFailed" };
+  }
+
+  // Verify ownership before updating (service client bypasses RLS).
+  const { data: resume, error: resumeError } = await service
+    .from("resumes")
+    .select("candidate_id")
+    .eq("id", resumeId)
+    .maybeSingle();
+  if (resumeError || !resume || resume.candidate_id !== user.id) {
+    return { ...initialResumeActionState, status: "error", message: "notFound" };
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (service.from("resumes") as any)
+    .update({ title: title.trim(), updated_at: new Date().toISOString() })
+    .eq("id", resumeId);
+  if (error) {
+    return { ...initialResumeActionState, status: "error", message: "updateFailed" };
+  }
+
+  return { ...initialResumeActionState, status: "success", message: "updated", resumeId };
+}
+
+export async function reorderCandidateResumes(
+  _previousState: ResumeActionState,
+  formData: FormData,
+): Promise<ResumeActionState> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { ...initialResumeActionState, status: "error", message: "unauthorized" };
+  }
+
+  if (user.status !== "active") {
+    return { ...initialResumeActionState, status: "error", message: "inactive" };
+  }
+
+  const resumeIdsRaw = formData.get("resumeIds");
+  if (typeof resumeIdsRaw !== "string") {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  let resumeIds: string[];
+  try {
+    resumeIds = JSON.parse(resumeIdsRaw);
+  } catch {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  if (!Array.isArray(resumeIds) || resumeIds.length === 0) {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  const service = createSupabaseServiceClient();
+  if (!service) {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  // Verify all resumes belong to the caller before reordering.
+  const { data: resumes, error: listError } = await service
+    .from("resumes")
+    .select("id, candidate_id")
+    .in("id", resumeIds);
+  if (listError || !resumes || resumes.length !== resumeIds.length) {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+  if (resumes.some((r) => r.candidate_id !== user.id)) {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  const now = new Date().toISOString();
+  for (let i = 0; i < resumeIds.length; i++) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (service.from("resumes") as any)
+      .update({ display_order: i, updated_at: now })
+      .eq("id", resumeIds[i]);
+    if (error) {
+      return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+    }
+  }
+
+  return { ...initialResumeActionState, status: "success", message: "reordered" };
+}
