@@ -44,7 +44,7 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   tamamlandığı anlamına gelmez. İlk kullanımda Kilo → Settings → Agent
   Behaviour → MCP Servers üzerinden her sağlayıcı için OAuth akışını tamamlayın;
   durumun `ready` olduğunu ve gereken araçların yüklendiğini kontrol edin.
-  GitHub uzak MCP: `https://api.githubcopilot.com/mcp/`; Supabase:
+  GitHub uzak MCP: `https://api.githubcopilot.com/mcp/x/all`; Supabase:
   `https://mcp.supabase.com/mcp` ve proje ref'i URL'de sabitlenmiştir;
   Vercel: `https://mcp.vercel.com`; Cloudflare:
   `https://mcp.cloudflare.com/mcp`. Supabase yapılandırması veritabanı,

@@ -144,8 +144,10 @@ explicit.
 - Run `bun run test:db` against the real local Supabase stack when Docker is
   available. A SQL parser or PostgreSQL emulator is not a substitute; state
   clearly when pgTAP was not run.
-- Never connect a project MCP to a hosted Supabase project or run
-  destructive/reset commands unless the user explicitly authorizes that target.
+- The project-scoped hosted Supabase MCP is intentionally configured for the
+  isbulKKTC project. Verify the exact project/ref and environment before use;
+  hosted schema/data writes, destructive/reset commands and deployments still
+  require explicit authorization for that specific target and action.
 
 ## Testing
 
@@ -183,7 +185,9 @@ the same session. Never push with `bun run typecheck` errors.
 
 ## Kilo configuration
 
-`.kilo/kilo.jsonc` — `{"snapshot": false}`. `.kilocodeignore` is kept.
+`.kilo/kilo.jsonc` — project-scoped Kilo MCP configuration (Context7,
+Playwright, GitHub, Supabase, Vercel and Cloudflare); `snapshot` remains false.
+OAuth must be completed by the developer in Kilo. `.kilocodeignore` is kept.
 
 
 ## Product invariants and source-of-truth rules
@@ -330,7 +334,7 @@ Product invariants that must not be changed by implication:
 
 | Server | Project configuration | Intended use |
 |---|---|---|
-| GitHub | `https://api.githubcopilot.com/mcp/` | This repository's code, branches, PRs, checks, Actions and repository settings allowed by the authenticated GitHub account |
+| GitHub | `https://api.githubcopilot.com/mcp/x/all` | All available GitHub MCP toolsets for this repository, including code, branches, PRs, Actions/CI, governance and repository tools allowed by the authenticated GitHub account |
 | Supabase | `https://mcp.supabase.com/mcp?project_ref=uwmhquvzbilbfzdrlxmb&features=database,docs,debugging,development,functions,storage,branching` | The isbulKKTC Supabase project: PostgreSQL/schema/migrations, documentation, logs/advisors, types, Edge Functions, Storage and project branches |
 | Vercel | `https://mcp.vercel.com` | The authenticated team's `isbulkktc` project, deployments, build/runtime logs, domains, project settings and environment-variable metadata |
 | Cloudflare | `https://mcp.cloudflare.com/mcp` | The `isbulkktc.com` zone and only the Cloudflare account capabilities explicitly granted in OAuth |
@@ -694,7 +698,7 @@ the tree clean.
   `NEXT_DIST_DIR`.** `bun run build` rewrites `tsconfig.json` and
   `next-env.d.ts` to point at the dist directory it used; both files are
   tracked, so the build leaves the tree dirty. Build with
-  `NEXT_DIST_DIR=.next-<name> npm run build` and `git checkout --
+  `NEXT_DIST_DIR=.next-<name> bun run build` and `git checkout --
   tsconfig.json next-env.d.ts` afterwards, or the diff will carry unrelated
   config churn.
 

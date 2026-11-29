@@ -26,7 +26,7 @@
     },
     "github": {
       "type": "remote",
-      "url": "https://api.githubcopilot.com/mcp/",
+      "url": "https://api.githubcopilot.com/mcp/x/all",
       "enabled": true,
       "timeout": 30000
     },
