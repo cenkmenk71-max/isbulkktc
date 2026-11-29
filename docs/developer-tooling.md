@@ -54,8 +54,10 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   docs, debugging, development, functions, storage, branching, feedback ve
   notebooks grupları etkinleştirilmiştir. Böylece OAuth ile yetkilendirilen
   Supabase organizasyonundaki erişilebilir projeler hesap araçlarıyla birlikte
-  görünür. Bu bağlantı bir projeye sabitlenmez; bu deponun birincil hedefi olarak
-  her işlemde doğrulanmış isbulKKTC ref'ini seçin.
+  görünür. Branching grubu etkin olsa da Supabase branch işlemleri uygun ücretli
+  plan gerektirebilir; MCP ayarı plan/billing koşullarını aşmaz. Bu bağlantı bir
+  projeye sabitlenmez; bu deponun birincil hedefi olarak her işlemde doğrulanmış
+  isbulKKTC ref'ini seçin.
   Cloudflare OAuth sırasında isbulKKTC zone'u için gerekli hesap/zone izinlerini
   verin; endpoint tanımı kendi başına zone erişimi sağlamaz.
 - Kilo'nun resmi MCP kılavuzu: https://kilo.ai/docs/automate/mcp/using-in-kilo-code.
@@ -113,7 +115,7 @@ Bağlantı kurulmadan önce Kilo MCP ekranındaki sunucu durumunu doğrulayın.
 | Sağlayıcı | Scope / hedef | MCP yetenekleri |
 |---|---|---|
 | GitHub | OAuth kimliğinin erişebildiği tüm repo/organizasyonlar; birincil depo `cenkmenk71-max/isbulkktc` | Tüm kullanılabilir toolset'ler: code, branch, issue, PR, Actions/CI, governance ve diğer erişilebilir GitHub kaynakları |
-| Supabase | OAuth ile yetkilendirilen organizasyon(lar); birincil hedef `isbulkktc` (`uwmhquvzbilbfzdrlxmb`) | Account, database, docs, debugging, development, functions, storage, branching, feedback, notebooks; yetkili tüm projeler |
+| Supabase | OAuth ile yetkilendirilen organizasyon(lar); birincil hedef `isbulkktc` (`uwmhquvzbilbfzdrlxmb`) | Account, database, docs, debugging, development, functions, storage, branching (plan uygunluğu gerekir), feedback, notebooks; yetkili tüm projeler |
 | Vercel | OAuth kimliğinin erişebildiği tüm takımlar/projeler; birincil proje `isbulkktc` | Deployment, log, domain, environment metadata ve izin verilen proje/takım yönetimi |
 | Cloudflare | OAuth sırasında yetki verilen hesaplar ve zone'lar; birincil zone `isbulkktc.com` | DNS, WAF, cache, TLS, Workers, R2, Turnstile, analytics ve izin verilen diğer API alanları |
 
