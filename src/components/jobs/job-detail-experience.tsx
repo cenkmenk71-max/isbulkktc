@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CalendarDays, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EmployerLogo } from "@/components/jobs/employer-logo";
-import { JobApplicationForm, type DirectContact } from "@/components/jobs/job-application-form";
+import { JobApplicationForm } from "@/components/jobs/job-application-form";
 import { Link } from "@/i18n/navigation";
 import {
   getDistrictMessageKey,
@@ -19,29 +19,6 @@ function bulletLines(value: string | null): string[] {
     .split(/\n/)
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
-}
-
-function phoneToWhatsApp(phone: string | null): string | null {
-  if (!phone) return null;
-  const digits = phone.replace(/\D/g, "");
-  if (!digits) return null;
-  return `https://wa.me/${digits}`;
-}
-
-function extractDirectContact(job: PublicJobListing): DirectContact | null {
-  const haystack = [
-    job.description,
-    job.responsibilities,
-    job.requirements,
-    job.company.profile_description,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const email = haystack.match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/)?.[0] ?? null;
-  const phone = haystack.match(/(?:\+?90\s*)?\(?\d{3,4}\)?[\s.\-]?\d{3}[\s.\-]?\d{2}[\s.\-]?\d{2}/)?.[0] ?? null;
-  const website = job.company.website ?? null;
-  if (!email && !phone && !website) return null;
-  return { email, phone, whatsapp: phoneToWhatsApp(phone), website };
 }
 
 export async function JobDetailExperience({
@@ -75,8 +52,6 @@ export async function JobDetailExperience({
       resumes = [];
     }
   }
-
-  const directContact = extractDirectContact(job);
 
   const responsibilities = bulletLines(job.responsibilities);
   const requirements = bulletLines(job.requirements);
@@ -187,7 +162,6 @@ export async function JobDetailExperience({
                   slug={job.slug}
                   jobTitle={job.title}
                   resumes={resumes}
-                  directContact={directContact}
                 />
               ) : null}
               <section className="job-detail-company-card">

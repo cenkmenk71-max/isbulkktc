@@ -16,6 +16,7 @@ export const resumeRowSchema = z
     candidate_id: z.string().uuid(),
     storage_path: z.string().min(1).max(512),
     original_filename: z.string().min(1).max(255),
+    title: z.string().min(1).max(255).nullable(),
     file_size_bytes: z.number().int().positive(),
     mime_type: z.literal("application/pdf"),
     page_count: z.number().int().min(1).max(25).nullable(),
