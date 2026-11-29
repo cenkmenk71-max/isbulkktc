@@ -334,7 +334,7 @@ Product invariants that must not be changed by implication:
 
 | Server | Project configuration | Intended use |
 |---|---|---|
-| GitHub | `https://api.githubcopilot.com/mcp/` | This repository's code, branches, PRs, checks, Actions and repository settings allowed by the authenticated GitHub account |
+| GitHub | `https://api.githubcopilot.com/mcp/x/all` | All available GitHub MCP toolsets for this repository, including code, branches, PRs, Actions/CI, governance and repository tools allowed by the authenticated GitHub account |
 | Supabase | `https://mcp.supabase.com/mcp?project_ref=uwmhquvzbilbfzdrlxmb&features=database,docs,debugging,development,functions,storage,branching` | The isbulKKTC Supabase project: PostgreSQL/schema/migrations, documentation, logs/advisors, types, Edge Functions, Storage and project branches |
 | Vercel | `https://mcp.vercel.com` | The authenticated team's `isbulkktc` project, deployments, build/runtime logs, domains, project settings and environment-variable metadata |
 | Cloudflare | `https://mcp.cloudflare.com/mcp` | The `isbulkktc.com` zone and only the Cloudflare account capabilities explicitly granted in OAuth |
