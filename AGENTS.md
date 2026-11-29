@@ -407,6 +407,12 @@ Target project identity, verified from the authenticated Supabase project list:
 - Region: `ap-south-1`
 - Hosted Postgres major version: 17
 
+The `branching` feature group is enabled in MCP, but Supabase Branching itself
+requires an eligible paid plan. If branch tools are unavailable, report the
+plan gate; do not claim the group setting bypasses billing or plan entitlements.
+When project/branch creation can incur cost, use the provider's cost-confirmation
+flow and obtain the user's explicit approval before creating resources.
+
 Before any database/security/configuration task, verify the live project identity
 and status, then inspect current migrations and the specific schema/functions/
 policies/storage settings involved. For schema-sensitive work, compare all three:
