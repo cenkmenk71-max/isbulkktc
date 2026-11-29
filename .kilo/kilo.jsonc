@@ -14,7 +14,7 @@
         "cmd",
         "/c",
         "bunx",
-        "@playwright/mcp@0.0.38"
+        "@playwright/mcp@0.0.86"
       ],
       "enabled": true,
       "timeout": 60000
