@@ -12,18 +12,28 @@ Use `bun` only. Never use `npm`, `npx`, or `yarn`. The lockfile is `bun.lock`;
 
 ## Verify before pushing
 
-CI (`.github/workflows/ci.yml`) runs the same steps locally, split across three
-jobs plus an aggregator named "Quality, database and E2E"; it passes only when
-all three did. CI triggers only on `pull_request`. Pushing a feature branch or
-`main` by itself does not run the test suite; open a PR to get a CI run. A push
-to `main` triggers separate production-deployment verification.
+`.github/workflows/ci.yml` is the authoritative CI definition. It triggers on
+`pull_request` and runs static checks, one local Supabase/pgTAP job, four
+Playwright E2E shards, then the `Quality, database and E2E` aggregator. The
+aggregator succeeds only when every dependency job succeeds. A feature-branch
+push alone does not run this CI workflow. A push to `main` runs separate
+production-deployment verification; it is not a substitute for the PR quality
+suite.
 
-The main branch is protected. At the live snapshot inspected on 2026-11-30,
-branch protection had status-check enforcement set to off with no required
-contexts. Therefore do not claim GitHub enforces the CI aggregator unless a
-fresh ruleset/branch-protection read proves it. The CI workflow itself still
-runs on pull requests; inspect its current status for every change. Do not
-direct-push to main or bypass repository protections.
+Main branch metadata currently marks the branch as protected. The last recorded
+status-check-policy snapshot (2026-11-30) reported enforcement off and no
+required contexts; that point-in-time result is not proof of today's effective
+rules. Before relying on merge gates, inspect the current branch protection and
+repository/organization rulesets. Do not infer a required check from a workflow
+comment or job name. Never direct-push to `main` or bypass protections.
+
+Local verification and CI intentionally use different E2E server modes.
+`bun run test:e2e` locally uses the Playwright config's default development
+server (`bun run dev`, isolated under `.next-playwright`); it does not by
+itself test the standalone production server. CI starts the seeded local
+Supabase stack, builds the standalone production output, runs the four shards
+against `node .next/standalone/server.js`, and stops the stack. Keep these
+claims aligned with `playwright.config.ts` and `.github/workflows/ci.yml`.
 
 Run locally in this order:
 
@@ -33,9 +43,10 @@ Run locally in this order:
 - `bun run test:unit`
 - `bun run test:security`
 - `bun run test:integration`
-- `bun run build`, then `bun run test:e2e` (split across four Playwright shards:
-  `--shard=n/4`, against `.next/standalone/server.js`)
-- `bun run test:db` (pgTAP; needs the local Supabase stack via Docker)
+- `bun run test:db` (pgTAP; needs Docker and the local Supabase stack)
+- `bun run build`
+- `bun run test:e2e` (local development-server mode; see above)
+
 
 `test:db` and `test:e2e` require infrastructure; report when unavailable. Never
 mark skipped, emulated, or unavailable-infrastructure tests as passing.
