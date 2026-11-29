@@ -123,6 +123,16 @@ jobs:
         with:
           version: 2.120.0
 
+      # A previous CI run or another process may still hold the Supabase ports
+      # (54321 API, 54322 DB, 54323 Studio). Kill them so `supabase start` can
+      # bind cleanly instead of failing with "address already in use".
+      - name: Free Supabase ports from previous runs
+        run: |
+          # Remove any leftover Supabase containers from a previous run.
+          docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
+          # Kill any process still holding the Supabase ports.
+          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 2>/dev/null || true
+
       # Studio (web UI) and imgproxy (image resizing) are used by no test, but
       # every job pulls them — the largest images and the fastest way to hit the
       # pull limit.
@@ -211,6 +221,16 @@ jobs:
         uses: supabase/setup-cli@v3
         with:
           version: 2.120.0
+
+      # A previous CI run or another process may still hold the Supabase ports
+      # (54321 API, 54322 DB, 54323 Studio). Kill them so `supabase start` can
+      # bind cleanly instead of failing with "address already in use".
+      - name: Free Supabase ports from previous runs
+        run: |
+          # Remove any leftover Supabase containers from a previous run.
+          docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
+          # Kill any process still holding the Supabase ports.
+          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 2>/dev/null || true
 
       - name: Start the seeded local Supabase stack
         id: supabase_start
