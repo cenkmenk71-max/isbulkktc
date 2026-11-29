@@ -1,6 +1,6 @@
 # D: sürücüsündeki proje geliştirme araçları
 
-Bu kurulum VS Code + Copilot workspace/Agent Host için proje kapsamlıdır.
+Bu kurulum VS Code/Copilot ve Kilo Code için depo kapsamlı araç rehberidir.
 Küresel VS Code profiline, kullanıcı MCP yapılandırmasına, sistem PATH'ine veya
 kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
 [`architecture-v4.md`](./architecture-v4.md)'dir.
@@ -35,32 +35,41 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
 - [`.mcp.json`](../.mcp.json): Context7 için mevcut hosta özel
   MCP tanımıdır; Kilo Code'un MCP kaynağı değildir.
 - [`.kilo/kilo.jsonc`](../.kilo/kilo.jsonc): **Kilo Code'un bu depoya özel
-  MCP yapılandırmasının tek kaynağıdır.** Yerel Context7 ve Playwright
-  sunucularını, ayrıca resmî uzak GitHub, Supabase, Vercel ve Cloudflare
-  sunucularını tanımlar. Kilo'nun proje yapılandırması global Kilo MCP
+  MCP yapılandırmasının tek kaynağıdır.** Uzak Context7, Windows üzerinde
+  `cmd /c bunx @playwright/mcp@0.0.86` ile başlatılan yerel Playwright ve resmî uzak GitHub, Supabase,
+  Vercel ve Cloudflare sunucularını tanımlar. Kilo'nun proje yapılandırması global Kilo MCP
   ayarlarından önceliklidir. JSONC dosyasına token, API key veya başka sır
   koyulmaz.
 - Uzak sağlayıcılar için dosyada endpoint'in bulunması, kimlik doğrulamasının
   tamamlandığı anlamına gelmez. İlk kullanımda Kilo → Settings → Agent
-  Behaviour → MCP Servers üzerinden her sağlayıcı için OAuth akışını tamamlayın;
-  durumun `ready` olduğunu ve gereken araçların yüklendiğini kontrol edin.
+  Behaviour → MCP Servers bölümünde uzak GitHub, Supabase, Vercel ve Cloudflare
+  sunucularının desteklediği OAuth akışını tamamlayın. Context7 uzak endpoint'i
+  için OAuth beklenmez; yerel Playwright `cmd /c bunx @playwright/mcp@0.0.86` ile başlatılır ve OAuth
+  kullanmaz. Tüm sunucuların `Connected/ready` durumunu ve gereken araçların
+  listelendiğini doğrulayın.
   GitHub uzak MCP: `https://api.githubcopilot.com/mcp/x/all`; Supabase:
-  `https://mcp.supabase.com/mcp` ve proje ref'i URL'de sabitlenmiştir;
-  Vercel: `https://mcp.vercel.com`; Cloudflare:
-  `https://mcp.cloudflare.com/mcp`. Supabase yapılandırması veritabanı,
-  database, docs, debugging, development, functions, storage, branching,
-  feedback ve notebooks araç gruplarını açar. Cloudflare OAuth ekranında yalnız isbulKKTC alan adı için
-  gereken hesap/zone kapsamlarını yetkilendirin.
+  `https://mcp.supabase.com/mcp` (URL'de `project_ref` yoktur); Context7:
+  `https://mcp.context7.com/mcp`; Vercel: `https://mcp.vercel.com`;
+  Cloudflare: `https://mcp.cloudflare.com/mcp`. Supabase'in account, database,
+  docs, debugging, development, functions, storage, branching, feedback ve
+  notebooks grupları etkinleştirilmiştir. Böylece OAuth ile yetkilendirilen
+  Supabase organizasyonundaki erişilebilir projeler hesap araçlarıyla birlikte
+  görünür. Branching grubu etkin olsa da Supabase branch işlemleri uygun ücretli
+  plan gerektirebilir; MCP ayarı plan/billing koşullarını aşmaz. Bu bağlantı bir
+  projeye sabitlenmez; bu deponun birincil hedefi olarak her işlemde doğrulanmış
+  isbulKKTC ref'ini seçin.
+  Cloudflare OAuth sırasında isbulKKTC zone'u için gerekli hesap/zone izinlerini
+  verin; endpoint tanımı kendi başına zone erişimi sağlamaz.
 - Kilo'nun resmi MCP kılavuzu: https://kilo.ai/docs/automate/mcp/using-in-kilo-code.
   Kütüphane API/config araştırmasında ajandan `use context7` isteyin.
 - [`.vscode/extensions.json`](../.vscode/extensions.json): workspace için
-  önerilen eklentilerin kaynağıdır. `npm run tools:vscode-extensions` listedeki
+  önerilen eklentilerin kaynağıdır. `bun run tools:vscode-extensions` listedeki
   eklentileri workspace'in `.tools/vscode-extensions/` dizinine kurar ve
   kurulumlarını doğrular; Tailwind, ESLint ve Playwright sürümleri sabittir,
   diğer öneriler Marketplace'in güncel sürümüyle kurulur. Eklentiler kullanıcı
-  profiline yazılmaz. `npm run vscode:open`, VS Code'u workspace'e özel uzantı
+  profiline yazılmaz. `bun run vscode:open`, VS Code'u workspace'e özel uzantı
   ve kullanıcı-data diziniyle açar. Kurulum sırasında bu VS Code penceresi
-  açıksa, eklentilerin yüklenmesi için pencereyi kapatıp `npm run vscode:open`
+  açıksa, eklentilerin yüklenmesi için pencereyi kapatıp `bun run vscode:open`
   ile yeniden açın. Bu yalıtılmış profilde Copilot kullanmak
   için GitHub'da ayrıca oturum açın. Bu makinedeki VS Code, GitHub Copilot Chat
   işlevini yerleşik `GitHub.copilot-chat@0.69.0` olarak içerir; Marketplace'in
@@ -75,26 +84,26 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   `0.48.1` sürümünü döndürdü; `0.69.0` yerleşik paketten eski olduğundan
   downgrade yapılmadı.
 - Bu makinede Git çalıştırılabilir dosyası PATH'te bulunmadı. Proje dizini de
-  Git deposu olarak başlatılmamış. `npm run tools:git`, resmî MinGit arşivini
+  Git deposu olarak başlatılmamış. `bun run tools:git`, resmî MinGit arşivini
   sabit `2.56.0.windows.2` sürümü ve SHA-256 doğrulamasıyla `.tools/git/` altına
   kurar; bu sistem PATH'ini veya Git deposu durumunu değiştirmez. Workspace
-  `git.path` ayarı bu doğrulanmış ikiliyi seçer; `npm run vscode:open` ayrıca
+  `git.path` ayarı bu doğrulanmış ikiliyi seçer; `bun run vscode:open` ayrıca
   PATH'i yalnız açtığı proje kapsamlı VS Code sürecine ekler. Workspace
   terminalleri de Git'e PATH üzerinden erişir. Depo ayrıca açıkça
   başlatılmadıkça Git kaynak denetimi için depo oluşturulmaz.
 - `supabase` CLI ve `@playwright/cli`, tam sürümle D: üzerindeki `devDependencies`
-  olarak kilitlenir. `npm run test:db`, gerçek yerel Supabase/pgTAP testidir.
-  Windows'ta npm DB komutları Ubuntu 24.04 WSL2 içindeki Docker Engine/Compose
+  olarak kilitlenir. `bun run test:db`, gerçek yerel Supabase/pgTAP testidir.
+  Windows'ta Bun DB komutları Ubuntu 24.04 WSL2 içindeki Docker Engine/Compose
   ve `.tools/supabase-wsl/` altındaki aynı sürüm Linux CLI'yı kullanır.
-- `npm run security:audit`, runtime bağımlılıklarını CI'da tarar. Denetim
-  sırasında production audit temizdi; tam npm audit çıktısındaki yüksek
-  uyarılar yalnız build/asset geliştirme bağımlılık zincirlerindedir. Npm
+- `bun run security:audit`, runtime bağımlılıklarını CI'da tarar. Denetim
+  sırasında production audit temizdi; tam bağımlılık denetimi çıktısındaki yüksek
+  uyarılar yalnız build/asset geliştirme bağımlılık zincirlerindedir. Paket
   registry bu zincirlerin yamalı sürümlerini henüz sunmadığından bunları major
   downgrade veya güvenli olmayan override ile geçiştirmeyin.
 - Next.js 16.4'ün kurulu ESLint rehberi ESLint 9 ve 10'u destekler; ESLint 10
   kullanılır. Rehberin de belirttiği gibi, Next config içindeki bazı eklentiler
-  peer aralığını henüz 10'a genişletmediğinden npm kurulumunda peer uyarısı
-  görülebilir. `npm ls`, lint ve CI kurulum/test kapıları ayrıca doğrulanmalıdır.
+  peer aralığını henüz 10'a genişletmediğinden bağımlılık kurulumunda peer uyarısı
+  görülebilir. `bun pm ls`, lint ve CI kurulum/test kapıları ayrıca doğrulanmalıdır.
 
 ## MCP erişim ve yetki modeli
 
@@ -105,13 +114,16 @@ Bağlantı kurulmadan önce Kilo MCP ekranındaki sunucu durumunu doğrulayın.
 
 | Sağlayıcı | Scope / hedef | MCP yetenekleri |
 |---|---|---|
-| GitHub | Kullanıcının yetkili olduğu `cenkmenk71-max/isbulkktc` deposu | Kod/dosya, branch, issue, PR, workflow ve izin verilen repo ayarları |
-| Supabase | Yalnız `isbulkktc` projesi (`uwmhquvzbilbfzdrlxmb`) | Database, docs, debugging, development, functions, storage, branching, feedback, notebooks |
-| Vercel | OAuth ile yetkilendirilen takım ve `isbulkktc` projesi | Deployment, log, domain, environment metadata ve proje ayarları |
-| Cloudflare | OAuth sırasında seçilen hesap ve `isbulkktc.com` zone | DNS, WAF, cache, TLS, Workers, R2, Turnstile, analytics ve diğer API izinleri |
+| GitHub | OAuth kimliğinin erişebildiği tüm repo/organizasyonlar; birincil depo `cenkmenk71-max/isbulkktc` | Tüm kullanılabilir toolset'ler: code, branch, issue, PR, Actions/CI, governance ve diğer erişilebilir GitHub kaynakları |
+| Supabase | OAuth ile yetkilendirilen organizasyon(lar); birincil hedef `isbulkktc` (`uwmhquvzbilbfzdrlxmb`) | Account, database, docs, debugging, development, functions, storage, branching (plan uygunluğu gerekir), feedback, notebooks; yetkili tüm projeler |
+| Vercel | OAuth kimliğinin erişebildiği tüm takımlar/projeler; birincil proje `isbulkktc` | Deployment, log, domain, environment metadata ve izin verilen proje/takım yönetimi |
+| Cloudflare | OAuth sırasında yetki verilen hesaplar ve zone'lar; birincil zone `isbulkktc.com` | DNS, WAF, cache, TLS, Workers, R2, Turnstile, analytics ve izin verilen diğer API alanları |
 
-- Supabase bağlantısı proje ref'i ile sınırlanmıştır; başka projeleri ve hesap
-  yönetim araçlarını açmak için project scope'u gelişigüzel kaldırmayın.
+- Supabase URL'sinde `project_ref` bilinçli olarak yoktur; hesap yönetimi ve
+  aynı OAuth organizasyonunda erişilebilir tüm projeler açılır. Bu geniş erişim
+  bilinçli kullanıcı talebidir. Her işlemde isbulKKTC ref'ini veya kullanıcının
+  açıkça istediği diğer proje ref'ini doğrulayın; sırf benzer isim taşıdığı için
+  başka bir projeyi asla seçmeyin.
 - Vercel/Cloudflare araçlarının kapsamı OAuth hesabının ve seçilen izinlerin
   kapsamıdır. Her üretim işleminde hedef takım/proje/zone'u yeniden doğrulayın.
 - MCP araçları read ve write kabiliyetlerine sahip olabilir. Erişimin tam olması
@@ -129,26 +141,26 @@ Bağlantı kurulmadan önce Kilo MCP ekranındaki sunucu durumunu doğrulayın.
 ## İlk doğrulama
 
 ```powershell
-npm run lint
-npm run typecheck
-npm run test:unit
-npm run security:audit
-npm run tools:vscode-extensions
-npm run vscode:open
-npm run test:e2e
-npm run build
+bun run lint
+bun run typecheck
+bun run test:unit
+bun run security:audit
+bun run tools:vscode-extensions
+bun run vscode:open
+bun run test:e2e
+bun run build
 ```
 
 Yerel Supabase CLI:
 
 ```powershell
-npm run db:start
-npm run db:status
-npm run test:db
-npm run db:stop
+bun run db:start
+bun run db:status
+bun run test:db
+bun run db:stop
 ```
 
-Geliştirme sunucusu, tarayıcı ve npm önbelleği [VS Code workspace
+Geliştirme sunucusu, tarayıcı ve Bun önbelleği [VS Code workspace
 ayarlarında](../.vscode/settings.json) D: sürücüsüne yönlendirilir. Windows'ta
 terminal değişikliklerinin etkinleşmesi için VS Code'da yeni bir terminal açın.
 
@@ -163,10 +175,10 @@ doğrulayın ve proje kapsamlı, sabit sürümlü Linux CLI'yı kurun:
 ```powershell
 wsl -d Ubuntu-24.04 -- docker info --format '{{.ServerVersion}}'
 wsl -d Ubuntu-24.04 -- docker compose version --short
-npm run tools:supabase-wsl
-npm run db:start
-npm run test:db
-npm run db:stop
+bun run tools:supabase-wsl
+bun run db:start
+bun run test:db
+bun run db:stop
 ```
 
 `tools:supabase-wsl` CLI arşivini Supabase'in resmi GitHub release'inden alır,
@@ -178,14 +190,14 @@ dağıtım adı kullanılması gerektiğinde seçilebilir; seçilen dağıtımda
 Engine, Compose ve kullanıcı Docker erişimi önceden çalışıyor olmalıdır.
 İlk çalıştırma Supabase container image'larını indirebilir. Bu nedenle disk ve
 container kullanımı yeni Docker Desktop kurulumunun aksine mevcut WSL motoruna
-aittir. `.github/workflows/ci.yml` de CLI sürümünü kilitleyip aynı npm DB
+aittir. `.github/workflows/ci.yml` de CLI sürümünü kilitleyip aynı Bun DB
 komutlarını Ubuntu runner'da kullanır.
 
 İlk DB kapısı denemesi Windows Supabase CLI ile başarısızdı: Windows tarafında
 Docker CLI bulunmuyor ve 54322 kapalıydı. Denetimde Ubuntu 24.04 WSL2 içinde
 Docker Engine 29.8.1, Compose 5.5.1 bulundu; başlangıçta bu projeye ait
 Supabase container'ı yoktu. Proje içindeki sabit sürümlü WSL CLI kurulduktan
-sonra `npm run db:status` başarılı oldu ve `npm run test:db` gerçek Supabase
+sonra `bun run db:status` başarılı oldu ve `bun run test:db` gerçek Supabase
 pgTAP testini geçirdi: 1 SQL dosyası, 20 test, `Result: PASS`.
 
 VS Code workspace ayarı `PLAYWRIGHT_BROWSERS_PATH` değişkenini proje
@@ -194,7 +206,7 @@ terminalinde Playwright testlerini çalıştırırken de aynı değişkeni verin
 
 ```powershell
 $env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\.tools\playwright-browsers"
-npm run test:e2e
+bun run test:e2e
 ```
 
 Değişken ayarlanmadan çalıştırılan Playwright, varsayılan olarak kullanıcı
