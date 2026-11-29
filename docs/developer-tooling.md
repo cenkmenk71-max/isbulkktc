@@ -48,8 +48,8 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   `https://mcp.supabase.com/mcp` ve proje ref'i URL'de sabitlenmiştir;
   Vercel: `https://mcp.vercel.com`; Cloudflare:
   `https://mcp.cloudflare.com/mcp`. Supabase yapılandırması veritabanı,
-  doküman, debugging, development, functions, storage ve branching araç
-  gruplarını açar. Cloudflare OAuth ekranında yalnız isbulKKTC alan adı için
+  database, docs, debugging, development, functions, storage, branching,
+  feedback ve notebooks araç gruplarını açar. Cloudflare OAuth ekranında yalnız isbulKKTC alan adı için
   gereken hesap/zone kapsamlarını yetkilendirin.
 - Kilo'nun resmi MCP kılavuzu: https://kilo.ai/docs/automate/mcp/using-in-kilo-code.
   Kütüphane API/config araştırmasında ajandan `use context7` isteyin.
@@ -106,7 +106,7 @@ Bağlantı kurulmadan önce Kilo MCP ekranındaki sunucu durumunu doğrulayın.
 | Sağlayıcı | Scope / hedef | MCP yetenekleri |
 |---|---|---|
 | GitHub | Kullanıcının yetkili olduğu `cenkmenk71-max/isbulkktc` deposu | Kod/dosya, branch, issue, PR, workflow ve izin verilen repo ayarları |
-| Supabase | Yalnız `isbulkktc` projesi (`uwmhquvzbilbfzdrlxmb`) | Database, docs, debugging, development, functions, storage, branching |
+| Supabase | Yalnız `isbulkktc` projesi (`uwmhquvzbilbfzdrlxmb`) | Database, docs, debugging, development, functions, storage, branching, feedback, notebooks |
 | Vercel | OAuth ile yetkilendirilen takım ve `isbulkktc` projesi | Deployment, log, domain, environment metadata ve proje ayarları |
 | Cloudflare | OAuth sırasında seçilen hesap ve `isbulkktc.com` zone | DNS, WAF, cache, TLS, Workers, R2, Turnstile, analytics ve diğer API izinleri |
 
