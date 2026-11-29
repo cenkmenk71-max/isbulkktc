@@ -338,6 +338,7 @@ select is(
     'create_order(_company_id uuid, _listing_plan_code text, _duration_days integer)',
     'create_payment_confirmation(_company_id uuid, _package_id uuid, _amount integer, _currency text, _reference_code text)',
     'create_resume(_candidate_id uuid, _storage_path text, _original_filename text, _file_size_bytes bigint, _mime_type text, _page_count integer)',
+    'delete_candidate_resume(_resume_id uuid)',
     'finalize_company_profile(_company_id uuid, _company_name text, _profile_description text, _categories text[], _website text, _phone text, _public_email text, _address text, _municipality text, _directory_entry_id text, _directory_location_index integer)',
     'get_application_contact_email(_application_id uuid)',
     'get_candidate_contact(_user_id uuid)',
@@ -363,6 +364,7 @@ select is(
     'mark_application_viewed(_application_id uuid)',
     'publish_approved_job(_job_id uuid)',
     'register_push_subscription(_endpoint text, _p256dh text, _auth_key text, _user_agent text)',
+    'reorder_candidate_resumes(_resume_ids uuid[])',
     'review_company_profile_submission(_submission_id uuid, _decision text, _review_note text)',
     'review_company_verification(_company_id uuid, _decision text)',
     'review_job(_job_id uuid, _decision text, _review_note text)',
@@ -382,7 +384,8 @@ select is(
     'submit_support_message(_name text, _email text, _subject text, _body text, _locale text)',
     'sync_oauth_profile()',
     'transition_application(_application_id uuid, _next_status text)',
-    'update_published_job(_job_id uuid, _title text, _slug text, _summary text, _description text, _requirements text, _responsibilities text, _job_type text, _workplace_mode text, _district text)'
+    'update_published_job(_job_id uuid, _title text, _slug text, _summary text, _description text, _requirements text, _responsibilities text, _job_type text, _workplace_mode text, _district text)',
+    'update_resume_title(_resume_id uuid, _title text)'
   ]::text[],
   'only reviewed function signatures are executable by anon/authenticated'
 );

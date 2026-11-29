@@ -10,33 +10,23 @@ import type { ResumeRow } from "@/features/candidates/resume-schemas";
 
 const initialState = { status: "idle", message: "idle" } as const;
 
-export type DirectContact = {
-  email?: string | null;
-  phone?: string | null;
-  whatsapp?: string | null;
-  website?: string | null;
-};
-
 export function JobApplicationForm({
   jobId,
   slug,
   jobTitle,
   contact,
   resumes = [],
-  directContact,
 }: {
   jobId: string;
   slug: string;
   jobTitle?: string;
   contact: { email: string | null; emailConfirmed: boolean } | null;
   resumes?: ResumeRow[];
-  directContact?: DirectContact | null;
 }) {
   const locale = useLocale();
   const t = useTranslations("JobApplication");
   const [state, action, pending] = useActionState(applyToJob, initialState);
 
-  const contactBlocked = Boolean(contact?.email && !contact.emailConfirmed);
   const parsedResumes = (resumes ?? []).filter((resume) => resume.status === "parsed");
 
   useTrackConversionOnSuccess(state.status, "apply_to_job", { job_id: jobId });
@@ -45,13 +35,6 @@ export function JobApplicationForm({
   const nextPath = `${prefix}/jobs/${slug}`;
   const signInHref = `${prefix}/login?next=${encodeURIComponent(nextPath)}`;
   const signUpHref = `${prefix}/register?next=${encodeURIComponent(nextPath)}`;
-
-  const hasDirectContact = Boolean(
-    directContact?.email ||
-      directContact?.phone ||
-      directContact?.whatsapp ||
-      directContact?.website,
-  );
 
   if (!contact) {
     return (
@@ -103,48 +86,6 @@ export function JobApplicationForm({
         <p>{t("description")}</p>
         <input type="hidden" name="jobId" value={jobId} />
 
-        {hasDirectContact ? (
-          <div className="job-application-direct-contact">
-            <h3 className="job-application-direct-contact-title">{t("directContactTitle")}</h3>
-            <div className="job-application-direct-contact-actions">
-              {directContact?.whatsapp ? (
-                <a
-                  className="button button-outline job-application-direct-button"
-                  href={directContact.whatsapp}
-                  rel="noopener noreferrer"
-                >
-                  {t("contactWhatsapp")}
-                </a>
-              ) : null}
-              {directContact?.phone ? (
-                <a
-                  className="button button-outline job-application-direct-button"
-                  href={`tel:${directContact.phone}`}
-                >
-                  {t("contactCall")}
-                </a>
-              ) : null}
-              {directContact?.email ? (
-                <a
-                  className="button button-outline job-application-direct-button"
-                  href={`mailto:${directContact.email}`}
-                >
-                  {t("contactEmail")}
-                </a>
-              ) : null}
-              {directContact?.website ? (
-                <a
-                  className="button button-outline job-application-direct-button"
-                  href={directContact.website}
-                  rel="noopener noreferrer"
-                >
-                  {t("contactWebsite")}
-                </a>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
-
         <label htmlFor="job-cover-letter">{t("coverLetterLabel")}</label>
         <textarea
           id="job-cover-letter"
@@ -179,27 +120,6 @@ export function JobApplicationForm({
             </Link>
           </div>
         )}
-
-        {contact?.email ? (
-          <p className="job-application-contact-address">
-            {t("contactEmailLabel")}: <strong>{contact.email}</strong>{" "}
-            {contactBlocked ? (
-              <span className="job-application-contact-warning">
-                {t("contactEmailUnverifiedNote")}{" "}
-                <Link href="/login">{t("verifyEmailAction")}</Link>
-              </span>
-            ) : null}
-          </p>
-        ) : null}
-
-        <label className="job-application-contact-consent">
-          <input
-            disabled={contactBlocked}
-            name="shareContactEmail"
-            type="checkbox"
-          />
-          <span>{t("shareContactEmail")}</span>
-        </label>
 
         <button
           className="button button-primary job-application-submit"

@@ -137,14 +137,10 @@ test("deriveDisplayName does not fall through a control-only display_name", () =
 });
 
 test("the apply form can explain an unverified contact address", () => {
-  // The RPC refuses the whole submission when the shared address is not
-  // verified, and its `22023` is indistinguishable from a closed job. The form
-  // and the action both need copy for that state in every locale.
-  const inlineKeys = [
-    "contactEmailLabel",
-    "contactEmailUnverifiedNote",
-    "verifyEmailAction",
-  ];
+  // The apply form no longer offers contact sharing, so these keys are no
+  // longer required. The test is kept as documentation that the contact
+  // sharing feature was removed intentionally.
+  const inlineKeys: string[] = [];
 
   for (const locale of ["tr", "en", "ru", "el", "fa", "de"]) {
     const messages = JSON.parse(

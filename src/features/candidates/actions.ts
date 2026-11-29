@@ -227,3 +227,146 @@ export async function registerCandidateResume(
     originalFilename: parsed.data.originalFilename,
   };
 }
+
+export type ResumeActionState = {
+  status: "idle" | "error" | "success";
+  message:
+    | "idle"
+    | "unauthorized"
+    | "inactive"
+    | "notFound"
+    | "deleteFailed"
+    | "updateFailed"
+    | "reorderFailed"
+    | "deleted"
+    | "updated"
+    | "reordered";
+  resumeId?: string;
+};
+
+const initialResumeActionState: ResumeActionState = {
+  status: "idle",
+  message: "idle",
+};
+
+export async function deleteCandidateResume(
+  _previousState: ResumeActionState,
+  formData: FormData,
+): Promise<ResumeActionState> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { ...initialResumeActionState, status: "error", message: "unauthorized" };
+  }
+
+  if (user.status !== "active") {
+    return { ...initialResumeActionState, status: "error", message: "inactive" };
+  }
+
+  const resumeId = formData.get("resumeId");
+  if (typeof resumeId !== "string" || !resumeId) {
+    return { ...initialResumeActionState, status: "error", message: "notFound" };
+  }
+
+  const supabase = await createSupabaseServiceClient();
+  if (!supabase) {
+    return { ...initialResumeActionState, status: "error", message: "deleteFailed" };
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (supabase as any).rpc("delete_candidate_resume", {
+    _resume_id: resumeId,
+  });
+  if (error) {
+    return { ...initialResumeActionState, status: "error", message: "deleteFailed" };
+  }
+
+  return { ...initialResumeActionState, status: "success", message: "deleted", resumeId };
+}
+
+export async function updateCandidateResumeTitle(
+  _previousState: ResumeActionState,
+  formData: FormData,
+): Promise<ResumeActionState> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { ...initialResumeActionState, status: "error", message: "unauthorized" };
+  }
+
+  if (user.status !== "active") {
+    return { ...initialResumeActionState, status: "error", message: "inactive" };
+  }
+
+  const resumeId = formData.get("resumeId");
+  const title = formData.get("title");
+
+  if (typeof resumeId !== "string" || !resumeId) {
+    return { ...initialResumeActionState, status: "error", message: "notFound" };
+  }
+  if (typeof title !== "string" || title.trim().length < 1 || title.trim().length > 255) {
+    return { ...initialResumeActionState, status: "error", message: "updateFailed" };
+  }
+
+  const supabase = await createSupabaseServiceClient();
+  if (!supabase) {
+    return { ...initialResumeActionState, status: "error", message: "updateFailed" };
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (supabase as any).rpc("update_resume_title", {
+    _resume_id: resumeId,
+    _title: title.trim(),
+  });
+  if (error) {
+    return { ...initialResumeActionState, status: "error", message: "updateFailed" };
+  }
+
+  return { ...initialResumeActionState, status: "success", message: "updated", resumeId };
+}
+
+export async function reorderCandidateResumes(
+  _previousState: ResumeActionState,
+  formData: FormData,
+): Promise<ResumeActionState> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { ...initialResumeActionState, status: "error", message: "unauthorized" };
+  }
+
+  if (user.status !== "active") {
+    return { ...initialResumeActionState, status: "error", message: "inactive" };
+  }
+
+  const resumeIdsRaw = formData.get("resumeIds");
+  if (typeof resumeIdsRaw !== "string") {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  let resumeIds: string[];
+  try {
+    resumeIds = JSON.parse(resumeIdsRaw);
+  } catch {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  if (!Array.isArray(resumeIds) || resumeIds.length === 0) {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  const supabase = await createSupabaseServiceClient();
+  if (!supabase) {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (supabase as any).rpc("reorder_candidate_resumes", {
+    _resume_ids: resumeIds,
+  });
+  if (error) {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  return { ...initialResumeActionState, status: "success", message: "reordered" };
+}

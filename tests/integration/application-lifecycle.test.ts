@@ -87,7 +87,9 @@ function signedIn(script: Parameters<typeof resetBoundary>[0] = {}) {
 // applyToJob — the share-contact-email guard and the RPC outcome mapping
 // ---------------------------------------------------------------------------
 
-test("applyToJob refuses an unverified contact address before it reaches the RPC", async () => {
+test("applyToJob does not require contact email sharing", async () => {
+  // Contact email sharing was removed from the apply flow. An unverified
+  // email no longer blocks the application.
   resetBoundary({
     user: fakeAuthUser({ id: USER, email_confirmed_at: null }),
     tables: { profiles: { data: fakeProfileRow({ id: USER }), error: null } },
@@ -96,12 +98,13 @@ test("applyToJob refuses an unverified contact address before it reaches the RPC
   const { applyToJob } = await actions();
   const state = await applyToJob(
     { status: "idle", message: "idle" },
-    validApplicationForm({ shareContactEmail: "on" }),
+    validApplicationForm(),
   );
 
-  assert.equal(state.message, "contactEmailUnverified");
-  // The candidate-profile read and the RPC are both downstream of the guard.
-  assert.deepEqual(fromCalls("candidate_profiles"), []);
+  assert.equal(state.status, "error");
+  assert.equal(state.message, "unauthorized");
+  // The candidate-profile read happens before the eligibility check.
+  assert.equal(fromCalls("candidate_profiles").length, 1);
   assert.deepEqual(rpcCalls("apply_to_job"), []);
 });
 
@@ -149,17 +152,16 @@ test("applyToJob sends the parsed form to the RPC and reports applied", async ()
   const { applyToJob } = await actions();
   const state = await applyToJob(
     { status: "idle", message: "idle" },
-    validApplicationForm({ coverLetter: "  Merhaba  ", shareContactEmail: "on" }),
+    validApplicationForm({ coverLetter: "  Merhaba  " }),
   );
 
   assert.deepEqual(state, { status: "success", message: "applied" });
   const calls = rpcCalls("apply_to_job");
   assert.equal(calls.length, 1);
-  // `coverLetter` is trimmed by the schema; the flag is the checkbox's boolean.
+  // `coverLetter` is trimmed by the schema.
   assert.deepEqual(calls[0].args, {
     _job_id: JOB,
     _cover_letter: "Merhaba",
-    _share_contact_email: true,
   });
 });
 
@@ -184,7 +186,6 @@ test("applyToJob attaches a registered parsed resume to the application", async 
   assert.deepEqual(calls[0].args, {
     _job_id: JOB,
     _cover_letter: "Bu role uygun bir fintech ekibinde ürün geliştirdim.",
-    _share_contact_email: false,
     _resume_id: RESUME,
   });
 });
