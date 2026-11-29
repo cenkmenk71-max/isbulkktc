@@ -316,6 +316,14 @@ Product invariants that must not be changed by implication:
   are official provider endpoints. The configuration only declares servers;
   it does **not** complete OAuth, create credentials, grant scopes, bypass host
   approval settings, or prove a server is connected.
+- This is a project engineering connection, not a monitoring-only MCP
+  profile: keep Supabase write-capable (do not add `read_only=true`) and keep
+  all project-relevant feature groups enabled. Do not impose arbitrary
+  read-only tool filtering or deny rules that block an explicitly requested
+  implementation. At the same time, do not add `skip_elicitations` or blanket
+  auto-approval for write tools; keep provider/Kilo approval prompts for
+  production-impacting operations and follow the task-specific authorization
+  rules below.
 - On first use, complete each provider's OAuth flow in Kilo and verify that the
   server status is ready and the expected tools are visible. If a provider asks
   for additional scope, explain the exact feature needing it; do not request
