@@ -94,6 +94,14 @@ test("registration, sign-in, and recovery pages stay localized and usable", asyn
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 900 });
 
+  // Seed the decided-consent cookie so the cookie-preferences dialog does not
+  // intercept pointer events on the account-type cards. Matches the approach
+  // used by run-visual.ts and support-widget.spec.ts.
+  const consentBaseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+  await page.context().addCookies([
+    { name: "ib_consent", value: "0:0", url: consentBaseURL },
+  ]);
+
   for (const locale of ["tr", "en"] as const) {
     const prefix = locale === "en" ? "/en" : "";
     const copy =
