@@ -330,11 +330,14 @@ Product invariants that must not be changed by implication:
   `skip_elicitations` or blanket auto-approval for write tools; keep the
   provider/Kilo approval prompts and follow the task-specific authorization
   rules below.
-- On first use, complete each provider's OAuth flow in Kilo and verify that the
-  server status is ready and the expected tools are visible. If a provider asks
-  for additional scope, explain the exact feature needing it; do not request
-  unrelated account-wide scopes. Never put personal access tokens, API tokens,
-  service-role keys, refresh tokens or OAuth secrets in this repository.
+- On first use, authenticate the remote GitHub, Supabase, Vercel and
+  Cloudflare servers through their supported Kilo OAuth flows; Context7 uses
+  its remote endpoint without a project secret, and local Playwright starts as
+  a child process without OAuth. In Kilo, verify each server is connected and
+  the expected tools are listed. If a provider requests extra scope, grant only
+  the account/team/organization/zone access intended by the user. Never put
+  personal access tokens, API tokens, service-role keys, refresh tokens or
+  OAuth secrets in this repository.
 - Supabase is deliberately **not** URL-scoped with `project_ref`: the
   `account` feature is enabled so the connected organization/project discovery
   and account-level management tools are available. This exposes every project
@@ -351,10 +354,10 @@ Product invariants that must not be changed by implication:
 
 | Server | Project configuration | Intended use |
 |---|---|---|
-| GitHub | `https://api.githubcopilot.com/mcp/x/all` | All available GitHub MCP toolsets for this repository, including code, branches, PRs, Actions/CI, governance and repository tools allowed by the authenticated GitHub account |
-| Supabase | `https://mcp.supabase.com/mcp?features=account,database,docs,debugging,development,functions,storage,branching,feedback,notebooks` | All projects and account tools available to the authenticated Supabase organization: project discovery/administration plus PostgreSQL, migrations, docs, logs/advisors, types, Edge Functions, Storage, branching, feedback and notebooks |
-| Vercel | `https://mcp.vercel.com` | The authenticated team's `isbulkktc` project, deployments, build/runtime logs, domains, project settings and environment-variable metadata |
-| Cloudflare | `https://mcp.cloudflare.com/mcp` | The `isbulkktc.com` zone and only the Cloudflare account capabilities explicitly granted in OAuth |
+| GitHub | `https://api.githubcopilot.com/mcp/x/all` | All available GitHub MCP toolsets for all repositories/organizations the authenticated GitHub identity can access; primary codebase: `cenkmenk71-max/isbulkktc` |
+| Supabase | `https://mcp.supabase.com/mcp?features=account,database,docs,debugging,development,functions,storage,branching,feedback,notebooks` | All projects and account tools available to the authenticated Supabase organization(s): project discovery/administration plus PostgreSQL, migrations, docs, logs/advisors, types, Edge Functions, Storage, branching, feedback and notebooks |
+| Vercel | `https://mcp.vercel.com` | All teams/projects the authenticated Vercel identity is allowed to access; primary project: `isbulkktc`, production domains `isbulkktc.com` and `www.isbulkktc.com` |
+| Cloudflare | `https://mcp.cloudflare.com/mcp` | Cloudflare account/zone resources granted through OAuth; primary zone: `isbulkktc.com` |
 | Context7 | `https://mcp.context7.com/mcp` | Current upstream framework/library documentation over remote HTTP |
 | Playwright | Windows STDIO: `cmd /c bunx @playwright/mcp@0.0.38` | Real browser verification, interaction, accessibility and visual evidence |
 
