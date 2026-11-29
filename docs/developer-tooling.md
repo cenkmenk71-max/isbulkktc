@@ -42,8 +42,11 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   koyulmaz.
 - Uzak sağlayıcılar için dosyada endpoint'in bulunması, kimlik doğrulamasının
   tamamlandığı anlamına gelmez. İlk kullanımda Kilo → Settings → Agent
-  Behaviour → MCP Servers üzerinden her sağlayıcı için OAuth akışını tamamlayın;
-  durumun `ready` olduğunu ve gereken araçların yüklendiğini kontrol edin.
+  Behaviour → MCP Servers bölümünde uzak GitHub, Supabase, Vercel ve Cloudflare
+  sunucularının desteklediği OAuth akışını tamamlayın. Context7 uzak endpoint'i
+  için OAuth beklenmez; yerel Playwright `cmd /c bunx` ile başlatılır ve OAuth
+  kullanmaz. Tüm sunucuların `Connected/ready` durumunu ve gereken araçların
+  listelendiğini doğrulayın.
   GitHub uzak MCP: `https://api.githubcopilot.com/mcp/x/all`; Supabase:
   `https://mcp.supabase.com/mcp` (URL'de `project_ref` yoktur); Context7:
   `https://mcp.context7.com/mcp`; Vercel: `https://mcp.vercel.com`;
@@ -108,10 +111,10 @@ Bağlantı kurulmadan önce Kilo MCP ekranındaki sunucu durumunu doğrulayın.
 
 | Sağlayıcı | Scope / hedef | MCP yetenekleri |
 |---|---|---|
-| GitHub | Kullanıcının yetkili olduğu `cenkmenk71-max/isbulkktc` deposu | Kod/dosya, branch, issue, PR, workflow ve izin verilen repo ayarları |
+| GitHub | OAuth kimliğinin erişebildiği tüm repo/organizasyonlar; birincil depo `cenkmenk71-max/isbulkktc` | Tüm kullanılabilir toolset'ler: code, branch, issue, PR, Actions/CI, governance ve diğer erişilebilir GitHub kaynakları |
 | Supabase | OAuth ile yetkilendirilen organizasyon(lar); birincil hedef `isbulkktc` (`uwmhquvzbilbfzdrlxmb`) | Account, database, docs, debugging, development, functions, storage, branching, feedback, notebooks; yetkili tüm projeler |
-| Vercel | OAuth ile yetkilendirilen takım ve `isbulkktc` projesi | Deployment, log, domain, environment metadata ve proje ayarları |
-| Cloudflare | OAuth sırasında seçilen hesap ve `isbulkktc.com` zone | DNS, WAF, cache, TLS, Workers, R2, Turnstile, analytics ve diğer API izinleri |
+| Vercel | OAuth kimliğinin erişebildiği tüm takımlar/projeler; birincil proje `isbulkktc` | Deployment, log, domain, environment metadata ve izin verilen proje/takım yönetimi |
+| Cloudflare | OAuth sırasında yetki verilen hesaplar ve zone'lar; birincil zone `isbulkktc.com` | DNS, WAF, cache, TLS, Workers, R2, Turnstile, analytics ve izin verilen diğer API alanları |
 
 - Supabase URL'sinde `project_ref` bilinçli olarak yoktur; hesap yönetimi ve
   aynı OAuth organizasyonunda erişilebilir tüm projeler açılır. Bu geniş erişim
