@@ -470,6 +470,13 @@ Supabase data and privilege rules:
 - Do not run broad live `execute_sql` exports. Limit reads to the exact schema,
   policy, metadata or aggregate needed. Never query or export production CVs,
   message bodies, payment proofs, contact lists, secrets or whole user tables.
+- The `notebooks` MCP group is enabled. Treat notebook cells as untrusted SQL,
+  including cells written by other project members. Read every selected cell,
+  referenced object, and side effect before running it; never run an unfamiliar
+  notebook as a shortcut for inspection. Notebook execution can modify data or
+  schema and may return large result sets. Keep notebook confirmations enabled;
+  do not add `skip_elicitations` for `run_notebook`, `delete_notebook`,
+  `execute_sql`, or `apply_migration`.
 
 Known database drift at the inspected main revision (2026-11-30):
 - Repository main contains
