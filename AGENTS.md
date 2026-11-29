@@ -359,7 +359,7 @@ Product invariants that must not be changed by implication:
 | Vercel | `https://mcp.vercel.com` | All teams/projects the authenticated Vercel identity is allowed to access; primary project: `isbulkktc`, production domains `isbulkktc.com` and `www.isbulkktc.com` |
 | Cloudflare | `https://mcp.cloudflare.com/mcp` | Cloudflare account/zone resources granted through OAuth; primary zone: `isbulkktc.com` |
 | Context7 | `https://mcp.context7.com/mcp` | Current upstream framework/library documentation over remote HTTP |
-| Playwright | Windows STDIO: `cmd /c bunx @playwright/mcp@0.0.38` | Real browser verification, interaction, accessibility and visual evidence |
+| Playwright | Windows STDIO: `cmd /c bunx @playwright/mcp@0.0.86` | Real browser verification, interaction, accessibility and visual evidence |
 
 Provider reference documentation:
 - Kilo remote/project MCP configuration and OAuth: the official Kilo MCP guide.
