@@ -18,9 +18,12 @@ all three did. CI triggers only on `pull_request`. Pushing a feature branch or
 `main` by itself does not run the test suite; open a PR to get a CI run. A push
 to `main` triggers separate production-deployment verification.
 
-Branch protection does not require the branch to be up to date — that was tried
-and caused a cascade of invalidated PRs, so it is off. Full CI is still required
-on every PR.
+The main branch is protected. At the live snapshot inspected on 2026-11-30,
+branch protection had status-check enforcement set to off with no required
+contexts. Therefore do not claim GitHub enforces the CI aggregator unless a
+fresh ruleset/branch-protection read proves it. The CI workflow itself still
+runs on pull requests; inspect its current status for every change. Do not
+direct-push to main or bypass repository protections.
 
 Run locally in this order:
 
@@ -182,13 +185,409 @@ the same session. Never push with `bun run typecheck` errors.
 
 `.kilo/kilo.jsonc` — `{"snapshot": false}`. `.kilocodeignore` is kept.
 
-## MCP security decision
 
-Hosted Supabase MCP, GitHub MCP, and general filesystem MCP are deliberately not
-configured. The workspace's project/ref ID and production access permission are
-not yet determined; adding them risks accidental remote/production access or
-overly broad tool privileges. Only a narrowly scoped local/test Supabase
-connection may be added later when access and target are determined.
+## Product invariants and source-of-truth rules
+
+This file is the repository-wide operating contract for coding agents. It does
+not replace the product specification, current implementation notes, migration
+history, live platform state, or the user's explicit task.
+
+Use the following authority order and resolve conflicts rather than blending
+contradictory statements:
+
+1. The user's latest explicit product decision for the task.
+2. `docs/architecture-v4.md` for approved product intent, security boundaries,
+   domain rules, and target architecture. It is a target specification, not proof
+   that a feature is implemented or deployed.
+3. `docs/architecture.md` for the latest documented implementation state.
+   Verify material claims against the checked-out code and tests; update this
+   document when an implementation task changes the documented state.
+4. The current source code, tests, migrations, generated types, and CI workflows
+   for repository reality.
+5. The correctly authenticated live Supabase/Vercel/Cloudflare/GitHub state for
+   deployed reality. A live service may be stale, ahead, misconfigured, or on a
+   different environment from the current branch.
+6. Other runbooks, design documents, issue/PR history, and comments as supporting
+   evidence. Older notes never silently override the above.
+
+For every non-trivial feature, classify it as **implemented and reachable**,
+**implemented but not reachable/configured**, **partially implemented**, **planned
+only**, **disabled by design**, or **unverified**. A table, migration, function,
+route file, mock, or UI control alone does not prove a complete user journey.
+Trace the path from visible entry point to server authorization, database/storage
+boundary, delivery/side effect, and tests.
+
+Product invariants that must not be changed by implication:
+
+- isbulKKTC is a KKTC-focused recruitment marketplace for candidates and
+  employers. Candidate identity and company membership are separate concerns;
+  one account may participate in both contexts where the product permits it.
+- A global platform role is not company access. Company access requires an
+  active membership in that exact company and the required membership permission.
+- The approved first payment model is **manual bank transfer outside the site**.
+  The website must not collect card payments, publish actual IBAN/bank
+  instructions, claim an automated bank integration, or represent a package
+  selector/WhatsApp/email draft as a payment. Posting entitlements are granted
+  through the approved administrative workflow; preserve the authoritative
+  product decision if the UI or a newer ADR deliberately changes it.
+- The V4 language target is seven locales: TR, EN, RU, EL, FA, DE, HE. The
+  currently documented/implemented locale set is six (TR, EN, RU, EL, FA, DE);
+  Hebrew is a target, not a completed translation. Never claim seven fully
+  supported locales until routes, message catalogues, metadata, RTL where
+  required, SEO alternates, emails and tests all support it.
+- Farsi is RTL. Locale routing uses `localePrefix: "as-needed"`; the default
+  Turkish locale is served without a `/tr` prefix.
+- AI/CV extraction produces untrusted suggestions. The candidate must review and
+  explicitly save profile changes. Never silently overwrite candidate-entered
+  data with parser or LLM output.
+- Never invent employers, job listings, applicant counts, salaries, verification,
+  endorsements, locations, analytics results, legal compliance, payment success,
+  or external integration status. Label seed/sample/source-catalogue content
+  accurately.
+- V4 describes planned capabilities as well as implemented ones. Do not
+  opportunistically build missing features (e.g. chat, talent search, additional
+  payment automation, Ministry APIs, AI features, further locales) unless the
+  user's task or an approved decision explicitly includes them.
+
+## Current architecture and operational context
+
+- Runtime baseline from the repository: Node.js 24.x, Bun 1.4, Next.js 16.4.6,
+  React 19, TypeScript, App Router, next-intl, Supabase Auth/PostgreSQL/Storage,
+  Tailwind CSS v4, Playwright, node:test and pgTAP. Read actual package/config
+  files before relying on exact versions; this paragraph is a quick orientation,
+  not a dependency lock.
+- Architecture is a modular monolith. PostgreSQL is the source of truth for
+  durable business state and constraints. Next.js server-side DAL is the
+  application authorization/data boundary. Three.js/GSAP/WebGPU are optional
+  presentation enhancements and must never own business logic or be required
+  for core flows.
+- The public site is deployed through Vercel and fronted by Cloudflare. These
+  are separate trust, deployment, DNS, and caching layers. An origin alias can
+  bypass Cloudflare controls; do not assume the apex domain's WAF/rate limit
+  protects every Vercel hostname.
+- The repo contains specific operational runbooks for Cloudflare, deployment
+  verification, analytics, Search Console/indexing, email deliverability,
+  source-job catalogue, production launch, retention and recovery. Read the
+  relevant runbook before changing that system; refresh live evidence rather
+  than treating dated audit notes as current.
+
+## Scope discipline and delivery quality
+
+- First identify the requested outcome, affected layers, acceptance criteria and
+  any explicit no-change boundaries. Reuse context and decisions already in the
+  repository; do not ask the user to repeat answers already documented.
+- For investigation/audit requests, default to read-only. Do not make fixes just
+  because a finding exists. For implementation requests, fix only findings
+  within the agreed scope and add regression coverage.
+- Do not turn an audit finding into an unsolicited feature or broad refactor.
+  Record out-of-scope defects with evidence and impact; ask for approval only
+  when the requested work cannot safely proceed without a product decision.
+- Prefer the smallest coherent solution that preserves architecture,
+  accessibility, mobile behavior, performance, localization and existing
+  contracts. Avoid speculative abstractions, duplicate sources of truth, dead
+  dependencies, fake data, fallback copy that masks missing translations, and
+  unnecessary libraries.
+- Before editing, search all consumers/callers/configuration/tests and read the
+  complete relevant files. After editing, inspect the full diff, test the real
+  user journey and check for stale docs/types/messages/fixtures.
+- UI work must follow the repository's actual design tokens, reference assets and
+  existing visual language. Do not invent a brand/logo, replace the design with
+  a generic template, or make arbitrary flat color changes. Validate responsive
+  layouts and take before/after screenshots when visual output is material.
+- A claim such as "fixed", "secure", "production-ready", "fully translated",
+  "deployed", "indexed" or "accessible" requires evidence appropriate to that
+  claim. State what could not be tested and why.
+
+
+## MCP and connected platform operations
+
+### Configuration and truth
+
+- Kilo Code's project-level MCP configuration is `.kilo/kilo.jsonc`. This is
+  the source of truth for MCP servers used by Kilo Code in this repository.
+  Kilo project settings take precedence over its global MCP configuration.
+  `.mcp.json` is a separate host-specific file; do not assume Kilo reads it.
+- The project config contains the existing Context7 and Playwright local servers
+  plus remote GitHub, Supabase, Vercel and Cloudflare servers. Their endpoints
+  are official provider endpoints. The configuration only declares servers;
+  it does **not** complete OAuth, create credentials, grant scopes, bypass host
+  approval settings, or prove a server is connected.
+- On first use, complete each provider's OAuth flow in Kilo and verify that the
+  server status is ready and the expected tools are visible. If a provider asks
+  for additional scope, explain the exact feature needing it; do not request
+  unrelated account-wide scopes. Never put personal access tokens, API tokens,
+  service-role keys, refresh tokens or OAuth secrets in this repository.
+- Project-scoped configuration is intentional: Supabase is scoped to the
+  isbulKKTC project instead of exposing every Supabase project in the account.
+  Account-level Supabase operations are not available through this project
+  scope; do not remove the scope just to make unrelated projects visible.
+- A tool's presence is not proof of access. A server may be disabled, require
+  login, lack an account/zone/project grant, omit a feature group, be rate
+  limited, or expose read-only permissions. Report the precise unavailable
+  capability; never imply the operation was completed.
+
+### Connected servers and approved scope
+
+| Server | Project configuration | Intended use |
+|---|---|---|
+| GitHub | `https://api.githubcopilot.com/mcp/` | This repository's code, branches, PRs, checks, Actions and repository settings allowed by the authenticated GitHub account |
+| Supabase | `https://mcp.supabase.com/mcp?project_ref=uwmhquvzbilbfzdrlxmb&features=database,docs,debugging,development,functions,storage,branching` | The isbulKKTC Supabase project: PostgreSQL/schema/migrations, documentation, logs/advisors, types, Edge Functions, Storage and project branches |
+| Vercel | `https://mcp.vercel.com` | The authenticated team's `isbulkktc` project, deployments, build/runtime logs, domains, project settings and environment-variable metadata |
+| Cloudflare | `https://mcp.cloudflare.com/mcp` | The `isbulkktc.com` zone and only the Cloudflare account capabilities explicitly granted in OAuth |
+| Context7 | Existing local STDIO config | Current upstream framework/library documentation |
+| Playwright | Existing local STDIO config | Real browser verification, interaction, accessibility and visual evidence |
+
+Provider reference documentation:
+- Kilo remote/project MCP configuration and OAuth: the official Kilo MCP guide.
+- Supabase MCP feature groups, project scoping and read-only parameter: the
+  official Supabase MCP guide.
+- GitHub remote MCP: GitHub's official GitHub MCP server documentation.
+- Vercel remote MCP: Vercel's official MCP documentation.
+- Cloudflare API MCP and its OAuth permission selection: Cloudflare's official
+  MCP server documentation.
+
+Do not add duplicate provider MCPs, third-party wrappers, generic filesystem
+MCPs, or broad shell/SQL agents without a concrete missing capability and a
+security review. Prefer the official provider MCP already declared here.
+
+### GitHub workflow
+
+- Repository identity is `cenkmenk71-max/isbulkktc`; verify the authenticated
+  remote and current branch before every write.
+- Read the latest `main` head, branch protection/rulesets, PR checks and workflow
+  definitions before creating a branch or PR. A saved memory, README statement,
+  old issue, or prior MCP result is not current branch-state proof.
+- Work on a focused feature/fix/chore branch. Keep changes reviewable; do not
+  force-push, delete branches, rewrite shared history, bypass protections, or
+  merge a PR unless the user explicitly requests that action.
+- CI is defined in `.github/workflows/ci.yml` and currently triggers on
+  `pull_request`; the main push has separate production-deployment verification
+  workflow(s). Read the actual workflows rather than assuming that a push to a
+  feature branch runs the full quality suite.
+- Read failing Action logs and artifacts, not merely the red/green summary.
+  Distinguish skipped, cancelled, blocked, timed out, not run and passed.
+  Don't report CI as green while any required job/aggregator is still pending
+  or has not run.
+- MCP write tools can commit files and create branches/PRs. Use them only when
+  the task asks for repository changes. Keep credentials and environment
+  values out of commit content and PR descriptions.
+
+### Supabase / PostgreSQL / Auth / Storage / Edge Functions
+
+Target project identity, verified from the authenticated Supabase project list:
+- Project name: `isbulkktc`
+- Project ref: `uwmhquvzbilbfzdrlxmb`
+- Region: `ap-south-1`
+- Hosted Postgres major version: 17
+
+Before any database/security/configuration task, verify the live project identity
+and status, then inspect current migrations and the specific schema/functions/
+policies/storage settings involved. For schema-sensitive work, compare all three:
+(1) repository migration history, (2) application code and generated types,
+and (3) live Supabase schema/migration history. Never infer that main's newest
+migration is already live.
+
+Supabase workflow:
+1. Confirm the project ref and whether the target is local, development branch,
+   staging or production.
+2. Read relevant migrations in chronological order, dependencies, SQL grants,
+   RLS policies, triggers, RPC bodies, indexes, Storage policy state, Edge
+   Function source/config and relevant tests.
+3. Read the live table/migration metadata and Supabase security/performance
+   advisors. Treat advisor output as leads, not automatic vulnerability verdicts:
+   public SECURITY DEFINER RPCs may be intentional, multiple permissive policies
+   may be semantically required, and unused-index reports need workload/age/
+   query evidence before removal.
+4. Design an additive migration and regression tests. Prefer a Supabase
+   development branch or the local Supabase stack for validation; do not use a
+   production project as a scratch database.
+5. Run the real local database suite with `bun run db:start`,
+   `bun run test:db`, and `bun run db:stop` where Docker is available.
+   Inspect the complete pgTAP output and confirm that the migration was actually
+   applied to the local test stack.
+6. Regenerate/check TypeScript database types after a schema change. Review
+   generated diffs and update all consumers; do not hide schema drift with
+   `as any`, unchecked casts, or hand-edited generated types.
+7. If the task explicitly includes production rollout, prepare the exact
+   migration/backup/rollback plan, verify current live state again, apply only
+   the approved change, then verify schema, advisors, critical flows and logs.
+   Do not bundle unrelated live changes.
+
+Supabase data and privilege rules:
+- RLS is necessary but not sufficient: inspect schema/table/column/sequence/
+  function grants, default privileges, ownership, role inheritance and
+  PostgREST-exposed schemas. Check both `USING` and `WITH CHECK`, and remember
+  permissive policies combine with OR for a role/action.
+- For every exposed table, view and RPC define a role matrix for `anon`,
+  `authenticated`, owner, unrelated user, company member, unrelated company
+  member, suspended account, platform admin and service role as relevant.
+  Include positive and negative tests; UI hiding is never authorization.
+- Review every `SECURITY DEFINER` function by full signature, owner, language,
+  `search_path`, object qualification, caller/active-user checks, argument
+  validation, output fields, side effects and EXECUTE grants. Use
+  `SET search_path = ''` and schema-qualified references. Revoke unintended
+  access from `PUBLIC`, `anon` and `authenticated` separately; revoking only
+  from `PUBLIC` does not remove explicit role grants.
+- Preserve the deliberately callable immutable CHECK validators
+  `is_valid_company_categories` and
+  `is_valid_candidate_profile_section`; CHECK expressions execute with the
+  caller's privileges. Update
+  `supabase/tests/database/function_privileges.test.sql` when a function is
+  intentionally callable and keep its full-signature ratchet accurate.
+- A client-supplied user ID, role, platform-admin flag, company membership,
+  company verification, review actor, payment status, price, credit balance,
+  entitlement, or audit actor is untrusted. Derive identity from the verified
+  session and verify resource membership in the trusted server/database layer.
+- Use atomic transactions and database constraints for application uniqueness,
+  job publication limits, payment reconciliation and entitlement changes.
+  Make retried operations idempotent; disabling a button is not idempotency.
+  Preserve append-only audit/economic ledgers and redact sensitive values.
+- Treat `service_role` as a privileged bypass of RLS. It is server-only and
+  must not be used to avoid designing authorization. When used for a narrow
+  download/administrative operation, prove authorization first and return only
+  the minimum data.
+- Storage access must be checked at the object path and the business-resource
+  relationship. CVs and payment evidence are sensitive: keep private buckets,
+  validate actual file signatures/size/page count, prevent path traversal and
+  MIME spoofing, avoid public URLs, use short-lived authorized downloads, and
+  define retention/deletion. Do not broaden bucket access to make an upload
+  test pass.
+- Review Auth provider/redirect/email/MFA/password/rate-limit configuration
+  together with `supabase/config.toml` and the relevant runbooks. Compare local
+  config against hosted configuration where the verification script supports
+  it. Don't print or copy user records, tokens, password hashes, recovery
+  secrets, MFA seeds, or live PII.
+- For Edge Functions and webhooks inspect JWT verification, signature/auth
+  checks, CORS, timeouts, retry/backoff, idempotency, secret access, payload
+  minimization and redacted logs. A deployed function is not proof that its
+  schedule, secret, trigger or caller is configured.
+- Realtime publications and subscriptions must not expose candidate, employer,
+  application, CV, message, payment, or admin data across tenant/user boundaries.
+- Do not run broad live `execute_sql` exports. Limit reads to the exact schema,
+  policy, metadata or aggregate needed. Never query or export production CVs,
+  message bodies, payment proofs, contact lists, secrets or whole user tables.
+
+Known database drift at the inspected main revision (2026-11-30):
+- Repository main contains
+  `supabase/migrations/20261129100000_v4_resume_title_and_order.sql`, but the
+  live project's migration list did not yet contain version `20261129100000`.
+  The migration adds resume title/order fields and RPCs used by the latest CV
+  management code. Treat rename/reorder behavior as not production-verified
+  until the live migration and columns/functions are confirmed. Do not apply this
+  migration automatically; review the SQL, live deployment target, backup and
+  production rollout approval first. Remove/update this note when the observed
+  drift is resolved and reverified.
+
+### Vercel deployments and runtime
+
+- Vercel project name: `isbulkktc`; production domains include
+  `isbulkktc.com` and `www.isbulkktc.com`. Verify the live project/team ID and
+  deployment target on every operation; never select a similarly named preview
+  or another team by guess.
+- Current repo `vercel.json` disables Git deployments for all branches except
+  `main`; it also defines scheduled endpoints. Read the current file and
+  production plan before changing deployment or cron behavior.
+- Inspect deployment state, commit SHA, target, build logs, runtime logs, region,
+  aliases and production-domain assignment before concluding a deployment is
+  live. A green GitHub build does not prove Vercel is serving that commit.
+- Do not expose environment-variable values in summaries, PRs, logs or chat.
+  For environment-variable audits report only key name, environment, presence/
+  missing status and whether a redeploy is required. Avoid printing secrets
+  even when a tool returns them.
+- Environment variable changes can require a rebuild/redeployment, especially
+  for `NEXT_PUBLIC_*`; verify the built client bundle and runtime behavior
+  rather than assuming a saved setting is live.
+- Preview deployment SSO/protection and production custom-domain behavior are
+  not interchangeable. Check whether a direct Vercel alias bypasses Cloudflare
+  WAF/rate limits. Never turn off deployment protection or attach/remove
+  production domains without an explicit task request.
+- Do not promote, roll back, delete deployments, edit project/team settings,
+  mutate env vars, alter cron schedules or change domain aliases unless the
+  user explicitly authorized that production action.
+
+### Cloudflare DNS, WAF, cache, TLS, Turnstile and edge services
+
+- Cloudflare's official remote API MCP is configured at
+  `https://mcp.cloudflare.com/mcp`. OAuth must still be completed, and the user
+  must grant the relevant zone/account permissions. The config does not prove
+  that the Cloudflare zone is authenticated or that all APIs are authorized.
+- Intended website zone: `isbulkktc.com`. Confirm the account and zone identity
+  from Cloudflare before touching DNS, SSL/TLS, WAF, rate limits, cache rules,
+  Workers, R2, Turnstile, Email Routing or Logpush. Never guess a zone ID.
+- Use Cloudflare's documented search/execute workflow or exact official API
+  schema. Do not invent API paths, rule expressions, product names or fields.
+  Fetch current configuration and record a safe before-state before proposing
+  changes.
+- DNS, nameserver, MX, SPF, DKIM, DMARC, DNSSEC, CAA and certificate changes
+  can interrupt the site, email or verification. Review the full record chain,
+  TTL, proxy status and rollback before an approved mutation. Never replace a
+  working record with a guessed value.
+- WAF/rate-limit/bot rules must be tested against both attack traffic and
+  legitimate auth/search/application paths. Check ordering, skip actions,
+  expression scope, normalization, false positives and origin-alias bypass.
+- Cache changes must preserve private/no-store behavior for authenticated and
+  user-specific routes, API responses, CV downloads, cookies and error
+  responses. Test GET/HEAD, redirects, locale variants, query parameters,
+  compression, stale behavior and Cloudflare-to-origin headers.
+- Turnstile must be validated in a real browser and against the matching
+  Supabase/Auth secret. Client-rendered widgets may not exist in SSR HTML.
+- R2 is not the assumed CV store; the current architecture uses Supabase
+  Storage. Do not migrate files or change storage provider without an approved
+  architecture decision.
+- Do not purge all cache, change DNS, disable WAF, weaken TLS, edit firewall/
+  rate-limit policies, rotate credentials, alter account-wide settings or
+  change Workers/routes without an explicit task authorization and rollback
+  plan.
+
+### Other external services and MCP selection
+
+- Context7 is for current upstream library/framework documentation. The
+  installed Next.js 16.4.6 guide under `node_modules/next/dist/docs/` remains
+  authoritative for this checked-out installation.
+- Playwright is for real browser behavior. Use actual pages and signed-in test
+  accounts only; do not use production candidate/employer accounts or harvest
+  browser storage state. Keep Playwright auth state and traces out of Git.
+- GA4 and Google Search Console have project runbooks, but do not assume an
+  authenticated MCP/connector exists merely because measurement code or a
+  service secret is present. Use a connected official tool only after checking
+  its status and permissions. Preserve consent gating; never inject analytics
+  before the visitor's required consent.
+- Resend, Google/GitHub OAuth providers, AI providers, Ministry APIs and other
+  integrations must be classified as code-ready, configured, deployed, and
+  live-tested separately. Secrets in GitHub/Vercel/Supabase settings are not
+  proof that a scheduled job or integration works.
+- Prefer the provider's native MCP when it covers the task. Search for an
+  additional plugin/server only when a real missing capability exists; do not
+  add multiple overlapping connectors that create duplicate write paths.
+
+### Production change authorization
+
+MCP tools are intentionally capable of read and write operations. Do not
+cripple a requested implementation by pretending the connectors are read-only;
+equally, the existence of a write tool is not blanket authorization for an
+unrequested side effect.
+
+- Code/document changes: may be made on a task branch when the user asks for
+  implementation. Review diff, run appropriate checks and open a PR; do not
+  merge unless requested.
+- Local disposable environment: run tests and reset only the local project when
+  the user task permits it and no user data can be lost.
+- Hosted production writes: require the user to have explicitly included the
+  production target and action in the current task. This includes SQL DDL/DML,
+  migrations, Auth/provider changes, Storage policy/config, Edge Function
+  deploys, Vercel promotion/env/domain changes, Cloudflare DNS/WAF/cache/TLS
+  changes, secret rotation, destructive branch operations and external sends.
+- Before a production write, state the exact resource, intended change, risk,
+  expected downtime/side effects, pre-change state and rollback/verification.
+  Do not interpret broad words like "fix everything" as authorization to delete
+  data, disable security, expose private buckets, skip checks or deploy
+  unrelated changes.
+- If the user explicitly asks for a specified live change and the risk is
+  understood, execute the narrowest complete operation, verify the result, and
+  report actual evidence. Do not claim success before the provider confirms it.
+- Never leak credentials or personal data. Do not echo API responses wholesale
+  when they include secrets, PII, signed URLs, email addresses, CV data, message
+  content or payment information.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -292,7 +691,7 @@ the tree clean.
   `signInFailed` copy.
 
 - **Do not run a production build in the working tree without a throwaway
-  `NEXT_DIST_DIR`.** `npm run build` rewrites `tsconfig.json` and
+  `NEXT_DIST_DIR`.** `bun run build` rewrites `tsconfig.json` and
   `next-env.d.ts` to point at the dist directory it used; both files are
   tracked, so the build leaves the tree dirty. Build with
   `NEXT_DIST_DIR=.next-<name> npm run build` and `git checkout --
