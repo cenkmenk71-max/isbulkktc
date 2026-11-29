@@ -32,7 +32,7 @@
     },
     "supabase": {
       "type": "remote",
-      "url": "https://mcp.supabase.com/mcp?project_ref=uwmhquvzbilbfzdrlxmb&features=docs,database,debugging,development,functions,storage,branching,feedback,notebooks",
+      "url": "https://mcp.supabase.com/mcp?project_ref=uwmhquvzbilbfzdrlxmb&features=database,docs,debugging,development,functions,storage,branching",
       "enabled": true,
       "timeout": 30000
     },
