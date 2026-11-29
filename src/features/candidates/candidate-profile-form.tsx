@@ -25,7 +25,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { saveCandidateProfile } from "./actions";
+import { saveCandidateProfile, registerCandidateResume } from "./actions";
 import { importResumeFile } from "./ai-resume-actions";
 import type {
   CandidateCertification,
@@ -205,6 +205,8 @@ export function CandidateProfileForm({
   const [, startImportTransition] = useTransition();
   const resumeInputRef = useRef<HTMLInputElement>(null);
   const fullNameInputRef = useRef<HTMLInputElement>(null);
+  const [importedFile, setImportedFile] = useState<File | null>(null);
+  const [isRegistering, setIsRegistering] = useState(false);
 
   const [fullName, setFullName] = useState(account.displayName);
   const [phone, setPhone] = useState(profile.phone ?? "");
@@ -226,6 +228,10 @@ export function CandidateProfileForm({
   const [certifications, setCertifications] = useState(profile.certifications);
   const [summary, setSummary] = useState(profile.summary ?? "");
   const [links, setLinks] = useState(profile.links ?? []);
+  const [registeredResume, setRegisteredResume] = useState<{
+    resumeId: string;
+    originalFilename: string;
+  } | null>(null);
   const [importing, setImporting] = useState(false);
   const [importStatus, setImportStatus] = useState<
     | "idle"
@@ -479,6 +485,7 @@ export function CandidateProfileForm({
   }
 
   async function handleResumeFile(file: File) {
+    setImportedFile(null);
     setImporting(true);
     setImportStatus("idle");
     setImportSkipped(0);
@@ -494,6 +501,7 @@ export function CandidateProfileForm({
         setImportStatus(importResult.code);
         return;
       }
+      setImportedFile(file);
 
       const mergeResult = mergeResumeDraftForForm(
         {
@@ -548,6 +556,29 @@ export function CandidateProfileForm({
       setImportStatus("parseFailed");
     } finally {
       setImporting(false);
+    }
+  }
+
+  async function handleRegisterResume() {
+    const file = importedFile;
+    if (!file || isRegistering) return;
+    setIsRegistering(true);
+    try {
+      const formData = new FormData();
+      formData.set("resumeFile", file);
+      const result = await registerCandidateResume(
+        { status: "idle", message: "idle" },
+        formData,
+      );
+      if (result.status === "success" && result.resumeId) {
+        setRegisteredResume({
+          resumeId: result.resumeId,
+          originalFilename: result.originalFilename ?? file.name,
+        });
+        setImportedFile(null);
+      }
+    } finally {
+      setIsRegistering(false);
     }
   }
 
@@ -791,6 +822,27 @@ export function CandidateProfileForm({
                 <span className="candidate-resume-skeleton candidate-resume-skeleton--long" />
                 <span className="candidate-resume-skeleton" />
               </div>
+            ) : null}
+            {importedFile && !registeredResume ? (
+              <button
+                className="button button-outline candidate-resume-register"
+                disabled={isRegistering}
+                onClick={handleRegisterResume}
+              >
+                {isRegistering
+                  ? rootCopy("resumeRegister.registering")
+                  : rootCopy("resumeRegister.label")}
+              </button>
+            ) : null}
+            {registeredResume ? (
+              <p className="candidate-resume-registered">
+                {rootCopy("resumeRegister.registered", {
+                  filename: registeredResume.originalFilename,
+                })}
+                <span className="candidate-resume-registered-badge">
+                  {rootCopy("resumeRegister.defaultLabel")}
+                </span>
+              </p>
             ) : null}
           </section>
 

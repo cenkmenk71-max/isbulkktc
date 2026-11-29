@@ -3593,21 +3593,21 @@ a {
 .account-audience-picker {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 14px;
   width: min(100%, 480px);
   margin-top: 24px;
 }
 .account-audience-option {
   position: relative;
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) 16px;
+  grid-template-columns: 44px minmax(0, 1fr) 20px;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-  min-height: 76px;
-  padding: 12px;
-  border: 1px solid var(--color-vanadium-200);
-  border-radius: 11px;
+  min-height: 110px;
+  padding: 16px 14px;
+  border: 2px solid var(--color-vanadium-300);
+  border-radius: 14px;
   background: var(--surface-raised);
   color: var(--ink);
   text-decoration: none;
@@ -3618,8 +3618,9 @@ a {
     transform var(--motion-fast) var(--ease-premium);
 }
 .account-audience-option:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-shade-green-400);
+  transform: translateY(-2px);
+  border-color: var(--color-shade-green-500);
+  box-shadow: 0 4px 16px rgba(34, 40, 39, 0.08);
 }
 .account-audience-option:focus-visible {
   outline: 3px solid
@@ -3639,11 +3640,11 @@ a {
 }
 .account-audience-icon {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   place-items: center;
-  border: 1px solid var(--color-vanadium-200);
-  border-radius: 10px;
+  border: 2px solid var(--color-vanadium-300);
+  border-radius: 12px;
   background: var(--surface);
   color: var(--ink-3);
 }
@@ -3658,25 +3659,25 @@ a {
 }
 .account-audience-copy {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 .account-audience-copy strong {
-  font-size: 12px;
-  font-weight: 670;
+  font-size: 15px;
+  font-weight: 700;
   letter-spacing: -0.015em;
 }
 .account-audience-copy small {
   color: var(--ink-3);
-  font-size: 10px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .account-audience-selection {
   display: grid;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   place-items: center;
-  border: 1px solid var(--color-vanadium-300);
+  border: 2px solid var(--color-vanadium-400);
   border-radius: 50%;
   color: var(--surface-raised);
 }

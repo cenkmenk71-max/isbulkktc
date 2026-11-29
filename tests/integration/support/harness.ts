@@ -128,11 +128,15 @@ export type FakeSupabaseScript = {
   assuranceLevel?: "aal1" | "aal2";
 };
 
+type SupabaseBuilder = ReturnType<FakeSupabase["from"]>;
+
 export class FakeSupabase {
   readonly script: FakeSupabaseScript;
+  storage: { from: (bucket: string) => SupabaseBuilder };
 
   constructor(script: FakeSupabaseScript = {}) {
     this.script = script;
+    this.storage = { from: (bucket: string) => this.from(bucket) };
   }
 
   from(table: string) {
@@ -202,6 +206,14 @@ export class FakeSupabase {
       ) => {
         result = settle();
         return Promise.resolve(result).then(onFulfilled, onRejected);
+      },
+      upload: (_path: string, _file: unknown, _options?: unknown) => {
+        ops.push(`upload:${JSON.stringify(_path)}`);
+        return Promise.resolve(settle());
+      },
+      download: (_path: string) => {
+        ops.push(`download:${JSON.stringify(_path)}`);
+        return Promise.resolve(settle());
       },
     };
 

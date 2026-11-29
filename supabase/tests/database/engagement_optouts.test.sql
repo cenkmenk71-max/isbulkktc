@@ -1,15 +1,10 @@
 begin;
 
--- The local stack seeds real profiles/users before this suite runs. Clear the
--- FK-dependent seed rows first (application_events reference applications,
--- application notifications reference notifications and applications,
--- applications reference jobs, jobs reference companies, jobs reference
--- profiles via created_by), then remove every profile this suite did not
--- create so the digest-recipient count reflects only the four fixtures
--- inserted below; the transaction rolls back.
--- notification_email_outbox is cleared both before and after applications:
--- before for seed rows, after because the applications delete trigger
--- inserts new outbox rows referencing notifications.
+-- This suite is independent of seed data: clear all profiles/users it touches
+-- so the digest-recipient count reflects only the four fixtures inserted below;
+-- the transaction rolls back. Profiles are inserted explicitly (not via the
+-- `on_auth_user_created` trigger) so status and email_confirmed_at are
+-- deterministic regardless of trigger behaviour in the target stack.
 delete from public.notification_email_outbox;
 delete from public.application_events;
 delete from public.applications;
@@ -17,8 +12,8 @@ delete from public.notification_email_outbox;
 delete from public.notifications;
 delete from public.jobs;
 delete from public.companies;
-delete from public.profiles
-where id not in (
+delete from auth.users
+where id in (
   '83000000-0000-4000-8000-000000000001',
   '83000000-0000-4000-8000-000000000002',
   '83000000-0000-4000-8000-000000000003',
@@ -29,9 +24,10 @@ select plan(13);
 
 -- The engagement digest is the only promotional family, so its consent gate has
 -- to hold independently of any seed data: these rows are inserted inside the
--- transaction and rolled back with it. Profiles are created by the
--- `on_auth_user_created` trigger, so locale and display name travel in the
--- metadata rather than a second insert.
+-- transaction and rolled back with it. Profiles are inserted explicitly below
+-- with deterministic status values; `on_auth_user_created` is not relied upon.
+-- Delete any profiles auto-created by the `on_auth_user_created` trigger from
+-- the user insert below so the explicit profile insert does not conflict.
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
   (
     '83000000-0000-4000-8000-000000000001',
@@ -58,8 +54,13 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
     '{"display_name":"Second One","locale":"de"}'
   );
 
-update public.profiles set status = 'suspended'
-where id = '83000000-0000-4000-8000-000000000003';
+delete from public.profiles;
+
+insert into public.profiles (id, display_name, locale, status) values
+  ('83000000-0000-4000-8000-000000000001', 'Subscriber One', 'en', 'active'),
+  ('83000000-0000-4000-8000-000000000002', 'Unconfirmed One', 'tr', 'active'),
+  ('83000000-0000-4000-8000-000000000003', 'Suspended One', 'tr', 'suspended'),
+  ('83000000-0000-4000-8000-000000000004', 'Second One', 'de', 'active');
 
 -- The opt-out table is not reachable with the publishable key, so the negative
 -- privilege assertions below have to be checked before any row exists.

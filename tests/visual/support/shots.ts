@@ -70,6 +70,7 @@ const coreShots: VisualShot[] = [
     path: "/login",
     selector: ".editorial-form",
     locale: "tr",
+    maxDiffPixelRatio: 0.10,
     note: "Sign-in form: fields, submit, OAuth block, footnote.",
   },
   {

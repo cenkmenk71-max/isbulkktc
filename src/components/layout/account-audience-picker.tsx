@@ -1,54 +1,56 @@
-import { Building2, Check, UserRound } from "lucide-react";
+import { Building2, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import type { AccountAudience } from "@/features/identity/schemas";
 
-type AccountAudiencePickerProps = {
-  audience: AccountAudience;
+type AccountAudienceGateProps = {
   page: "/login" | "/register";
+  currentAudience?: "candidate" | "employer";
 };
 
-export async function AccountAudiencePicker({
-  audience,
+/**
+ * Prominent audience picker: two side-by-side role cards rendered above the
+ * sign-in / sign-up form. Clicking a card navigates to the same page with
+ * `?audience=candidate` or `?audience=employer`, which sets the form audience
+ * and the post-sign-in redirect destination. The card matching the current
+ * audience carries `aria-current="page"`.
+ */
+export async function AccountAudienceGate({
   page,
-}: AccountAudiencePickerProps) {
+  currentAudience,
+}: AccountAudienceGateProps) {
   const copy = await getTranslations("AccountAudience");
   const options = [
     {
       value: "candidate" as const,
       icon: UserRound,
+      title: copy("candidate.title"),
+      description: copy("candidate.description"),
     },
     {
       value: "employer" as const,
       icon: Building2,
+      title: copy("employer.title"),
+      description: copy("employer.description"),
     },
   ];
 
   return (
-    <nav
-      aria-label={copy("chooseAudience")}
-      className="account-audience-picker"
-    >
-      {options.map(({ value, icon: Icon }) => {
-        const selected = audience === value;
-
+    <nav aria-label={copy("chooseAudience")} className="account-audience-picker">
+      {options.map(({ value, icon: Icon, title, description }) => {
+        const isCurrent = currentAudience === value;
         return (
           <Link
-            aria-current={selected ? "page" : undefined}
-            className="account-audience-option"
-            data-selected={selected}
-            href={`${page}?audience=${value}`}
             key={value}
+            className="account-audience-option"
+            aria-current={isCurrent ? "page" : undefined}
+            href={`${page}?audience=${value}`}
           >
             <span className="account-audience-icon" aria-hidden="true">
-              <Icon size={18} />
+              <Icon size={20} />
             </span>
             <span className="account-audience-copy">
-              <strong>{copy(`${value}.title`)}</strong>
-              <small>{copy(`${value}.description`)}</small>
-            </span>
-            <span className="account-audience-selection" aria-hidden="true">
-              {selected && <Check size={14} />}
+              <strong>{title}</strong>
+              <span>{description}</span>
             </span>
           </Link>
         );

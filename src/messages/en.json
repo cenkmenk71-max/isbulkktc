@@ -1363,6 +1363,12 @@
       "inactive": "This account cannot import a CV right now."
     }
   },
+  "resumeRegister": {
+    "label": "Register this CV for applications",
+    "registering": "Registering…",
+    "registered": "{filename} is now your registered CV for applications.",
+    "defaultLabel": "Default"
+  },
   "AccountPanel": {
     "title": "Account details",
     "givenNameLabel": "First name",

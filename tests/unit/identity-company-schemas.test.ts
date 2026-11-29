@@ -13,6 +13,7 @@ import {
   signInSchema,
   signUpSchema,
   updatePasswordSchema,
+  accountAudienceSchema,
 } from "../../src/features/identity/schemas";
 import { parseEnabledOAuthProviders } from "../../src/features/identity/oauth-providers";
 import {
@@ -225,6 +226,14 @@ test("sign-in requires valid credentials, audience, and language", () => {
     audience: "candidate",
     locale: "xx",
   }).success, false);
+});
+
+test("audience is a required choice with no default", () => {
+  assert.equal(accountAudienceSchema.safeParse("candidate").success, true);
+  assert.equal(accountAudienceSchema.safeParse("employer").success, true);
+  assert.equal(accountAudienceSchema.safeParse(undefined).success, false);
+  assert.equal(accountAudienceSchema.safeParse(null).success, false);
+  assert.equal(accountAudienceSchema.safeParse("admin").success, false);
 });
 
 test("OAuth accepts only supported providers, audiences, and locales", () => {

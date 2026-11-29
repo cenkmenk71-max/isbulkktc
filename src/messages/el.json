@@ -1342,6 +1342,12 @@
       }
     }
   },
+  "resumeRegister": {
+    "label": "Εγγραφή αυτού του βιογραφικού για αιτήσεις",
+    "registering": "Εγγραφή…",
+    "registered": "{filename} είναι τώρα το εγγεγραμμένο σας βιογραφικό.",
+    "defaultLabel": "Προεπιλογή"
+  },
   "AccountPanel": {
     "title": "Στοιχεία λογαριασμού",
     "givenNameLabel": "Όνομα",
