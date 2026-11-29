@@ -201,7 +201,7 @@ the same session. Never push with `bun run typecheck` errors.
 
 `.kilo/kilo.jsonc` — repository-local Kilo MCP configuration (remote Context7,
 Windows-local Playwright, GitHub, account-wide Supabase, Vercel and Cloudflare);
-`snapshot` remains false. Do not confuse repository-local configuration scope
+`snapshots` remains false. Do not confuse repository-local configuration scope
 with provider-side project/account access scope.
 OAuth must be completed by the developer in Kilo. `.kilocodeignore` is kept.
 
@@ -327,6 +327,11 @@ Product invariants that must not be changed by implication:
   the source of truth for MCP servers used by Kilo Code in this repository.
   Kilo project settings take precedence over its global MCP configuration.
   `.mcp.json` is a separate host-specific file; do not assume Kilo reads it.
+- Preserve Kilo's currently documented flat `mcp.<server>` entry format in
+  this file. Do not mechanically convert it to another client's
+  `mcp.servers` format unless the installed Kilo version's own documentation
+  and runtime configuration check confirm that migration. The current config
+  uses the plural `snapshots` property.
 - The project config contains the remote Context7 server, a Windows-local
   Playwright STDIO server, and remote GitHub, Supabase, Vercel and Cloudflare
   servers. Their endpoints are official provider endpoints. The configuration only declares servers;
