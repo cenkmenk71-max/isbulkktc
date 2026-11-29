@@ -36,7 +36,7 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   MCP tanımıdır; Kilo Code'un MCP kaynağı değildir.
 - [`.kilo/kilo.jsonc`](../.kilo/kilo.jsonc): **Kilo Code'un bu depoya özel
   MCP yapılandırmasının tek kaynağıdır.** Uzak Context7, Windows üzerinde
-  `cmd /c bunx` ile başlatılan yerel Playwright ve resmî uzak GitHub, Supabase,
+  `cmd /c bunx @playwright/mcp@0.0.86` ile başlatılan yerel Playwright ve resmî uzak GitHub, Supabase,
   Vercel ve Cloudflare sunucularını tanımlar. Kilo'nun proje yapılandırması global Kilo MCP
   ayarlarından önceliklidir. JSONC dosyasına token, API key veya başka sır
   koyulmaz.
@@ -44,7 +44,7 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   tamamlandığı anlamına gelmez. İlk kullanımda Kilo → Settings → Agent
   Behaviour → MCP Servers bölümünde uzak GitHub, Supabase, Vercel ve Cloudflare
   sunucularının desteklediği OAuth akışını tamamlayın. Context7 uzak endpoint'i
-  için OAuth beklenmez; yerel Playwright `cmd /c bunx` ile başlatılır ve OAuth
+  için OAuth beklenmez; yerel Playwright `cmd /c bunx @playwright/mcp@0.0.86` ile başlatılır ve OAuth
   kullanmaz. Tüm sunucuların `Connected/ready` durumunu ve gereken araçların
   listelendiğini doğrulayın.
   GitHub uzak MCP: `https://api.githubcopilot.com/mcp/x/all`; Supabase:
@@ -54,7 +54,8 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   docs, debugging, development, functions, storage, branching, feedback ve
   notebooks grupları etkinleştirilmiştir. Böylece OAuth ile yetkilendirilen
   Supabase organizasyonundaki erişilebilir projeler hesap araçlarıyla birlikte
-  görünür; isbulKKTC varsayılan hedef değil, doğrulanmış birincil hedeftir.
+  görünür. Bu bağlantı bir projeye sabitlenmez; bu deponun birincil hedefi olarak
+  her işlemde doğrulanmış isbulKKTC ref'ini seçin.
   Cloudflare OAuth sırasında isbulKKTC zone'u için gerekli hesap/zone izinlerini
   verin; endpoint tanımı kendi başına zone erişimi sağlamaz.
 - Kilo'nun resmi MCP kılavuzu: https://kilo.ai/docs/automate/mcp/using-in-kilo-code.
