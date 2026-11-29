@@ -1,13 +1,72 @@
-name: CI
-on: [push]
+
+name: Lighthouse CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  lighthouseci:
+  lighthouse:
+    name: Lighthouse Performance Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
-      - run: npm install && npm install -g @lhci/cli@0.16.x
-      - run: npm run build
-      - run: lhci autorun
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build production application
+        run: |
+          bun run build
+
+          mkdir -p .next-lighthouse/standalone/.next
+          mkdir -p .next-lighthouse/standalone/public
+
+          cp -a .next-lighthouse/static/. \
+            .next-lighthouse/standalone/.next/static/
+
+          cp -a public/. \
+            .next-lighthouse/standalone/public/
+        env:
+          NEXT_PUBLIC_APP_URL: https://isbulkktc.com
+          NEXT_DIST_DIR: .next-lighthouse
+
+      - name: Install Lighthouse CI
+        run: npm install --global @lhci/cli@0.16.x
+
+      - name: Run Lighthouse audits
+        run: lhci autorun
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isbulkktc-lighthouse-reports
+          path: .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 14
+
