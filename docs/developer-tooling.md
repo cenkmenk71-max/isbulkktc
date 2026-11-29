@@ -38,7 +38,9 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   MCP yapılandırmasının tek kaynağıdır.** Uzak Context7, Windows üzerinde
   `cmd /c bunx @playwright/mcp@0.0.86` ile başlatılan yerel Playwright ve resmî uzak GitHub, Supabase,
   Vercel ve Cloudflare sunucularını tanımlar. Kilo'nun proje yapılandırması global Kilo MCP
-  ayarlarından önceliklidir. JSONC dosyasına token, API key veya başka sır
+  ayarlarından önceliklidir. Kayıtlar Kilo'nun belgelenen düz
+  `mcp.<sunucu>` biçimindedir; farklı istemcilerin `mcp.servers` şemasına
+  körlemesine dönüştürülmez. JSONC dosyasına token, API key veya başka sır
   koyulmaz.
 - Uzak sağlayıcılar için dosyada endpoint'in bulunması, kimlik doğrulamasının
   tamamlandığı anlamına gelmez. İlk kullanımda Kilo → Settings → Agent
