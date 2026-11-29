@@ -193,12 +193,14 @@ container kullanımı yeni Docker Desktop kurulumunun aksine mevcut WSL motoruna
 aittir. `.github/workflows/ci.yml` de CLI sürümünü kilitleyip aynı Bun DB
 komutlarını Ubuntu runner'da kullanır.
 
-İlk DB kapısı denemesi Windows Supabase CLI ile başarısızdı: Windows tarafında
-Docker CLI bulunmuyor ve 54322 kapalıydı. Denetimde Ubuntu 24.04 WSL2 içinde
-Docker Engine 29.8.1, Compose 5.5.1 bulundu; başlangıçta bu projeye ait
-Supabase container'ı yoktu. Proje içindeki sabit sürümlü WSL CLI kurulduktan
-sonra `bun run db:status` başarılı oldu ve `bun run test:db` gerçek Supabase
-pgTAP testini geçirdi: 1 SQL dosyası, 20 test, `Result: PASS`.
+Bu bölüm ilk kurulum denetiminin tarihsel kaydıdır; güncel bir sağlık
+garantisi veya değişmeyen test sayısı değildir. O denetimde Windows Supabase
+CLI doğrudan çalışmadı (Windows tarafında Docker CLI yoktu ve 54322 kapalıydı).
+Ubuntu 24.04 WSL2 içinde Docker Engine 29.8.1 ve Compose 5.5.1 görüldü; proje
+içindeki sabit sürümlü WSL CLI kurulduktan sonra `bun run db:status` başarılı
+oldu ve o tarihteki `bun run test:db` çalışması gerçek Supabase pgTAP üzerinde
+1 SQL dosyası / 20 test ile `Result: PASS` verdi. Migration ve test kapsamı
+zamanla değişebilir; güncel sonucu her zaman yeniden çalıştırarak alın.
 
 VS Code workspace ayarı `PLAYWRIGHT_BROWSERS_PATH` değişkenini proje
 `D:\isbulkktc\.tools\playwright-browsers` deposuna ayarlar. Dış PowerShell
@@ -212,3 +214,17 @@ bun run test:e2e
 Değişken ayarlanmadan çalıştırılan Playwright, varsayılan olarak kullanıcı
 profilindeki browser deposuna bakar; bu workspace kurulumu o konuma browser
 kurmaz.
+
+### Playwright yerel ve CI çalışma kipleri
+
+Yerel `bun run test:e2e`, `playwright.config.ts` içindeki varsayılan
+`webServer` komutuyla `bun run dev` başlatır ve `.next-playwright` çıktı
+dizinini kullanır. Bu hızlı geliştirme kipidir; tek başına standalone üretim
+sunucusunu test ettiği anlamına gelmez.
+
+GitHub Actions CI farklı ve daha kapsamlı bir kip kullanır: önce seed verili
+yerel Supabase stack'ini başlatır, sonra production standalone build üretir ve
+Playwright shard'larını `node .next/standalone/server.js` sunucusuna karşı
+çalıştırır. CI ayrıca DB/pgTAP işini ayrı bir job'da yürütür. Yerel bir
+çalıştırmanın CI ile eşdeğer olduğunu söylemeden önce aynı Supabase, build,
+environment ve server koşullarını gerçekten kurup doğrulayın.
