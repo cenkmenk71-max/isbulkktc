@@ -80,7 +80,7 @@ export default async function RegisterPage({
       storyTitle={copy(`${resolvedAudience}.storyTitle`)}
       title={copy(`${resolvedAudience}.title`)}
     >
-      <AccountAudienceGate page="/register" />
+      <AccountAudienceGate page="/register" currentAudience={resolvedAudience} />
       <SignUpForm audience={resolvedAudience} providers={providers} />
     </EditorialFormPage>
   );

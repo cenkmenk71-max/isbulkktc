@@ -145,7 +145,7 @@ export default async function LoginPage({
       storyTitle={copy(`${resolvedAudience}.storyTitle`)}
       title={copy(`${resolvedAudience}.title`)}
     >
-      <AccountAudienceGate page="/login" />
+      <AccountAudienceGate page="/login" currentAudience={resolvedAudience} />
       <>
         {error === "account" ? (
           <>
