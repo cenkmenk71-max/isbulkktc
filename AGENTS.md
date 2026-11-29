@@ -144,10 +144,13 @@ explicit.
 - Run `bun run test:db` against the real local Supabase stack when Docker is
   available. A SQL parser or PostgreSQL emulator is not a substitute; state
   clearly when pgTAP was not run.
-- The project-scoped hosted Supabase MCP is intentionally configured for the
-  isbulKKTC project. Verify the exact project/ref and environment before use;
-  hosted schema/data writes, destructive/reset commands and deployments still
-  require explicit authorization for that specific target and action.
+- The hosted Supabase MCP exposes account-level and project-level tools by
+  design. The isbulKKTC project (`uwmhquvzbilbfzdrlxmb`, organization and region
+  verified from the live account) is the primary project, not an exclusive
+  scope. Before every operation, verify the exact organization/project/ref and
+  environment. Other accessible projects must never be selected by guess;
+  production writes, destructive/reset commands and deployments still require
+  explicit authorization for that specific target and action.
 
 ## Testing
 
@@ -185,8 +188,10 @@ the same session. Never push with `bun run typecheck` errors.
 
 ## Kilo configuration
 
-`.kilo/kilo.jsonc` — project-scoped Kilo MCP configuration (Context7,
-Playwright, GitHub, Supabase, Vercel and Cloudflare); `snapshot` remains false.
+`.kilo/kilo.jsonc` — repository-local Kilo MCP configuration (remote Context7,
+Windows-local Playwright, GitHub, account-wide Supabase, Vercel and Cloudflare);
+`snapshot` remains false. Do not confuse repository-local configuration scope
+with provider-side project/account access scope.
 OAuth must be completed by the developer in Kilo. `.kilocodeignore` is kept.
 
 
@@ -316,23 +321,27 @@ Product invariants that must not be changed by implication:
   are official provider endpoints. The configuration only declares servers;
   it does **not** complete OAuth, create credentials, grant scopes, bypass host
   approval settings, or prove a server is connected.
-- This is a project engineering connection, not a monitoring-only MCP
-  profile: keep Supabase write-capable (do not add `read_only=true`) and keep
-  all project-relevant feature groups enabled. Do not impose arbitrary
-  read-only tool filtering or deny rules that block an explicitly requested
-  implementation. At the same time, do not add `skip_elicitations` or blanket
-  auto-approval for write tools; keep provider/Kilo approval prompts for
-  production-impacting operations and follow the task-specific authorization
+- This is a full engineering connection, not a monitoring-only MCP profile:
+  keep Supabase write-capable (do not add `read_only=true`) and expose its
+  account, database, docs, debugging, development, functions, storage,
+  branching, feedback and notebooks groups. Do not impose arbitrary read-only
+  tool filtering, tool deny-lists, or provider project scoping that blocks the
+  account-level access explicitly requested for this workspace. Do not add
+  `skip_elicitations` or blanket auto-approval for write tools; keep the
+  provider/Kilo approval prompts and follow the task-specific authorization
   rules below.
 - On first use, complete each provider's OAuth flow in Kilo and verify that the
   server status is ready and the expected tools are visible. If a provider asks
   for additional scope, explain the exact feature needing it; do not request
   unrelated account-wide scopes. Never put personal access tokens, API tokens,
   service-role keys, refresh tokens or OAuth secrets in this repository.
-- Project-scoped configuration is intentional: Supabase is scoped to the
-  isbulKKTC project instead of exposing every Supabase project in the account.
-  Account-level Supabase operations are not available through this project
-  scope; do not remove the scope just to make unrelated projects visible.
+- Supabase is deliberately **not** URL-scoped with `project_ref`: the
+  `account` feature is enabled so the connected organization/project discovery
+  and account-level management tools are available. This exposes every project
+  the authenticated Supabase organization/account grants to this connection,
+  not merely isbulKKTC. Use the isbulKKTC ref as the known primary target, but
+  re-verify organization, project ref and environment for every operation.
+  Never claim that this is limited to one project.
 - A tool's presence is not proof of access. A server may be disabled, require
   login, lack an account/zone/project grant, omit a feature group, be rate
   limited, or expose read-only permissions. Report the precise unavailable
@@ -343,7 +352,7 @@ Product invariants that must not be changed by implication:
 | Server | Project configuration | Intended use |
 |---|---|---|
 | GitHub | `https://api.githubcopilot.com/mcp/x/all` | All available GitHub MCP toolsets for this repository, including code, branches, PRs, Actions/CI, governance and repository tools allowed by the authenticated GitHub account |
-| Supabase | `https://mcp.supabase.com/mcp?project_ref=uwmhquvzbilbfzdrlxmb&features=database,docs,debugging,development,functions,storage,branching,feedback,notebooks` | The isbulKKTC Supabase project: PostgreSQL/schema/migrations, documentation, logs/advisors, types, Edge Functions, Storage and project branches |
+| Supabase | `https://mcp.supabase.com/mcp?features=account,database,docs,debugging,development,functions,storage,branching,feedback,notebooks` | All projects and account tools available to the authenticated Supabase organization: project discovery/administration plus PostgreSQL, migrations, docs, logs/advisors, types, Edge Functions, Storage, branching, feedback and notebooks |
 | Vercel | `https://mcp.vercel.com` | The authenticated team's `isbulkktc` project, deployments, build/runtime logs, domains, project settings and environment-variable metadata |
 | Cloudflare | `https://mcp.cloudflare.com/mcp` | The `isbulkktc.com` zone and only the Cloudflare account capabilities explicitly granted in OAuth |
 | Context7 | Existing local STDIO config | Current upstream framework/library documentation |
@@ -351,8 +360,8 @@ Product invariants that must not be changed by implication:
 
 Provider reference documentation:
 - Kilo remote/project MCP configuration and OAuth: the official Kilo MCP guide.
-- Supabase MCP feature groups, project scoping and read-only parameter: the
-  official Supabase MCP guide.
+- Supabase MCP feature groups, account/project scope, read-only parameter and
+  elicitation controls: the official Supabase MCP guide.
 - GitHub remote MCP: GitHub's official GitHub MCP server documentation.
 - Vercel remote MCP: Vercel's official MCP documentation.
 - Cloudflare API MCP and its OAuth permission selection: Cloudflare's official
@@ -387,8 +396,11 @@ security review. Prefer the official provider MCP already declared here.
 ### Supabase / PostgreSQL / Auth / Storage / Edge Functions
 
 Target project identity, verified from the authenticated Supabase project list:
-- Project name: `isbulkktc`
-- Project ref: `uwmhquvzbilbfzdrlxmb`
+- Primary project name: `isbulkktc`
+- Primary project ref: `uwmhquvzbilbfzdrlxmb`
+- The MCP connection itself is account-wide for projects visible to the
+  authenticated organization; the primary ref is a target identity, not an
+  access restriction.
 - Region: `ap-south-1`
 - Hosted Postgres major version: 17
 
