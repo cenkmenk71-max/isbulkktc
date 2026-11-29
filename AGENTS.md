@@ -316,9 +316,9 @@ Product invariants that must not be changed by implication:
   the source of truth for MCP servers used by Kilo Code in this repository.
   Kilo project settings take precedence over its global MCP configuration.
   `.mcp.json` is a separate host-specific file; do not assume Kilo reads it.
-- The project config contains the existing Context7 and Playwright local servers
-  plus remote GitHub, Supabase, Vercel and Cloudflare servers. Their endpoints
-  are official provider endpoints. The configuration only declares servers;
+- The project config contains the remote Context7 server, a Windows-local
+  Playwright STDIO server, and remote GitHub, Supabase, Vercel and Cloudflare
+  servers. Their endpoints are official provider endpoints. The configuration only declares servers;
   it does **not** complete OAuth, create credentials, grant scopes, bypass host
   approval settings, or prove a server is connected.
 - This is a full engineering connection, not a monitoring-only MCP profile:
@@ -355,8 +355,8 @@ Product invariants that must not be changed by implication:
 | Supabase | `https://mcp.supabase.com/mcp?features=account,database,docs,debugging,development,functions,storage,branching,feedback,notebooks` | All projects and account tools available to the authenticated Supabase organization: project discovery/administration plus PostgreSQL, migrations, docs, logs/advisors, types, Edge Functions, Storage, branching, feedback and notebooks |
 | Vercel | `https://mcp.vercel.com` | The authenticated team's `isbulkktc` project, deployments, build/runtime logs, domains, project settings and environment-variable metadata |
 | Cloudflare | `https://mcp.cloudflare.com/mcp` | The `isbulkktc.com` zone and only the Cloudflare account capabilities explicitly granted in OAuth |
-| Context7 | Existing local STDIO config | Current upstream framework/library documentation |
-| Playwright | Existing local STDIO config | Real browser verification, interaction, accessibility and visual evidence |
+| Context7 | `https://mcp.context7.com/mcp` | Current upstream framework/library documentation over remote HTTP |
+| Playwright | Windows STDIO: `cmd /c bunx @playwright/mcp@0.0.38` | Real browser verification, interaction, accessibility and visual evidence |
 
 Provider reference documentation:
 - Kilo remote/project MCP configuration and OAuth: the official Kilo MCP guide.
