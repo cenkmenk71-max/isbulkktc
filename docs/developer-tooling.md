@@ -32,15 +32,27 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   Explorer görünümünden hariçtir.
 - [`.github/agents/v4-reviewer.agent.md`](../.github/agents/v4-reviewer.agent.md):
   komut çalıştırmayan, salt-okunur V4 inceleyicisi.
-- [`.mcp.json`](../.mcp.json): güncel kütüphane dokümantasyonu için yalnız
-  Context7 HTTP MCP. **Bu dosyayı yalnız VS Code Copilot okur; OpenHands
-  proje-seviyesi MCP yapılandırması okumaz** (MCP app-seviyesinde, kullanıcı
-  ayarlarından yönetilir; resmî doküman: MCP Settings → "There is no
-  per-project MCP configuration file"). Yani Context7 MCP bu
-  dosyayla etkinleşmez. Uzak servise sadece sorulan doküman sorgusu
-  gönderilmelidir; proje kaynak kodu, sır veya özel kullanıcı verisi prompta
-  eklenmemelidir. Kütüphane API/config araştırmasında ajandan `use context7`
-  isteyin.
+- [`.mcp.json`](../.mcp.json): Context7 için mevcut hosta özel
+  MCP tanımıdır; Kilo Code'un MCP kaynağı değildir.
+- [`.kilo/kilo.jsonc`](../.kilo/kilo.jsonc): **Kilo Code'un bu depoya özel
+  MCP yapılandırmasının tek kaynağıdır.** Yerel Context7 ve Playwright
+  sunucularını, ayrıca resmî uzak GitHub, Supabase, Vercel ve Cloudflare
+  sunucularını tanımlar. Kilo'nun proje yapılandırması global Kilo MCP
+  ayarlarından önceliklidir. JSONC dosyasına token, API key veya başka sır
+  koyulmaz.
+- Uzak sağlayıcılar için dosyada endpoint'in bulunması, kimlik doğrulamasının
+  tamamlandığı anlamına gelmez. İlk kullanımda Kilo → Settings → Agent
+  Behaviour → MCP Servers üzerinden her sağlayıcı için OAuth akışını tamamlayın;
+  durumun `ready` olduğunu ve gereken araçların yüklendiğini kontrol edin.
+  GitHub uzak MCP: `https://api.githubcopilot.com/mcp/`; Supabase:
+  `https://mcp.supabase.com/mcp` ve proje ref'i URL'de sabitlenmiştir;
+  Vercel: `https://mcp.vercel.com`; Cloudflare:
+  `https://mcp.cloudflare.com/mcp`. Supabase yapılandırması veritabanı,
+  doküman, debugging, development, functions, storage ve branching araç
+  gruplarını açar. Cloudflare OAuth ekranında yalnız isbulKKTC alan adı için
+  gereken hesap/zone kapsamlarını yetkilendirin.
+- Kilo'nun resmi MCP kılavuzu: https://kilo.ai/docs/automate/mcp/using-in-kilo-code.
+  Kütüphane API/config araştırmasında ajandan `use context7` isteyin.
 - [`.vscode/extensions.json`](../.vscode/extensions.json): workspace için
   önerilen eklentilerin kaynağıdır. `npm run tools:vscode-extensions` listedeki
   eklentileri workspace'in `.tools/vscode-extensions/` dizinine kurar ve
@@ -84,13 +96,35 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   peer aralığını henüz 10'a genişletmediğinden npm kurulumunda peer uyarısı
   görülebilir. `npm ls`, lint ve CI kurulum/test kapıları ayrıca doğrulanmalıdır.
 
-## MCP güvenlik kararı
+## MCP erişim ve yetki modeli
 
-Hosted Supabase MCP, GitHub MCP ve genel dosya sistemi MCP'si bilerek
-yapılandırılmamıştır. Bu workspace'in proje/ref kimliği ve üretim erişim izni
-henüz belirlenmedi; bunları eklemek yanlışlıkla uzak veriye/üretime erişim ya da
-fazla geniş araç yetkisi riski yaratır. Gerekli erişim ve hedef netleştiğinde
-yalnız yerel/test Supabase için daraltılmış bağlantı ayrıca yapılandırılabilir.
+MCP sunucularının tamamı `.kilo/kilo.jsonc` içinde etkin olarak tanımlıdır.
+Sağlayıcı OAuth'u her Kilo kurulumunda kullanıcı tarafından tamamlanmalıdır;
+bu dosya oturum açmaz, token üretmez ve hesabın sahip olmadığı yetkiyi vermez.
+Bağlantı kurulmadan önce Kilo MCP ekranındaki sunucu durumunu doğrulayın.
+
+| Sağlayıcı | Scope / hedef | MCP yetenekleri |
+|---|---|---|
+| GitHub | Kullanıcının yetkili olduğu `cenkmenk71-max/isbulkktc` deposu | Kod/dosya, branch, issue, PR, workflow ve izin verilen repo ayarları |
+| Supabase | Yalnız `isbulkktc` projesi (`uwmhquvzbilbfzdrlxmb`) | Database, docs, debugging, development, functions, storage, branching |
+| Vercel | OAuth ile yetkilendirilen takım ve `isbulkktc` projesi | Deployment, log, domain, environment metadata ve proje ayarları |
+| Cloudflare | OAuth sırasında seçilen hesap ve `isbulkktc.com` zone | DNS, WAF, cache, TLS, Workers, R2, Turnstile, analytics ve diğer API izinleri |
+
+- Supabase bağlantısı proje ref'i ile sınırlanmıştır; başka projeleri ve hesap
+  yönetim araçlarını açmak için project scope'u gelişigüzel kaldırmayın.
+- Vercel/Cloudflare araçlarının kapsamı OAuth hesabının ve seçilen izinlerin
+  kapsamıdır. Her üretim işleminde hedef takım/proje/zone'u yeniden doğrulayın.
+- MCP araçları read ve write kabiliyetlerine sahip olabilir. Erişimin tam olması
+  koruma katmanlarını atlatmak veya her istekte otomatik canlı değişiklik
+  yapmak anlamına gelmez. Üretim DB, deployment, DNS, WAF, secret ve domain
+  değişiklikleri için işlem bazlı açık kullanıcı yetkisi ve geri dönüş planı
+  gerekir.
+- Kişisel erişim token'ı, service-role key, Cloudflare API token, Vercel token,
+  OAuth refresh/access token veya uygulama sırları bu dosyalara/commite yazılmaz.
+  Kilo'nun OAuth saklama alanı veya kullanıcının güvenli secret yönetimi
+  kullanılmalıdır.
+- Genel dosya sistemi MCP'si veya ikinci bir Supabase/GitHub/Vercel/Cloudflare
+  wrapper'ı eklenmemiştir; mevcut resmî sunucular görev kapsamını karşılar.
 
 ## İlk doğrulama
 
