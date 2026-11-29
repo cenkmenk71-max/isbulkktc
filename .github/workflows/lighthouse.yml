@@ -1,0 +1,97 @@
+name: Lighthouse CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse Performance Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Set up Supabase CLI
+        id: supabase_cli
+        uses: supabase/setup-cli@v3
+        with:
+          version: 2.120.0
+
+      - name: Start seeded local Supabase
+        id: supabase_start
+        run: bun run db:start -- -x studio,imgproxy
+
+      - name: Configure local Supabase credentials
+        shell: bash
+        run: |
+          supabase status -o env > /tmp/supabase.env
+          set -a
+          source /tmp/supabase.env
+          set +a
+          test -n "${API_URL:-}"
+          key="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
+          test -n "$key"
+          {
+            printf 'NEXT_PUBLIC_SUPABASE_URL=%s\\n' "$API_URL"
+            printf 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\\n' "$key"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\\n' "$SERVICE_ROLE_KEY"
+          } >> "$GITHUB_ENV"
+
+      - name: Build production standalone server
+        run: |
+          bun run build
+          mkdir -p .next-lighthouse/standalone/.next .next-lighthouse/standalone/public
+          cp -a .next-lighthouse/static/. .next-lighthouse/standalone/.next/static/
+          cp -a public/. .next-lighthouse/standalone/public/
+        env:
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          NEXT_DIST_DIR: .next-lighthouse
+
+      - name: Run Lighthouse audits
+        run: bunx --package @lhci/cli@0.16.1 lhci autorun
+
+      - name: Upload private Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isbulkktc-lighthouse-reports
+          path: .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop local Supabase
+        if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
+        run: bun run db:stop -- --no-backup
