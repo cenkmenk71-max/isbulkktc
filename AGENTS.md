@@ -340,8 +340,9 @@ Product invariants that must not be changed by implication:
 - Preserve Kilo's currently documented flat `mcp.<server>` entry format in
   this file. Do not mechanically convert it to another client's
   `mcp.servers` format unless the installed Kilo version's own documentation
-  and runtime configuration check confirm that migration. The current config
-  uses the plural `snapshots` property.
+  and runtime configuration check confirm that migration. Preserve all existing
+  server entries, permissions and provider-specific options when adding a
+  server; never reconstruct or replace the local config from a partial example.
 - The project config contains the official remote Context7, GitHub, Supabase,
   Vercel and Cloudflare servers plus the official local Playwright MCP STDIO
   server. Playwright uses `--extension` to attach to Chrome/Edge tabs explicitly
