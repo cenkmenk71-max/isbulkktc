@@ -1,227 +1,67 @@
 # Browser Session Management
 
-Run multiple isolated browser sessions concurrently with state persistence.
+**Security first:** this reference applies to CLI-created isolated test
+sessions. Do not inspect or manipulate the user's regular Chrome/Edge profile.
+Do not start a second controller for a browser profile already owned by Kilo's
+Playwright MCP extension. Never use CLI attach and MCP extension control at the
+same time on the same profile or tab.
 
-## Named Browser Sessions
+## Named isolated browser sessions
 
-Use `-s` flag to isolate browser contexts:
+Use named sessions to keep synthetic test contexts separate:
 
 ```bash
-# Browser 1: Authentication flow
-playwright-cli -s=auth open https://app.example.com/login
-
-# Browser 2: Public browsing (separate cookies, storage)
-playwright-cli -s=public open https://example.com
-
-# Commands are isolated by browser session
-playwright-cli -s=auth fill e1 "user@example.com"
-playwright-cli -s=public snapshot
+playwright-cli -s=public-smoke open http://localhost:3000
+playwright-cli -s=public-smoke snapshot
+playwright-cli -s=public-smoke close
 ```
 
-## Browser Session Isolation Properties
+Each isolated test session has independent cookies, local/session storage,
+IndexedDB, cache, history and tabs. Treat all of these as synthetic test data
+only. Never migrate state from a real user profile into a test session.
 
-Each browser session has independent:
-- Cookies
-- LocalStorage / SessionStorage
-- IndexedDB
-- Cache
-- Browsing history
-- Open tabs
-
-## Browser Session Commands
+## Session commands
 
 ```bash
-# List all browser sessions
 playwright-cli list
-
-# Stop a browser session (close the browser)
-playwright-cli close                # stop the default browser
-playwright-cli -s=mysession close   # stop a named browser
-
-# Stop all browser sessions
-playwright-cli close-all
-
-# Forcefully kill all daemon processes (for stale/zombie processes)
-playwright-cli kill-all
-
-# Delete browser session user data (profile directory)
-playwright-cli delete-data                # delete default browser data
-playwright-cli -s=mysession delete-data   # delete named browser data
+playwright-cli -s=public-smoke close
 ```
 
-A headless session shuts down on its own after an hour without commands; the next command then reports that the browser is not open, so run `open` again. Headed browsers stay open. Use `open --idle-timeout=<ms>` to change the timeout, or `0` to disable it.
+Avoid broad cleanup commands (`close-all`, `kill-all`, `delete-data`) unless
+you have enumerated the active CLI sessions and confirmed they were created by
+this task. Never run them against a user's normal browser profile or an
+extension-attached session.
 
-## Environment Variable
+## Persistent profiles
 
-Set a default browser session name via environment variable:
+Do not use `--persistent` or a custom profile directory for the user's normal
+browser or an authenticated extension-attached session. Persistent profiles
+are permitted only when a task explicitly requires a disposable synthetic
+test profile, the directory is dedicated to that test, and it is not shared
+with the user's browser.
 
-```bash
-export PLAYWRIGHT_CLI_SESSION="mysession"
-playwright-cli open example.com  # Uses "mysession" automatically
-```
+Prefer in-memory sessions for test runs.
 
-## Common Patterns
+## Attaching to a paused test browser
 
-### Concurrent Scraping
-
-```bash
-#!/bin/bash
-# Scrape multiple sites concurrently
-
-# Start all browsers
-playwright-cli -s=site1 open https://site1.com &
-playwright-cli -s=site2 open https://site2.com &
-playwright-cli -s=site3 open https://site3.com &
-wait
-
-# Take snapshots from each
-playwright-cli -s=site1 snapshot
-playwright-cli -s=site2 snapshot
-playwright-cli -s=site3 snapshot
-
-# Cleanup
-playwright-cli close-all
-```
-
-### A/B Testing Sessions
+The CLI can attach to a Playwright Test debug browser only when that test
+process intentionally exposes an attachable session. Use this only for an
+isolated synthetic test run, not to take control of the Chrome/Edge profile
+already controlled by Kilo MCP.
 
 ```bash
-# Test different user experiences
-playwright-cli -s=variant-a open "https://app.com?variant=a"
-playwright-cli -s=variant-b open "https://app.com?variant=b"
-
-# Compare
-playwright-cli -s=variant-a screenshot
-playwright-cli -s=variant-b screenshot
-```
-
-### Persistent Profile
-
-By default, browser profile is kept in memory only. Use `--persistent` flag on `open` to persist the browser profile to disk:
-
-```bash
-# Use persistent profile (auto-generated location)
-playwright-cli open https://example.com --persistent
-
-# Use persistent profile with custom directory
-playwright-cli open https://example.com --profile=/path/to/profile
-```
-
-## Attaching to a Running Browser
-
-Use `attach` to connect to a browser that is already running, instead of launching a new one.
-
-### Attach by channel name
-
-Connect to a running Chrome or Edge instance by its channel name. The browser must have remote debugging enabled — navigate to `chrome://inspect/#remote-debugging` in the target browser and check "Allow remote debugging for this browser instance".
-
-```bash
-# Attach to Chrome
-playwright-cli attach --cdp=chrome
-
-# Attach to Chrome Canary
-playwright-cli attach --cdp=chrome-canary
-
-# Attach to Microsoft Edge
-playwright-cli attach --cdp=msedge
-
-# Attach to Edge Dev
-playwright-cli attach --cdp=msedge-dev
-```
-
-Supported channels: `chrome`, `chrome-beta`, `chrome-dev`, `chrome-canary`, `msedge`, `msedge-beta`, `msedge-dev`, `msedge-canary`.
-
-When `--session` is not provided, the session is named after the channel (e.g. `--cdp=msedge` creates a session called `msedge`), so parallel attaches to Chrome and Edge don't collide on `default`. Pass `--session=<name>` to override.
-
-### Attach via CDP endpoint
-
-Connect to a browser that exposes a Chrome DevTools Protocol endpoint:
-
-```bash
-playwright-cli attach --cdp=http://localhost:9222
-```
-
-### Attach via browser extension
-
-Connect to a browser with the Playwright extension installed:
-
-```bash
-playwright-cli attach --extension
-```
-
-### Detach
-
-Tear down an attached session without affecting the external browser:
-
-```bash
-# Detach the default attached session
-playwright-cli detach
-
-# Detach a specific attached session
-playwright-cli -s=msedge detach
-```
-
-`detach` only works on sessions created via `attach`. For sessions created via `open`, use `close`.
-
-## Default Browser Session
-
-When `-s` is omitted, commands use the default browser session:
-
-```bash
-# These use the same default browser session
-playwright-cli open https://example.com
+playwright-cli attach tw-XXXX
 playwright-cli snapshot
-playwright-cli close  # Stops default browser
+playwright-cli detach
 ```
 
-## Browser Session Configuration
+For the user's approved real browser tab, use the official Kilo Playwright MCP
+Browser Extension as the single controller. Do not launch `playwright-cli
+attach --extension` concurrently with it.
 
-Configure a browser session with specific settings when opening:
+## Best practices
 
-```bash
-# Open with config file
-playwright-cli open https://example.com --config=.playwright/my-cli.json
-
-# Open with specific browser
-playwright-cli open https://example.com --browser=firefox
-
-# Open in headed mode
-playwright-cli open https://example.com --headed
-
-# Open with persistent profile
-playwright-cli open https://example.com --persistent
-```
-
-## Best Practices
-
-### 1. Name Browser Sessions Semantically
-
-```bash
-# GOOD: Clear purpose
-playwright-cli -s=github-auth open https://github.com
-playwright-cli -s=docs-scrape open https://docs.example.com
-
-# AVOID: Generic names
-playwright-cli -s=s1 open https://github.com
-```
-
-### 2. Always Clean Up
-
-```bash
-# Stop browsers when done
-playwright-cli -s=auth close
-playwright-cli -s=scrape close
-
-# Or stop all at once
-playwright-cli close-all
-
-# If browsers become unresponsive or zombie processes remain
-playwright-cli kill-all
-```
-
-### 3. Delete Stale Browser Data
-
-```bash
-# Remove old browser data to free disk space
-playwright-cli -s=oldsession delete-data
-```
+- Name isolated sessions by purpose, e.g. `public-smoke` or `candidate-e2e`.
+- Use local/preview and synthetic accounts for any write action.
+- Do not put credentials or browser state in command arguments, output or files.
+- Close only the test session created for the current task.
