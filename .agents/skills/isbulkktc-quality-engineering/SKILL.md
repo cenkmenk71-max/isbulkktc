@@ -102,6 +102,7 @@ task requires it:
 - `bun run build` with a throwaway `NEXT_DIST_DIR`
 - `bun run test:e2e`
 - `bun run test:visual` and the existing axe accessibility E2E coverage
+- `bun run test:lighthouse` after the production build; inspect median mobile HTML/JSON reports and CI artifact
 
 Read CI job logs and artifacts. The required `Quality, database and E2E`
 aggregator must finish successfully; pending, skipped, blocked, failed and
