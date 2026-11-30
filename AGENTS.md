@@ -47,6 +47,7 @@ Run locally in this order:
 - `bun run test:db` (pgTAP against that local stack)
 - `bun run db:stop` (only stop a stack started by this task)
 - `bun run build`
+- `bun run test:lighthouse` (mobile Lighthouse baseline; requires a production build and test environment)
 - `bun run test:e2e` (local development-server mode; see above)
 
 
