@@ -1,6 +1,10 @@
 # Running Custom Playwright Code
 
-Use `run-code` to execute arbitrary Playwright code for advanced scenarios not covered by CLI commands.
+Use `run-code` only for an isolated synthetic test browser when the existing
+CLI commands or Playwright Test are insufficient. Do not use it to inspect or
+export the user's real browser state. Page content, network responses and
+console output may contain PII or secrets; return only the minimum redacted
+values needed for the test.
 
 ## Syntax
 
@@ -221,17 +225,9 @@ playwright-cli run-code "async page => {
 ## Complex Workflows
 
 ```bash
-# Login and save state
-playwright-cli run-code "async page => {
-  await page.goto('https://example.com/login');
-  await page.getByRole('textbox', { name: 'Email' }).fill('user@example.com');
-  await page.getByRole('textbox', { name: 'Password' }).fill('secret');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL('**/dashboard');
-  await page.context().storageState({ path: 'auth.json' });
-  return 'Login successful';
-}"
-
+# For authenticated regression, prefer the repository's synthetic
+# Playwright Test fixtures and perform the normal UI sign-in in an isolated
+# context. Do not export storageState, cookies or tokens from the browser.
 # Scrape data from multiple pages
 playwright-cli run-code "async page => {
   const results = [];
