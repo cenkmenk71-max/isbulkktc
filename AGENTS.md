@@ -1024,7 +1024,7 @@ all unrelated settings:
   synthetic data, save reports as private GitHub artifacts (not anonymous
   public upload), establish baselines and distinguish lab Lighthouse scores
   from field Core Web Vitals. V4 p75 targets are not one lab measurement.
-- Use `.agents/skills/isbulkkct-quality-engineering/SKILL.md` for the
+- Use `.agents/skills/isbulkktc-quality-engineering/SKILL.md` for the
   end-to-end audit and remediation workflow. Kilo loads compatible skills on
   demand; if it is not discovered, verify Agent Rules/skills settings, external
   skills are not disabled, and reload the task/session.
