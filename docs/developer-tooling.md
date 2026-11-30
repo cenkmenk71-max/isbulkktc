@@ -236,6 +236,21 @@ Playwright shard'larını `node .next/standalone/server.js` sunucusuna karşı
 environment ve server koşullarını gerçekten kurup doğrulayın.
 
 
+### Lighthouse CI — production build performans ve SEO baseline
+
+- `bun run build` ardından `bun run test:lighthouse` çalıştırılır. Araç
+  `@lhci/cli@0.16.1` olarak exact version pinlidir.
+- Lighthouse CI production server'ı kendi başlatır/kapatır; üç public route'u
+  mobil profilde üç kez ölçer ve median sonuçları değerlendirir.
+- HTML/JSON raporları `.lighthouseci/` altında oluşturulur. CI bunları public
+  storage'a göndermeden, 7 gün saklanan private GitHub Actions artifact olarak
+  yükler.
+- İlk baseline incelenmeden eşikleri CI hatasına dönüştürme. Başlangıç kategori
+  eşikleri warning seviyesindedir; mobil lab skorları CrUX/field Core Web Vitals
+  yerine geçmez.
+- Chrome yolu CI'da Playwright'ın kurduğu browser konumundan çözülür; local
+  kullanımda geçerli bir Chrome kurulumu gerekir.
+
 ### Kilo talimatlarının ve becerilerinin gerçekten yüklenmesi
 
 - Kök dosya adı tam olarak `AGENTS.md` olmalıdır. Kilo Code Settings içinde
