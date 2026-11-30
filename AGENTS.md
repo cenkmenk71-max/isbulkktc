@@ -857,6 +857,8 @@ the tree clean.
 
 ## Kilo Code: completion-first execution contract
 
+- Kilo's canonical project instruction filename is uppercase `AGENTS.md`. The remote repository contains this canonical file; do not create a duplicate lowercase `agents.md`. Check the actual local filename in the Windows workspace; if it is literally lowercase, rename it to `AGENTS.md` so Kilo auto-discovers it. Kilo loads the root `AGENTS.md` automatically.
+
 - Apply this in Plan, Debug, Code and every other Kilo mode. Do not stop at a
   generic “blocked”, “not available”, “permission issue” or “environment” statement.
   Inspect the active workspace, installed tools, MCP status, official docs and
