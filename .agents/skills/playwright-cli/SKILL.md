@@ -6,7 +6,7 @@ allowed-tools: Bash(playwright-cli:*) Bash(bun run test:e2e*) Bash(bun run test:
 
 # Browser Automation with playwright-cli
 
-For the user's already-open Chrome/Edge session, use the project's official Playwright MCP configured with Browser Extension and vision; this CLI skill is for command-line exploratory/debug work. Use real pointer coordinates through the MCP when hover, hit-area, drag/drop or canvas behavior matters. Never print/export cookies, local/session storage, bearer tokens or authenticated browser state. Use synthetic accounts and local/preview for mutations.
+For the user's approved Chrome/Edge tab, use the project's official Playwright MCP configured with Browser Extension and vision; this CLI skill is for command-line exploratory/debug work. Vision tools send coordinate-based Playwright mouse/pointer events into the browser (including hover, click, drag/drop and canvas interaction); they do not move a physical OS/hardware mouse. Never inspect, print, save, export or restore cookies, bearer tokens, authentication state, or local/session storage from a real-user profile. Browser snapshots, screenshots, traces, recordings and network payloads may contain personal data: keep them transient, minimize and redact before reporting. Use synthetic accounts and local/preview for mutations. Only one automation client may control an extension-attached profile at a time.
 
 
 ## Quick start
@@ -120,34 +120,15 @@ playwright-cli tab-select 0
 
 ### Storage
 
-```bash
-playwright-cli state-save
-playwright-cli state-save auth.json
-playwright-cli state-load auth.json
-
-# Cookies
-playwright-cli cookie-list
-playwright-cli cookie-list --domain=example.com
-playwright-cli cookie-get session_id
-playwright-cli cookie-set session_id abc123
-playwright-cli cookie-set session_id abc123 --domain=example.com --httpOnly --secure
-playwright-cli cookie-delete session_id
-playwright-cli cookie-clear
-
-# LocalStorage
-playwright-cli localstorage-list
-playwright-cli localstorage-get theme
-playwright-cli localstorage-set theme dark
-playwright-cli localstorage-delete theme
-playwright-cli localstorage-clear
-
-# SessionStorage
-playwright-cli sessionstorage-list
-playwright-cli sessionstorage-get step
-playwright-cli sessionstorage-set step 3
-playwright-cli sessionstorage-delete step
-playwright-cli sessionstorage-clear
-```
+Do not use storage commands against the user's approved Chrome/Edge profile.
+This project does not need to export authenticated browser state for ordinary QA.
+In particular, never run `state-save`, `state-load`, `cookie-list`,
+`cookie-get`, `localstorage-get`, or `sessionstorage-get` on a real-user
+session; do not copy auth values into files, shell variables, logs, traces,
+screenshots, tickets or chat. Storage manipulation is permitted only in a
+throwaway, isolated synthetic test context and only for the specific state
+under test. Prefer Playwright Test fixtures over manually editing session
+storage. Delete synthetic artifacts when the test ends.
 
 ### Emulation
 
@@ -256,8 +237,7 @@ playwright-cli --raw snapshot > before.yml
 playwright-cli click e5
 playwright-cli --raw snapshot > after.yml
 diff before.yml after.yml
-TOKEN=$(playwright-cli --raw cookie-get session_id)
-playwright-cli --raw localstorage-get theme
+playwright-cli --raw eval "document.title"
 ```
 
 For structured output wrapping every reply as JSON, pass --json
