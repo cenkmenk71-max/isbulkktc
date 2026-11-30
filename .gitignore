@@ -40,3 +40,6 @@ package-lock.json
 # leakage (PATs/service-role keys) from tripping GitHub Push Protection.
 # Kilo OAuth completes this locally per developer; no secrets belong in git.
 .kilo/kilo.jsonc
+
+# Local Lighthouse CI reports (generated; CI uploads reviewed private artifacts)
+.lighthouseci/
