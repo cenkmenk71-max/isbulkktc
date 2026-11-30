@@ -920,7 +920,7 @@ all unrelated settings:
   "command": [
     "cmd", "/c", "bunx", "@playwright/mcp@0.0.86",
     "--extension",
-    "--caps=vision,pdf,devtools,network,testing"
+    "--caps=network,storage,testing,vision,pdf,devtools"
   ],
   "enabled": true,
   "timeout": 120000
@@ -937,11 +937,13 @@ all unrelated settings:
   `browser_mouse_down`, `browser_mouse_up` and `browser_mouse_wheel`.
   Use screenshots and viewport coordinates for cursor position, hover, hit
   areas, drag/drop, custom controls, maps, charts and canvas/WebGL surfaces.
-- `devtools` enables trace/video/action recording; `network` enables network
-  inspection and controlled scenarios; `testing` adds browser assertions;
-  `pdf` enables PDF export. Do not enable `storage` by default because it
-  exposes cookie/local/session-storage management and state export. Never export
-  the user's session.
+- `network` enables request interception and network-state scenarios; `storage`
+  exposes cookie/local/session-storage controls; `testing` adds browser
+  assertions; `vision` adds coordinate pointer controls; `devtools` enables
+  tracing/video/action recording; `pdf` enables PDF export. Enable all six
+  capabilities for complete Kilo browser functionality. Storage tools must only
+  be used with synthetic/isolated test sessions; never read, print, export or
+  persist the user's real cookie/storage/auth state or secrets.
 - Do not add `--background` by default. The user requests visible cursor
   behavior, and foreground interaction is appropriate for hover/animation
   review. Background tabs can throttle timers and animation frames.
