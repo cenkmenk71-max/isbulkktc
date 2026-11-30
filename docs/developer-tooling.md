@@ -248,7 +248,7 @@ environment ve server koşullarını gerçekten kurup doğrulayın.
   `AGENTS.md`'den daha yüksek önceliklidir. Global/project talimatlarında
   `AGENTS.md` kurallarını geçersiz kılan eski bir prompt olmadığını kontrol edin.
 - Tam kapsamlı site QA, görsel/fonksiyonel audit ve regression remediation için
-  `.agents/skills/isbulkkct-quality-engineering/SKILL.md` becerisini çağırın.
+  `.agents/skills/isbulkktc-quality-engineering/SKILL.md` becerisini çağırın.
   `playwright-cli` becerisi yalnızca alt seviye CLI komut referansıdır; kalite
   kapsamının veya kanıt raporunun yerine geçmez.
 
