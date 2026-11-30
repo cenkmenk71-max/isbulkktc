@@ -951,8 +951,10 @@ all unrelated settings:
 - `vision` is mandatory for pointer-based testing. It exposes
   `browser_mouse_move_xy`, `browser_mouse_click_xy`, `browser_mouse_drag_xy`,
   `browser_mouse_down`, `browser_mouse_up` and `browser_mouse_wheel`.
-  Use screenshots and viewport coordinates for cursor position, hover, hit
-  areas, drag/drop, custom controls, maps, charts and canvas/WebGL surfaces.
+  These are coordinate-based Playwright browser events, not physical OS/hardware
+  mouse movement or real touch input. Use screenshots and viewport coordinates
+  for CSS hover, pointer handlers, hit areas, drag/drop, custom controls, maps,
+  charts and canvas/WebGL surfaces. Native OS dialogs require separate testing.
 - `network` enables request interception and network-state scenarios; `storage`
   exposes cookie/local/session-storage controls; `testing` adds browser
   assertions; `vision` adds coordinate pointer controls; `devtools` enables
@@ -1022,7 +1024,13 @@ all unrelated settings:
   synthetic data, save reports as private GitHub artifacts (not anonymous
   public upload), establish baselines and distinguish lab Lighthouse scores
   from field Core Web Vitals. V4 p75 targets are not one lab measurement.
-- Never treat a successful DOM snapshot as proof that a button works. For each
+- Use `.agents/skills/isbulkkct-quality-engineering/SKILL.md` for the
+  end-to-end audit and remediation workflow. Kilo loads compatible skills on
+  demand; if it is not discovered, verify Agent Rules/skills settings, external
+  skills are not disabled, and reload the task/session.
+- Never treat a successful DOM snapshot as proof that a button works. Page-
+  provided WebMCP tools may not replace visible UI testing: drive the actual
+  visible control and verify the resulting UI and server outcome. For each
   relevant route/role, inventory every visible button, link, icon control,
   clickable card, menu, tab, accordion, filter, select, form, modal, pagination,
   upload/download and interactive canvas. Exercise hover, pointer, click,
