@@ -236,6 +236,22 @@ Playwright shard'larını `node .next/standalone/server.js` sunucusuna karşı
 environment ve server koşullarını gerçekten kurup doğrulayın.
 
 
+### Kilo talimatlarının ve becerilerinin gerçekten yüklenmesi
+
+- Kök dosya adı tam olarak `AGENTS.md` olmalıdır. Kilo Code Settings içinde
+  **Use Agent Rules** açık olmalıdır; talimat değişikliklerinden sonra yeni task
+  veya yeni oturum başlatın.
+- Kilo, `.agents/skills/` uyumluluk dizinini destekler. `KILO_DISABLE_EXTERNAL_SKILLS=true`
+  ayarı bu becerileri kapatır; ortamı doğrulayın. Beceri değişikliklerinde
+  `/reload` veya yeni oturum kullanın.
+- Kilo'nun `instructions` config anahtarı ve agent-specific prompt'ları
+  `AGENTS.md`'den daha yüksek önceliklidir. Global/project talimatlarında
+  `AGENTS.md` kurallarını geçersiz kılan eski bir prompt olmadığını kontrol edin.
+- Tam kapsamlı site QA, görsel/fonksiyonel audit ve regression remediation için
+  `.agents/skills/isbulkkct-quality-engineering/SKILL.md` becerisini çağırın.
+  `playwright-cli` becerisi yalnızca alt seviye CLI komut referansıdır; kalite
+  kapsamının veya kanıt raporunun yerine geçmez.
+
 ### Kilo Code Playwright MCP: gerçek kullanıcı tarayıcısı ve tüm etkileşim yetenekleri
 
 Bu projede Kilo ajanının kullanıcının onayladığı gerçek Chrome/Edge sekmesinde
