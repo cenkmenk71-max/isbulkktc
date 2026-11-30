@@ -257,36 +257,30 @@ playwright-cli open --browser=firefox
 playwright-cli open --browser=webkit
 playwright-cli open --browser=msedge
 
-# Emulate a generic mobile device (Pixel 10 for Chromium, iPhone 17 for WebKit).
-# Prefer this when a mobile layout is acceptable: mobile pages are usually
-# lighter, so snapshots are smaller and cheaper.
+# Emulate a mobile device (Pixel 10 for Chromium, iPhone 17 for WebKit).
+# Run this as a distinct responsive coverage target; do not substitute mobile
+# testing for desktop/tablet coverage when those viewports are in scope.
 playwright-cli open --mobile
 playwright-cli open --device="iPhone 15"
 
-# Use persistent profile (by default profile is in-memory)
-playwright-cli open --persistent
-# Use persistent profile with custom directory
-playwright-cli open --profile=/path/to/profile
+# Persistent profile is restricted to a dedicated synthetic test profile only.
+# Do not persist the user's normal browser profile or authentication state.
+playwright-cli open --persistent --profile=/path/to/disposable-test-profile
 
-# Connect to browser via Playwright Extension
-playwright-cli attach --extension=chrome
-
-# Connect to a running Chrome or Edge by channel name
-playwright-cli attach --cdp=chrome
-playwright-cli attach --cdp=msedge
-
-# Connect to a running browser via CDP endpoint
-playwright-cli attach --cdp=http://localhost:9222
+# Do not attach this CLI to the Chrome/Edge profile controlled by Kilo MCP.
+# Use the official Kilo Playwright MCP Browser Extension as the single
+# controller for the user's explicitly approved real-browser tab.
+# CLI attach is reserved for an isolated Playwright Test debug browser.
 
 # Start with config file
 playwright-cli open --config=my-config.json
 
 # Close the browser
 playwright-cli close
-# Detach from an attached browser (leaves the external browser running)
-playwright-cli -s=msedge detach
-# Delete user data for the default session
-playwright-cli delete-data
+# Detach only from an isolated test browser that this CLI attached.
+playwright-cli -s=isolated-test detach
+# Close the isolated CLI test session; do not delete user profile data.
+playwright-cli close
 ```
 
 ## URLs with `&` on Windows
@@ -367,19 +361,13 @@ playwright-cli click "getByTestId('submit-button')"
 ## Browser Sessions
 
 ```bash
-# create new browser session named "mysession" with persistent profile
-playwright-cli -s=mysession open example.com --persistent
-# same with manually specified profile directory (use when requested explicitly)
-playwright-cli -s=mysession open example.com --profile=/path/to/profile
+# Create an in-memory synthetic test session
+playwright-cli -s=mysession open http://localhost:3000
 playwright-cli -s=mysession click e6
-playwright-cli -s=mysession close  # stop a named browser
-playwright-cli -s=mysession delete-data  # delete user data for persistent session
-
+playwright-cli -s=mysession close  # stop only the synthetic session created here
 playwright-cli list
-# Close all browsers
-playwright-cli close-all
-# Forcefully kill all browser processes
-playwright-cli kill-all
+
+# Avoid close-all/kill-all: they may affect unrelated active test sessions.
 ```
 
 ## Installation
@@ -393,7 +381,7 @@ playwright-cli open https://example.com/form
 playwright-cli snapshot
 
 playwright-cli fill e1 "user@example.com"
-playwright-cli fill e2 "password123"
+playwright-cli fill e2 "SYNTHETIC_TEST_PASSWORD"
 playwright-cli click e3
 playwright-cli snapshot
 playwright-cli close
