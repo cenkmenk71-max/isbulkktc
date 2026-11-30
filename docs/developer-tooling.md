@@ -238,10 +238,14 @@ environment ve server koşullarını gerçekten kurup doğrulayın.
 
 ### Kilo Code Playwright MCP: gerçek kullanıcı tarayıcısı ve tüm etkileşim yetenekleri
 
-Bu projede Kilo ajanının gerçek kullanıcı arayüzünü fare imleciyle test edebilmesi
-için Playwright'ın resmî MCP sunucusu, resmî Browser Extension üzerinden
-çalıştırılır. Extension mevcut Chrome/Edge sekmelerine bağlanır; seçilen profilin
-login oturumunu, cookie'lerini ve kurulu browser extension'larını kullanır.
+Bu projede Kilo ajanının kullanıcının onayladığı gerçek Chrome/Edge sekmesinde
+arayüzü denetleyebilmesi için Playwright'ın resmî MCP sunucusu, resmî Browser
+Extension üzerinden çalıştırılır. Extension seçilen profilin oturumunu ve
+kurulu browser extension'larını kullanabilir. Vision mouse araçları, Playwright
+tarafından tarayıcı içine gönderilen koordinat tabanlı mouse/pointer olaylarıdır:
+CSS hover, pointer handler, tıklama, drag/drop ve canvas etkileşimini test eder;
+fiziksel işletim sistemi faresini hareket ettirmez ve donanım/touch/native OS
+diyalog testi anlamına gelmez.
 Resmî rehberler:
 - https://playwright.dev/mcp/configuration/browser-extension
 - https://playwright.dev/mcp/capabilities
@@ -276,10 +280,13 @@ kayıtlarını koruyun:
   locator üretimi; devtools trace/video/action recording; pdf PDF çıktısı;
   storage cookie/localStorage/sessionStorage yönetimi sağlar. Tam kapasite
   için altı capability bilerek etkinleştirilmiştir.
-- storage araçları kullanıcının gerçek session'ını dışa aktarmak için
-  kullanılamaz. Cookie, bearer token, auth state veya local/session storage
-  değerleri rapora, loga ya da repoya yazılmaz. Storage ile mutasyon yalnız
-  sentetik ve izole test oturumlarında yapılır.
+- storage araçları kullanıcının gerçek session'ını incelemek, dışa aktarmak
+  veya değiştirmek için kullanılamaz. Cookie, bearer token, auth state veya
+  local/session storage değerleri okunmaz, yazdırılmaz, kaydedilmez ya da
+  rapora/loga/repoya yazılmaz. Storage mutasyonu yalnız sentetik ve izole test
+  oturumlarında yapılır. Screenshot, snapshot, trace, kayıt ve network payload
+  kişisel veri içerebilir; kalıcı artefact veya PR eki yapmadan önce maskele ya
+  da at. Aynı profil/tab için MCP ve CLI'ı eşzamanlı kontrolcü olarak çalıştırma.
 - Gerçek mouse/pointer ve hover animasyonu incelemesi için browser görünür
   çalışmalıdır. Kullanıcı istemedikçe --background eklenmez.
 - Extension gerçek kullanıcı oturumuna erişebildiği için yalnız onaylanmış
