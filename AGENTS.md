@@ -345,10 +345,13 @@ Product invariants that must not be changed by implication:
 - The project config contains the official remote Context7, GitHub, Supabase,
   Vercel and Cloudflare servers plus the official local Playwright MCP STDIO
   server. Playwright uses `--extension` to attach to Chrome/Edge tabs explicitly
-  approved by the user, including authenticated sessions. The configuration
-  only declares servers; it does **not** complete OAuth, install the browser
-  extension, create credentials, grant scopes, bypass host approval settings or
-  prove a server is connected.
+  approved by the user, including authenticated sessions. Vision tools send
+  coordinate-based Playwright mouse/pointer events into the browser; this is
+  programmatic browser input, **not a physical OS/hardware mouse** and does not
+  test native OS dialogs or real touch hardware. The configuration only declares
+  servers; it does **not** complete OAuth, install the browser extension, create
+  credentials, grant scopes, bypass host approval settings or prove a server is
+  connected.
 - This is a full engineering connection, not a monitoring-only MCP profile:
   keep Supabase write-capable (do not add `read_only=true`) and expose its
   account, database, docs, debugging, development, functions, storage,
@@ -358,6 +361,16 @@ Product invariants that must not be changed by implication:
   `skip_elicitations` or blanket auto-approval for write tools; keep the
   provider/Kilo approval prompts and follow the task-specific authorization
   rules below.
+- Playwright must expose the complete capability set
+  `network,storage,testing,vision,pdf,devtools`. Storage tools are for synthetic,
+  isolated test contexts only: never inspect, save, restore, print or export
+  cookies, bearer tokens, authentication state, or local/session storage from an
+  approved real-user browser profile. Treat screenshots, snapshots, traces,
+  recordings, request bodies and downloaded files as potentially sensitive;
+  redact or discard them before any report or artifact. Only one automation
+  controller may own an extension-attached profile at a time; do not run
+  Playwright MCP and `playwright-cli attach` concurrently against the same
+  profile/tab.
 - On first use, authenticate GitHub, Supabase, Vercel and Cloudflare through
   their supported Kilo OAuth flows; Context7 needs no project secret. Playwright
   MCP starts locally through Bun and requires the official Playwright Browser
@@ -386,7 +399,7 @@ Product invariants that must not be changed by implication:
 | Vercel | `https://mcp.vercel.com` | All teams/projects the authenticated Vercel identity is allowed to access; primary project: `isbulkktc`, production domains `isbulkktc.com` and `www.isbulkktc.com` |
 | Cloudflare | `https://mcp.cloudflare.com/mcp` | Cloudflare account/zone resources granted through OAuth; primary zone: `isbulkktc.com` |
 | Context7 | `https://mcp.context7.com/mcp` | Current upstream framework/library documentation over remote HTTP |
-| Playwright | Windows STDIO: `cmd /c bunx @playwright/mcp@0.0.86 --extension --caps=vision,pdf,devtools,network,testing` | Authenticated Chrome/Edge tab control, real pointer movement/click/drag/hover, visual inspection, network/console evidence, tracing and test assertions |
+| Playwright | Windows STDIO: `cmd /c bunx @playwright/mcp@0.0.86 --extension --caps=network,storage,testing,vision,pdf,devtools` | User-approved Chrome/Edge tabs; Playwright-generated coordinate pointer/mouse events, visual inspection, network evidence, tracing and test assertions |
 
 Provider reference documentation:
 - Kilo remote/project MCP configuration and OAuth: the official Kilo MCP guide.
