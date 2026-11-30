@@ -16,7 +16,7 @@ Tek bir araç bütün sistemi doğrulayamaz. Her katman kendi uzman aracıyla in
 | PostgreSQL / Supabase | Yerel Supabase CLI + pgTAP + Supabase MCP | Kurulu; hosted MCP feature grupları doğrulanmalı | Şema, RLS, grant, RPC, trigger, Storage, migration, Auth, veri bütünlüğü |
 | CI | GitHub Actions | Kurulu; PR'da static + database + dört E2E shard + required aggregator | Testlerin her PR'da tekrarlanması ve tek zorunlu kalite kapısı |
 | Dağıtım / çalışma zamanı | Vercel MCP + Cloudflare MCP | Resmî sunucular tanımlı; OAuth kapsamı ayrıca doğrulanmalı | Aktif deployment, runtime log, DNS/WAF/cache ve origin davranışı |
-| Performans / SEO laboratuvarı | Lighthouse CI | İncelenen package/CI yapılandırmasında doğrulanmış entegrasyon yok | Mobil/masaüstü lab performansı, SEO, best-practices ve rapor |
+| Performans / SEO laboratuvarı | Lighthouse CI 0.16.1 | Production build üzerinde PR CI'da 3 public route × 3 run, mobil profil; private GitHub Actions artifact | Performans, accessibility, SEO ve best-practices lab raporu; başlangıç eşikleri warning |
 | Üretim hata izleme | Vercel runtime logs; Sentry ancak ayrıca seçilip entegre edilirse | Sentry bağlantısı doğrulanmadı | Gerçek kullanıcı hataları, stack trace, sürüm/deployment korelasyonu |
 
 ### Araç seçimi ilkeleri
@@ -25,7 +25,8 @@ Tek bir araç bütün sistemi doğrulayamaz. Her katman kendi uzman aracıyla in
 - Mouse/pointer gerektiren kontroller için vision capability kullan; normal butonlarda önce erişilebilir role/name locator kullan. Bu ikisini birlikte kullanmak hem görsel hit-target hem de semantik erişilebilirlik doğrulaması sağlar.
 - Playwright MCP etkileşimli keşif ve gerçek browser oturumu içindir. Playwright Test tekrar çalıştırılabilir regresyon ve CI içindir. Biri diğerinin yerine geçmez.
 - Depoda aynı işi yapan başka bir browser/test framework'ü ekleme. Cypress, Puppeteer, Jest veya ikinci browser MCP ancak somut ve kanıtlanmış bir boşluk varsa eklenebilir.
-- Lighthouse CI performans/SEO için anlamlı sonraki eklemedir. Sentry ise yalnız Vercel loglarının karşılamadığı üretim hata görünürlüğü ihtiyacı kanıtlanırsa eklenmelidir. Ek servis eklemek tek başına kalite sağlamaz.
+- Lighthouse CI, her PR'da production build üzerinde mobil baseline üretir. İlk kararlı raporlar incelenmeden warning seviyesindeki eşikler error seviyesine yükseltilmemelidir. Desktop ölçümü ayrı bir takip kapsamıdır.
+- Sentry yalnız Vercel loglarının karşılamadığı üretim hata görünürlüğü ihtiyacı kanıtlanırsa eklenmelidir. Ek servis eklemek tek başına kalite sağlamaz.
 - Supabase canlı MCP erişimi; yerel pgTAP ve sentetik test verisinin yerine geçmez. Canlı veritabanında test kullanıcıları/işlemleri üretme.
 
 ## 2. Kilo Code Playwright MCP — gerçek kullanıcı arayüzü ve pointer
@@ -188,18 +189,21 @@ Her veri değişikliğini yalnız UI'dan değil, aşağıdaki katman zinciriyle 
 
 ### Mevcut
 
+- CI adımı: `bun run build` ardından `bun run test:lighthouse`; üç public route, route başına üç ölçüm, mobil profil, median assertion ve private `.lighthouseci/` artifact.
+
+
 - docs/performance-budget.md içindeki V4 Core Web Vitals hedefleri birer hedeftir; ölçüm sonucu değildir.
 - Playwright E2E, visual regression ve CI'da production standalone build mevcut.
 - Vercel/Cloudflare MCP kullanılabiliyorsa deployment SHA, logs, domain/cache/WAF/origin davranışı doğrulanır.
 
 ### Eksik / doğrulanması gereken
 
-- Lighthouse CI package/workflow entegrasyonu mevcut repo dosyalarında doğrulanmamıştır.
+- İlk Lighthouse baseline henüz ölçülüp onaylanmadı; kategori eşikleri bilinçli olarak yalnız warning üretir.
 - Web Vitals alan verisi, Lighthouse lab skoru ile karıştırılmamalı.
 - Search Console/GA4 bağlantısı, consent gating ve gerçek property erişimi bağlantı kontrolüyle doğrulanmalı; key var diye servis erişimi varsayılmamalı.
 - Sentry projede/bağlantılarda doğrulanmamıştır. Vercel runtime logs yeterli değilse ve kullanıcı hesabı varsa Sentry MCP/SDK ayrı onaylı iş olarak eklenebilir; ikinci bir logging sistemi gereksiz yere kurulmaz.
 
-Lighthouse CI eklenecekse sürümü pinle; public route'ları production build üzerinde local/synthetic data ile ölç; raporları private CI artifact olarak sakla; önce baseline oluştur; lab metriklerini CrUX/field p75 diye sunma. Başarısız route'ları otomatik threshold ile kapıya bağlamadan önce gürültü ve cihaz/runner kararlılığını ölç.
+Lighthouse CI ölçümü production build'de local Supabase test stack'iyle çalışır. Üç public route üç kez ölçülür; median sonuç ve HTML/JSON raporları `.lighthouseci/` altında üretilir ve 7 gün saklanan private GitHub Actions artifact olarak yüklenir. Bu job mobil lab koşuludur; CrUX/Search Console field p75 verisinin yerine geçmez. İlk raporları inceleyip runner kararlılığı ve route farklarını ölçmeden warning eşiklerini error yapma.
 
 ## 9. Güvenli test verisi ve gerçek kullanıcı koruması
 
