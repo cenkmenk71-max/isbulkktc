@@ -35,3 +35,8 @@ package-lock.json
 # committed template, which documents the variables the app reads.
 .env*
 !.env.example
+
+# Kilo project-local MCP configuration — not tracked to prevent secret
+# leakage (PATs/service-role keys) from tripping GitHub Push Protection.
+# Kilo OAuth completes this locally per developer; no secrets belong in git.
+.kilo/kilo.jsonc
