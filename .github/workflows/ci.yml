@@ -333,6 +333,36 @@ jobs:
           path: test-results/visual/
           if-no-files-found: ignore
 
+      - name: Resolve installed Chrome for Lighthouse CI
+        if: matrix.shard == 1
+        shell: bash
+        run: |
+          chrome_path="$(command -v google-chrome || command -v google-chrome-stable || true)"
+          if [ -z "$chrome_path" ]; then
+            chrome_path="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux64/chrome' -print -quit)"
+          fi
+          if [ -z "$chrome_path" ]; then
+            chrome_path="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux/chrome' -print -quit)"
+          fi
+          if [ -z "$chrome_path" ] || [ ! -x "$chrome_path" ]; then
+            echo "::error::Could not locate the Chrome binary installed by Playwright"
+            exit 1
+          fi
+          echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
+
+      - name: Lighthouse CI on the production build
+        if: matrix.shard == 1
+        run: bun run test:lighthouse
+
+      - name: Upload Lighthouse reports
+        if: always() && matrix.shard == 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-ci-reports
+          path: .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: End-to-end tests against seeded Supabase
         run: bun run test:e2e -- --shard=${{ matrix.shard }}/4
 

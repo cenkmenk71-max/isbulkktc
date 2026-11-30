@@ -7,7 +7,12 @@ End-to-end workflow for authoring and maintaining Playwright tests with `playwri
 - **Generate** — turn a spec into Playwright test files. Update the spec if it's vague or stale.
 - **Heal** — diagnose failing tests, fix the code, reconcile the spec with reality.
 
-Plan / generate / heal lean on the same mechanic: run `npx playwright test --debug=cli` in the background, then `playwright-cli attach tw-XXXX` to drive the paused page interactively. See [playwright-tests.md](playwright-tests.md) for the debug/attach mechanics.
+Plan / generate / heal can use an isolated Playwright Test debug browser and
+`playwright-cli attach tw-XXXX` to drive its paused page. This attachment is
+only for the synthetic test process. For the user's approved Chrome/Edge tab,
+use Kilo's official Playwright MCP Browser Extension as the single controller;
+never attach a second CLI controller to that same profile or tab. See
+[playwright-tests.md](playwright-tests.md) for the debug/attach mechanics.
 
 ---
 
@@ -23,12 +28,13 @@ playwright-cli open https://example.com/login
 playwright-cli snapshot
 # Output shows: e1 [textbox "Email"], e2 [textbox "Password"], e3 [button "Sign In"]
 
+# Fill only with synthetic test identity/credentials; never use a real user's password.
 # Fill form fields - generates code automatically
-playwright-cli fill e1 "user@example.com"
+playwright-cli fill e1 "qa-candidate@example.test"
 # Ran Playwright code:
-# await page.getByRole('textbox', { name: 'Email' }).fill('user@example.com');
+# await page.getByRole('textbox', { name: 'Email' }).fill('qa-candidate@example.test');
 
-playwright-cli fill e2 "password123"
+playwright-cli fill e2 "SYNTHETIC_TEST_PASSWORD"
 # Ran Playwright code:
 # await page.getByRole('textbox', { name: 'Password' }).fill('password123');
 
@@ -47,7 +53,7 @@ import { test, expect } from '@playwright/test';
 test('login flow', async ({ page }) => {
   // Generated code from playwright-cli session:
   await page.goto('https://example.com/login');
-  await page.getByRole('textbox', { name: 'Email' }).fill('user@example.com');
+  await page.getByRole('textbox', { name: 'Email' }).fill('qa-candidate@example.test');
   await page.getByRole('textbox', { name: 'Password' }).fill('password123');
   await page.getByRole('button', { name: 'Sign In' }).click();
 
@@ -119,7 +125,7 @@ await page.getByRole('button', { name: 'Submit' }).click();
 // Manual assertions using the outputs above:
 await expect(page.getByRole('alert', { name: 'Success' })).toBeVisible();
 await expect(page.getByTestId('main-header')).toHaveText('Welcome, user');
-await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue('user@example.com');
+await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue('qa-candidate@example.test');
 await expect(page.getByRole('checkbox', { name: 'Enable notifications' })).toBeChecked();
 
 // toMatchAriaSnapshot on the whole page, finds a matching region
@@ -150,13 +156,13 @@ Check the workspace has Playwright installed before anything else:
 ```bash
 # Either of these confirms a workspace:
 test -f playwright.config.ts || test -f playwright.config.js
-npx --no-install playwright --version
+test -f node_modules/@playwright/test/package.json
 ```
 
 If there is no Playwright install, bootstrap one and let the user pick the defaults:
 
 ```bash
-npm init playwright@latest
+Do not initialize a second Playwright project. Restore pinned dependencies with `bun install --frozen-lockfile`.
 ```
 
 ### 1.2 Prerequisite: seed test
@@ -205,7 +211,7 @@ If no seed exists, create one that at least navigates to the app.
 Launch the app via the seed in the background and attach:
 
 ```bash
-PLAYWRIGHT_HTML_OPEN=never npx playwright test tests/seed.spec.ts --debug=cli
+PLAYWRIGHT_HTML_OPEN=never bun run test:e2e -- tests/seed.spec.ts --debug=cli
 # wait for "Debugging Instructions" and the session name tw-XXXX
 playwright-cli attach tw-XXXX
 ```
@@ -293,7 +299,7 @@ Goal: take a spec file and produce Playwright test files. Optionally update the 
 For each target scenario, in sequence (never in parallel — scenarios share the seed session):
 
 ```bash
-PLAYWRIGHT_HTML_OPEN=never npx playwright test <seed-file> --debug=cli   # background
+PLAYWRIGHT_HTML_OPEN=never bun run test:e2e -- <seed-file> --debug=cli   # background
 playwright-cli attach tw-XXXX
 # resume
 ```
@@ -356,7 +362,7 @@ Loop 2.2 over the targeted scenarios one at a time, restarting the seed between 
 After generation, run the new tests once:
 
 ```bash
-PLAYWRIGHT_HTML_OPEN=never npx playwright test tests/<group>/<scenario>.spec.ts
+PLAYWRIGHT_HTML_OPEN=never bun run test:e2e -- tests/<group>/<scenario>.spec.ts
 ```
 
 Any failure goes to Section 3.
@@ -370,7 +376,7 @@ Goal: fix failing tests, and update the spec if the app's intended behaviour cha
 ### 3.1 Find failing tests
 
 ```bash
-PLAYWRIGHT_HTML_OPEN=never npx playwright test
+PLAYWRIGHT_HTML_OPEN=never bun run test:e2e --
 ```
 
 Record the list of failing `<file>:<line>` entries and process them one at a time. Do not attempt parallel fixes — shared state and the single CLI session make that fragile.
@@ -380,7 +386,7 @@ Record the list of failing `<file>:<line>` entries and process them one at a tim
 Run the single failing test in debug mode in the background, then attach:
 
 ```bash
-PLAYWRIGHT_HTML_OPEN=never npx playwright test tests/<group>/<scenario>.spec.ts:<line> --debug=cli
+PLAYWRIGHT_HTML_OPEN=never bun run test:e2e -- tests/<group>/<scenario>.spec.ts:<line> --debug=cli
 # wait for "Debugging Instructions" and the tw-XXXX session name
 playwright-cli attach tw-XXXX
 ```

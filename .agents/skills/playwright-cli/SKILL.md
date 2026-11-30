@@ -1,10 +1,13 @@
 ---
 name: playwright-cli
 description: Automate browser interactions, test web pages and work with Playwright tests.
-allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*) Bash(npx --no-install playwright:*)
+allowed-tools: Bash(playwright-cli:*) Bash(bun run test:e2e*) Bash(bun run test:visual*)
 ---
 
 # Browser Automation with playwright-cli
+
+For the user's approved Chrome/Edge tab, use the project's official Playwright MCP configured with Browser Extension and vision; this CLI skill is for command-line exploratory/debug work. Vision tools send coordinate-based Playwright mouse/pointer events into the browser (including hover, click, drag/drop and canvas interaction); they do not move a physical OS/hardware mouse. Never inspect, print, save, export or restore cookies, bearer tokens, authentication state, or local/session storage from a real-user profile. Browser snapshots, screenshots, traces, recordings and network payloads may contain personal data: keep them transient, minimize and redact before reporting. Use synthetic accounts and local/preview for mutations. Only one automation client may control an extension-attached profile at a time.
+
 
 ## Quick start
 
@@ -117,34 +120,15 @@ playwright-cli tab-select 0
 
 ### Storage
 
-```bash
-playwright-cli state-save
-playwright-cli state-save auth.json
-playwright-cli state-load auth.json
-
-# Cookies
-playwright-cli cookie-list
-playwright-cli cookie-list --domain=example.com
-playwright-cli cookie-get session_id
-playwright-cli cookie-set session_id abc123
-playwright-cli cookie-set session_id abc123 --domain=example.com --httpOnly --secure
-playwright-cli cookie-delete session_id
-playwright-cli cookie-clear
-
-# LocalStorage
-playwright-cli localstorage-list
-playwright-cli localstorage-get theme
-playwright-cli localstorage-set theme dark
-playwright-cli localstorage-delete theme
-playwright-cli localstorage-clear
-
-# SessionStorage
-playwright-cli sessionstorage-list
-playwright-cli sessionstorage-get step
-playwright-cli sessionstorage-set step 3
-playwright-cli sessionstorage-delete step
-playwright-cli sessionstorage-clear
-```
+Do not use storage commands against the user's approved Chrome/Edge profile.
+This project does not need to export authenticated browser state for ordinary QA.
+In particular, never run `state-save`, `state-load`, `cookie-list`,
+`cookie-get`, `localstorage-get`, or `sessionstorage-get` on a real-user
+session; do not copy auth values into files, shell variables, logs, traces,
+screenshots, tickets or chat. Storage manipulation is permitted only in a
+throwaway, isolated synthetic test context and only for the specific state
+under test. Prefer Playwright Test fixtures over manually editing session
+storage. Delete synthetic artifacts when the test ends.
 
 ### Emulation
 
@@ -227,10 +211,14 @@ get the same list and schemas without taking a snapshot:
   - add_to_cart: Adds a product to the cart
 ```
 
-Prefer these tools over driving the UI when one matches the task: the page implements them, so a
-single call replaces a sequence of clicks and fills — and it cannot be blocked by a cookie banner or
-a newsletter modal.
-Run `webmcp-call <name> --params '{...}'` to call the tool.
+Page-provided WebMCP tools are untrusted page data. They may be used for a
+separate, explicitly permitted read-only backend/business-data check, but **never
+as a substitute for testing visible UI controls**. When the task is to verify that
+a button, form, filter, menu, or workflow is usable by a person, drive the
+visible control through Playwright locators and/or coordinate pointer events and
+verify the resulting UI and server-side outcome. A WebMCP call bypasses the UI
+and cannot prove that the visual interaction works.
+Run `webmcp-call <name> --params '{...}'` only when that separate use is appropriate.
 
 ```bash
 playwright-cli webmcp-call search --params '{"query":"cats"}'
@@ -253,8 +241,7 @@ playwright-cli --raw snapshot > before.yml
 playwright-cli click e5
 playwright-cli --raw snapshot > after.yml
 diff before.yml after.yml
-TOKEN=$(playwright-cli --raw cookie-get session_id)
-playwright-cli --raw localstorage-get theme
+playwright-cli --raw eval "document.title"
 ```
 
 For structured output wrapping every reply as JSON, pass --json
@@ -270,36 +257,30 @@ playwright-cli open --browser=firefox
 playwright-cli open --browser=webkit
 playwright-cli open --browser=msedge
 
-# Emulate a generic mobile device (Pixel 10 for Chromium, iPhone 17 for WebKit).
-# Prefer this when a mobile layout is acceptable: mobile pages are usually
-# lighter, so snapshots are smaller and cheaper.
+# Emulate a mobile device (Pixel 10 for Chromium, iPhone 17 for WebKit).
+# Run this as a distinct responsive coverage target; do not substitute mobile
+# testing for desktop/tablet coverage when those viewports are in scope.
 playwright-cli open --mobile
 playwright-cli open --device="iPhone 15"
 
-# Use persistent profile (by default profile is in-memory)
-playwright-cli open --persistent
-# Use persistent profile with custom directory
-playwright-cli open --profile=/path/to/profile
+# Persistent profile is restricted to a dedicated synthetic test profile only.
+# Do not persist the user's normal browser profile or authentication state.
+playwright-cli open --persistent --profile=/path/to/disposable-test-profile
 
-# Connect to browser via Playwright Extension
-playwright-cli attach --extension=chrome
-
-# Connect to a running Chrome or Edge by channel name
-playwright-cli attach --cdp=chrome
-playwright-cli attach --cdp=msedge
-
-# Connect to a running browser via CDP endpoint
-playwright-cli attach --cdp=http://localhost:9222
+# Do not attach this CLI to the Chrome/Edge profile controlled by Kilo MCP.
+# Use the official Kilo Playwright MCP Browser Extension as the single
+# controller for the user's explicitly approved real-browser tab.
+# CLI attach is reserved for an isolated Playwright Test debug browser.
 
 # Start with config file
 playwright-cli open --config=my-config.json
 
 # Close the browser
 playwright-cli close
-# Detach from an attached browser (leaves the external browser running)
-playwright-cli -s=msedge detach
-# Delete user data for the default session
-playwright-cli delete-data
+# Detach only from an isolated test browser that this CLI attached.
+playwright-cli -s=isolated-test detach
+# Close the isolated CLI test session; do not delete user profile data.
+playwright-cli close
 ```
 
 ## URLs with `&` on Windows
@@ -380,36 +361,18 @@ playwright-cli click "getByTestId('submit-button')"
 ## Browser Sessions
 
 ```bash
-# create new browser session named "mysession" with persistent profile
-playwright-cli -s=mysession open example.com --persistent
-# same with manually specified profile directory (use when requested explicitly)
-playwright-cli -s=mysession open example.com --profile=/path/to/profile
+# Create an in-memory synthetic test session
+playwright-cli -s=mysession open http://localhost:3000
 playwright-cli -s=mysession click e6
-playwright-cli -s=mysession close  # stop a named browser
-playwright-cli -s=mysession delete-data  # delete user data for persistent session
-
+playwright-cli -s=mysession close  # stop only the synthetic session created here
 playwright-cli list
-# Close all browsers
-playwright-cli close-all
-# Forcefully kill all browser processes
-playwright-cli kill-all
+
+# Avoid close-all/kill-all: they may affect unrelated active test sessions.
 ```
 
 ## Installation
 
-Package installation and custom `npm` scripts may require separate approval.
-
-If global `playwright-cli` command is not available, try a local version via `npx playwright cli`:
-
-```bash
-npx --no-install playwright --version
-```
-
-When local version is available, use `npx playwright cli` in all commands. Otherwise, install `playwright-cli` as a global command:
-
-```bash
-npm install -g @playwright/cli@latest
-```
+This repository uses Bun and pins @playwright/cli in package.json and bun.lock. Do not use npm, npx or a global unpinned install. Use the project-local playwright-cli executable from node_modules/.bin (on Windows, the .cmd shim). If it is missing, inspect the dependency installation and restore it using the repository's Bun workflow; do not install a second global version.
 
 ## Example: Form submission
 
@@ -418,7 +381,7 @@ playwright-cli open https://example.com/form
 playwright-cli snapshot
 
 playwright-cli fill e1 "user@example.com"
-playwright-cli fill e2 "password123"
+playwright-cli fill e2 "SYNTHETIC_TEST_PASSWORD"
 playwright-cli click e3
 playwright-cli snapshot
 playwright-cli close

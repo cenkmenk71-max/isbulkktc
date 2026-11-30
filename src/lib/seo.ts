@@ -22,7 +22,7 @@ const socialImageAlts: Record<AppLocale, string> = {
   en: "Kyrenia Harbour and the Northern Cyprus coastline",
   ru: "Порт Кирении и побережье Северного Кипра",
   el: "Το λιμάνι της Κερύνειας και η ακτογραμμή της Βόρειας Κύπρου",
-  fa: "בֶּנֶר גִ'ירְנֶה וְחוֹף קִפְרוֹס הַצְּפוֹנִית",
+  fa: "بندر گیرنه و خط ساحلی قبرس شمالی",
   de: "Der Hafen von Kyrenia und die Küste Nordzyperns",
   he: "נמל כירניה וחוף צפון קפריסין",
 };

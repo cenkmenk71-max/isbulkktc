@@ -43,15 +43,21 @@ Run locally in this order:
 - `bun run test:unit`
 - `bun run test:security`
 - `bun run test:integration`
-- `bun run test:db` (pgTAP; needs Docker/local Supabase stack; not available in this environment — schema validated against live project `uwmhquvzbilbfzdrlxmb` via MCP read-only access instead)
+- `bun run db:start` (start the isolated local Supabase stack)
+- `bun run test:db` (pgTAP against that local stack)
+- `bun run db:stop` (only stop a stack started by this task)
 - `bun run build`
+- `bun run test:lighthouse` (mobile Lighthouse baseline; requires a production build and test environment)
 - `bun run test:e2e` (local development-server mode; see above)
 
 
-`test:db` and `test:e2e` require infrastructure; report when unavailable. Never
-mark skipped, emulated, or unavailable-infrastructure tests as passing. In this
-environment `test:db` was replaced by read-only SQL verification against the
-live Supabase project (`uwmhquvzbilbfzdrlxmb`).
+`test:db` and `test:e2e` require infrastructure. Before declaring a tool or
+service unavailable, inspect the active host, installed tools, repository
+scripts and documented setup. On Windows, test the documented Ubuntu 24.04
+WSL2 Docker Engine route first. Keep pgTAP on the local Supabase stack; hosted
+production reads are not a substitute. Report passed, failed, skipped and
+not-run checks distinctly. Never point test suites at production data or report
+an unexecuted check as passing.
 
 Run the narrow relevant checks and inspect their complete result before
 claiming anything passed.
@@ -154,10 +160,10 @@ explicit.
   `delete from public.job_source_imports; delete from public.jobs where
   publication_source = 'source_site'; delete from public.companies where slug
   like 'source-%';`. The transaction rolls back.
-- Run `bun run test:db` against the real local Supabase stack when Docker is
-  available. In this environment Docker is not installed, so pgTAP was not run
-  locally; schema changes were instead verified against the live Supabase
-  project (`uwmhquvzbilbfzdrlxmb`) via read-only MCP SQL queries.
+- Run `bun run db:start`, `bun run test:db` against the real local Supabase
+  stack, and `bun run db:stop` only when this task started the stack. On Windows,
+  use the documented WSL2 Docker Engine route in `docs/developer-tooling.md`.
+  Live-production SQL reads do not replace local pgTAP validation.
 - The hosted Supabase MCP exposes account-level and project-level tools by
   design. The isbulKKTC project (`uwmhquvzbilbfzdrlxmb`, organization and region
   verified from the live account) is the primary project, not an exclusive
@@ -202,11 +208,13 @@ the same session. Never push with `bun run typecheck` errors.
 
 ## Kilo configuration
 
-`.kilo/kilo.jsonc` — repository-local Kilo MCP configuration (remote Context7,
-Windows-local Playwright, GitHub, account-wide Supabase, Vercel and Cloudflare);
-`snapshots` remains false. Do not confuse repository-local configuration scope
-with provider-side project/account access scope.
-OAuth must be completed by the developer in Kilo. `.kilocodeignore` is kept.
+`.kilo/kilo.jsonc` — developer-local Kilo MCP configuration. It is intentionally
+gitignored and is not expected on GitHub. Inspect and update the actual file in
+the active local Kilo workspace; never recreate it by guessing or commit it to
+share connection settings. Its intended servers are Context7, GitHub, Supabase,
+Vercel, Cloudflare and the official Playwright MCP with browser-extension mode
+and pointer/vision tools. Provider OAuth is completed securely inside Kilo.
+`.kilocodeignore` is kept.
 
 
 ## Product invariants and source-of-truth rules
@@ -333,13 +341,19 @@ Product invariants that must not be changed by implication:
 - Preserve Kilo's currently documented flat `mcp.<server>` entry format in
   this file. Do not mechanically convert it to another client's
   `mcp.servers` format unless the installed Kilo version's own documentation
-  and runtime configuration check confirm that migration. The current config
-  uses the plural `snapshots` property.
-- The project config contains the remote Context7 server, a Windows-local
-  Playwright STDIO server, and remote GitHub, Supabase, Vercel and Cloudflare
-  servers. Their endpoints are official provider endpoints. The configuration only declares servers;
-  it does **not** complete OAuth, create credentials, grant scopes, bypass host
-  approval settings, or prove a server is connected.
+  and runtime configuration check confirm that migration. Preserve all existing
+  server entries, permissions and provider-specific options when adding a
+  server; never reconstruct or replace the local config from a partial example.
+- The project config contains the official remote Context7, GitHub, Supabase,
+  Vercel and Cloudflare servers plus the official local Playwright MCP STDIO
+  server. Playwright uses `--extension` to attach to Chrome/Edge tabs explicitly
+  approved by the user, including authenticated sessions. Vision tools send
+  coordinate-based Playwright mouse/pointer events into the browser; this is
+  programmatic browser input, **not a physical OS/hardware mouse** and does not
+  test native OS dialogs or real touch hardware. The configuration only declares
+  servers; it does **not** complete OAuth, install the browser extension, create
+  credentials, grant scopes, bypass host approval settings or prove a server is
+  connected.
 - This is a full engineering connection, not a monitoring-only MCP profile:
   keep Supabase write-capable (do not add `read_only=true`) and expose its
   account, database, docs, debugging, development, functions, storage,
@@ -349,14 +363,23 @@ Product invariants that must not be changed by implication:
   `skip_elicitations` or blanket auto-approval for write tools; keep the
   provider/Kilo approval prompts and follow the task-specific authorization
   rules below.
-- On first use, authenticate the remote GitHub, Supabase, Vercel and
-  Cloudflare servers through their supported Kilo OAuth flows; Context7 uses
-  its remote endpoint without a project secret, and local Playwright starts as
-  a child process without OAuth. In Kilo, verify each server is connected and
-  the expected tools are listed. If a provider requests extra scope, grant only
-  the account/team/organization/zone access intended by the user. Never put
-  personal access tokens, API tokens, service-role keys, refresh tokens or
-  OAuth secrets in this repository.
+- Playwright must expose the complete capability set
+  `network,storage,testing,vision,pdf,devtools`. Storage tools are for synthetic,
+  isolated test contexts only: never inspect, save, restore, print or export
+  cookies, bearer tokens, authentication state, or local/session storage from an
+  approved real-user browser profile. Treat screenshots, snapshots, traces,
+  recordings, request bodies and downloaded files as potentially sensitive;
+  redact or discard them before any report or artifact. Only one automation
+  controller may own an extension-attached profile at a time; do not run
+  Playwright MCP and `playwright-cli attach` concurrently against the same
+  profile/tab.
+- On first use, authenticate GitHub, Supabase, Vercel and Cloudflare through
+  their supported Kilo OAuth flows; Context7 needs no project secret. Playwright
+  MCP starts locally through Bun and requires the official Playwright Browser
+  Extension installed in Chrome or Edge, not OAuth. Verify every server is
+  connected/ready and all intended tools are visible. Grant only the intended
+  account/team/organization/zone permissions. Never put PATs, API tokens,
+  service-role keys, refresh tokens or OAuth secrets in this repository.
 - Supabase is deliberately **not** URL-scoped with `project_ref`: the
   `account` feature is enabled so the connected organization/project discovery
   and account-level management tools are available. This exposes every project
@@ -378,7 +401,7 @@ Product invariants that must not be changed by implication:
 | Vercel | `https://mcp.vercel.com` | All teams/projects the authenticated Vercel identity is allowed to access; primary project: `isbulkktc`, production domains `isbulkktc.com` and `www.isbulkktc.com` |
 | Cloudflare | `https://mcp.cloudflare.com/mcp` | Cloudflare account/zone resources granted through OAuth; primary zone: `isbulkktc.com` |
 | Context7 | `https://mcp.context7.com/mcp` | Current upstream framework/library documentation over remote HTTP |
-| Playwright | Windows STDIO: `cmd /c bunx @playwright/mcp@0.0.86` | Real browser verification, interaction, accessibility and visual evidence |
+| Playwright | Windows STDIO: `cmd /c bunx @playwright/mcp@0.0.86 --extension --caps=network,storage,testing,vision,pdf,devtools` | User-approved Chrome/Edge tabs; Playwright-generated coordinate pointer/mouse events, visual inspection, network evidence, tracing and test assertions |
 
 Provider reference documentation:
 - Kilo remote/project MCP configuration and OAuth: the official Kilo MCP guide.
@@ -389,9 +412,11 @@ Provider reference documentation:
 - Cloudflare API MCP and its OAuth permission selection: Cloudflare's official
   MCP server documentation.
 
-Do not add duplicate provider MCPs, third-party wrappers, generic filesystem
-MCPs, or broad shell/SQL agents without a concrete missing capability and a
-security review. Prefer the official provider MCP already declared here.
+Do not add duplicate GitHub, Supabase, Vercel or Cloudflare connectors,
+third-party wrappers, generic filesystem MCPs, or broad shell/SQL agents
+without a concrete missing capability and security review. The official
+Playwright MCP is intentionally included because authenticated browser-session
+access is required; do not replace it with an isolated-only browser connection.
 
 ### GitHub workflow
 
@@ -454,10 +479,10 @@ Supabase workflow:
    development branch or the local Supabase stack for validation; do not use a
    production project as a scratch database.
 5. Run the real local database suite with `bun run db:start`,
-   `bun run test:db`, and `bun run db:stop` where Docker is available. In this
-   environment Docker is not installed, so pgTAP was not run locally; migration
-   changes were instead verified against the live Supabase project
-   (`uwmhquvzbilbfzdrlxmb`) via read-only MCP SQL queries.
+   `bun run test:db`, and `bun run db:stop` (only stop a stack started by this
+   task). Detect the host engine first and follow `docs/developer-tooling.md`
+   for the supported Windows/WSL2 route. Do not substitute production SQL reads
+   for local pgTAP.
 6. Regenerate/check TypeScript database types after a schema change. Review
    generated diffs and update all consumers; do not hide schema drift with
    `as any`, unchecked casts, or hand-edited generated types.
@@ -645,9 +670,20 @@ migration history.
 - Context7 is for current upstream library/framework documentation. The
   installed Next.js 16.4.6 guide under `node_modules/next/dist/docs/` remains
   authoritative for this checked-out installation.
-- Playwright is for real browser behavior. Use actual pages and signed-in test
-  accounts only; do not use production candidate/employer accounts or harvest
-  browser storage state. Keep Playwright auth state and traces out of Git.
+- Playwright is the real-browser interaction layer. Use the official MCP in
+  `--extension` mode for user-approved Chrome/Edge tabs. Its `vision` capability
+  exposes coordinate-based pointer movement, click, drag, mouse down/up and
+  wheel interactions; use these for real hover states, cursor hit areas, custom
+  controls and canvas/WebGL interactions. Use semantic `browser_click`/
+  `browser_hover` for ordinary accessible controls and pixel-coordinate mouse
+  tools when pointer position or visual hit-target behavior matters. The
+  extension reuses the selected profile's session and cookies: approve only
+  tabs needed for the task; never dump, save, print or export cookies,
+  local/session storage, bearer tokens or auth state. Prefer local/preview and
+  synthetic accounts. Never use production CVs, payment evidence or private
+  messages for tests. Production browsing is public/read-only unless the task
+  explicitly authorizes the exact side effect. Keep traces/screenshots free of
+  PII and out of Git.
 - GA4 and Google Search Console have project runbooks, but do not assume an
   authenticated MCP/connector exists merely because measurement code or a
   service secret is present. Use a connected official tool only after checking
@@ -833,3 +869,193 @@ the tree clean.
   site key therefore reports "captcha is off" while production is protecting
   every auth form. Confirm with a real browser (the Turnstile iframe and its
   `turnstile`/`Privacy`/`Help` links appear) before drawing a conclusion.
+
+## Kilo Code: completion-first execution contract
+
+- Kilo's canonical project instruction filename is uppercase `AGENTS.md`. The remote repository contains this canonical file; do not create a duplicate lowercase `agents.md`. Check the actual local filename in the Windows workspace; if it is literally lowercase, rename it to `AGENTS.md` so Kilo auto-discovers it. Kilo loads the root `AGENTS.md` automatically.
+
+- Apply this in Plan, Debug, Code and every other Kilo mode. Do not stop at a
+  generic “blocked”, “not available”, “permission issue” or “environment” statement.
+  Inspect the active workspace, installed tools, MCP status, official docs and
+  full error. Try the native MCP, supported CLI/API, local setup and
+  platform-specific route; use another official path if the first one fails.
+  Continue every independent part of the requested work.
+- Do not conceal a genuine requirement or claim success without evidence. Only
+  after exhausting supported paths, identify the exact human action remaining
+  (OAuth approval, provider scope, extension installation, etc.). Continue all
+  work not dependent on it. Never bypass authentication, approvals, plan
+  entitlements or security controls.
+- Do not ask the user to repeat information already in repo files, conversation,
+  live tool output or approved decisions. Prefer reversible, evidence-backed
+  choices; label uncertainty instead of silently guessing.
+- Full access means all relevant official tools and read/write operations are
+  available to the authenticated identity. It does not disable approvals or
+  authorize unrequested production mutations.
+
+## Kilo Code MCP setup and access validation
+
+- Use Kilo's official project config: top-level `mcp`, one entry per server.
+  Local STDIO uses `type: "local"` plus a `command` array; remote services use
+  `type: "remote"` and the official URL. Never copy a different client's
+  `mcpServers` schema into Kilo. Reference:
+  https://kilo.ai/docs/automate/mcp/using-in-kilo-code.
+- GitHub: official all-toolsets endpoint
+  `https://api.githubcopilot.com/mcp/x/all`. Primary repo:
+  `cenkmenk71-max/isbulkktc`. After OAuth, verify repository discovery, file
+  reads, branches, PRs, Actions/CI and available write tools. Effective scope
+  remains bounded by the authenticated account.
+- Supabase: official hosted endpoint with all relevant feature groups:
+  `https://mcp.supabase.com/mcp?features=account,database,docs,debugging,development,functions,storage,branching,feedback,notebooks`.
+  Do not set `read_only=true`, do not add `skip_elicitations`, tool deny-lists,
+  or `project_ref` when account-wide discovery is required. Keep SQL, migration,
+  schema, Auth, Storage, Edge Functions, branching, logs/advisors, types and
+  account tools available to the OAuth identity. Provider-side permissions
+  still determine actual account/project scope.
+- Never hardcode PATs, DB passwords, service-role/secret keys, OAuth tokens or
+  API secrets in Kilo JSON/JSONC, source, `.env.example`, GitHub content,
+  terminal output, logs, issue/PR text or agent memory. Never enable blanket
+  write auto-approval for consequential/destructive tools.
+- Reload the Kilo MCP session after config changes. Verify every server is
+  `connected/ready`, inspect visible tools and perform harmless read-only
+  identity/discovery checks. Never test production write permission by changing
+  a real row, user, policy, bucket, function or schema.
+- Primary Supabase project: `isbulkktc`, ref `uwmhquvzbilbfzdrlxmb`,
+  region `ap-south-1`, PostgreSQL 17. MCP is account-wide, not project-
+  isolated. Verify organization, ref and environment before each operation.
+- `.kilo/kilo.jsonc` is intentionally gitignored. Update that real local file
+  in the active Kilo workspace; never create a remote copy or commit OAuth state.
+
+### Official Playwright MCP with actual pointer/vision controls
+
+Merge this entry into the existing top-level `mcp` object in
+`.kilo/kilo.jsonc`. Preserve Context7/GitHub/Supabase/Vercel/Cloudflare and
+all unrelated settings:
+
+```jsonc
+"playwright": {
+  "type": "local",
+  "command": [
+    "cmd", "/c", "bunx", "@playwright/mcp@0.0.86",
+    "--extension",
+    "--caps=network,storage,testing,vision,pdf,devtools"
+  ],
+  "enabled": true,
+  "timeout": 120000
+}
+```
+
+- Install the official Playwright Browser Extension in the Chrome or Edge
+  profile used for the task. On first connection approve the connection and
+  explicitly select the tab(s)/tab group the agent may control. Extension mode
+  reuses that profile's logged-in session, cookies and browser extensions; it
+  does not automatically expose unrelated tabs.
+- `vision` is mandatory for pointer-based testing. It exposes
+  `browser_mouse_move_xy`, `browser_mouse_click_xy`, `browser_mouse_drag_xy`,
+  `browser_mouse_down`, `browser_mouse_up` and `browser_mouse_wheel`.
+  These are coordinate-based Playwright browser events, not physical OS/hardware
+  mouse movement or real touch input. Use screenshots and viewport coordinates
+  for CSS hover, pointer handlers, hit areas, drag/drop, custom controls, maps,
+  charts and canvas/WebGL surfaces. Native OS dialogs require separate testing.
+- `network` enables request interception and network-state scenarios; `storage`
+  exposes cookie/local/session-storage controls; `testing` adds browser
+  assertions; `vision` adds coordinate pointer controls; `devtools` enables
+  tracing/video/action recording; `pdf` enables PDF export. Enable all six
+  capabilities for complete Kilo browser functionality. Storage tools must only
+  be used with synthetic/isolated test sessions; never read, print, export or
+  persist the user's real cookie/storage/auth state or secrets.
+- Do not add `--background` by default. The user requests visible cursor
+  behavior, and foreground interaction is appropriate for hover/animation
+  review. Background tabs can throttle timers and animation frames.
+- Browser access is sensitive. Do not inspect unrelated tabs, extract
+  credentials, print cookies, read bearer tokens or save browser state. Keep
+  screenshots/recordings free of CVs, payment evidence, private messages and PII.
+
+## Absolute GitHub secret/key publication prohibition
+
+- Never push, commit, upload or create a GitHub file containing an actual
+  credential/key/secret. This includes GitHub PATs, OAuth access/refresh tokens,
+  client secrets, Supabase service-role/secret/anon/publishable keys, DB
+  passwords, API keys, webhook secrets, private/signing keys, cookies, session
+  tokens, recovery codes and values copied from any `.env*` file.
+- Never commit `.env*` except `.env.example` with only empty/documentary
+  placeholders; never commit `.kilo/kilo.jsonc`, browser profiles,
+  storage-state/auth JSON, private logs, traces, screenshots or generated
+  output that may contain credentials or personal data.
+- Never stage sensitive changes with `git add .` or `git add -A`. Stage only
+  explicit reviewed paths. Before each commit, push, GitHub file write or PR,
+  inspect exact outgoing contents and the complete diff. Run the repository
+  secret scan where available and manually inspect for actual secrets. If
+  uncertain, exclude the file/value.
+- Document variable names, never values. Use Kilo OAuth, GitHub Actions Secrets
+  and provider-native secret managers. If a secret was pushed, stop exposure
+  and rotate/revoke it; deleting the latest copy does not remove Git history.
+
+## Docker scope: local/CI only
+
+- Docker is not part of the Next.js/Vercel production runtime. It is required
+  by the current local Supabase Auth/PostgreSQL/Storage/pgTAP stack and GitHub
+  Actions database/E2E jobs. `db:start`, `db:status`, `db:stop`, `test:db`,
+  `supabase/config.toml`, `scripts/supabase-local.mjs` and
+  `.github/workflows/ci.yml` are connected parts of the test environment.
+- Do not remove Docker/Compose, local Supabase startup, pgTAP or CI container
+  steps as obsolete. Removal requires an equivalent non-Docker database test
+  environment and passing schema/RLS/RPC/Auth/Storage/integration/E2E gates.
+- On Windows, inspect the Ubuntu 24.04 WSL2 Docker Engine/Compose route in
+  `docs/developer-tooling.md`; Docker Desktop is not required. Do not modify
+  global PATH/system settings when the project-local WSL route works. Never
+  add Docker to the production runtime.
+
+## isbulKKTC quality-engineering system
+
+- Read `docs/quality-engineering.md` before broad audits, user-flow tests,
+  visual/accessibility review, database validation or production diagnosis.
+- Use all layers together: (1) Playwright MCP extension for visible
+  real-browser/pointer exploration; (2) Playwright Test for repeatable E2E;
+  (3) existing pixel-diff visual suite; (4) axe-core accessibility tests;
+  (5) unit/security/integration suites; (6) Supabase pgTAP + MCP metadata/
+  advisors; (7) GitHub Actions; (8) Vercel/Cloudflare runtime/deployment evidence.
+- Existing tools include `@playwright/test`, `@playwright/cli`,
+  `@axe-core/playwright`, `tests/visual/run-visual.ts`, `bun run test:visual`,
+  `tests/e2e/accessibility.spec.ts`, `bun run test:e2e`, unit/security/
+  integration suites and pgTAP. Do not add Cypress, Puppeteer, Jest or another
+  overlapping framework without an evidenced gap.
+- Lighthouse CI is a useful missing performance/SEO automation layer. Verify
+  dependencies/workflows before claiming it exists. When asked to add it, pin
+  an exact CLI version, audit public routes on a production build with local/
+  synthetic data, save reports as private GitHub artifacts (not anonymous
+  public upload), establish baselines and distinguish lab Lighthouse scores
+  from field Core Web Vitals. V4 p75 targets are not one lab measurement.
+- Use `.agents/skills/isbulkktc-quality-engineering/SKILL.md` for the
+  end-to-end audit and remediation workflow. Kilo loads compatible skills on
+  demand; if it is not discovered, verify Agent Rules/skills settings, external
+  skills are not disabled, and reload the task/session.
+- Never treat a successful DOM snapshot as proof that a button works. Page-
+  provided WebMCP tools may not replace visible UI testing: drive the actual
+  visible control and verify the resulting UI and server outcome. For each
+  relevant route/role, inventory every visible button, link, icon control,
+  clickable card, menu, tab, accordion, filter, select, form, modal, pagination,
+  upload/download and interactive canvas. Exercise hover, pointer, click,
+  keyboard/focus and disabled/loading/error states. Verify a concrete outcome
+  (URL, visible state, synthetic persisted record, API result or expected
+  validation/error) and inspect console/network evidence.
+- Use coordinate mouse tools for pixel-specific targets, hover, custom controls
+  without accessible names, maps, charts, WebGL/canvas and drag/resize. Use
+  semantic Playwright locators for ordinary controls so role/name accessibility
+  is checked too. Capture before/after screenshots for important visual states.
+- Never blindly click every control on production. Some actions publish jobs,
+  submit applications, reconcile payments, send emails, delete data or change
+  permissions. Mutating journeys require synthetic accounts/local/preview data.
+  Production remains read-only unless the task authorizes the exact side effect.
+- Test candidate, employer/company-member, company-admin and platform-admin
+  contexts separately. Trace actions through validation, server action/route,
+  trusted identity, DAL, grants/RLS/RPC/constraints, Storage/outbox/side effect
+  and regression test. Include positive and denied cases, cross-user/company
+  boundaries, retries and duplicate submissions.
+- Current documented locale support is six (TR, EN, RU, EL, FA, DE); Hebrew
+  is a target, not proof of completed support. Farsi is RTL. Manual bank
+  transfer remains the approved payment model; never use real payments or grant
+  real entitlements as a test.
+- Each finding includes route/role/viewport, reproducible steps, expected vs
+  actual, console/network/API/database evidence, screenshot/trace path, severity,
+  confidence and the narrow fix/regression test. Separate confirmed defects,
+  likely issues and unverified observations.
