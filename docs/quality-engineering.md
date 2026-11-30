@@ -30,6 +30,17 @@ Tek bir araç bütün sistemi doğrulayamaz. Her katman kendi uzman aracıyla in
 
 ## 2. Kilo Code Playwright MCP — gerçek kullanıcı arayüzü ve pointer
 
+**Fare/imleç kapsamının teknik sınırı:** `browser_mouse_move_xy`,
+`browser_mouse_click_xy`, `browser_mouse_drag_xy` ve ilgili vision araçları,
+gerçek sekmede Playwright'ın koordinat tabanlı tarayıcı mouse/pointer
+olaylarını üretir. Böylece CSS `:hover`, pointer/mouse event handler'ları,
+hit-area, sürükle-bırak ve canvas etkileşimleri sınanabilir. Bu, bilgisayarın
+fiziksel işletim sistemi faresini hareket ettirdiği veya gerçek donanım/touch
+olaylarını test ettiği anlamına gelmez. Native OS dosya pencereleri, sistem
+diyalogları, sürücü davranışı ve gerçek cihaz dokunuşu ayrı doğrulama ister.
+Raporlarda bunu "Playwright koordinatlı browser pointer testi" olarak adlandır;
+fiziksel fare testi diye sunma.
+
 Resmî belgeler:
 - Kilo MCP yapılandırması: https://kilo.ai/docs/automate/mcp/using-in-kilo-code
 - Playwright Browser Extension: https://playwright.dev/mcp/configuration/browser-extension
@@ -72,6 +83,18 @@ Her denetimde şu envanterleri güncel kaynaktan çıkar:
 6. CI workflow'ları, deployment ortamları, env değişken adları (değerleri değil) ve production/preview ayrımı.
 
 Eksiksiz route/control envanteri üretmeden “site tamamen test edildi” deme.
+
+### İzlenebilirlik ve kapsam kanıtı
+
+Her route/locale/rol/viewport kombinasyonunu bir kapsama kaydına bağla. Her
+kontrol için en az şu alanları sakla: route, locale, rol, viewport, görünürlük
+koşulu, kontrol türü, erişilebilir ad, beklenen sonuç/yan etki, test yöntemi
+(semantic locator veya koordinat pointer), kanıt bağlantısı/artefact kimliği,
+sonuç ve not-run gerekçesi. Durumlar `passed`, `failed`, `blocked`,
+`not-run` ve `not-applicable` olarak ayrı tutulmalıdır; test edilmemiş bir
+kontrolü örtük biçimde passed sayma. Dinamik/koşullu kontrollerin hangi state'te
+ortaya çıktığını kaydet. Tek bir route ekran görüntüsü, tüm akışın veya tüm
+rollerin test edildiğini kanıtlamaz.
 
 ## 4. Gerçek kullanıcı gibi fare ve klavye testi
 
@@ -180,6 +203,10 @@ Lighthouse CI eklenecekse sürümü pinle; public route'ları production build �
 
 ## 9. Güvenli test verisi ve gerçek kullanıcı koruması
 
+- Aktif kullanıcı oturumundaki ekran görüntüsü, accessibility snapshot, video,
+  trace, network payload ve indirilen dosyalar kişisel/özel veri içerebilir.
+  Bunları genel loga, PR'a, issue'ya veya repoya koyma; mümkünse sentetik
+  hesapla yeniden üret, zorunlu kanıtı minimize et ve hassas alanları maskele.
 - Mutasyon gerektiren testler yalnız local/preview ortamında ve sentetik test hesaplarıyla çalışır.
 - Production'da public/read-only tarama dışında işlem yapma; gerçek hesapla başvuru, ilan yayınlama, ödeme uzlaştırma, e-posta gönderme, veri silme veya üyelik değiştirme yok.
 - Browser extension oturumunu yalnız kullanıcının onayladığı sekmelerde kullan; başka hesap/kişisel sekmeleri tarama.
