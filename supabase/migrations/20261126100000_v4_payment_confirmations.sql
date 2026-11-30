@@ -184,7 +184,7 @@ begin
 
   insert into public.audit_logs (actor_id, action, resource_type, resource_id, metadata_redacted)
   values (
-    effective_actor ?? actor_id,
+    COALESCE(effective_actor, actor_id),
     'payment_confirmation.confirmed',
     'payment_confirmation',
     _confirmation_id,

@@ -727,6 +727,7 @@
       "passwordUnchanged": "Yeni şifreniz mevcut şifrenizle aynı olamaz. Farklı bir şifre seçin.",
       "passwordTooWeak": "Bu şifre yeterince güçlü değil. Daha uzun ve tahmin edilmesi zor bir şifre seçin.",
       "sessionExpired": "Bağlantınızın süresi dolmuş. Lütfen yeni bir şifre yenileme bağlantısı isteyin.",
+      "reauthenticationNeeded": "Güvenlik nedeniyle tekrar giriş yapmanız gerekiyor. Şifrenizi güncellemek için önce oturum açın.",
       "passwordMismatch": "Şifreler eşleşmiyor. Aynı şifreyi iki alana da girin."
     }
   },

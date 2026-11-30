@@ -26,6 +26,7 @@ export type Guide = {
   lead: string;
   readMinutes: number;
   updated: string;
+  category?: string;
   sections: GuideSection[];
 };
 

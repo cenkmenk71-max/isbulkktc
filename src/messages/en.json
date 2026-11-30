@@ -727,6 +727,7 @@
       "passwordUnchanged": "Your new password cannot be the same as your current one. Choose a different password.",
       "passwordTooWeak": "That password is not strong enough. Choose a longer, harder-to-guess password.",
       "sessionExpired": "Your link has expired. Please request a new password reset link.",
+      "reauthenticationNeeded": "For security, you need to sign in again. Please sign in before updating your password.",
       "passwordMismatch": "Passwords do not match. Enter the same password in both fields."
     }
   },

@@ -102,7 +102,8 @@ export type SignInFormState = {
     | "passwordUpdateFailed"
     | "passwordUnchanged"
     | "passwordTooWeak"
-    | "sessionExpired";
+    | "sessionExpired"
+    | "reauthenticationNeeded";
   status: "idle" | "error" | "success";
   /**
    * Echoed back only for flows that need a follow-up (e.g. resending the
