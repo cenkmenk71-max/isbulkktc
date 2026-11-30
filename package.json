@@ -18,6 +18,7 @@
     "test:security": "tsx --test \"tests/security/**/*.test.ts\"",
     "test:integration": "tsx --experimental-test-module-mocks --test \"tests/integration/**/*.test.ts\"",
     "test:visual": "tsx tests/visual/run-visual.ts",
+    "test:lighthouse": "bunx @lhci/cli@0.16.1 autorun",
     "import:company-directory": "tsx scripts/import-company-directory.ts",
     "import:source-jobs": "tsx scripts/import-source-jobs.ts",
     "import:source-jobs:dry": "tsx scripts/import-source-jobs.ts --dry-run",
