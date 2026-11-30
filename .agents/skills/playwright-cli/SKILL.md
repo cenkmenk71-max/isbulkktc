@@ -1,10 +1,13 @@
 ---
 name: playwright-cli
 description: Automate browser interactions, test web pages and work with Playwright tests.
-allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*) Bash(npx --no-install playwright:*)
+allowed-tools: Bash(playwright-cli:*) Bash(bun run test:e2e*) Bash(bun run test:visual*)
 ---
 
 # Browser Automation with playwright-cli
+
+For the user's already-open Chrome/Edge session, use the project's official Playwright MCP configured with Browser Extension and vision; this CLI skill is for command-line exploratory/debug work. Use real pointer coordinates through the MCP when hover, hit-area, drag/drop or canvas behavior matters. Never print/export cookies, local/session storage, bearer tokens or authenticated browser state. Use synthetic accounts and local/preview for mutations.
+
 
 ## Quick start
 
@@ -397,19 +400,7 @@ playwright-cli kill-all
 
 ## Installation
 
-Package installation and custom `npm` scripts may require separate approval.
-
-If global `playwright-cli` command is not available, try a local version via `npx playwright cli`:
-
-```bash
-npx --no-install playwright --version
-```
-
-When local version is available, use `npx playwright cli` in all commands. Otherwise, install `playwright-cli` as a global command:
-
-```bash
-npm install -g @playwright/cli@latest
-```
+This repository uses Bun and pins @playwright/cli in package.json and bun.lock. Do not use npm, npx or a global unpinned install. Use the project-local playwright-cli executable from node_modules/.bin (on Windows, the .cmd shim). If it is missing, inspect the dependency installation and restore it using the repository's Bun workflow; do not install a second global version.
 
 ## Example: Form submission
 
