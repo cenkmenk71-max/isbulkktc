@@ -286,7 +286,7 @@ begin
 
   if not found then
     raise exception 'An active package assignment is required to publish.'
-      using errcode = 'P0001';
+      using errcode = '23514';
   end if;
 
   select pg_catalog.count(*)::integer into v_active_jobs
@@ -298,7 +298,7 @@ begin
 
   if v_active_jobs >= v_assignment.max_active_jobs_snapshot then
     raise exception 'The assigned package active-job limit has been reached.'
-      using errcode = 'P0001';
+      using errcode = '23514';
   end if;
 
   update public.jobs

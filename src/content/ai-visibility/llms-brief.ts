@@ -39,6 +39,7 @@ const primaryPages: ReadonlyArray<{
       ru: "Вакансии",
       el: "Θέσεις εργασίας",
       fa: "آگهی‌های شغلی",
+      he: "מודעות דרושים",
     },
   },
   {
@@ -50,6 +51,7 @@ const primaryPages: ReadonlyArray<{
       ru: "Каталог компаний",
       el: "Κατάλογος εταιρειών",
       fa: "فهرست شرکت‌ها",
+      he: "ספריית חברות",
     },
   },
   {
@@ -61,6 +63,7 @@ const primaryPages: ReadonlyArray<{
       ru: "Фриланс",
       el: "Ανεξάρτητη εργασία",
       fa: "کار آزاد",
+      he: "עבודה עצמאית",
     },
   },
   {
@@ -72,6 +75,7 @@ const primaryPages: ReadonlyArray<{
       ru: "Пакеты для работодателей",
       el: "Πακέτα εργοδοτών",
       fa: "بسته‌های کارفرمایان",
+      he: "חבילות מעסיקים",
     },
   },
   {
@@ -83,6 +87,7 @@ const primaryPages: ReadonlyArray<{
       ru: "О нас и вопросы",
       el: "Σχετικά και συχνές ερωτήσεις",
       fa: "درباره ما و پرسش‌ها",
+      he: "אודות ושאלות נפוצות",
     },
   },
   {
@@ -94,6 +99,7 @@ const primaryPages: ReadonlyArray<{
       ru: "Новости карьеры",
       el: "Νέα καριέρας",
       fa: "اخبار شغلی",
+      he: "חדשות קריירה",
     },
   },
   {
@@ -105,6 +111,7 @@ const primaryPages: ReadonlyArray<{
       ru: "Контакты",
       el: "Επικοινωνία",
       fa: "تماس",
+      he: "צור קשר",
     },
   },
 ];
@@ -276,12 +283,12 @@ export function buildLlmsBrief(
 
 ${primaryPageLines(baseUrl, routing.defaultLocale, availability)}
 
-Her sayfa altı dilde sunulur; yerelleştirilmiş adresler yukarıdaki yolun
+Her sayfa yedi dilde sunulur; yerelleştirilmiş adresler yukarıdaki yolun
 başına dil kodu eklenerek elde edilir (ör. ${origin}/en/jobs). Rehber
 bağlantıları bu kuralın istisnasıdır: bir rehberin slug'ı her dilde
 çevrildiği için adresi dil kodunu eklemekle değil, o dildeki karşılığını
 yazmakla elde edilir (bkz. \`/llms-full.txt\`). Arayüz metni çevrilir;
-ilan metinleri Türkçedir ve altı önek altında aynı içeriği taşır, bu yüzden
+ilan metinleri Türkçedir ve yedi önek altında aynı içeriği taşır, bu yüzden
 yalnızca varsayılan dildeki URL kanoniktir.
 
 ## Sıkça sorulan sorular
@@ -307,7 +314,7 @@ ${faqBlock(routing.defaultLocale)}
 
 - [Site haritası](${origin}/sitemap.xml)
 - [robots.txt](${origin}/robots.txt)
-- [Tam sürüm (altı dil)](${origin}/llms-full.txt)
+- [Tam sürüm (yedi dil)](${origin}/llms-full.txt)
 `;
 }
 

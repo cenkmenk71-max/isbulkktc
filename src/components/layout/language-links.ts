@@ -46,6 +46,11 @@ const translatedSlugs = {
       "rahnamaye-resume-baraye-ghabres-shomali",
       "ejazeye-kar-va-hoquq-e-karkonan",
     ],
+    he: [
+      "finding-a-job-in-northern-cyprus",
+      "cv-guide-for-northern-cyprus",
+      "hithar-ve-zkuyot-avoda",
+    ],
   },
   blog: {
     tr: [
@@ -77,6 +82,11 @@ const translatedSlugs = {
       "bazar-kar-ghabres-shomali",
       "negareshe-agahi-kar-baraye-karfarmayan",
       "rahnamaye-avvalin-kar-baraye-faragh-tahsil",
+    ],
+    he: [
+      "northern-cyprus-job-market-outlook",
+      "how-to-post-a-job-in-northern-cyprus",
+      "first-job-guide-for-graduates",
     ],
   },
 } as const satisfies Record<string, Record<AppLocale, readonly string[]>>;

@@ -24,6 +24,7 @@ import { createSupabaseServerClient, createSupabaseServiceClient } from "@/serve
 import { clientIp } from "@/features/abuse/request-context";
 import {
   deleteAccountThrottle,
+  oauthStartThrottle,
   passwordResetThrottle,
   resendConfirmationThrottle,
   signInThrottle,
@@ -95,6 +96,13 @@ export async function startOAuthSignIn(
   );
   if (!enabledProviders.includes(result.data.provider)) {
     return { status: "error", message: "oauthUnavailable" };
+  }
+
+  // Throttle before the OAuth redirect. Per client address, so a script cannot
+  // spin up redirect loops against the provider. (`per-email` is not possible
+  // here: the address is not known until the provider answers.)
+  if (!oauthStartThrottle.address.check(`ip:${await clientIp()}`).ok) {
+    return throttledSignIn;
   }
 
   const localePrefix = getLocalePrefix(result.data.locale);

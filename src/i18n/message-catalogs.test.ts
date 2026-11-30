@@ -618,6 +618,7 @@ const CATEGORY_STEMS: Record<AppLocale, Record<ConsentCategory, string>> = {
   el: { analytics: "ανάλυσ", marketing: "μάρκετινγκ" },
   fa: { analytics: "تحلیل", marketing: "بازاریابی" },
   de: { analytics: "analyse", marketing: "marketing" },
+  he: { analytics: "ניתוח", marketing: "שיווק" },
 };
 
 /**
@@ -765,6 +766,7 @@ const ACCOUNT_DELETION_COPY: Record<
   el: { forbidden: ["όταν διαγράφετε τον λογαριασμό"], requestStem: "επικοινωνώντας" },
   fa: { forbidden: ["با حذف حساب"], requestStem: "تماس" },
   de: { forbidden: ["wenn Sie Ihr Konto löschen"], requestStem: "kontaktieren" },
+  he: { forbidden: ["כאשר אתה מוחק את החשבון שלך"], requestStem: "ליצור קשר" },
 };
 
 test("the privacy policy describes the real account-deletion path", () => {

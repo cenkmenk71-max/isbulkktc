@@ -326,7 +326,7 @@ test("the brief advertises only routes the app actually serves", () => {
   // the prefix rule is explained separately with `/en/jobs` as an example.
   const primarySection = brief
     .split("## Öne çıkan sayfalar")[1]
-    .split("Her sayfa altı dilde")[0];
+    .split("Her sayfa yedi dilde")[0];
   const primaryPaths = [
     ...primarySection.matchAll(/\]\((https:\/\/isbulkktc\.com[^)]*)\)/g),
   ].map((match) => new URL(match[1]).pathname);

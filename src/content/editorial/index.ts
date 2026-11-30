@@ -1,5 +1,6 @@
 import type { AppLocale } from "@/i18n/routing";
 
+import { heArticles } from "./he";
 import { deArticles } from "./de";
 import { elArticles } from "./el";
 import { enArticles } from "./en";
@@ -18,6 +19,7 @@ const byLocale: Record<AppLocale, readonly Article[]> = {
   ru: ruArticles,
   el: elArticles,
   fa: faArticles,
+  he: heArticles,
 };
 
 export function getArticles(locale: AppLocale): readonly Article[] {

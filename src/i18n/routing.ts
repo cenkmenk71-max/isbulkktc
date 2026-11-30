@@ -1,7 +1,7 @@
 import { defineRouting } from 'next-intl/routing'
 
 export const routing = defineRouting({
-  locales: ['tr', 'en', 'ru', 'el', 'fa', 'de'],
+  locales: ['tr', 'en', 'ru', 'el', 'fa', 'de', 'he'],
   defaultLocale: 'tr',
   localePrefix: 'as-needed',
   localeDetection: false,
@@ -36,10 +36,11 @@ export const localeNames: Record<AppLocale, string> = {
   el: 'Ελληνικά',
   fa: 'فارسی',
   de: 'Deutsch',
+  he: 'עברית',
 }
 
 export function isRightToLeftLocale(locale: AppLocale): boolean {
-  return locale === 'fa'
+  return locale === 'fa' || locale === 'he'
 }
 
 export function getLocalePrefix(locale: AppLocale): string {

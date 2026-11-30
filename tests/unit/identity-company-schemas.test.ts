@@ -300,7 +300,10 @@ test("OAuth signup locale intent accepts only fresh supported locale state", () 
     locale: "fa",
     initiatedAt: now,
   });
-  assert.equal(parseOAuthSignupIntent("he:1792670400000", now), null);
+  assert.deepEqual(parseOAuthSignupIntent("he:1792670400000", now), {
+    locale: "he",
+    initiatedAt: 1792670400000,
+  });
   assert.equal(parseOAuthSignupIntent("en:not-a-timestamp", now), null);
   assert.equal(parseOAuthSignupIntent("en:1792660000000", now), null);
   assert.ok(parseOAuthSignupIntent(`en:${now + 5_000}`, now));
