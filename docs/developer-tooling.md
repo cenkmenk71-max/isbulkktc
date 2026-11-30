@@ -25,8 +25,9 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
   zaten taşınır; ikinci bir kopya sapma yüzeyi yaratırdı.
   Skill içerikleri ihtiyaç oldukça yüklenir; her sohbete topluca eklenmez.
 - [`.agents/skills/playwright-cli/`](../.agents/skills/playwright-cli/SKILL.md):
-  Playwright'ın resmi CLI agent skill'i; browser araçlarını context-efficient
-  biçimde kullanır ve `@playwright/cli` ile aynı sürümde tutulur.
+  Playwright CLI agent skill'i; komut satırından keşif/debug için kullanılır.
+  Gerçek kullanıcı oturumunda Kilo'nun ana tarayıcı aracı aşağıda tanımlanan
+  resmî Playwright MCP + Browser Extension'dır.
 - Playwright CLI browser kayıtları `.playwright-cli/`, E2E çıktıları ise
   `.playwright/` altında tutulur; her iki dizin de Git ve VS Code arama/
   Explorer görünümünden hariçtir.
@@ -35,20 +36,22 @@ kullanıcı sırlarına dokunmaz. Yetkili ürün mimarisi hâlâ
 - [`.mcp.json`](../.mcp.json): Context7 için mevcut hosta özel
   MCP tanımıdır; Kilo Code'un MCP kaynağı değildir.
 - [`.kilo/kilo.jsonc`](../.kilo/kilo.jsonc): **Kilo Code'un bu depoya özel
-  MCP yapılandırmasının tek kaynağıdır.** Uzak Context7, Windows üzerinde
-  `cmd /c bunx @playwright/mcp@0.0.86` ile başlatılan yerel Playwright ve resmî uzak GitHub, Supabase,
-  Vercel ve Cloudflare sunucularını tanımlar. Kilo'nun proje yapılandırması global Kilo MCP
-  ayarlarından önceliklidir. Kayıtlar Kilo'nun belgelenen düz
-  `mcp.<sunucu>` biçimindedir; farklı istemcilerin `mcp.servers` şemasına
-  körlemesine dönüştürülmez. JSONC dosyasına token, API key veya başka sır
-  koyulmaz.
-- Uzak sağlayıcılar için dosyada endpoint'in bulunması, kimlik doğrulamasının
-  tamamlandığı anlamına gelmez. İlk kullanımda Kilo → Settings → Agent
-  Behaviour → MCP Servers bölümünde uzak GitHub, Supabase, Vercel ve Cloudflare
-  sunucularının desteklediği OAuth akışını tamamlayın. Context7 uzak endpoint'i
-  için OAuth beklenmez; yerel Playwright `cmd /c bunx @playwright/mcp@0.0.86` ile başlatılır ve OAuth
-  kullanmaz. Tüm sunucuların `Connected/ready` durumunu ve gereken araçların
-  listelendiğini doğrulayın.
+  MCP yapılandırmasının tek kaynağıdır.** Bu dosya `.gitignore` nedeniyle
+  geliştiricinin yerelinde kalır ve GitHub'da bulunması beklenmez. Resmî uzak
+  Context7, GitHub, Supabase, Vercel, Cloudflare ve Windows'ta Bun ile
+  başlatılan Playwright MCP'yi tanımlar. Playwright MCP `--extension` ile
+  Chrome/Edge'deki gerçek kullanıcı sekmelerine, tüm `network,storage,testing,
+  vision,pdf,devtools` yetenekleriyle bağlanır. Kilo'nun proje yapılandırması
+  global MCP ayarlarından önceliklidir. Top-level `mcp.<server>` biçimini
+  kullanın; başka istemcilerin `mcpServers` biçimine dönüştürmeyin. Dosyaya
+  hiçbir token, API key veya başka sır koyulmaz.
+- Uzak sağlayıcılar için endpoint tanımı kimlik doğrulamasının tamamlandığı
+  anlamına gelmez. Kilo → Settings → Agent Behaviour → MCP Servers bölümünde
+  GitHub, Supabase, Vercel ve Cloudflare OAuth akışlarını tamamlayın. Context7
+  ve yerel Playwright MCP provider OAuth kullanmaz. Playwright MCP'nin mevcut
+  Chrome/Edge oturumuna erişmesi için resmî Browser Extension'ı ilgili profile
+  yükleyin ve bağlantıda yalnız gereken tab'ları onaylayın. Tüm sunucuların
+  `Connected/ready` olduğunu ve beklenen araçların yüklendiğini doğrulayın.
   GitHub uzak MCP: `https://api.githubcopilot.com/mcp/x/all`; Supabase:
   `https://mcp.supabase.com/mcp` (URL'de `project_ref` yoktur); Context7:
   `https://mcp.context7.com/mcp`; Vercel: `https://mcp.vercel.com`;
@@ -120,6 +123,7 @@ Bağlantı kurulmadan önce Kilo MCP ekranındaki sunucu durumunu doğrulayın.
 | Supabase | OAuth ile yetkilendirilen organizasyon(lar); birincil hedef `isbulkktc` (`uwmhquvzbilbfzdrlxmb`) | Account, database, docs, debugging, development, functions, storage, branching (plan uygunluğu gerekir), feedback, notebooks; yetkili tüm projeler |
 | Vercel | OAuth kimliğinin erişebildiği tüm takımlar/projeler; birincil proje `isbulkktc` | Deployment, log, domain, environment metadata ve izin verilen proje/takım yönetimi |
 | Cloudflare | OAuth sırasında yetki verilen hesaplar ve zone'lar; birincil zone `isbulkktc.com` | DNS, WAF, cache, TLS, Workers, R2, Turnstile, analytics ve izin verilen diğer API alanları |
+| Playwright | Resmî Playwright MCP `--extension` + Chrome/Edge Browser Extension | Kullanıcının onayladığı gerçek sekmelerde oturumlu mouse/pointer, hover, drag/drop, screenshot, network ve DevTools denetimi |
 
 - Supabase URL'sinde `project_ref` bilinçli olarak yoktur; hesap yönetimi ve
   aynı OAuth organizasyonunda erişilebilir tüm projeler açılır. Bu geniş erişim
@@ -230,3 +234,75 @@ Playwright shard'larını `node .next/standalone/server.js` sunucusuna karşı
 çalıştırır. CI ayrıca DB/pgTAP işini ayrı bir job'da yürütür. Yerel bir
 çalıştırmanın CI ile eşdeğer olduğunu söylemeden önce aynı Supabase, build,
 environment ve server koşullarını gerçekten kurup doğrulayın.
+
+
+### Kilo Code Playwright MCP: gerçek kullanıcı tarayıcısı ve tüm etkileşim yetenekleri
+
+Bu projede Kilo ajanının gerçek kullanıcı arayüzünü fare imleciyle test edebilmesi
+için Playwright'ın resmî MCP sunucusu, resmî Browser Extension üzerinden
+çalıştırılır. Extension mevcut Chrome/Edge sekmelerine bağlanır; seçilen profilin
+login oturumunu, cookie'lerini ve kurulu browser extension'larını kullanır.
+Resmî rehberler:
+- https://playwright.dev/mcp/configuration/browser-extension
+- https://playwright.dev/mcp/capabilities
+- https://playwright.dev/mcp/vision-mode
+
+Aşağıdaki kayıt, mevcut .kilo/kilo.jsonc dosyasının top-level mcp nesnesine
+eklenmelidir. Var olan GitHub, Supabase, Vercel, Cloudflare ve Context7
+kayıtlarını koruyun:
+
+~~~jsonc
+"playwright": {
+  "type": "local",
+  "command": [
+    "cmd", "/c", "bunx", "@playwright/mcp@0.0.86",
+    "--extension",
+    "--caps=network,storage,testing,vision,pdf,devtools"
+  ],
+  "enabled": true,
+  "timeout": 120000
+}
+~~~
+
+- @playwright/mcp sürümü 0.0.86 olarak sabitlenir; unpinned latest kullanılmaz.
+- Resmî Browser Extension'ı agent'ın kontrol edeceği Chrome/Edge profiline kurun.
+  İlk bağlantıda yalnız görev için gereken sekmeleri seçip onaylayın.
+- MCP server Connected/ready olduktan sonra core browser araçlarıyla birlikte
+  browser_mouse_move_xy, browser_mouse_click_xy, browser_mouse_drag_xy,
+  browser_mouse_down, browser_mouse_up ve browser_mouse_wheel araçlarının
+  geldiğini doğrulayın.
+- vision gerçek koordinatlı fare/imleç hareketi içindir. network request
+  interception ve network-state senaryoları; testing browser assertion ve
+  locator üretimi; devtools trace/video/action recording; pdf PDF çıktısı;
+  storage cookie/localStorage/sessionStorage yönetimi sağlar. Tam kapasite
+  için altı capability bilerek etkinleştirilmiştir.
+- storage araçları kullanıcının gerçek session'ını dışa aktarmak için
+  kullanılamaz. Cookie, bearer token, auth state veya local/session storage
+  değerleri rapora, loga ya da repoya yazılmaz. Storage ile mutasyon yalnız
+  sentetik ve izole test oturumlarında yapılır.
+- Gerçek mouse/pointer ve hover animasyonu incelemesi için browser görünür
+  çalışmalıdır. Kullanıcı istemedikçe --background eklenmez.
+- Extension gerçek kullanıcı oturumuna erişebildiği için yalnız onaylanmış
+  sekmeler kontrol edilir. İlgisiz/kişisel tab'lar incelenmez.
+- Playwright MCP manuel keşif ve oturumlu browser içindir; mevcut
+  @playwright/test ve bun run test:e2e sentetik verili regresyon için korunur.
+  Pixel regression ve axe testleri de kendi kalite kapıları olarak kalır.
+
+### Bütünleşik kalite-denetim sistemi
+
+docs/quality-engineering.md, Kilo ajanının kullanacağı katmanlı test matrisini,
+fare/klavye akışlarını, rol bazlı testleri, Supabase incelemesini, bulgu
+formatını ve düzeltme/doğrulama çevrimini tanımlar. Geniş denetim veya hata
+düzeltme görevlerinde bu belge okunmalıdır.
+
+Mevcut katmanlar: Playwright MCP gerçek tarayıcı/pointer; Playwright Test E2E;
+Sharp pixel diff; axe-core; node:test unit/security/integration; Supabase pgTAP
+ve MCP; GitHub Actions; Vercel/Cloudflare deployment/runtime kanıtı.
+
+Lighthouse CI package/CI içinde henüz doğrulanmamıştır; performans/SEO
+otomasyonu için anlamlı bir sonraki eksiktir. Eklenirse sürümü sabitlenmeli,
+production build üzerinde sentetik veriyle çalışmalı, raporlar private CI
+artifact olarak saklanmalı ve lab skorları field Core Web Vitals ile
+karıştırılmamalıdır. Sentry bağlantısı da doğrulanmamıştır; Vercel runtime
+logs'un karşılamadığı üretim hata izleme ihtiyacı kanıtlanırsa ayrıca
+değerlendirilmelidir.
