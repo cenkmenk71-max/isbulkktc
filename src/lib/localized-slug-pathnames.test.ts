@@ -26,6 +26,7 @@ const lists: Record<AppLocale, readonly { slug: string }[]> = {
   el: [{ slug: "evresi-ergasias" }, { slug: "odigos-viografikou" }],
   fa: [{ slug: "yaf-tan-kar" }, { slug: "rahnamaye-resume" }],
   de: [{ slug: "arbeit-finden-in-nordzypern" }, { slug: "lebenslauf-ratgeber" }],
+  he: [{ slug: "finding-a-job-in-northern-cyprus" }, { slug: "cv-guide-for-northern-cyprus" }],
 };
 
 const siblings = (locale: AppLocale) => lists[locale];
@@ -113,6 +114,7 @@ test("getLocalizedSlugPathnames maps every locale and keeps the section", () => 
       el: "/blog/evresi-ergasias",
       fa: "/blog/yaf-tan-kar",
       de: "/blog/arbeit-finden-in-nordzypern",
+      he: "/blog/finding-a-job-in-northern-cyprus",
     },
   );
 });

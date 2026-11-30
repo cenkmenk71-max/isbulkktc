@@ -22,8 +22,9 @@ const socialImageAlts: Record<AppLocale, string> = {
   en: "Kyrenia Harbour and the Northern Cyprus coastline",
   ru: "Порт Кирении и побережье Северного Кипра",
   el: "Το λιμάνι της Κερύνειας και η ακτογραμμή της Βόρειας Κύπρου",
-  fa: "بندر گیرنه و خط ساحلی قبرس شمالی",
+  fa: "בֶּנֶר גִ'ירְנֶה וְחוֹף קִפְרוֹס הַצְּפוֹנִית",
   de: "Der Hafen von Kyrenia und die Küste Nordzyperns",
+  he: "נמל כירניה וחוף צפון קפריסין",
 };
 
 export function getLocalizedSocialImageAlt(locale: AppLocale): string {
@@ -43,6 +44,7 @@ export const openGraphLocales = {
   el: "el_GR",
   fa: "fa_IR",
   de: "de_DE",
+  he: "he_IL",
 } satisfies Record<AppLocale, string>;
 
 /**

@@ -4,6 +4,7 @@ import de from "@/messages/de.json";
 import el from "@/messages/el.json";
 import en from "@/messages/en.json";
 import fa from "@/messages/fa.json";
+import he from "@/messages/he.json";
 import ru from "@/messages/ru.json";
 import tr from "@/messages/tr.json";
 
@@ -62,6 +63,13 @@ export const catalogs = {
     HomeJobSearch: fa.HomeJobSearch,
     Nav: fa.Nav,
     Footer: { links: fa.Footer.links },
+  },
+  he: {
+    DistrictPage: he.DistrictPage,
+    JobTypePage: he.JobTypePage,
+    HomeJobSearch: he.HomeJobSearch,
+    Nav: he.Nav,
+    Footer: { links: he.Footer.links },
   },
 } as const satisfies Record<AppLocale, unknown>;
 
