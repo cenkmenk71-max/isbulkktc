@@ -188,7 +188,7 @@ export async function submitCompanyProfile(
     await mailer.sendCompanyProfileVerifiedEmails({
       employerEmail: user.email,
       employerLocale: user.locale,
-      adminEmail: "info@isbulkktc.com",
+      adminEmail: process.env.ADMIN_NOTIFICATION_EMAIL ?? "info@isbulkktc.com",
       companyName: result.data.companyName,
       categories: categoriesArray.join(", ") || null,
       website: result.data.website,
@@ -196,7 +196,7 @@ export async function submitCompanyProfile(
       publicEmail: result.data.publicEmail,
       address: result.data.address,
       submittedBy: user.email,
-      submissionId: `profile-${company.id}-${Date.now()}`,
+      submissionId: `profile-${company.id}-${crypto.randomUUID()}`,
     });
   } catch (mailError) {
     console.error("Company profile verified emails could not be sent.", {

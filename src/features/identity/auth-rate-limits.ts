@@ -97,3 +97,14 @@ export const deleteAccountThrottle = {
     windowMs: accountDeletionWindowMs,
   }),
 };
+
+/**
+ * OAuth start does not submit a credential or mail an address — it redirects
+ * the browser to the provider — so there is no per-email budget to enforce.
+ * One per-address budget caps redirect loops from a single origin against the
+ * provider's authorization endpoint.
+ */
+export const oauthStartThrottle = {
+  /** Per client address. Caps OAuth redirect initiation from one origin. */
+  address: createRateLimiter({ limit: 20, windowMs }),
+};

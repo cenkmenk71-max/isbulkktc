@@ -1,5 +1,6 @@
 import type { AppLocale } from "@/i18n/routing";
 
+import { heGuides } from "./he";
 import { deGuides } from "./de";
 import { elGuides } from "./el";
 import { enGuides } from "./en";
@@ -18,6 +19,7 @@ const byLocale: Record<AppLocale, readonly Guide[]> = {
   ru: ruGuides,
   el: elGuides,
   fa: faGuides,
+  he: heGuides,
 };
 
 export function getGuides(locale: AppLocale): readonly Guide[] {

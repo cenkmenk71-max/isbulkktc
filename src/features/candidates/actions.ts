@@ -276,11 +276,26 @@ export async function deleteCandidateResume(
   // Verify ownership before deleting (service client bypasses RLS).
   const { data: resume, error: resumeError } = await service
     .from("resumes")
-    .select("candidate_id")
+    .select("candidate_id, storage_path")
     .eq("id", resumeId)
     .maybeSingle();
   if (resumeError || !resume || resume.candidate_id !== user.id) {
     return { ...initialResumeActionState, status: "error", message: "notFound" };
+  }
+
+  // Delete the Storage object first so an orphaned file cannot survive the row.
+  if (resume.storage_path) {
+    const { error: storageError } = await service
+      .storage
+      .from("private-resumes")
+      .remove([resume.storage_path]);
+    if (storageError) {
+      // Log but do not block the row deletion: the row is the source of truth.
+      console.error("Resume storage object could not be removed.", {
+        storage_path: resume.storage_path,
+        code: storageError.statusCode ?? String(storageError),
+      });
+    }
   }
 
   const { error } = await service.from("resumes").delete().eq("id", resumeId);

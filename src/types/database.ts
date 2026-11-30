@@ -778,6 +778,259 @@ export type Database = {
         never,
         never
       >;
+      application_contact_shares: Table<
+        {
+          application_id: string;
+          candidate_id: string;
+          email: string;
+          shared_at: string;
+        },
+        {
+          application_id: string;
+          candidate_id: string;
+          email: string;
+          shared_at?: string;
+        },
+        never
+      >;
+      application_events: Table<
+        {
+          id: string;
+          application_id: string;
+          event_type: string;
+          actor_id: string | null;
+          from_status: string | null;
+          to_status: string | null;
+          created_at: string;
+        },
+        {
+          id?: string;
+          application_id: string;
+          event_type: string;
+          actor_id?: string | null;
+          from_status?: string | null;
+          to_status?: string | null;
+          created_at?: string;
+        },
+        never
+      >;
+      feedback_submissions: Table<
+        {
+          id: string;
+          user_id: string | null;
+          name: string | null;
+          email: string | null;
+          category: string;
+          rating: number | null;
+          message: string;
+          locale: string;
+          status: string;
+          created_at: string;
+        },
+        {
+          id?: string;
+          user_id?: string | null;
+          name?: string | null;
+          email?: string | null;
+          category: string;
+          rating?: number | null;
+          message: string;
+          locale?: string;
+          status?: string;
+          created_at?: string;
+        },
+        never
+      >;
+      job_source_imports: Table<
+        {
+          job_id: string;
+          source: string;
+          source_job_id: string;
+          source_published_at: string;
+          source_expires_at: string;
+          imported_at: string;
+        },
+        {
+          job_id: string;
+          source: string;
+          source_job_id: string;
+          source_published_at: string;
+          source_expires_at: string;
+          imported_at?: string;
+        },
+        never
+      >;
+      listing_plans: Table<
+        {
+          code: string;
+          audience: string;
+          name: string;
+          blurb: string;
+          features: string[];
+          color: string;
+          listing_count: number;
+          price_1: number;
+          price_7: number;
+          price_30: number;
+          is_active: boolean;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          code: string;
+          audience: string;
+          name: string;
+          blurb?: string;
+          features?: string[];
+          color?: string;
+          listing_count?: number;
+          price_1?: number;
+          price_7?: number;
+          price_30?: number;
+          is_active?: boolean;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        },
+        never
+      >;
+      notification_email_outbox: Table<
+        {
+          id: string;
+          notification_id: string;
+          attempt_count: number;
+          next_attempt_at: string;
+          claimed_at: string | null;
+          sent_at: string | null;
+          provider_message_id: string | null;
+          last_error_code: string | null;
+          created_at: string;
+        },
+        {
+          id?: string;
+          notification_id: string;
+          attempt_count?: number;
+          next_attempt_at?: string;
+          claimed_at?: string | null;
+          sent_at?: string | null;
+          provider_message_id?: string | null;
+          last_error_code?: string | null;
+          created_at?: string;
+        },
+        never
+      >;
+      notifications: Table<
+        {
+          id: string;
+          user_id: string;
+          application_event_id: string;
+          created_at: string;
+          read_at: string | null;
+        },
+        {
+          id?: string;
+          user_id: string;
+          application_event_id: string;
+          created_at?: string;
+          read_at?: string | null;
+        },
+        {
+          read_at?: string | null;
+        }
+      >;
+      sales_leads: Table<
+        {
+          id: string;
+          company_name: string | null;
+          contact_name: string | null;
+          email: string;
+          phone: string | null;
+          plan: string | null;
+          duration_days: number | null;
+          note: string | null;
+          locale: string;
+          status: string;
+          created_at: string;
+        },
+        {
+          id?: string;
+          company_name?: string | null;
+          contact_name?: string | null;
+          email: string;
+          phone?: string | null;
+          plan?: string | null;
+          duration_days?: number | null;
+          note?: string | null;
+          locale?: string;
+          status?: string;
+          created_at?: string;
+        },
+        never
+      >;
+      site_content: Table<
+        {
+          content_key: string;
+          locale: string;
+          document: Json;
+          updated_at: string;
+          updated_by: string | null;
+        },
+        {
+          content_key: string;
+          locale: string;
+          document?: Json;
+          updated_at?: string;
+          updated_by?: string | null;
+        },
+        never
+      >;
+      support_messages: Table<
+        {
+          id: string;
+          thread_id: string;
+          author_role: string;
+          author_id: string | null;
+          body: string;
+          created_at: string;
+        },
+        {
+          id?: string;
+          thread_id: string;
+          author_role: string;
+          author_id?: string | null;
+          body: string;
+          created_at?: string;
+        },
+        never
+      >;
+      support_threads: Table<
+        {
+          id: string;
+          public_ref: string;
+          user_id: string | null;
+          visitor_name: string | null;
+          visitor_email: string | null;
+          subject: string;
+          locale: string;
+          status: string;
+          last_message_at: string;
+          created_at: string;
+        },
+        {
+          id?: string;
+          public_ref: string;
+          user_id?: string | null;
+          visitor_name?: string | null;
+          visitor_email?: string | null;
+          subject?: string;
+          locale?: string;
+          status?: string;
+          last_message_at?: string;
+          created_at?: string;
+        },
+        never
+      >;
     };
     Views: Record<string, never>;
     Functions: {

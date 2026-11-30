@@ -1,7 +1,8 @@
 begin;
 
--- SECURITY DEFINER function to finalize company profile with auto-verification
--- Caller must be an active owner of the company
+-- SECURITY DEFINER function to finalize company profile (admin review required)
+-- Caller must be an active owner of the company. Verification is granted by
+-- platform admin only; finalization sets status to 'pending'.
 create or replace function public.finalize_company_profile(
   _company_id uuid,
   _company_name text,
@@ -132,7 +133,7 @@ begin
   -- Update company with verified status and all profile data
   update public.companies
   set name = pg_catalog.btrim(_company_name),
-      verification_status = 'verified',
+      verification_status = 'pending',
       profile_description = nullif(pg_catalog.btrim(_profile_description), ''),
       categories = _categories,
       website = nullif(_website, ''),
@@ -155,11 +156,11 @@ begin
   )
   values (
     v_actor_id,
-    'company.profile.auto_verified',
+    'company.profile.finalized',
     'company',
     _company_id,
     pg_catalog.jsonb_build_object(
-      'verification_status', 'verified',
+      'verification_status', 'pending',
       'profile_updated', true
     )
   );

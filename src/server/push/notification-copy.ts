@@ -68,6 +68,14 @@ const statusLabels: Record<AppLocale, Record<string, string>> = {
     hired: "Eingestellt",
     withdrawn: "Zurückgezogen",
   },
+  he: {
+    submitted: "הוגש",
+    reviewing: "בבדיקה",
+    shortlisted: "ברשימה הקצרה",
+    rejected: "נדחה",
+    hired: "התקבל",
+    withdrawn: "נמשך",
+  },
 };
 
 const copy: Record<AppLocale, Record<ApplicationEventType, Copy>> = {
@@ -153,6 +161,20 @@ const copy: Record<AppLocale, Record<ApplicationEventType, Copy>> = {
     status_changed: {
       title: "Bewerbungsstatus aktualisiert",
       body: (job, status) => `${job}: neuer Status — ${status}.`,
+    },
+  },
+  he: {
+    submitted: {
+      title: "הבקשה שלך התקבלה",
+      body: (job) => `בקשתך למשרה ${job} התקבלה.`,
+    },
+    viewed: {
+      title: "הבקשה שלך נצפתה",
+      body: (job) => `המעסיק צפה בבקשתך למשרה ${job}.`,
+    },
+    status_changed: {
+      title: "עדכון סטטוס בקשה",
+      body: (job, status) => `${job}: סטטוס חדש — ${status}.`,
     },
   },
 };

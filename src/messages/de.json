@@ -764,6 +764,7 @@
       "passwordUnchanged": "Ihr neues Passwort darf nicht mit dem aktuellen identisch sein. Wählen Sie ein anderes Passwort.",
       "passwordTooWeak": "Dieses Passwort ist nicht stark genug. Wählen Sie ein längeres, schwerer zu erratendes Passwort.",
       "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte fordern Sie einen neuen Link zum Zurücksetzen des Passworts an.",
+      "reauthenticationNeeded": "Aus Sicherheitsgründen müssen Sie sich erneut anmelden. Bitte melden Sie sich an, bevor Sie Ihr Passwort aktualisieren.",
       "passwordMismatch": "Die Passwörter stimmen nicht überein. Geben Sie dasselbe Passwort in beide Felder ein."
     }
   },

@@ -33,6 +33,10 @@ const authErrorMessages: Record<string, AuthMessage> = {
   // which invites them to retry the exact value GoTrue just rejected and loop.
   same_password: "passwordUnchanged",
   weak_password: "passwordTooWeak",
+  // GoTrue returns this when `secure_password_change = true` and the session is
+  // older than 24 hours. The visitor must re-sign in before changing their
+  // password; folding it into the generic `passwordUpdateFailed` hides the real fix.
+  reauthentication_needed: "reauthenticationNeeded",
 };
 
 export function messageForAuthErrorCode(

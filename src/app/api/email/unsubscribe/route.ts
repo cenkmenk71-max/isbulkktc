@@ -75,6 +75,15 @@ const unsubscribeCopy: Record<
     note: "Das Öffnen dieser Seite ändert Ihr Abonnement nicht. Die Änderung erfolgt erst, wenn Sie die Schaltfläche auswählen.",
     removed: "Diese Adresse wurde aus dem Werbeverteiler entfernt.",
   },
+  he: {
+    title: "İşBul KKTC | הגדרות דוא\"ל",
+    heading: "האם ברצונך להפסיק לקבל הודעות שיווק?",
+    description:
+      "לאחר האישור, כתובת זו לא תקבל יותר הודעות שיווק מ-İşBul KKTC. הודעות בקשות עבודה ואבטחת חשבון לא יושפעו.",
+    button: "הפסק הודעות שיווק",
+    note: "פתיחת דף זה אינה משנה את המנוי שלך. השינוי יבוצע רק בעת לחיצה על הכפתור.",
+    removed: "כתובת זו הוסרה מרשימת ההודעות השיווקיות.",
+  },
 };
 
 function getLocale(request: Request): AppLocale {

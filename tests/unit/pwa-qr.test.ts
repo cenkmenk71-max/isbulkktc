@@ -78,7 +78,7 @@ test("an unsupported QR locale falls back to the default locale", () => {
   const url = new URL(
     buildInstallQrUrl({
       origin: "https://isbulkktc.com",
-      searchParams: new URLSearchParams("locale=he&next=%2Fjobs"),
+      searchParams: new URLSearchParams("locale=xx&next=%2Fjobs"),
     }),
   );
 
