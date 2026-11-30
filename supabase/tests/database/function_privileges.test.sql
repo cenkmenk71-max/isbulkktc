@@ -277,6 +277,9 @@ select ok(
 
 -- ---------------------------------------------------------------------------
 -- Ratchet: every client-executable function in `public` must be reviewed.
+-- Keep the expected array alphabetically sorted by function identity signature:
+-- the observed set uses array_agg(... ORDER BY proname, identity_arguments), and
+-- pgTAP array equality is order-sensitive even when both sets contain the same items.
 -- ---------------------------------------------------------------------------
 
 -- Intentionally reachable with `anon` and/or `authenticated`:
