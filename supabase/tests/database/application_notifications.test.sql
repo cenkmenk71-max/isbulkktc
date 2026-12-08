@@ -1,5 +1,55 @@
 begin;
 
+-- Transactional fixture isolation: remove only this suite's fixed FK graph
+-- if a previous interrupted run left it behind. The outer rollback restores
+-- any pre-existing rows outside this suite.
+delete from public.notification_email_outbox
+where notification_id in (
+  select n.id
+  from public.notifications as n
+  join public.application_events as e on e.id = n.application_event_id
+  join public.applications as a on a.id = e.application_id
+  join public.jobs as j on j.id = a.job_id
+  where j.company_id = '81000000-0000-4000-8000-000000000001'
+);
+delete from public.notifications
+where application_event_id in (
+  select e.id
+  from public.application_events as e
+  join public.applications as a on a.id = e.application_id
+  join public.jobs as j on j.id = a.job_id
+  where j.company_id = '81000000-0000-4000-8000-000000000001'
+);
+delete from public.application_events
+where application_id in (
+  select a.id
+  from public.applications as a
+  join public.jobs as j on j.id = a.job_id
+  where j.company_id = '81000000-0000-4000-8000-000000000001'
+);
+delete from public.applications
+where job_id in (
+  select id from public.jobs
+  where company_id = '81000000-0000-4000-8000-000000000001'
+);
+delete from public.jobs
+where company_id = '81000000-0000-4000-8000-000000000001';
+delete from public.company_members
+where company_id = '81000000-0000-4000-8000-000000000001';
+delete from public.companies
+where id = '81000000-0000-4000-8000-000000000001';
+delete from auth.users
+where id in (
+  '80000000-0000-4000-8000-000000000001',
+  '80000000-0000-4000-8000-000000000002',
+  '80000000-0000-4000-8000-000000000003'
+)
+or email in (
+  'candidate@example.test',
+  'recruiter@example.test',
+  'outsider@example.test'
+);
+
 select plan(25);
 
 insert into auth.users (

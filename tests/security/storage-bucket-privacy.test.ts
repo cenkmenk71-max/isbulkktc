@@ -172,6 +172,18 @@ test("the private buckets are declared and stay private", () => {
   );
 });
 
+test("the forward migration drops the stale candidate-prefix upload policy", () => {
+  const migration = files.find(
+    (file) => file.name === "20261202184554_v4_resume_storage_drop_prefix_policy.sql",
+  );
+  assert.ok(migration, "the Storage policy reconciliation migration must exist");
+  assert.match(
+    migration.sql,
+    /drop\s+policy\s+if\s+exists\s+"Candidates may insert resumes under their own prefix"\s+on\s+storage\.objects/i,
+  );
+  assert.doesNotMatch(migration.sql, /create\s+policy[\s\S]*on\s+storage\.objects/i);
+});
+
 test("no storage.objects policy is declared (default deny)", () => {
   assert.deepEqual(
     storageObjectPolicies(allSql),

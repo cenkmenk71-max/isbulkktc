@@ -112,10 +112,10 @@ function CVUploadForm({
       )}
       <button
         type="submit"
-        disabled={pending || state.status === "success"}
+        disabled={pending}
         className="button button-primary"
       >
-        {copy("uploading")}
+        {pending ? copy("uploading") : copy("uploadButton")}
       </button>
     </form>
   );
@@ -139,11 +139,11 @@ function CVListItem({
     resume.title || resume.original_filename,
   );
   const [deleteConfirm, setDeleteConfirm] = useState(false);
-  const [state, deleteAction] = useActionState(
+  const [state, deleteAction, deletePending] = useActionState(
     deleteCandidateResume,
     { status: "idle", message: "idle" } as ResumeActionState,
   );
-  const [updateState, updateAction] = useActionState(
+  const [updateState, updateAction, updatePending] = useActionState(
     updateCandidateResumeTitle,
     { status: "idle", message: "idle" } as ResumeActionState,
   );
@@ -151,7 +151,6 @@ function CVListItem({
   const handleDelete = (e: SubmitEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setDeleteConfirm(false);
     const fd = new FormData();
     fd.set("resumeId", resume.id);
     deleteAction(fd);
@@ -160,7 +159,6 @@ function CVListItem({
   const handleRename = (e: SubmitEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setEditing(false);
     const fd = new FormData();
     fd.set("resumeId", resume.id);
     fd.set("title", editTitle);
@@ -216,8 +214,8 @@ function CVListItem({
               {copy("title")}
             </button>
             <form action={updateAction} onSubmit={handleRename} className="candidate-cv-rename-form">
-              <button type="submit" disabled={updateState.status === "error" || updateState.status === "success"} className="button button-primary candidate-cv-btn-save">
-                {updateState.status === "error" ? copy("renaming") : copy("renameButton")}
+              <button type="submit" disabled={updatePending} className="button button-primary candidate-cv-btn-save">
+                {updatePending ? copy("renaming") : copy("renameButton")}
               </button>
               {updateState.status === "error" && (
                 <span className="candidate-cv-error">{copy("messages.updateFailed")}</span>
@@ -250,8 +248,8 @@ function CVListItem({
         {deleteConfirm ? (
           <form action={deleteAction} onSubmit={handleDelete} className="candidate-cv-delete-confirm">
             <p>{copy("deleteButton")}</p>
-            <button type="submit" disabled={state.status === "error" || state.status === "success"} className="button button-danger candidate-cv-btn-confirm-delete">
-              {state.status === "error" ? copy("deleting") : copy("deleteButton")}
+            <button type="submit" disabled={deletePending || state.status === "success"} className="button button-danger candidate-cv-btn-confirm-delete">
+              {deletePending ? copy("deleting") : copy("deleteButton")}
             </button>
             <button type="button" onClick={() => setDeleteConfirm(false)} className="button button-outline candidate-cv-btn-cancel-delete">
               {copy("title")}

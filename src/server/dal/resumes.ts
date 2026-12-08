@@ -47,7 +47,7 @@ export async function listMyResumes() {
   const { data, error } = await supabase
     .from("resumes")
     .select(
-      "id, candidate_id, storage_path, original_filename, file_size_bytes, mime_type, page_count, status, retention_until, parsed_data, created_at, updated_at",
+      "id, candidate_id, storage_path, original_filename, title, file_size_bytes, mime_type, page_count, status, retention_until, parsed_data, created_at, updated_at",
     )
     .eq("candidate_id", user.id)
     .order("created_at", { ascending: false });

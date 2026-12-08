@@ -55,7 +55,7 @@
 Uygulamadaki kapsam: identity ve aday profilleri; şirketler ve şirket kapsamlı
 üyelik; ilan ve başvuru; yönetici tarafından atanan ilan paketleri ve
 denetlenebilir yönetici kararları; aday/işveren başvuru takibi ve site içi
-bildirimleri; CV saklama ve sohbet (uygulanmamış); PostgreSQL full-text arama;
+bildirimleri; özel CV depolama/yönetimi ve sohbet (uygulanmamış); PostgreSQL full-text arama;
 doğrulanırsa Bakanlık entegrasyonu; ve iş kuralı taşımayan isteğe bağlı 3D
 deneyimi. Başvuru e-postaları için Supabase Edge Function outbox worker kodu
 vardır; üretim sırrı ve zamanlanmış çağrı kurulmadan e-posta gönderimi etkin
@@ -63,14 +63,28 @@ değildir. Web checkout'u, platform içi
 ödeme işleme ve kredi defteri kapsam dışıdır; IBAN ile manuel site dışı havale
 ürün kararıdır.
 
-2026-11-25 tarihli mikro-denetim çalışması bu dalda aday tercih alanları,
-resume metadata, saved jobs, messaging ve billing/credit için şema, DAL ve test
-iskeletleri ekler. Bunlar yerel/üretim veritabanına uygulanmış veya kullanıcıya
-açılmış özellikler değildir: resume upload/Storage policy ve messaging UI
-yoktur. Ayrıca V4'te platform içi ödeme ve kredi defteri kapsam dışı
-olduğundan, `20261125020000` migration'ı mimari kapsam kararı güncellenmeden
-uygulanmamalıdır. Docker/yerel Supabase bulunmadığı için bu dalın migration ve
-pgTAP sonuçları henüz doğrulanmamıştır.
+2026-11-25 tarihli mikro-denetim notu, o tarihte aday tercihleri, resume
+metadata, saved jobs, messaging ve billing/credit için şema, DAL ve test
+iskeletlerini tanımlar; bunu güncel çalışma durumu olarak okumayın. Mevcut kaynakta
+aday CV PDF'sini aktif hesabıyla private `private-resumes` kovasına yükleyebilir,
+listeleyebilir, başlığını değiştirebilir, silebilir ve ilan başvurusuna ekleyebilir.
+Profile import aracı ayrı bir parse-only taslak akışıdır: aday bilgileri gözden
+geçirip kaydetmeden profili değiştirmez; CV dosyası kalıcı library'ye ancak açık
+"CV olarak kaydet" adımıyla gider. Başvuru, sahibin `uploaded` veya `parsed`
+durumundaki CV'sini ilişkilendirir; profile parsing başarı şartı değildir.
+
+CV akışı kaynak kodunda erişilebilir ve bu task branch'inde sentetik integration,
+pgTAP ve local Playwright ile doğrulanmıştır. `20261208101910` migration'ı yalnızca
+yerel Supabase test veritabanına uygulanmıştır; hosted production schema,
+migration history, Storage bucket ayarları ve e-posta zamanlayıcısı bu değişiklik
+ile doğrulanmış sayılmaz. Resume title/order migration'ı için 2026-12-02 tarihli
+salt-okunur denetim canlı schema nesnelerinin mevcut, fakat migration ledger
+kaydının eksik olduğunu raporladı. Migration'ın display_order backfill'i mevcut
+kullanıcı sıralamasını değiştirebileceği için `20261129100000` production'da
+ledger drift'i gidermek amacıyla körlemesine çalıştırılmamalıdır.
+
+Sohbet UI'si uygulanmamıştır. V4'te platform içi ödeme ve kredi defteri kapsam
+dışıdır; `20261125020000` migration'ı mimari karar güncellenmeden uygulanmamalıdır.
 
 İlk migration, yalnız ilk güvenlik temelini kurar: Auth ile tetiklenen profil,
 güvenilir kullanıcı rolleri, aday profil şeması, şirket ve şirket üyeliği,

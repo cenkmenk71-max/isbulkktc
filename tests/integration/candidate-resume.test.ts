@@ -13,7 +13,6 @@ import {
 installBoundaryMocks();
 
 const USER = "00000000-0000-4000-8000-000000000001";
-const OTHER = "00000000-0000-4000-8000-000000000002";
 const RESUME_ID = "00000000-0000-4000-8000-0000000000e1";
 
 function resumeFile(name: string, bytes: number[]): File {
@@ -74,13 +73,57 @@ test("registerCandidateResume refuses a non-active profile", async () => {
   assert.equal(state.message, "inactive");
 });
 
-test("registerCandidateResume rejects a non-PDF file", async () => {
+test("listMyResumes selects the title required by the resume row schema", async () => {
+  const timestamp = "2026-12-08T00:00:00+00:00";
+  resetBoundary({
+    user: fakeAuthUser({ id: USER }),
+    tables: {
+      profiles: { data: fakeProfileRow({ id: USER }), error: null },
+      resumes: {
+        data: [
+          {
+            id: RESUME_ID,
+            candidate_id: USER,
+            storage_path: `${USER}/resume.pdf`,
+            original_filename: "resume.pdf",
+            title: "Product Designer CV",
+            file_size_bytes: 1024,
+            mime_type: "application/pdf",
+            page_count: null,
+            status: "parsed",
+            retention_until: "2027-12-08T00:00:00+00:00",
+            parsed_data: null,
+            created_at: timestamp,
+            updated_at: timestamp,
+          },
+        ],
+        error: null,
+      },
+    },
+  });
+
+  const { listMyResumes } = await import("@/server/dal/resumes");
+  const resumes = await listMyResumes();
+
+  assert.equal(resumes[0].title, "Product Designer CV");
+  const query = recorded.supabase.find(
+    (call) =>
+      call.kind === "from" &&
+      call.table === "resumes" &&
+      call.ops.some((op) => op.startsWith("select:")),
+  );
+  assert.ok(query);
+  if (query.kind !== "from") throw new Error("Expected a from call for resume listing.");
+  assert.match(query.ops.find((op) => op.startsWith("select:")) ?? "", /\btitle\b/);
+});
+
+test("registerCandidateResume rejects a file without a PDF signature", async () => {
   signedIn();
 
   const { registerCandidateResume } = await actions();
   const state = await registerCandidateResume(
     { status: "idle", message: "idle" },
-    resumeForm(new File([Uint8Array.from([1, 2, 3])], "cv.txt", { type: "text/plain" })),
+    resumeForm(resumeFile("cv.pdf", [1, 2, 3])),
   );
 
   assert.equal(state.status, "error");
@@ -100,7 +143,7 @@ test("registerCandidateResume rejects an oversized file", async () => {
   assert.equal(state.message, "invalid");
 });
 
-test("registerCandidateResume uploads, registers and promotes the resume to parsed", async () => {
+test("registerCandidateResume uploads and registers an attachable resume", async () => {
   resetBoundary(
     {
       user: fakeAuthUser({ id: USER }),
@@ -110,16 +153,14 @@ test("registerCandidateResume uploads, registers and promotes the resume to pars
     {
       tables: {
         "private-resumes": { data: null, error: null },
-        resumes: { data: { candidate_id: USER }, error: null },
       },
-      rpcs: { update_resume_status: { data: null, error: null } },
     },
   );
 
   const { registerCandidateResume } = await actions();
   const state = await registerCandidateResume(
     { status: "idle", message: "idle" },
-    resumeForm(resumeFile("my-cv.pdf", [1, 2, 3])),
+    resumeForm(resumeFile("my-cv.pdf", [0x25, 0x50, 0x44, 0x46, 0x2D])),
   );
 
   assert.deepEqual(state, {
@@ -139,44 +180,72 @@ test("registerCandidateResume uploads, registers and promotes the resume to pars
   const createCalls = rpcCalls("create_resume");
   assert.equal(createCalls.length, 1);
   assert.equal(createCalls[0].args._candidate_id, USER);
-  assert.equal(createCalls[0].args._storage_path, `${USER}/my-cv.pdf`);
-
-  const verifyCalls = recorded.supabase.filter(
-    (call) =>
-      call.kind === "from" && call.table === "resumes" && call.ops.some((op) => op.startsWith("select:")),
+  assert.match(
+    String(createCalls[0].args._storage_path),
+    new RegExp(`^${USER}/[0-9a-f-]{36}\\.pdf$`),
   );
-  assert.equal(verifyCalls.length, 1);
 
-  const statusCalls = rpcCalls("update_resume_status");
-  assert.equal(statusCalls.length, 1);
-  assert.deepEqual(statusCalls[0].args, { _resume_id: RESUME_ID, _status: "parsed" });
+  assert.equal(rpcCalls("update_resume_status").length, 0);
 });
 
-test("registerCandidateResume refuses to promote a resume owned by another candidate", async () => {
+test("registerCandidateResume removes the uploaded object if registration fails", async () => {
   resetBoundary(
     {
       user: fakeAuthUser({ id: USER }),
       tables: { profiles: { data: fakeProfileRow({ id: USER }), error: null } },
-      rpcs: { create_resume: { data: RESUME_ID, error: null } },
+      rpcs: { create_resume: { data: null, error: { code: "XX000" } } },
     },
     {
-      tables: {
-        "private-resumes": { data: null, error: null },
-        // The row belongs to a different candidate -> ownership verification fails.
-        resumes: { data: { candidate_id: OTHER }, error: null },
-      },
-      rpcs: { update_resume_status: { data: null, error: null } },
+      tables: { "private-resumes": { data: null, error: null } },
     },
   );
 
   const { registerCandidateResume } = await actions();
   const state = await registerCandidateResume(
     { status: "idle", message: "idle" },
-    resumeForm(resumeFile("cv.pdf", [1, 2, 3])),
+    resumeForm(resumeFile("cv.pdf", [0x25, 0x50, 0x44, 0x46, 0x2D])),
   );
 
   assert.equal(state.status, "error");
   assert.equal(state.message, "registerFailed");
-  // The status-changing RPC must never run for a resume the caller does not own.
   assert.equal(rpcCalls("update_resume_status").length, 0);
+  const storageCalls = recorded.supabase.filter(
+    (call): call is Extract<SupabaseCall, { kind: "from" }> =>
+      call.kind === "from" && call.table === "private-resumes",
+  );
+  assert.ok(storageCalls.some((call) => call.ops.some((op) => op.startsWith("remove:"))));
+});
+
+test("deleteCandidateResume preserves the row when Storage removal fails", async () => {
+  resetBoundary(
+    {
+      user: fakeAuthUser({ id: USER }),
+      tables: { profiles: { data: fakeProfileRow({ id: USER }), error: null } },
+    },
+    {
+      tables: {
+        resumes: {
+          data: { candidate_id: USER, storage_path: `${USER}/resume.pdf` },
+          error: null,
+        },
+        "private-resumes": { data: null, error: { statusCode: 500 } },
+      },
+    },
+  );
+
+  const { deleteCandidateResume } = await actions();
+  const formData = new FormData();
+  formData.set("resumeId", RESUME_ID);
+  const state = await deleteCandidateResume(
+    { status: "idle", message: "idle" },
+    formData,
+  );
+
+  assert.equal(state.message, "deleteFailed");
+  assert.equal(
+    recorded.supabase.some(
+      (call) => call.kind === "from" && call.table === "resumes" && call.ops.includes("delete"),
+    ),
+    false,
+  );
 });

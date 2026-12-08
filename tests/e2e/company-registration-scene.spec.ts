@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 /**
  * Regression coverage for the employer company-registration page's scene panel.
@@ -59,6 +59,20 @@ async function createConfirmedEmployer(
   return id;
 }
 
+async function setLocalTurnstileToken(page: Page): Promise<void> {
+  const captchaResponse = page.locator(
+    'form.editorial-form input[name="cf-turnstile-response"]',
+  );
+  await expect(captchaResponse).toHaveCount(1, { timeout: 15_000 });
+  await captchaResponse.evaluate((input) => {
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error("The local Turnstile response field was not an input.");
+    }
+    input.value = "local-auth-captcha-disabled";
+  });
+  await expect(captchaResponse).toHaveValue("local-auth-captcha-disabled");
+}
+
 async function deleteUser(
   request: APIRequestContext,
   id: string,
@@ -82,6 +96,7 @@ test("the employer registration page renders the account scene media", async ({
     await page
       .getByLabel("Password", { exact: true })
       .fill("Employer-pass-2026");
+    await setLocalTurnstileToken(page);
     await page.getByRole("button", { name: "Employer sign in" }).click();
     // An employer with no company yet is redirected straight through
     // `/company/dashboard` to `/company/new`, so asserting on the dashboard URL

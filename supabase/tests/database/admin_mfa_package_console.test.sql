@@ -42,6 +42,8 @@ values
   ('71000000-0000-4000-8000-000000000001', 'Console Verified Company', 'console-verified-company', 'verified'),
   ('71000000-0000-4000-8000-000000000002', 'Console Pending Company', 'console-pending-company', 'pending');
 
+-- Count and inspect only this suite's fixture companies. Seed/company rows
+-- must not change the console isolation assertion.
 set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"61000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
@@ -117,7 +119,14 @@ select is(
 );
 
 select is(
-  (select count(*)::integer from public.admin_list_verified_companies()),
+  (
+    select count(*)::integer
+    from public.admin_list_verified_companies()
+    where id in (
+      '71000000-0000-4000-8000-000000000001',
+      '71000000-0000-4000-8000-000000000002'
+    )
+  ),
   1,
   'admin company console excludes unverified companies'
 );

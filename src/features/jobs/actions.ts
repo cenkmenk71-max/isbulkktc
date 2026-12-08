@@ -528,10 +528,12 @@ export async function applyToJob(
   const rpcArgs: {
     _job_id: string;
     _cover_letter: string;
+    _share_contact_email: boolean;
     _resume_id?: string;
   } = {
     _job_id: result.data.jobId,
     _cover_letter: result.data.coverLetter,
+    _share_contact_email: false,
   };
   if (result.data.resumeId) {
     rpcArgs._resume_id = result.data.resumeId;

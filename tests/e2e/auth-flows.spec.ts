@@ -92,6 +92,24 @@ function extractFirstLink(html: string): string {
   return match[1].replace(/&amp;/g, "&");
 }
 
+async function setLocalTurnstileToken(
+  page: Page,
+  formSelector = "form",
+) {
+  if (!isLocalStack) return;
+  const token = page.locator(
+    `${formSelector} input[name="cf-turnstile-response"]`,
+  );
+  await expect(token).toHaveCount(1, { timeout: 15_000 });
+  await token.evaluate((input) => {
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error("The local Turnstile response field was not an input.");
+    }
+    input.value = "local-auth-captcha-disabled";
+  });
+  await expect(token).toHaveValue("local-auth-captcha-disabled");
+}
+
 async function signUp(
   page: Page,
   address: string,
@@ -102,6 +120,7 @@ async function signUp(
   await page.getByLabel("Your name").fill(name);
   await page.getByLabel("Email address").fill(address);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  await setLocalTurnstileToken(page);
   await page.getByRole("button", { name: "Create candidate account" }).click();
   await expect(page.getByText(/verification link sent/i)).toBeVisible();
 }
@@ -127,6 +146,7 @@ test("sign-up requires a verified mailbox before sign-in", async ({ page }) => {
   await page.goto("/en/login?audience=candidate");
   await page.getByLabel("Email address").fill(address);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  await setLocalTurnstileToken(page);
   await page.getByRole("button", { name: "Candidate sign in" }).click();
 
   await expect(
@@ -157,7 +177,12 @@ test("resending confirmation never falsely reports success", async ({ page }) =>
   await page.goto("/en/login?audience=candidate");
   await page.getByLabel("Email address").fill(address);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  await setLocalTurnstileToken(page);
   await page.getByRole("button", { name: "Candidate sign in" }).click();
+  await expect(
+    page.getByText(/verify your email address before signing in/i),
+  ).toBeVisible();
+  await setLocalTurnstileToken(page, ".editorial-form-resend");
   await page.getByRole("button", { name: /resend verification email/i }).click();
 
   // The local stack throttles repeated confirmation mail to the same address
@@ -195,6 +220,7 @@ test("sign-up, confirmation, sign-in and recovery all round-trip", async ({
   await page.goto("/en/login?audience=candidate");
   await page.getByLabel("Email address").fill(address);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  await setLocalTurnstileToken(page);
   await page.getByRole("button", { name: "Candidate sign in" }).click();
   await expectCandidateDashboard(page);
 
@@ -202,6 +228,7 @@ test("sign-up, confirmation, sign-in and recovery all round-trip", async ({
   await page.context().clearCookies();
   await page.goto("/en/forgot-password");
   await page.getByLabel("Email address").fill(address);
+  await setLocalTurnstileToken(page);
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByText(/reset link has been sent/i)).toBeVisible();
 
@@ -216,6 +243,7 @@ test("sign-up, confirmation, sign-in and recovery all round-trip", async ({
 
   await page.getByLabel("Email address").fill(address);
   await page.getByLabel("Password", { exact: true }).fill(newPassword);
+  await setLocalTurnstileToken(page);
   await page.getByRole("button", { name: "Candidate sign in" }).click();
   await expectCandidateDashboard(page);
 });

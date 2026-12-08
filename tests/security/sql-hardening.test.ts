@@ -679,24 +679,34 @@ test("the pgTAP whitelist is not empty and covers the deliberate public RPCs", (
 test("the ratchet whitelist and the migration grants do not drift", () => {
   const whitelist = whitelistedSignatures();
   const granted = grantedToClients(allSql);
+  const revoked = revokedFromClients(allSql);
+  const effectiveGranted = new Set([...granted].filter((signature) => !revoked.has(signature)));
 
-  const grantedArity = new Set([...granted].map(nameArity));
   const whitelistedArity = new Set([...whitelist].map(nameArity));
 
   // Every deliberately-granted signature must be whitelisted.
-  const notWhitelisted = [...granted].filter((signature) => !whitelistedArity.has(nameArity(signature)));
+  const notWhitelisted = [...effectiveGranted].filter((signature) => !whitelistedArity.has(nameArity(signature)));
   assert.deepEqual(
     notWhitelisted,
     [],
     `migrations grant these to clients but the pgTAP ratchet does not list them: ${notWhitelisted.join(", ")}`,
   );
 
-  // And the whitelist must not name a signature no migration grants — that would
-  // be a stale entry hiding a function that no longer exists.
-  const notGranted = [...whitelist].filter((signature) => !grantedArity.has(nameArity(signature)));
+  // The whitelist also ratchets protected RPCs that are explicitly revoked
+  // before pgTAP enumerates their effective client EXECUTE access.  Treat both
+  // an effective migration grant and an explicit paired revoke as evidence that
+  // the signature exists in migrations, rather than calling every revoke-only
+  // RPC stale.
+  const grantedOrRevokedArity = new Set([
+    ...[...effectiveGranted].map(nameArity),
+    ...[...revoked].map(nameArity),
+  ]);
+  const notGranted = [...whitelist].filter(
+    (signature) => !grantedOrRevokedArity.has(nameArity(signature)),
+  );
   assert.deepEqual(
     notGranted,
     [],
-    `the pgTAP ratchet lists signatures no migration grants: ${notGranted.join(", ")}`,
+    `the pgTAP ratchet lists signatures absent from migration grants and revokes: ${notGranted.join(", ")}`,
   );
 });

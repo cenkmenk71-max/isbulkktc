@@ -21,10 +21,10 @@ export const resumeRowSchema = z
     mime_type: z.literal("application/pdf"),
     page_count: z.number().int().min(1).max(25).nullable(),
     status: z.enum(["uploaded", "processing", "parsed", "failed", "deleted"]),
-    retention_until: z.iso.datetime(),
+    retention_until: z.iso.datetime({ offset: true }),
     parsed_data: z.record(z.string(), z.json()).nullable(),
-    created_at: z.iso.datetime(),
-    updated_at: z.iso.datetime(),
+    created_at: z.iso.datetime({ offset: true }),
+    updated_at: z.iso.datetime({ offset: true }),
   })
   .strict();
 

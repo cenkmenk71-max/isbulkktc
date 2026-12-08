@@ -55,7 +55,7 @@ test("shared navigation stays usable across locale-specific desktop widths", asy
 }) => {
   // Six locales are visited in one test and the default-locale homepage runs
   // animated 3D scenes; software WebGL in CI needs more than the 60s default.
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   for (const { path, locale } of localeDisplayFonts) {
     await page.setViewportSize({ width: 1200, height: 900 });
     await page.goto(path);
@@ -65,7 +65,7 @@ test("shared navigation stays usable across locale-specific desktop widths", asy
     const menuButton = page.locator(".mobile-menu-button");
     const mobileNavigation = page.locator("#mobile-primary-navigation");
     await expect(menuButton).toBeVisible();
-    await menuButton.click();
+    await menuButton.press("Enter");
     await expect(mobileNavigation).toBeVisible();
     await expect(mobileNavigation.locator("a")).toHaveCount(9);
     await expect
