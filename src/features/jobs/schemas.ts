@@ -68,7 +68,7 @@ export const companyJobPackageAssignmentSchema = z.object({
 export const applyToJobSchema = z.object({
   jobId: z.string().uuid(),
   coverLetter: z.string().trim().max(5000),
-  resumeId: z.string().uuid().nullable().default(null),
+  resumeId: z.string().uuid().nullish().default(null),
 });
 
 export const applicationTransitionSchema = z.object({

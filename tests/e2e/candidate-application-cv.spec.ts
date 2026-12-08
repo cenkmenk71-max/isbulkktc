@@ -1,0 +1,358 @@
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+const appUrl = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+const isLocalSupabase = /^(http:\/\/)?(127\.0\.0\.1|localhost)(:\d+)?\/?$/i.test(
+  supabaseUrl,
+);
+const isLocalApp = /^(http:\/\/)?(127\.0\.0\.1|localhost)(:\d+)?\/?$/i.test(
+  appUrl,
+);
+
+const serviceHeaders = {
+  apikey: serviceRoleKey,
+  Authorization: `Bearer ${serviceRoleKey}`,
+  "Content-Type": "application/json",
+  Prefer: "return=representation",
+};
+
+const candidatePassword = "Candidate-pass-2026";
+const employerPassword = "Employer-pass-2026";
+const otherPassword = "Other-employer-pass-2026";
+
+type IdRow = { id: string };
+type ResumeCleanupRow = { id: string; storage_path: string };
+
+function restUrl(table: string, query: Record<string, string> = {}) {
+  const search = new URLSearchParams(query);
+  return `${supabaseUrl}/rest/v1/${table}${search.size ? `?${search}` : ""}`;
+}
+
+async function createConfirmedUser(
+  request: APIRequestContext,
+  email: string,
+  password: string,
+  displayName: string,
+): Promise<string> {
+  const response = await request.post(`${supabaseUrl}/auth/v1/admin/users`, {
+    headers: serviceHeaders,
+    data: {
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { locale: "en", display_name: displayName },
+    },
+  });
+  if (!response.ok()) throw new Error(`Local test user creation failed: ${response.status()}`);
+  const user = (await response.json()) as { id: string };
+  return user.id;
+}
+
+async function insertRow<T extends IdRow>(
+  request: APIRequestContext,
+  table: string,
+  row: Record<string, unknown>,
+): Promise<T> {
+  const response = await request.post(restUrl(table), {
+    headers: serviceHeaders,
+    data: row,
+  });
+  if (!response.ok()) throw new Error(`Local fixture insert failed for ${table}: ${response.status()}`);
+  const rows = (await response.json()) as T[];
+  return rows[0];
+}
+
+async function readRows<T>(
+  request: APIRequestContext,
+  table: string,
+  query: Record<string, string>,
+): Promise<T[]> {
+  const response = await request.get(restUrl(table, query), { headers: serviceHeaders });
+  if (!response.ok()) throw new Error(`Local fixture read failed for ${table}: ${response.status()}`);
+  return (await response.json()) as T[];
+}
+
+async function deleteRows(
+  request: APIRequestContext,
+  table: string,
+  query: Record<string, string>,
+): Promise<void> {
+  const response = await request.delete(restUrl(table, query), { headers: serviceHeaders });
+  if (!response.ok()) throw new Error(`Local fixture cleanup failed for ${table}: ${response.status()}`);
+}
+
+async function deleteTestUser(request: APIRequestContext, userId: string): Promise<void> {
+  const response = await request.delete(
+    `${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`,
+    { headers: serviceHeaders },
+  );
+  if (!response.ok() && response.status() !== 404) {
+    throw new Error(`Local test user cleanup failed: ${response.status()}`);
+  }
+}
+
+function inFilter(ids: string[]) {
+  return `in.(${ids.join(",")})`;
+}
+
+async function cleanupApplication(
+  request: APIRequestContext,
+  applicationId: string,
+): Promise<void> {
+  const events = await readRows<IdRow>(request, "application_events", {
+    application_id: `eq.${applicationId}`,
+    select: "id",
+  });
+  const eventIds = events.map((event) => event.id);
+  if (eventIds.length > 0) {
+    const notifications = await readRows<IdRow>(request, "notifications", {
+      application_event_id: inFilter(eventIds),
+      select: "id",
+    });
+    const notificationIds = notifications.map((notification) => notification.id);
+    if (notificationIds.length > 0) {
+      await deleteRows(request, "notification_email_outbox", {
+        notification_id: inFilter(notificationIds),
+      });
+      await deleteRows(request, "notifications", { id: inFilter(notificationIds) });
+    }
+    await deleteRows(request, "application_events", {
+      application_id: `eq.${applicationId}`,
+    });
+  }
+  await deleteRows(request, "applications", { id: `eq.${applicationId}` });
+}
+
+async function cleanupResumeFiles(
+  request: APIRequestContext,
+  candidateId: string,
+): Promise<void> {
+  const service = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const resumes = await readRows<ResumeCleanupRow>(request, "resumes", {
+    candidate_id: `eq.${candidateId}`,
+    select: "id,storage_path",
+  });
+  for (const resume of resumes) {
+    const { error: storageError } = await service.storage
+      .from("private-resumes")
+      .remove([resume.storage_path]);
+    if (storageError) {
+      throw new Error(`Local Storage cleanup failed: ${storageError.name}`);
+    }
+    await deleteRows(request, "resumes", { id: `eq.${resume.id}` });
+  }
+}
+
+async function signIn(
+  page: Page,
+  audience: "candidate" | "employer",
+  emailLabel: string,
+  email: string,
+  password: string,
+  buttonName: string,
+) {
+  await page.goto(`/en/login?audience=${audience}`);
+  await page.getByLabel(emailLabel).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  const captchaResponse = page.locator(
+    'form.editorial-form input[name="cf-turnstile-response"]',
+  );
+  await expect(captchaResponse).toHaveCount(1, { timeout: 15_000 });
+  await captchaResponse.evaluate((input) => {
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error("The local Turnstile response field was not an input.");
+    }
+    input.value = "local-auth-captcha-disabled";
+  });
+  await expect(captchaResponse).toHaveValue("local-auth-captcha-disabled");
+  await page.getByRole("button", { name: buttonName }).click();
+}
+
+test("candidate uploads and attaches a CV; only the employer can download that application CV", async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    !isLocalSupabase || !isLocalApp || !serviceRoleKey,
+    "This stateful journey runs only with a local Supabase stack and local app URL.",
+  );
+  test.setTimeout(180_000);
+
+  const stamp = Date.now();
+  const candidateEmail = `e2e-candidate-application-${stamp}@example.test`;
+  const employerEmail = `e2e-resume-employer-${stamp}@example.test`;
+  const otherEmail = `e2e-unrelated-employer-${stamp}@example.test`;
+  const companySlug = `e2e-resume-company-${stamp}`;
+  const jobSlug = `e2e-resume-role-${stamp}`;
+  const resumeFilename = `e2e-candidate-cv-${stamp}.pdf`;
+  let candidateId: string | null = null;
+  let employerId: string | null = null;
+  let otherEmployerId: string | null = null;
+  let companyId: string | null = null;
+  let jobId: string | null = null;
+  let candidateDataCleaned = true;
+
+  try {
+    candidateId = await createConfirmedUser(
+      request,
+      candidateEmail,
+      candidatePassword,
+      `E2E Candidate ${stamp}`,
+    );
+    employerId = await createConfirmedUser(
+      request,
+      employerEmail,
+      employerPassword,
+      `E2E Employer ${stamp}`,
+    );
+    otherEmployerId = await createConfirmedUser(
+      request,
+      otherEmail,
+      otherPassword,
+      `E2E Other Employer ${stamp}`,
+    );
+
+    await insertRow<IdRow>(request, "candidate_profiles", { user_id: candidateId });
+    const company = await insertRow<IdRow>(request, "companies", {
+      name: `E2E Resume Company ${stamp}`,
+      slug: companySlug,
+      verification_status: "verified",
+    });
+    companyId = company.id;
+    await insertRow<IdRow>(request, "company_members", {
+      company_id: companyId,
+      user_id: employerId,
+      membership_role: "owner",
+      status: "active",
+    });
+
+    const now = new Date();
+    const publishedAt = now.toISOString();
+    const job = await insertRow<IdRow>(request, "jobs", {
+      company_id: companyId,
+      created_by: employerId,
+      title: `E2E CV Application Role ${stamp}`,
+      slug: jobSlug,
+      summary: "A verified local role for the candidate CV application flow.",
+      description:
+        "A synthetic listing used to verify candidate upload, application attachment, and employer-authorized download end to end.",
+      requirements: "Synthetic test requirement.",
+      responsibilities: "Synthetic test responsibility.",
+      job_type: "full_time",
+      workplace_mode: "remote",
+      district: "Lefkoşa",
+      status: "published",
+      reviewed_by: employerId,
+      reviewed_at: publishedAt,
+      published_at: publishedAt,
+      expires_at: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      publication_source: "platform",
+    });
+    jobId = job.id;
+
+    await page.context().addCookies([
+      { name: "ib_consent", value: "0:0", url: appUrl },
+    ]);
+    await signIn(page, "candidate", "Email address", candidateEmail, candidatePassword, "Candidate sign in");
+    await expect(page).toHaveURL(/\/en\/profile\/dashboard/, { timeout: 20_000 });
+
+    await page.goto("/en/profile/cvs");
+    await page.locator('input[name="resumeFile"]').setInputFiles({
+      name: resumeFilename,
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4\nSynthetic CV fixture\n%%EOF\n", "ascii"),
+    });
+    await page.getByRole("button", { name: "Upload CV" }).click();
+    const resumeItem = page.locator(".candidate-cv-list-item").filter({ hasText: resumeFilename });
+    await expect(resumeItem).toBeVisible();
+    await expect(resumeItem).toContainText("uploaded");
+
+    await page.goto(`/en/jobs/${jobSlug}`);
+    await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
+    await page.getByLabel("Cover letter (ön yazı)").fill("I am applying with my selected CV.");
+    await page.getByLabel("CV / résumé (optional)").selectOption({ label: resumeFilename });
+    await page.getByRole("button", { name: "Submit application" }).click();
+    await expect(page.getByRole("heading", { name: "Application received" })).toBeVisible();
+
+    const confirmation = await page.locator(".job-application-confirmation").innerText();
+    const applicationId = confirmation.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0];
+    expect(applicationId).toBeTruthy();
+
+    await page.context().clearCookies();
+    await page.context().addCookies([
+      { name: "ib_consent", value: "0:0", url: appUrl },
+    ]);
+    await signIn(page, "employer", "Account email address", employerEmail, employerPassword, "Employer sign in");
+    await expect(page).toHaveURL(/\/en\/company\/(dashboard|new)/, {
+      timeout: 20_000,
+    });
+    await page.goto(`/en/company/dashboard/applications/${applicationId}`);
+    await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
+    const resumeLink = page.locator(`a[href*="/api/resumes/"][href*="applicationId=${applicationId}"]`);
+    await expect(resumeLink).toBeVisible();
+    const resumeHref = await resumeLink.getAttribute("href");
+    expect(resumeHref).toBeTruthy();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      resumeLink.click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(resumeFilename);
+
+    await page.context().clearCookies();
+    await page.context().addCookies([
+      { name: "ib_consent", value: "0:0", url: appUrl },
+    ]);
+    await signIn(page, "employer", "Account email address", otherEmail, otherPassword, "Employer sign in");
+    await expect(page).toHaveURL(/\/en\/company\/(dashboard|new)/, {
+      timeout: 20_000,
+    });
+    const denied = await page.goto(new URL(resumeHref as string, appUrl).toString());
+    expect(denied?.status()).toBe(403);
+  } finally {
+    if (candidateId && jobId) {
+      try {
+        const applications = await readRows<IdRow>(request, "applications", {
+          candidate_id: `eq.${candidateId}`,
+          job_id: `eq.${jobId}`,
+          select: "id",
+        });
+        for (const application of applications) {
+          await cleanupApplication(request, application.id);
+        }
+      } catch {
+        candidateDataCleaned = false;
+        console.error("Synthetic application cleanup failed.");
+      }
+    }
+    if (candidateId) {
+      try {
+        await cleanupResumeFiles(request, candidateId);
+      } catch {
+        candidateDataCleaned = false;
+        console.error("Synthetic resume cleanup failed; candidate account retained for retry.");
+      }
+    }
+    if (jobId) {
+      try {
+        await deleteRows(request, "jobs", { id: `eq.${jobId}` });
+      } catch {
+        console.error("Synthetic job cleanup failed.");
+      }
+    }
+    if (companyId) {
+      try {
+        await deleteRows(request, "company_members", { company_id: `eq.${companyId}` });
+        await deleteRows(request, "companies", { id: `eq.${companyId}` });
+      } catch {
+        console.error("Synthetic company cleanup failed.");
+      }
+    }
+    if (candidateId && candidateDataCleaned) await deleteTestUser(request, candidateId);
+    if (employerId) await deleteTestUser(request, employerId);
+    if (otherEmployerId) await deleteTestUser(request, otherEmployerId);
+  }
+});

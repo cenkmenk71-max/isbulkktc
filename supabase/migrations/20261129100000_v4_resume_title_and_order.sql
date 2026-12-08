@@ -56,7 +56,12 @@ begin
 
   update public.resumes
   set title = _title, updated_at = now()
-  where id = _resume_id;
+  where id = _resume_id
+    and candidate_id = auth.uid();
+
+  if not found then
+    raise exception 'Resume not found or you do not own this resume.' using errcode = '22023';
+  end if;
 end;
 $$;
 

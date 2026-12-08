@@ -215,6 +215,10 @@ export class FakeSupabase {
         ops.push(`download:${JSON.stringify(_path)}`);
         return Promise.resolve(settle());
       },
+      remove: (paths: string[]) => {
+        ops.push(`remove:${JSON.stringify(paths)}`);
+        return Promise.resolve(settle());
+      },
     };
 
     return builder;

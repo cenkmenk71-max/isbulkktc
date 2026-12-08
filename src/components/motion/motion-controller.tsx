@@ -115,6 +115,15 @@ export function MotionController() {
           if (!reduceQuery.matches) return;
           cleanup?.();
           cleanup = undefined;
+          for (const card of gsap.utils.toArray<HTMLElement>("[data-tilt]")) {
+            gsap.set(card, { rotateX: 0, rotateY: 0, overwrite: "auto" });
+            gsap.set(card, { clearProps: "transform,transformPerspective" });
+          }
+          for (const element of gsap.utils.toArray<HTMLElement>(
+            REVEAL_SELECTOR,
+          )) {
+            gsap.set(element, { clearProps: "transform" });
+          }
         };
         reduceQuery.addEventListener("change", onReduceChange);
         const removeReduceListener = () =>
@@ -283,8 +292,14 @@ function addCardTilt(gsap: Gsap): () => void {
   const teardowns: Array<() => void> = [];
 
   for (const card of cards) {
-    const setX = gsap.quickTo(card, "rotateY", { duration: 0.4, ease: "power2.out" });
-    const setY = gsap.quickTo(card, "rotateX", { duration: 0.4, ease: "power2.out" });
+    const setX = gsap.quickTo(card, "rotateY", {
+      duration: 0.4,
+      ease: "power2.out",
+    });
+    const setY = gsap.quickTo(card, "rotateX", {
+      duration: 0.4,
+      ease: "power2.out",
+    });
 
     const onEnter = () => {
       // Perspective is only applied while the pointer is over the card. Writing
@@ -302,7 +317,8 @@ function addCardTilt(gsap: Gsap): () => void {
     const onLeave = () => {
       setX(0);
       setY(0);
-      gsap.set(card, { clearProps: "transform" });
+      gsap.set(card, { rotateX: 0, rotateY: 0, overwrite: "auto" });
+      gsap.set(card, { clearProps: "transform,transformPerspective" });
     };
 
     card.addEventListener("pointerenter", onEnter);
@@ -312,7 +328,8 @@ function addCardTilt(gsap: Gsap): () => void {
       card.removeEventListener("pointerenter", onEnter);
       card.removeEventListener("pointermove", onMove);
       card.removeEventListener("pointerleave", onLeave);
-      gsap.set(card, { clearProps: "transform" });
+      gsap.set(card, { rotateX: 0, rotateY: 0, overwrite: "auto" });
+      gsap.set(card, { clearProps: "transform,transformPerspective" });
     });
   }
 

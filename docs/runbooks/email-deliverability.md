@@ -62,11 +62,13 @@ bu runbook'taki env değişiklikleri gerçekten canlı derlemede.
 Aşağıdaki sırayla ilerle. Her madde **kimin yaptığını** ve **nasıl doğrulanacağını**
 yazar. `[x]` = bu turda tamamlandı, `[ ]` = senin yapman gerekiyor.
 
-### 1. Resend alanı + gönderim + gelen  — TAMAM `[x]`
+### 1. Resend alanı + gönderim + gelen — TAMAM `[x]`
+
 Domain doğrulandı, `sending` ve `receiving` açık. Yeni bir şey yapma. Doğrulama:
 `GET https://api.resend.com/domains` (anahtar aşağıda) → `status: verified`.
 
 ### 2. `info@isbulkktc.com` gelen posta kabul etsin — TAMAM `[x]`
+
 Apex `MX` artık `10 receive-euw1.forge.rmta.net` → gelen posta Resend'e düşer.
 **Doğrula:** Resend panosunda `isbulkktc.com` → **Receiving** sekmesi → iletilen
 adresler. İstersen geleni gerçek bir kutuya yönlendir (Resend → Receiving →
@@ -92,6 +94,7 @@ ile acquisition POST **503** döndürmeli ve workflow başarısız olmalıdır; 
 beklenen fail-closed davranıştır.
 
 ### 4. Cron sırları — `MARKETING_CRON_SECRET` / `ENGAGEMENT_CRON_SECRET` — TAMAM `[x]`
+
 İki sır da `openssl rand -hex 32` ile üretildi ve **hem Vercel'e** (`production`,
 `preview`) **hem GitHub Actions'a** (repository secret) **aynı değerle** yazıldı.
 Tarihsel `MARKETING_DISPATCH_ORIGIN` / `ENGAGEMENT_DISPATCH_ORIGIN` repository
@@ -100,7 +103,7 @@ host'unu sabit ingress hedefi yapıyor; bu hedef ancak PR production'a dağıtı
 Vercel custom domain ve DNS kaydı doğrulandıktan sonra kullanılabilir.
 
 Consent migration'ı güvenli şekilde uygulandıktan sonra uçtan uca doğrulama:
-Actions → **Send acquisition campaign** → **Run workflow** → log `HTTP 200` +
+Actions → **Send employer package campaign** → **Run workflow** → log `HTTP 200` +
 `{"message":"Acquisition campaign complete","sent":0,"failed":0}`.
 Migration öncesinde geçerli Bearer ile **503** beklenir; Bearer'sız istekler
 her iki rotada da **401** döner.
@@ -128,6 +131,7 @@ Tracked in issue #728. Transactional mail remains separate and is not blocked
 by this promotional-mail gate.
 
 ### 5. Resend webhook — `RESEND_WEBHOOK_SECRET` — TAMAM `[x]`
+
 Webhook oluşturuldu (6 olay: `email.sent/delivered/delivery_delayed/bounced/complained/suppressed`),
 `whsec_…` imza sırrı Vercel'e yazıldı (`production`+`preview`) ve yeniden dağıtıldı.
 
@@ -158,14 +162,15 @@ bozuk imza → **401** `{"message":"Invalid signature"}`.
 > iki cron için de Bearer ile HTTP 200 doğrulanmalı.
 
 ### 5b. Takım gelen kutusu env'leri — TAMAM `[x]` (2026-11-12 ikinci tur)
+
 Üretimde `SALES_INBOX_EMAIL` / `FEEDBACK_INBOX_EMAIL` / `COMPANY_REVIEW_INBOX_EMAIL`
 **hiçbiri yoktu**. `mailer.ts` bunları şöyle çözüyor:
 
-| Env | Tüketici | Yoksa ne olur |
-|---|---|---|
-| `SALES_INBOX_EMAIL` | `getReplyToInbox()` — her mesaja `Reply-To` | Giden posta `no-reply@`'dan çıkar, **`Reply-To` yok** → yanıt kaybolur, `List-Unsubscribe` mailto yedeği düşer |
-| `FEEDBACK_INBOX_EMAIL` | `getFeedbackInbox()` — geri bildirim takım uyarısı | Uyarı **sessizce atlanır** (`console.warn`, hata yok) |
-| `COMPANY_REVIEW_INBOX_EMAIL` | `getCompanyReviewInbox()` — şirket profili inceleme uyarısı | Uyarı **sessizce atlanır** |
+| Env                          | Tüketici                                                    | Yoksa ne olur                                                                                                  |
+| ---------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `SALES_INBOX_EMAIL`          | `getReplyToInbox()` — her mesaja `Reply-To`                 | Giden posta `no-reply@`'dan çıkar, **`Reply-To` yok** → yanıt kaybolur, `List-Unsubscribe` mailto yedeği düşer |
+| `FEEDBACK_INBOX_EMAIL`       | `getFeedbackInbox()` — geri bildirim takım uyarısı          | Uyarı **sessizce atlanır** (`console.warn`, hata yok)                                                          |
+| `COMPANY_REVIEW_INBOX_EMAIL` | `getCompanyReviewInbox()` — şirket profili inceleme uyarısı | Uyarı **sessizce atlanır**                                                                                     |
 
 Üçü de Vercel'e (`production`+`preview`) `info@isbulkktc.com` olarak yazıldı ve
 üretim yeniden dağıtıldı. **Not:** `email-preview.mjs` yerel önizleme yolu
@@ -176,6 +181,7 @@ doğru göründü ve eksik env fark edilmedi — üretim yolu varsayılansızdı
 görünmeli. `getReplyToInbox()` artık `SALES_INBOX_EMAIL` ile dolu.
 
 ### 6. DMARC `p=none` → `quarantine` → `reject` `[x]` — TAMAMLANDI (2026-11-12)
+
 Cloudflare DNS `_dmarc.isbulkktc.com` TXT güncellendi:
 `v=DMARC1; p=reject; rua=mailto:dmarc@isbulkktc.com; fo=1`.
 Geçiş güvenliydi çünkü gönderim **hizalı**: DKIM (`resend._domainkey`) hizalı,
@@ -187,6 +193,7 @@ Return-Path `send.isbulkktc.com` SPF'i hizalı, Resend alanı `verified`.
 > `dmarc@isbulkktc.com`'a akmaya devam eder.
 
 ### 6b. DMARC raporlarını okuma — `npm run dmarc:reports` `[x]`
+
 `p=reject` sonrası soru "DMARC yapılandırıldı mı?" değil, **"DMARC ne görüyor?"**dur;
 o yanıt yalnız `dmarc@isbulkktc.com`'a gelen RUA raporlarındadır. Betik raporları
 Resend receiving API'den çeker, `.xml` / `.xml.gz` / `.zip` sarmalını açar ve özetler
@@ -204,7 +211,8 @@ yeni kutu için normaldir, 1-2 gün sonra yeniden çalıştır). Rapor yokluğu 
 değildir** (exit 0).
 
 ### 7. MTA-STS + TLS-RPT `[x]` — TAMAMLANDI (2026-11-12)
-Bunlar **giden yerleşimi etkilemez**, yalnız bu alanın *aldığı* postanın TLS
+
+Bunlar **giden yerleşimi etkilemez**, yalnız bu alanın _aldığı_ postanın TLS
 duruşunu yayınlar. **Hem kod hem altyapı bitti.** Vercel'e `mta-sts.isbulkktc.com`
 eklendi (`verified`), Cloudflare'e 3 kayıt girildi ve canlı doğrulandı:
 `GET https://mta-sts.isbulkktc.com/.well-known/mta-sts.txt` → **200**, `text/plain`,
@@ -241,10 +249,11 @@ geçersiz kılabilirsin; varsayılan canlı gelen MX'tir.
    - `_smtp._tls.isbulkktc.com` TXT: `v=TLSRPTv1; rua=mailto:tlsrpt@isbulkktc.com`
 3. **Doğrula:** `node scripts/verify-deliverability.mjs` → `PASS MTA-STS policy`
    (politika dosyasını redirect'siz 200 olarak okur) ve `PASS MTA-STS` / `PASS
-   TLS-RPT` (TXT kayıtları). Politika dosyası 200 dönmezse ya da yönlendirirse
+TLS-RPT` (TXT kayıtları). Politika dosyası 200 dönmezse ya da yönlendirirse
    araç `WARN` yazar.
 
 ### 8. Gerçek gelen kutusu / spam doğrulaması `[x]` — Gmail Gelen Kutusu teyit edildi
+
 Araç bunu yapamaz; gerçek bir kutu gerekir. Outlook'a yapılan gönderimler hâlâ
 sahibin o kutuları kontrol etmesini bekler (`delivery_delayed`'da kaldılar).
 
@@ -256,6 +265,7 @@ yerleşimi** verdi — bu, gönderim yolunun (SPF alt alanı + DKIM + DMARC `p=r
 hizalı) giden yerleşimde çalıştığının ilk gerçek-kutu kanıtıdır.
 
 ### Isınma (DNS ile çözülmez)
+
 Yeni alan + sıfır itibar: düşük hacimle başla, yalnız onaylı/ilgili alıcıya gönder,
 alıcıların "spam değil" işaretlemesini sağla. Hacmi haftalar içinde kademeli artır.
 
@@ -272,18 +282,18 @@ alıcıların "spam değil" işaretlemesini sağla. Hacmi haftalar içinde kadem
 ile üç adrese gönderildi. Hepsi `from İşBul KKTC <info@isbulkktc.com>`,
 `reply_to info@isbulkktc.com`, konu TR:
 
-| Alıcı | Resend e-posta id | son olay |
-|---|---|---|
-| test-recipient-06@example.invalid | `01a1d203-3eac-7435-b840-80cc21926541` | sent |
-| test-recipient-05@example.invalid | `01a1d203-3fb1-73aa-98f7-e8b865102bd9` | sent |
-| test-recipient-03@example.invalid | `01a1d203-40b6-7e84-ada2-c7e97cda60b6` | sent |
+| Alıcı                             | Resend e-posta id                      | son olay |
+| --------------------------------- | -------------------------------------- | -------- |
+| test-recipient-06@example.invalid | `01a1d203-3eac-7435-b840-80cc21926541` | sent     |
+| test-recipient-05@example.invalid | `01a1d203-3fb1-73aa-98f7-e8b865102bd9` | sent     |
+| test-recipient-03@example.invalid | `01a1d203-40b6-7e84-ada2-c7e97cda60b6` | sent     |
 
 **Yeni anahtarla ikinci gönderim (aynı gün):** doğru ekibin anahtarı Vercel'e
 yazıldıktan sonra üç adrese yeniden gönderildi. Gönderim anında `sent`; sonradan
 üçü de **`delivery_delayed`** oldu (Outlook greylisting — kalıcı ret değil):
 
-| Alıcı | Resend e-posta id | son olay |
-|---|---|---|
+| Alıcı                             | Resend e-posta id                      | son olay         |
+| --------------------------------- | -------------------------------------- | ---------------- |
 | test-recipient-06@example.invalid | `01a1d23c-2df0-7cbd-a4a5-d6e701aa74e4` | delivery_delayed |
 | test-recipient-05@example.invalid | `01a1d23c-2efa-734e-bdba-7a6b89083958` | delivery_delayed |
 | test-recipient-03@example.invalid | `01a1d23c-3027-7d63-8df8-92dc46c132cb` | delivery_delayed |
@@ -293,16 +303,17 @@ yazıldıktan sonra üç adrese yeniden gönderildi. Gönderim anında `sent`; s
 Her üçünde de `from İşBul KKTC <info@isbulkktc.com>`, **`reply_to info@isbulkktc.com`**
 doğrulandı (`GET /emails/<id>`):
 
-| Alıcı | Resend e-posta id | reply_to | son olay |
-|---|---|---|---|
-| test-recipient-06@example.invalid | `01a1d24c-3c7e-7e46-844b-145126219007` | info@isbulkktc.com | sent |
-| test-recipient-05@example.invalid | `01a1d24c-3d88-704d-a357-f69e88fb6ee5` | info@isbulkktc.com | sent |
-| test-recipient-03@example.invalid | `01a1d24c-3e92-7b54-8ff3-05a38424900d` | info@isbulkktc.com | sent |
+| Alıcı                             | Resend e-posta id                      | reply_to           | son olay |
+| --------------------------------- | -------------------------------------- | ------------------ | -------- |
+| test-recipient-06@example.invalid | `01a1d24c-3c7e-7e46-844b-145126219007` | info@isbulkktc.com | sent     |
+| test-recipient-05@example.invalid | `01a1d24c-3d88-704d-a357-f69e88fb6ee5` | info@isbulkktc.com | sent     |
+| test-recipient-03@example.invalid | `01a1d24c-3e92-7b54-8ff3-05a38424900d` | info@isbulkktc.com | sent     |
 
 `last_event` başta `sent` olur; `delivered` = alıcı sunucu kabul etti (yine de
 gelen kutusu garantisi değildir), `delivery_delayed` = alıcı sunucu 4xx ile
 erteledi (Outlook'ta yaygın, alıcı-tarafı itibar sinyali — kimlik doğrulama
 sorunu değil), `bounced` = kalıcı ret. Olayları izle:
+
 ```
 curl -H "Authorization: Bearer re_…" https://api.resend.com/emails/<id>
 ```
@@ -314,10 +325,10 @@ verdi (Resend `email.bounced`, "mailbox unavailable" — geçersiz adres, teslim
 edilebilirlik kusuru değil). Webhook bunu işledi ve **otomatik bastırma** devreye
 girdi:
 
-| Adım | Kanıt |
-|---|---|
-| Resend olayı | `email.bounced`, 2026-11-13 00:30:09 UTC |
-| Webhook işledi | `POST /api/resend-webhook` 200 (Svix imzası geçti) |
+| Adım           | Kanıt                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| Resend olayı   | `email.bounced`, 2026-11-13 00:30:09 UTC                                                           |
+| Webhook işledi | `POST /api/resend-webhook` 200 (Svix imzası geçti)                                                 |
 | Bastırma kaydı | `public.email_engagement_optouts` → `(test-recipient-05@example.invalid, reason=bounce, 00:30:11)` |
 
 Yani bounce → opt-out hattı **uçtan uca çalışıyor**; geçersiz adres artık pazarlama
@@ -342,11 +353,11 @@ duplicate-safe kabul edilmelidir. Bu süreden sonra önce Resend gönderim
 kayıtlarını ve lead durumunu uzlaştır. Kalıcı gönderim defteri hâlâ açık.
 Aynı gün üç adres için ölçülen **gönderim uygunluğu**:
 
-| Adres | `eligible_for_send` | Neden |
-|---|---|---|
-| test-recipient-05@example.invalid | **false** | hard bounce → `email_engagement_optouts` |
-| test-recipient-06@example.invalid | true | teslim edildi |
-| test-recipient-03@example.invalid | true | teslim edildi |
+| Adres                             | `eligible_for_send` | Neden                                    |
+| --------------------------------- | ------------------- | ---------------------------------------- |
+| test-recipient-05@example.invalid | **false**           | hard bounce → `email_engagement_optouts` |
+| test-recipient-06@example.invalid | true                | teslim edildi                            |
+| test-recipient-03@example.invalid | true                | teslim edildi                            |
 
 Doğrulama sorgusu:
 
@@ -366,11 +377,11 @@ adı sorgularken `42P01 relation does not exist` alırsanız **yanlış ad** kul
 DMARC `reject`'e çekildikten sonra aynı yolla üç adrese yeniden gönderildi
 (`from İşBul KKTC <info@isbulkktc.com>`, `reply_to info@isbulkktc.com`):
 
-| Alıcı | Resend e-posta id | gönderim anı | sonraki ölçüm |
-|---|---|---|---|
-| test-recipient-06@example.invalid | `01a1d461-cc1d-7f0f-9214-7a9ddb2df7c3` | sent | delivery_delayed |
-| test-recipient-03@example.invalid | `01a1d461-cd23-792c-837d-f3a7918db659` | sent | delivery_delayed |
-| test-recipient-04@example.invalid | `01a1d462-ea3a-7852-8a3f-2e5f650214b8` | sent | delivery_delayed |
+| Alıcı                             | Resend e-posta id                      | gönderim anı | sonraki ölçüm    |
+| --------------------------------- | -------------------------------------- | ------------ | ---------------- |
+| test-recipient-06@example.invalid | `01a1d461-cc1d-7f0f-9214-7a9ddb2df7c3` | sent         | delivery_delayed |
+| test-recipient-03@example.invalid | `01a1d461-cd23-792c-837d-f3a7918db659` | sent         | delivery_delayed |
+| test-recipient-04@example.invalid | `01a1d462-ea3a-7852-8a3f-2e5f650214b8` | sent         | delivery_delayed |
 
 **Düzeltme:** doğru adres `test-recipient-04@example.invalid`'dur. Yanlış yazım
 `test-recipient-05@example.invalid` bu turda `suppressed` döndü — Resend
@@ -383,10 +394,12 @@ kalıcı ret değil, kimlik doğrulama hatası değil. Yeni alan + sıfır itiba
 Outlook'un ilk günlerde greylisting/geciktirme yapması beklenir ve alıcı-tarafı
 bir itibar sinyalidir. Kritik ayrım: `bounced` (kalıcı, bastırır) ≠ `delivery_delayed`
 (geçici, yeniden denenir). Son durumu şu komutla izle:
+
 ```
 RESEND_API_KEY=re_… node scripts/verify-deliverability.mjs   # DNS + Resend
 curl -s -H "Authorization: Bearer re_…" https://api.resend.com/emails/<id>   # tek ileti
 ```
+
 Zaman içinde `delivered`'a dönmesi beklenir; dönmezse (birkaç gün) MX/MTA-STS
 politikasını ve Outlook postmaster panelini incele.
 
@@ -398,11 +411,11 @@ gönderimlerin hepsi Outlook'a gitti ve yalnızca `delivery_delayed` gösterdi �
 yani hiçbiri teyitli `delivered` durumuna ulaşmadı. Gmail farklı bir alıcı
 sunucudur ve bu testte **greylisting yapmadı**.
 
-`RESEND_API_KEY='re_…' RESEND_FROM_EMAIL='İşBul KKTC <info@isbulkktc.com>' node scripts/verify-deliverability.mjs --send <owner-supplied-test-mailbox> --confirm-send
+`RESEND*API_KEY='re*…' RESEND_FROM_EMAIL='İşBul KKTC <info@isbulkktc.com>' node scripts/verify-deliverability.mjs --send <owner-supplied-test-mailbox> --confirm-send
 
-| Alıcı | Resend e-posta id | gönderim anı | sonraki ölçüm |
-|---|---|---|---|
-| test-recipient-02@example.invalid | `01a1d4ff-8cf1-7715-abba-cc3d9945d8e1` | sent | **delivered** |
+| Alıcı                             | Resend e-posta id                      | gönderim anı | sonraki ölçüm |
+| --------------------------------- | -------------------------------------- | ------------ | ------------- |
+| test-recipient-02@example.invalid | `01a1d4ff-8cf1-7715-abba-cc3d9945d8e1` | sent         | **delivered** |
 
 `from İşBul KKTC <info@isbulkktc.com>`, konu `isbulkktc deliverability test`.
 `delivered`, Gmail sunucusunun iletiyi kabul ettiği anlamına gelir. **Sahip
@@ -453,10 +466,10 @@ sırrı sunmuyordu, yani edinim ailesinde **hiç trafik yoktu**. İki workflow b
 çağrıyı yapar (her biri tek bir işi yapar; tek workflow'a iki `schedule` koymak
 her cron'da iki işi birden çalıştırır):
 
-| Workflow | Rota | Zamanlama |
-|---|---|---|
-| `.github/workflows/acquisition-campaign.yml` | `POST /api/email/acquisition-campaign` | Her gün 06:00 UTC |
-| `.github/workflows/engagement-digest.yml` | `POST /api/email/engagement-digest` | Pazartesi 07:00 UTC |
+| Workflow                                     | Rota                                   | Zamanlama                                                                                |
+| -------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `.github/workflows/acquisition-campaign.yml` | `POST /api/email/acquisition-campaign` | Haftada bir, Salı 08:00 UTC; işveren paket kampanyası için 20 lead sayfalı bounded queue |
+| `.github/workflows/engagement-digest.yml`    | `POST /api/email/engagement-digest`    | Pazartesi 07:00 UTC                                                                      |
 
 **Gerekli repository secret'ları** (ikisi de yoksa iş yeşil kalır ve uyarır —
 sahte kırmızı yok):

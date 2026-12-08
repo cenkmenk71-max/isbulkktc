@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(27);
+select plan(30);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -135,6 +135,24 @@ select ok(
     'EXECUTE'
   ),
   'resume processing status remains service-role-only'
+);
+
+select ok(
+  not has_function_privilege('anon', 'public.delete_candidate_resume(uuid)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.delete_candidate_resume(uuid)', 'EXECUTE'),
+  'resume deletion is server-only so Storage cleanup cannot be bypassed'
+);
+
+select ok(
+  not has_function_privilege('anon', 'public.update_resume_title(uuid, text)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.update_resume_title(uuid, text)', 'EXECUTE'),
+  'resume title updates use the owner-checked server action'
+);
+
+select ok(
+  not has_function_privilege('anon', 'public.reorder_candidate_resumes(uuid[])', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.reorder_candidate_resumes(uuid[])', 'EXECUTE'),
+  'resume ordering remains behind the server action until a database RPC is needed'
 );
 
 -- ---------------------------------------------------------------------------
@@ -305,6 +323,17 @@ select is(
     from pg_proc as p
     join pg_namespace as n on n.oid = p.pronamespace
     where n.nspname = 'public'
+      and not exists (
+        select 1
+        from pg_catalog.pg_depend as dependency
+        join pg_catalog.pg_extension as extension
+          on extension.oid = dependency.refobjid
+        where dependency.classid = 'pg_catalog.pg_proc'::regclass
+          and dependency.objid = p.oid
+          and dependency.refclassid = 'pg_catalog.pg_extension'::regclass
+          and dependency.deptype = 'e'
+          and extension.extname = 'pgtap'
+      )
       and (
         has_function_privilege('anon', p.oid, 'EXECUTE')
         or has_function_privilege('authenticated', p.oid, 'EXECUTE')
@@ -341,7 +370,6 @@ select is(
     'create_order(_company_id uuid, _listing_plan_code text, _duration_days integer)',
     'create_payment_confirmation(_company_id uuid, _package_id uuid, _amount integer, _currency text, _reference_code text)',
     'create_resume(_candidate_id uuid, _storage_path text, _original_filename text, _file_size_bytes bigint, _mime_type text, _page_count integer)',
-    'delete_candidate_resume(_resume_id uuid)',
     'finalize_company_profile(_company_id uuid, _company_name text, _profile_description text, _categories text[], _website text, _phone text, _public_email text, _address text, _municipality text, _directory_entry_id text, _directory_location_index integer)',
     'get_application_contact_email(_application_id uuid)',
     'get_candidate_contact(_user_id uuid)',
@@ -368,7 +396,6 @@ select is(
     'mark_application_viewed(_application_id uuid)',
     'publish_approved_job(_job_id uuid)',
     'register_push_subscription(_endpoint text, _p256dh text, _auth_key text, _user_agent text)',
-    'reorder_candidate_resumes(_resume_ids uuid[])',
     'review_company_profile_submission(_submission_id uuid, _decision text, _review_note text)',
     'review_company_verification(_company_id uuid, _decision text)',
     'review_job(_job_id uuid, _decision text, _review_note text)',
@@ -388,8 +415,7 @@ select is(
     'submit_support_message(_name text, _email text, _subject text, _body text, _locale text)',
     'sync_oauth_profile()',
     'transition_application(_application_id uuid, _next_status text)',
-    'update_published_job(_job_id uuid, _title text, _slug text, _summary text, _description text, _requirements text, _responsibilities text, _job_type text, _workplace_mode text, _district text)',
-    'update_resume_title(_resume_id uuid, _title text)'
+    'update_published_job(_job_id uuid, _title text, _slug text, _summary text, _description text, _requirements text, _responsibilities text, _job_type text, _workplace_mode text, _district text)'
   ]::text[],
   'only reviewed function signatures are executable by anon/authenticated'
 );

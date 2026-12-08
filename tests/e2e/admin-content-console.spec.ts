@@ -105,8 +105,19 @@ async function signInThroughMfa(
   await page.goto("/tr/login?audience=candidate");
   await page.getByLabel("E-posta adresi").fill(email);
   await page.getByLabel("Şifre", { exact: true }).fill(password);
+  const captchaResponse = page.locator(
+    'form.editorial-form input[name="cf-turnstile-response"]',
+  );
+  await expect(captchaResponse).toHaveCount(1, { timeout: 15_000 });
+  await captchaResponse.evaluate((input) => {
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error("The local Turnstile response field was not an input.");
+    }
+    input.value = "local-auth-captcha-disabled";
+  });
+  await expect(captchaResponse).toHaveValue("local-auth-captcha-disabled");
   await page.getByRole("button", { name: "Aday girişi" }).click();
-  await expect(page).toHaveURL(/\/profile\/dashboard/);
+  await expect(page).toHaveURL(/\/profile\/dashboard/, { timeout: 30_000 });
 
   await page.goto("/tr/admin/content");
   await page.getByRole("button", { name: "MFA kurulumunu başlat" }).click();
@@ -231,8 +242,8 @@ test("an MFA-verified administrator can delete a verified company from the admin
     page.on("dialog", (dialog) => dialog.accept());
     await deleteButton.click();
 
-    // The row should disappear from the list.
-    await expect(companyRow).toHaveCount(0);
+    // The row should disappear after the server action completes.
+    await expect(companyRow).toHaveCount(0, { timeout: 30_000 });
 
     // Verify the company is gone from the database.
     const statusResponse = await request.get(

@@ -50,7 +50,7 @@ function lead(overrides: Partial<Lead> = {}): Lead {
 /**
  * The service-role client script. `pages` is the recipient list per
  * `list_marketing_recipients` call, in order; the route processes at most
- * `BATCH_SIZE` (25) leads per HTTP request.
+ * `BATCH_SIZE` (20) leads per HTTP request.
  */
 function serviceScript(
   pages: Lead[][],
@@ -352,7 +352,7 @@ test("a lead whose send is rejected is counted, not thrown, and stays in the que
 
 test("a full campaign page returns a cursor and the next request resumes without duplicate recipients", async () => {
   const campaignDate = "2026-11-20";
-  const firstPage = Array.from({ length: 25 }, (_, index) =>
+  const firstPage = Array.from({ length: 20 }, (_, index) =>
     lead({
       lead_id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
       email: `lead${index}@example.com`,
@@ -369,10 +369,10 @@ test("a full campaign page returns a cursor and the next request resumes without
     assert.equal(firstResponse.status, 200);
     const firstBody = await firstResponse.json();
     assert.equal(firstBody.message, "Acquisition campaign page complete");
-    assert.equal(firstBody.sent, 25);
+    assert.equal(firstBody.sent, 20);
     assert.equal(firstBody.failed, 0);
     assert.equal(firstBody.complete, false);
-    assert.equal(firstBody.nextCursor, firstPage[24].lead_id);
+    assert.equal(firstBody.nextCursor, firstPage[19].lead_id);
     assert.equal(firstBody.campaignDate, campaignDate);
 
     const secondResponse = await POST(request("Bearer " + CRON_SECRET, firstBody.nextCursor, campaignDate));
@@ -391,10 +391,10 @@ test("a full campaign page returns a cursor and the next request resumes without
     );
     assert.equal(listCalls.length, 2);
     assert.equal(listCalls[0].args._after, null);
-    assert.equal(listCalls[1].args._after, firstPage[24].lead_id);
-    assert.equal(recorded.marketingMail.length, 26);
+    assert.equal(listCalls[1].args._after, firstPage[19].lead_id);
+    assert.equal(recorded.marketingMail.length, 21);
     assert.ok(recorded.marketingMail.every((mail) => mail.campaignId.startsWith(campaignDate + "/")));
-    assert.equal(markCalls().length, 26);
+    assert.equal(markCalls().length, 21);
   } finally {
     restore();
   }

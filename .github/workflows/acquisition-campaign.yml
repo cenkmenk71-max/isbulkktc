@@ -1,4 +1,4 @@
-name: Send acquisition campaign
+name: Send employer package campaign
 
 # Drives the acquisition sender, which a cron — and only a cron — is meant to
 # call. The route existed, was deployed, and answered 401 to everyone, because
@@ -16,10 +16,10 @@ name: Send acquisition campaign
 # rather than read from an editable repository variable.
 on:
   schedule:
-    # Daily at 06:00 UTC (09:00 KKTC). A lead is mailed once and then marked
-    # `contacted`, so the cadence advances a consented queue rather than
-    # re-mailing it.
-    - cron: "0 6 * * *"
+    # Weekly on Tuesday at 08:00 UTC (11:00 KKTC). A lead is mailed once and
+    # then marked `contacted`, so the cadence advances a consented employer
+    # package queue rather than re-mailing it.
+    - cron: "0 8 * * 2"
   workflow_dispatch:
     inputs:
       campaign_date:
@@ -31,12 +31,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: acquisition-campaign
+  group: employer-package-campaign
   cancel-in-progress: false
 
 jobs:
   send:
-    name: Send acquisition campaign
+    name: Send employer package campaign
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -46,12 +46,12 @@ jobs:
           CRON_SECRET: ${{ secrets.MARKETING_CRON_SECRET }}
         run: |
           if [ -z "${CRON_SECRET:-}" ]; then
-            echo "::error title=Acquisition campaign misconfigured::MARKETING_CRON_SECRET is required."
+            echo "::error title=Employer package campaign misconfigured::MARKETING_CRON_SECRET is required."
             exit 1
           fi
           echo "configured=true" >> "$GITHUB_OUTPUT"
 
-      - name: Send the acquisition campaign
+      - name: Send the employer package campaign
         if: steps.config.outputs.configured == 'true'
         env:
           CRON_SECRET: ${{ secrets.MARKETING_CRON_SECRET }}
@@ -91,7 +91,7 @@ jobs:
             # A 503 can mean the consent schema is not ready. Treat it as a
             # failed run, never as a successful empty campaign.
             if [ "$status" != "200" ]; then
-              echo "::error::Acquisition campaign page ${page} failed with HTTP ${status}."
+              echo "::error::Employer package campaign page ${page} failed with HTTP ${status}."
               exit 1
             fi
 
@@ -116,9 +116,10 @@ jobs:
               exit 1
             fi
             cursor="$next_cursor"
+            sleep 1
           done
 
-          echo "Acquisition campaign finished: pages=${page} sent=${total_sent} failed=${total_failed}"
+          echo "Employer package campaign finished: pages=${page} sent=${total_sent} failed=${total_failed}"
           if [ "$total_failed" -gt 0 ]; then
             echo "::error::Some sends or lead-state updates failed. The affected leads remain queued; reconcile within the 24-hour idempotency window before retrying with campaign_date=${campaign_date}."
             exit 1

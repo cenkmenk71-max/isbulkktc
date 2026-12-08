@@ -9,12 +9,13 @@ import {
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const BATCH_SIZE = 25;
+const BATCH_SIZE = 20;
+const SEND_SPACING_MS = 150;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const UTC_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Acquisition-campaign sender. Intended to run on a schedule (a cron entry
+ * Employer package acquisition-campaign sender. Intended to run weekly (a cron entry
  * hitting this path with `Authorization: Bearer $MARKETING_CRON_SECRET`).
  *
  * This is the caller of `sendMarketingEmail` — the acquisition family.
@@ -190,8 +191,11 @@ export async function POST(request: Request) {
     if (!accepted) {
       // A rejected send must stay queued; do not advance the lead status.
       failed += 1;
+      await new Promise((resolve) => setTimeout(resolve, SEND_SPACING_MS));
       continue;
     }
+
+    await new Promise((resolve) => setTimeout(resolve, SEND_SPACING_MS));
 
     sent += 1;
     try {

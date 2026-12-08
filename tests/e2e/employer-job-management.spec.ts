@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
@@ -27,6 +27,20 @@ async function createConfirmedEmployer(
   expect(response.ok(), await response.text()).toBeTruthy();
   const { id } = (await response.json()) as { id: string };
   return id;
+}
+
+async function setLocalTurnstileToken(page: Page): Promise<void> {
+  const captchaResponse = page.locator(
+    'form.editorial-form input[name="cf-turnstile-response"]',
+  );
+  await expect(captchaResponse).toHaveCount(1, { timeout: 15_000 });
+  await captchaResponse.evaluate((input) => {
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error("The local Turnstile response field was not an input.");
+    }
+    input.value = "local-auth-captcha-disabled";
+  });
+  await expect(captchaResponse).toHaveValue("local-auth-captcha-disabled");
 }
 
 async function deleteUser(request: APIRequestContext, id: string): Promise<void> {
@@ -70,6 +84,7 @@ test("an employer can create and submit a listing using the current form values"
     await page.goto("/en/login?audience=employer");
     await page.getByLabel("Account email address").fill(email);
     await page.getByLabel("Password", { exact: true }).fill("Employer-pass-2026");
+    await setLocalTurnstileToken(page);
     await page.getByRole("button", { name: "Employer sign in" }).click();
     await expect(page).toHaveURL(/\/en\/company\/(dashboard|new)/, {
       timeout: 20_000,

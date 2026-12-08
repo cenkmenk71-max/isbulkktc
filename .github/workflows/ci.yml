@@ -153,6 +153,10 @@ jobs:
   e2e:
     name: E2E (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
+    env:
+      # Cloudflare's always-pass public test site key. The local Supabase/CI
+      # Turnstile secret recognizes this key; production secrets are never set here.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA"
     strategy:
       fail-fast: false
       matrix:

@@ -27,7 +27,9 @@ export function JobApplicationForm({
   const t = useTranslations("JobApplication");
   const [state, action, pending] = useActionState(applyToJob, initialState);
 
-  const parsedResumes = (resumes ?? []).filter((resume) => resume.status === "parsed");
+  const attachableResumes = (resumes ?? []).filter(
+    (resume) => resume.status === "uploaded" || resume.status === "parsed",
+  );
 
   useTrackConversionOnSuccess(state.status, "apply_to_job", { job_id: jobId });
 
@@ -96,14 +98,14 @@ export function JobApplicationForm({
         />
         <p className="job-application-hint">{t("coverLetterHint")}</p>
 
-        {parsedResumes.length > 0 ? (
+        {attachableResumes.length > 0 ? (
           <>
             <label htmlFor="job-resume">{t("resumeLabel")}</label>
             <select id="job-resume" name="resumeId" className="job-application-resume-select">
               <option value="">{t("resumePlaceholder")}</option>
-              {parsedResumes.map((resume) => (
+              {attachableResumes.map((resume) => (
                 <option key={resume.id} value={resume.id}>
-                  {resume.original_filename}
+                  {resume.title || resume.original_filename}
                 </option>
               ))}
             </select>

@@ -110,7 +110,7 @@ export default async function CompanyApplicationPage({
           <section>
             <h2>{copy("cvDownloadLabel")}</h2>
             <a
-              href={`/api/resumes/${resume.id}/download`}
+              href={`/api/resumes/${resume.id}/download?applicationId=${applicationId}`}
               download={resume.original_filename}
               className="button button-outline"
             >

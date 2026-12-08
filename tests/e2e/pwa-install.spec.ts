@@ -206,7 +206,7 @@ test("the install page offers a manual path when no install prompt is available"
   await expect(page.locator("a.pwa-install-primary").first()).toBeVisible();
 });
 
-test("an anonymous visitor is asked to sign in, not handed a dead permission button", async ({
+test("an anonymous visitor gets no dead push permission button on desktop", async ({
   page,
 }) => {
   // A push subscription row is bound to `auth.uid()`. Asking an anonymous
@@ -214,11 +214,8 @@ test("an anonymous visitor is asked to sign in, not handed a dead permission but
   // grant that can never be stored — and on iOS that prompt is offered once.
   await page.goto("/tr/install");
   await expect(page.locator(".pwa-push-button")).toHaveCount(0);
-  await expect(page.locator(".pwa-push-signin-row")).toBeVisible();
-  await expect(page.locator(".pwa-push-signin")).toHaveAttribute(
-    "href",
-    /\/login$/,
-  );
+  await expect(page.locator(".pwa-push-signin-row")).toHaveCount(0);
+  await expect(page.locator(".pwa-push-signin")).toHaveCount(0);
 });
 
 /**

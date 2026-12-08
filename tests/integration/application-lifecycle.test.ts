@@ -164,6 +164,7 @@ test("applyToJob sends the parsed form to the RPC and reports applied", async ()
   assert.deepEqual(calls[0].args, {
     _job_id: JOB,
     _cover_letter: "Merhaba",
+    _share_contact_email: false,
   });
 });
 
@@ -188,6 +189,7 @@ test("applyToJob attaches a registered parsed resume to the application", async 
   assert.deepEqual(calls[0].args, {
     _job_id: JOB,
     _cover_letter: "Bu role uygun bir fintech ekibinde ürün geliştirdim.",
+    _share_contact_email: false,
     _resume_id: RESUME,
   });
 });

@@ -974,9 +974,20 @@ test("sector category badges stay legible and unclipped", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const locale of ["/tr", "/de"]) {
     await page.goto(locale);
-    await page.locator("button.sector-directory-trigger").click();
+    const trigger = page.locator("button.sector-directory-trigger");
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    if ((await trigger.getAttribute("aria-expanded")) !== "true") {
+      await trigger.click();
+    }
+    await expect
+      .poll(async () => trigger.getAttribute("aria-expanded"), { timeout: 15_000 })
+      .toBe("true");
+    await expect(page.locator("#sector-directory-panel")).toBeVisible();
+    await expect
+      .poll(async () => (await measureBadges()).length)
+      .toBeGreaterThan(0);
     const badges = await measureBadges();
-    expect(badges.length).toBeGreaterThan(0);
     for (const badge of badges) {
       expect(
         badge.fontSize,

@@ -1,8 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { randomUUID } from "crypto";
+
 import { candidateProfileUpdateSchema, type CandidateProfileFormState } from "./schemas";
 import { createResumeSchema } from "./resume-schemas";
 import { getCurrentUser } from "@/server/dal/user";
+import { getLocalePrefix } from "@/i18n/routing";
 import { registerResume } from "@/server/dal/resumes";
 import {
   createSupabaseServerClient,
@@ -163,14 +167,54 @@ export async function registerCandidateResume(
   if (!(file instanceof File)) {
     return { ...initialRegisterCandidateResumeState, status: "error", message: "invalid" };
   }
+
+  // Validate size before reading the file into memory: reject empty or
+  // oversized uploads without allocating a buffer for them.
+  if (file.size <= 0 || file.size > 25_000_000) {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "invalid" };
+  }
+
+  // Validate declared MIME type.
   if (file.type !== "application/pdf") {
     return { ...initialRegisterCandidateResumeState, status: "error", message: "invalid" };
   }
 
+  // Read the bounded buffer.
   const bytes = await file.arrayBuffer();
+
+  // Validate the actual file signature: PDF documents must start with "%PDF-".
+  // The MIME type is client-supplied and cannot be trusted on its own.
+  const header = new Uint8Array(bytes);
+  const isPDF =
+    header.length >= 5 &&
+    header[0] === 0x25 &&
+    header[1] === 0x50 &&
+    header[2] === 0x44 &&
+    header[3] === 0x46 &&
+    header[4] === 0x2D;
+  if (!isPDF) {
+    return { ...initialRegisterCandidateResumeState, status: "error", message: "invalid" };
+  }
+
+  // Generate the storage path server-side: authenticated user ID plus a
+  // server-generated UUID. The client-supplied filename is never used as a
+  // path segment; it is stored only as sanitized display metadata.
+  const storagePath = `${user.id}/${randomUUID()}.pdf`;
+
+  // Sanitize the client-supplied filename for use as display metadata only.
+  // Control characters, quotes, backslashes, and path separators are removed
+  // to prevent injection, but Unicode characters (Turkish, Arabic, Farsi,
+  // Hebrew, etc.) are preserved.
+  const sanitizedFileName = file.name
+    .replace(/[\x00-\x1f\x7f]/g, "")
+    .replace(/["\\]/g, "")
+    .replace(/\//g, "_")
+    .replace(/\\/g, "_")
+    .trim();
+
   const parsed = createResumeSchema.safeParse({
-    storagePath: `${user.id}/${file.name}`,
-    originalFilename: file.name,
+    storagePath,
+    originalFilename: sanitizedFileName || "resume.pdf",
     fileSizeBytes: bytes.byteLength,
     mimeType: "application/pdf",
     pageCount: null,
@@ -197,28 +241,18 @@ export async function registerCandidateResume(
   try {
     resumeId = await registerResume(parsed.data);
   } catch {
+    const { error: cleanupError } = await service.storage
+      .from("private-resumes")
+      .remove([parsed.data.storagePath]);
+    if (cleanupError) {
+      console.error("Resume upload cleanup failed.", {
+        code: cleanupError.statusCode ?? "unknown_error",
+      });
+    }
     return { ...initialRegisterCandidateResumeState, status: "error", message: "registerFailed" };
   }
 
-  // `update_resume_status` runs as `service_role` and performs no ownership
-  // check, so the action must confirm the row belongs to the caller before
-  // promoting it to `parsed`.
-  const { data: resume, error: resumeError } = await service
-    .from("resumes")
-    .select("candidate_id")
-    .eq("id", resumeId)
-    .maybeSingle();
-  if (resumeError || !resume || resume.candidate_id !== user.id) {
-    return { ...initialRegisterCandidateResumeState, status: "error", message: "registerFailed" };
-  }
-
-  const { error: statusError } = await service.rpc("update_resume_status", {
-    _resume_id: resumeId,
-    _status: "parsed",
-  });
-  if (statusError) {
-    return { ...initialRegisterCandidateResumeState, status: "error", message: "registerFailed" };
-  }
+  revalidatePath(`${getLocalePrefix(user.locale)}/profile/cvs`);
 
   return {
     status: "success",
@@ -285,24 +319,35 @@ export async function deleteCandidateResume(
 
   // Delete the Storage object first so an orphaned file cannot survive the row.
   if (resume.storage_path) {
-    const { error: storageError } = await service
-      .storage
-      .from("private-resumes")
-      .remove([resume.storage_path]);
-    if (storageError) {
-      // Log but do not block the row deletion: the row is the source of truth.
-      console.error("Resume storage object could not be removed.", {
-        storage_path: resume.storage_path,
-        code: storageError.statusCode ?? String(storageError),
+    try {
+      const { error: storageError } = await service
+        .storage
+        .from("private-resumes")
+        .remove([resume.storage_path]);
+      if (storageError) {
+        console.error("Resume storage object could not be removed.", {
+          code: storageError.statusCode ?? "unknown_error",
+        });
+        return { ...initialResumeActionState, status: "error", message: "deleteFailed" };
+      }
+    } catch {
+      console.error("Resume storage object removal failed.", {
+        code: "storage_transport_error",
       });
+      return { ...initialResumeActionState, status: "error", message: "deleteFailed" };
     }
   }
 
-  const { error } = await service.from("resumes").delete().eq("id", resumeId);
+  const { error } = await service
+    .from("resumes")
+    .delete()
+    .eq("id", resumeId)
+    .eq("candidate_id", user.id);
   if (error) {
     return { ...initialResumeActionState, status: "error", message: "deleteFailed" };
   }
 
+  revalidatePath(`${getLocalePrefix(user.locale)}/profile/cvs`);
   return { ...initialResumeActionState, status: "success", message: "deleted", resumeId };
 }
 
@@ -353,6 +398,7 @@ export async function updateCandidateResumeTitle(
     return { ...initialResumeActionState, status: "error", message: "updateFailed" };
   }
 
+  revalidatePath(`${getLocalePrefix(user.locale)}/profile/cvs`);
   return { ...initialResumeActionState, status: "success", message: "updated", resumeId };
 }
 
@@ -383,6 +429,13 @@ export async function reorderCandidateResumes(
   }
 
   if (!Array.isArray(resumeIds) || resumeIds.length === 0) {
+    return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
+  }
+
+  // Reject duplicate IDs before any update: every ID must belong to the caller
+  // and must be updated exactly once.
+  const uniqueIds = new Set(resumeIds);
+  if (uniqueIds.size !== resumeIds.length) {
     return { ...initialResumeActionState, status: "error", message: "reorderFailed" };
   }
 
