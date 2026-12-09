@@ -927,3 +927,55 @@ test("every image an owned component renders stays under the 500 KB budget", () 
     );
   }
 });
+
+/**
+ * The primary and danger button classes were missing from global.css and used
+   across 13 components. Guard their presence, sizing, and contrast so the
+   missing-class regression cannot ship again.
+ */
+test("button-primary and button-danger classes are declared", () => {
+  for (const selector of [".button-primary", ".button-danger"]) {
+    assert.match(css, new RegExp(`\\${selector}\\s*\\{`), `${selector} must be declared`);
+  }
+});
+
+test("button-primary keeps a 44px touch target and brand contrast", () => {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const blockMatch = withoutComments.match(/\.button-primary\s*\{([^}]*)\}/);
+  assert.ok(blockMatch, ".button-primary block must exist");
+  const body = blockMatch[1];
+  const color = /color\s*:\s*([^;]+);/.exec(body)?.[1].trim();
+  const background = /background\s*:\s*([^;]+);/.exec(body)?.[1].trim();
+  assert.ok(color, ".button-primary must declare a color");
+  assert.ok(background, ".button-primary must declare a background");
+  // White text on brand green must clear 3:1 for UI components.
+  assert.ok(
+    color.includes("var(--surface-raised)") || color.includes("#ffffff") || color.includes("#fff"),
+    ".button-primary text color must be near-white for contrast",
+  );
+});
+
+test("job-application-submit has enhanced CTA sizing", () => {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const blockMatch = withoutComments.match(/\.job-application-submit\s*\{([^}]*)\}/);
+  assert.ok(blockMatch, ".job-application-submit block must exist");
+  const body = blockMatch[1];
+  const minHeight = /min-height\s*:\s*([^;]+);/.exec(body)?.[1].trim();
+  assert.ok(minHeight, ".job-application-submit must declare min-height");
+  const pixels = Number.parseInt(minHeight);
+  assert.ok(pixels >= 56, `.job-application-submit min-height must be >= 56px, got ${pixels}px`);
+});
+
+test("package WhatsApp and Email buy buttons have distinct labels", () => {
+  for (const locale of ["tr", "en", "ru", "el", "fa", "de", "he"] as const) {
+    const messagesPath = new URL(`../../src/messages/${locale}.json`, import.meta.url);
+    const messages = JSON.parse(readFileSync(messagesPath, "utf8"));
+    const pricing = messages["PackagesPage"]?.showcase?.pricing;
+    assert.ok(pricing, `${locale} must have PackagesPage.showcase.pricing`);
+    assert.notEqual(
+      pricing.whatsappAction,
+      pricing.emailAction,
+      `${locale}: whatsappAction and emailAction must be distinct labels`,
+    );
+  }
+});

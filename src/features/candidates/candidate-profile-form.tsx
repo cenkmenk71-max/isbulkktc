@@ -825,7 +825,7 @@ export function CandidateProfileForm({
             ) : null}
             {importedFile && !registeredResume ? (
               <button
-                className="button button-outline candidate-resume-register"
+                className="button button-primary candidate-resume-register"
                 disabled={isRegistering}
                 onClick={handleRegisterResume}
               >

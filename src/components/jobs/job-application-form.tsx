@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { useActionState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { applyToJob } from "@/features/jobs/actions";
@@ -128,6 +129,7 @@ export function JobApplicationForm({
           type="submit"
           disabled={pending || state.status === "success"}
         >
+          <ArrowRight size={15} aria-hidden="true" />
           {pending ? t("submitting") : t("submit")}
         </button>
       </form>

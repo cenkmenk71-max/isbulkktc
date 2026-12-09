@@ -431,6 +431,115 @@ a {
   background: var(--surface-raised);
   border-color: var(--color-vanadium-600);
 }
+/* Primary action button — prominent brand green with glow, lift, and shadow.
+   Used for the most important user actions: apply, search, upload, save. */
+.button-primary {
+  color: var(--surface-raised);
+  background: linear-gradient(
+    135deg,
+    var(--color-shade-green-700) 0%,
+    var(--color-shade-green-600) 45%,
+    var(--color-shade-green-500) 100%
+  );
+  border: 1px solid rgba(36, 88, 69, 0.35);
+  box-shadow:
+    0 10px 28px rgba(25, 68, 53, 0.18),
+    0 4px 10px rgba(25, 68, 53, 0.12),
+    inset 0 1px 0 rgba(255, 253, 248, 0.15);
+}
+.button-primary:hover {
+  background: linear-gradient(
+    135deg,
+    var(--color-shade-green-600) 0%,
+    var(--color-shade-green-500) 45%,
+    var(--brand-green-vivid) 100%
+  );
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 34px rgba(25, 68, 53, 0.22),
+    0 6px 12px rgba(25, 68, 53, 0.15),
+    inset 0 1px 0 rgba(255, 253, 248, 0.2);
+}
+.button-primary:active {
+  transform: translateY(0);
+  box-shadow:
+    0 8px 20px rgba(25, 68, 53, 0.18),
+    inset 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+.button-primary:focus-visible {
+  outline: 3px solid var(--color-shade-green-700);
+  outline-offset: 3px;
+}
+/* Destructive action button — clear red for delete/remove actions. */
+.button-danger {
+  color: var(--surface-raised);
+  background: linear-gradient(
+    135deg,
+    var(--color-status-error) 0%,
+    color-mix(in srgb, var(--color-status-error) 85%, black) 100%
+  );
+  border: 1px solid rgba(180, 35, 24, 0.4);
+  box-shadow:
+    0 10px 28px rgba(180, 35, 24, 0.18),
+    0 4px 10px rgba(180, 35, 24, 0.12),
+    inset 0 1px 0 rgba(255, 253, 248, 0.1);
+}
+.button-danger:hover {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-status-error) 85%, black) 0%,
+    var(--color-status-error) 100%
+  );
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 34px rgba(180, 35, 24, 0.22),
+    0 6px 12px rgba(180, 35, 24, 0.15),
+    inset 0 1px 0 rgba(255, 253, 248, 0.15);
+}
+.button-danger:active {
+  transform: translateY(0);
+}
+.button-danger:focus-visible {
+  outline: 3px solid var(--color-status-error);
+  outline-offset: 3px;
+}
+/* Job application submit button — the most critical CTA on the site.
+   Extra size, glow, and lift so a candidate cannot miss it. */
+.job-application-submit {
+  min-height: 56px;
+  padding-inline: 32px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  box-shadow:
+    0 14px 34px rgba(25, 68, 53, 0.25),
+    0 6px 12px rgba(25, 68, 53, 0.15),
+    inset 0 1px 0 rgba(255, 253, 248, 0.2);
+}
+.job-application-submit:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 20px 40px rgba(25, 68, 53, 0.3),
+    0 8px 16px rgba(25, 68, 53, 0.2),
+    inset 0 1px 0 rgba(255, 253, 248, 0.25);
+}
+.job-application-submit:active {
+  transform: translateY(0);
+}
+.job-application-submit svg {
+  transition: transform 0.2s var(--ease-out);
+}
+.job-application-submit:hover svg {
+  transform: translateX(3px);
+}
+.job-application-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow:
+    0 10px 28px rgba(25, 68, 53, 0.15),
+    inset 0 1px 0 rgba(255, 253, 248, 0.1);
+}
 .header-post {
   min-height: 44px;
   padding-inline: 16px;
