@@ -229,3 +229,20 @@ test("both known cron routes are discovered, not listed (self-test)", () => {
     );
   }
 });
+
+test("Vercel-scheduled routes prefer CRON_SECRET and retain their legacy fallback", () => {
+  const routes = [
+    [
+      "src/app/api/cron/send-application-notifications/route.ts",
+      "NOTIFICATION_CRON_SECRET",
+    ],
+    ["src/app/api/push/dispatch/route.ts", "PUSH_CRON_SECRET"],
+  ] as const;
+
+  for (const [file, fallback] of routes) {
+    assert.ok(
+      source(file).includes(`process.env.CRON_SECRET ?? process.env.${fallback}`),
+      `${file} must accept Vercel's CRON_SECRET before its legacy env fallback`,
+    );
+  }
+});

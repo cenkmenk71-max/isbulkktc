@@ -48,7 +48,7 @@ type TargetRow = {
 };
 
 export async function POST(request: Request) {
-  const secret = process.env.PUSH_CRON_SECRET;
+  const secret = process.env.CRON_SECRET ?? process.env.PUSH_CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return jsonNoStore({ message: "Unauthorized" }, { status: 401 });
   }

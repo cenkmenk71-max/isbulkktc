@@ -158,6 +158,8 @@ async function signIn(
   await page.goto(`/en/login?audience=${audience}`);
   await page.getByLabel(emailLabel).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  if (!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) return;
+
   const captchaResponse = page.locator(
     'form.editorial-form input[name="cf-turnstile-response"]',
   );
@@ -261,10 +263,11 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page).toHaveURL(/\/en\/profile\/dashboard/, { timeout: 20_000 });
 
     await page.goto("/en/profile/cvs");
+    const resumeContents = Buffer.from("%PDF-1.4\nSynthetic CV fixture\n%%EOF\n", "ascii");
     await page.locator('input[name="resumeFile"]').setInputFiles({
       name: resumeFilename,
       mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.4\nSynthetic CV fixture\n%%EOF\n", "ascii"),
+      buffer: resumeContents,
     });
     await page.getByRole("button", { name: "Upload CV" }).click();
     const resumeItem = page.locator(".candidate-cv-list-item").filter({ hasText: resumeFilename });
@@ -282,6 +285,56 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     const applicationId = confirmation.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0];
     expect(applicationId).toBeTruthy();
 
+    const savedApplications = await readRows<{
+      candidate_id: string;
+      cover_letter: string;
+      resume_id: string | null;
+    }>(request, "applications", {
+      id: `eq.${applicationId}`,
+      select: "candidate_id,cover_letter,resume_id",
+    });
+    expect(savedApplications).toHaveLength(1);
+    expect(savedApplications[0]).toMatchObject({
+      candidate_id: candidateId,
+      cover_letter: "I am applying with my selected CV.",
+    });
+    const savedResumes = await readRows<IdRow>(request, "resumes", {
+      candidate_id: `eq.${candidateId}`,
+      original_filename: `eq.${resumeFilename}`,
+      select: "id",
+    });
+    expect(savedResumes).toHaveLength(1);
+    expect(savedApplications[0].resume_id).toBe(savedResumes[0].id);
+
+    const submittedEvents = await readRows<IdRow>(request, "application_events", {
+      application_id: `eq.${applicationId}`,
+      event_type: "eq.submitted",
+      select: "id",
+    });
+    expect(submittedEvents).toHaveLength(1);
+    const queuedNotifications = await readRows<{ id: string; user_id: string }>(
+      request,
+      "notifications",
+      {
+        application_event_id: `eq.${submittedEvents[0].id}`,
+        select: "id,user_id",
+      },
+    );
+    expect(queuedNotifications.map((row) => row.user_id).sort()).toEqual(
+      [candidateId as string, employerId as string].sort(),
+    );
+    const queuedEmails = await readRows<{ notification_id: string }>(
+      request,
+      "notification_email_outbox",
+      {
+        notification_id: inFilter(queuedNotifications.map((row) => row.id)),
+        select: "notification_id",
+      },
+    );
+    expect(queuedEmails.map((row) => row.notification_id).sort()).toEqual(
+      queuedNotifications.map((row) => row.id).sort(),
+    );
+
     await page.context().clearCookies();
     await page.context().addCookies([
       { name: "ib_consent", value: "0:0", url: appUrl },
@@ -292,10 +345,21 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     });
     await page.goto(`/en/company/dashboard/applications/${applicationId}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
+    await expect(
+      page.getByText("I am applying with my selected CV.", { exact: true }),
+    ).toBeVisible();
     const resumeLink = page.locator(`a[href*="/api/resumes/"][href*="applicationId=${applicationId}"]`);
     await expect(resumeLink).toBeVisible();
     const resumeHref = await resumeLink.getAttribute("href");
     expect(resumeHref).toBeTruthy();
+    const fileResponse = await page.request.get(
+      new URL(resumeHref as string, appUrl).toString(),
+      { timeout: 15_000 },
+    );
+    expect(fileResponse.status()).toBe(200);
+    expect(fileResponse.headers()["content-type"]).toContain("application/pdf");
+    expect(await fileResponse.body()).toEqual(resumeContents);
+
     const [download] = await Promise.all([
       page.waitForEvent("download"),
       resumeLink.click(),
