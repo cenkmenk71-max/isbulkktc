@@ -169,6 +169,32 @@ test("an unauthenticated POST is refused before any work", async () => {
   }
 });
 
+test("Vercel CRON_SECRET authorizes the scheduled push route", async () => {
+  resetBoundary({}, serviceScript([]));
+  resetSendState();
+  const restore = withEnv({
+    CRON_SECRET,
+    PUSH_CRON_SECRET: undefined,
+  });
+  try {
+    const { POST } = await dispatchRoute();
+    const response = await POST(request(`Bearer ${CRON_SECRET}`));
+
+    assert.equal(response.status, 200);
+    assertNoStore(response);
+    assert.deepEqual(await response.json(), {
+      message: "Push dispatch complete",
+      claimed: 0,
+      delivered: 0,
+      failed: 0,
+      skipped: 0,
+    });
+    assert.equal(rpcCalls("claim_application_push_notifications").length, 1);
+  } finally {
+    restore();
+  }
+});
+
 test("an unconfigured service client answers 503 and claims nothing", async () => {
   resetBoundary({}, null);
   resetSendState();

@@ -59,7 +59,18 @@ bildirimleri; özel CV depolama/yönetimi ve sohbet (uygulanmamış); PostgreSQL
 doğrulanırsa Bakanlık entegrasyonu; ve iş kuralı taşımayan isteğe bağlı 3D
 deneyimi. Başvuru e-postaları için Supabase Edge Function outbox worker kodu
 vardır; üretim sırrı ve zamanlanmış çağrı kurulmadan e-posta gönderimi etkin
-değildir. Web checkout'u, platform içi
+değildir. 2026-12-09 salt-okunur production kontrolünde Vercel'de günlük
+notification/push schedule'ları bulunuyordu, ancak `CRON_SECRET` ve mevcut
+route'un beklediği `NOTIFICATION_CRON_SECRET` production env'inde yoktu; cron
+handler'ına yetkisiz POST `401` döndü ve son 24 saatte eşleşen runtime çağrısı
+görülmedi. Son 30 günde Resend'in 166 gönderiminde uygulama bildirimi konusu
+yoktu; Supabase email outbox'ındaki tek yeni kayıt 10 denemede
+`notification_delivery_error` ile durmuş, `sent_at` ve provider ID almamıştı.
+Bu nedenle production başvuru e-postası teslimatı çalışır/kanıtlı kabul edilmez.
+Task branch'inde route'lar Vercel'in `CRON_SECRET` değişkenini önceliyor; secret
+production'a ayrıca eklenip deploy edilmeden düzeltme canlıya geçmiş sayılmaz.
+Retry sınırına ulaşmış eski outbox satırının yeniden kuyruğa alınması ayrı
+yetkilendirme gerektirir. Web checkout'u, platform içi
 ödeme işleme ve kredi defteri kapsam dışıdır; IBAN ile manuel site dışı havale
 ürün kararıdır.
 
