@@ -223,3 +223,15 @@ export type CandidateProfileFormState = {
     | "saveFailed"
     | "saved";
 };
+
+export type RegisterCandidateResumeState = {
+  status: "idle" | "error" | "success";
+  message: string;
+  resumeId?: string;
+  originalFilename?: string;
+};
+
+export type ResumeActionState = {
+  status: "idle" | "error" | "success";
+  message: string;
+};
