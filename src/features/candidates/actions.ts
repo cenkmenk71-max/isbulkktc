@@ -1,166 +1,303 @@
-import { createSupabaseServiceClient } from '@/src/server/db/supabase-server'
-import { createClient } from '@supabase/supabase-js'
-import { getCurrentUser } from '@/server/auth/session'
-import { CVUploadSchema } from './resume-schemas'
+"use server";
 
-export async function registerCandidateResume(file: File, candidateProfileId: string) {
-  const user = await getCurrentUser()
+import { createSupabaseServiceClient } from "@/server/db/supabase-server"
+import { getCurrentUser } from "@/server/dal/user"
+import {
+  type CandidateProfileFormState,
+  type RegisterCandidateResumeState,
+  type ResumeActionState,
+} from "./schemas";
+
+export async function saveCandidateProfile(
+  state: CandidateProfileFormState,
+  formData: FormData,
+): Promise<CandidateProfileFormState> {
+  const user = await getCurrentUser();
   if (!user) {
-    throw new Error('Unauthorized: You must be logged in to upload a CV')
+    return { status: "error", message: "unauthorized" };
   }
 
-  const MAX_FILE_SIZE = 25 * 1024 * 1024
+  const supabase = createSupabaseServiceClient();
+
+  const { data: currentProfile } = await supabase
+    .from("profiles")
+    .select("display_name")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const fullName = formData.get("fullName") ?? "";
+  const headline = formData.get("headline") ?? "";
+  const location = formData.get("location") ?? "";
+  const skillsText = formData.get("skillsText") ?? "";
+  const summary = formData.get("summary") ?? "";
+  const jobTypePreference = formData.get("jobTypePreference") ?? "";
+  const workplaceModePreference = formData.get("workplaceModePreference") ?? "";
+  const availability = formData.get("availability") ?? "";
+  const phone = formData.get("phone") ?? "";
+
+  let experience: unknown[] = [];
+  let education: unknown[] = [];
+  let languages: unknown[] = [];
+  let certifications: unknown[] = [];
+  let links: unknown[] = [];
+
+  try {
+    experience = JSON.parse(formData.get("experience") ?? "[]");
+    education = JSON.parse(formData.get("education") ?? "[]");
+    languages = JSON.parse(formData.get("languages") ?? "[]");
+    certifications = JSON.parse(formData.get("certifications") ?? "[]");
+    links = JSON.parse(formData.get("links") ?? "[]");
+  } catch {
+    return { status: "error", message: "invalid" };
+  }
+
+  const { error: upsertError } = await supabase
+    .from("candidate_profiles")
+    .upsert({
+      user_id: user.id,
+      headline: headline || null,
+      location: location || null,
+      skills: skillsText.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean),
+      experience,
+      education,
+      languages,
+      certifications,
+      summary: summary || null,
+      links,
+      phone: phone || null,
+      job_type_preference: jobTypePreference ? [jobTypePreference] : [],
+      workplace_mode_preference: workplaceModePreference ? [workplaceModePreference] : [],
+      availability: availability || null,
+    });
+
+  if (upsertError) {
+    return { status: "error", message: "saveFailed" };
+  }
+
+  if (fullName && currentProfile?.display_name !== fullName) {
+    await supabase
+      .from("profiles")
+      .update({ display_name: fullName })
+      .eq("id", user.id);
+  }
+
+  return { status: "success", message: "saved" };
+}
+
+export async function registerCandidateResume(
+  state: RegisterCandidateResumeState,
+  formData: FormData,
+): Promise<RegisterCandidateResumeState> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return { status: "error", message: "unauthorized" };
+  }
+
+  if (user.status !== "active") {
+    return { status: "error", message: "inactive" };
+  }
+
+  const supabase = createSupabaseServiceClient();
+
+  const file = formData.get("resumeFile") as File | null;
+  if (!file) {
+    return { status: "error", message: "invalid" };
+  }
+
+  const MAX_FILE_SIZE = 25 * 1024 * 1024;
   if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
-    throw new Error('File size must be between 0 and 25MB')
+    return { status: "error", message: "invalid" };
   }
 
-  if (file.type !== 'application/pdf') {
-    throw new Error('Only PDF files are allowed')
+  const bytes = await file.arrayBuffer();
+  const header = new Uint8Array(bytes.slice(0, 5));
+  const signature = new TextDecoder().decode(header);
+  if (signature !== "%PDF-") {
+    return { status: "error", message: "invalid" };
   }
 
-  const bytes = await file.arrayBuffer()
-  const header = new Uint8Array(bytes.slice(0, 5))
-  const signature = new TextDecoder().decode(header)
-  if (signature !== '%PDF-') {
-    throw new Error('Invalid PDF file. File must be a valid PDF document.')
-  }
+  const storagePath = `${user.id}/${crypto.randomUUID()}.pdf`;
 
-  const storagePath = `${user.id}/${crypto.randomUUID()}.pdf`
-
-  const supabase = createSupabaseServiceClient()
-  const { data, error } = await supabase.storage
-    .from('resumes')
+  const { error: uploadError } = await supabase.storage
+    .from("private-resumes")
     .upload(storagePath, bytes, {
-      contentType: 'application/pdf',
-      cacheControl: '3600',
-    })
+      contentType: "application/pdf",
+      cacheControl: "3600",
+    });
+
+  if (uploadError) {
+    return { status: "error", message: "registerFailed" };
+  }
+
+  const { data, error: dbError } = await supabase.rpc("create_resume", {
+    _candidate_id: user.id,
+    _storage_path: storagePath,
+    _original_filename: file.name.trim(),
+    _file_size_bytes: bytes.byteLength,
+    _mime_type: "application/pdf",
+  });
+
+  if (dbError || data == null) {
+    await supabase.storage.from("private-resumes").remove([storagePath]);
+    return { status: "error", message: "registerFailed" };
+  }
+
+  return {
+    status: "success",
+    message: "saved",
+    resumeId: data,
+    originalFilename: file.name.trim(),
+  };
+}
+
+export async function deleteCandidateResume(
+  state: ResumeActionState,
+  formData: FormData,
+): Promise<ResumeActionState> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return { status: "error", message: "unauthorized" };
+  }
+
+  const resumeId = formData.get("resumeId") as string;
+  if (!resumeId) {
+    return { status: "error", message: "invalid" };
+  }
+
+  const supabase = createSupabaseServiceClient();
+
+  const { data: existingResume } = await supabase
+    .from("resumes")
+    .select("id, candidate_id, storage_path")
+    .eq("id", resumeId)
+    .single();
+
+  if (!existingResume || existingResume.candidate_id !== user.id) {
+    return { status: "error", message: "unauthorized" };
+  }
+
+  await supabase.storage.from("private-resumes").remove([existingResume.storage_path]);
+
+  const { error } = await supabase
+    .from("resumes")
+    .delete()
+    .eq("id", resumeId);
 
   if (error) {
-    throw new Error(`Failed to upload CV: ${error.message}`)
+    return { status: "error", message: "deleteFailed" };
   }
 
-  const parsed = CVUploadSchema.parse({
-    storagePath,
-    originalFilename: file.name.trim(),
-    fileSizeBytes: bytes.byteLength,
-    mimeType: 'application/pdf',
-    pageCount: null,
-  })
+  return { status: "success", message: "deleted" };
+}
 
-  const { data: resumeData, error: dbError } = await supabase
-    .from('resumes')
-    .insert([parsed])
-    .select()
-    .single()
-
-  if (dbError) {
-    await supabase.storage.from('resumes').remove([storagePath])
-    throw new Error(`Failed to register CV: ${dbError.message}`)
+export async function updateCandidateResumeTitle(
+  state: ResumeActionState,
+  formData: FormData,
+): Promise<ResumeActionState> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return { status: "error", message: "unauthorized" };
   }
 
-  return { resumeId: resumeData.id, storagePath }
+  const resumeId = formData.get("resumeId") as string;
+  const title = formData.get("title") as string;
+
+  if (!resumeId || !title) {
+    return { status: "error", message: "invalid" };
+  }
+
+  const supabase = createSupabaseServiceClient();
+
+  const { data: existingResume } = await supabase
+    .from("resumes")
+    .select("id, candidate_id")
+    .eq("id", resumeId)
+    .single();
+
+  if (!existingResume || existingResume.candidate_id !== user.id) {
+    return { status: "error", message: "unauthorized" };
+  }
+
+  const { error } = await supabase
+    .from("resumes")
+    .update({ title })
+    .eq("id", resumeId);
+
+  if (error) {
+    return { status: "error", message: "updateFailed" };
+  }
+
+  return { status: "success", message: "updated" };
 }
 
 export async function updateCandidateResume(resumeId: string, updates: { title?: string; is_primary?: boolean }) {
-  const user = await getCurrentUser()
+  const user = await getCurrentUser();
   if (!user) {
-    throw new Error('Unauthorized: You must be logged in to update a CV')
+    throw new Error('Unauthorized: You must be logged in to update a CV');
   }
 
-  const supabase = createSupabaseServiceClient()
+  const supabase = createSupabaseServiceClient();
 
   const { data: existingResume } = await supabase
     .from('resumes')
     .select('id, candidate_id')
     .eq('id', resumeId)
-    .single()
+    .single();
 
   if (!existingResume || existingResume.candidate_id !== user.id) {
-    throw new Error('Unauthorized: You do not own this resume')
+    throw new Error('Unauthorized: You do not own this resume');
   }
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('resumes')
     .update(updates)
     .eq('id', resumeId)
     .select()
-    .single()
-
-  if (dbError) {
-    throw new Error(`Failed to update resume: ${dbError.message}`)
-  }
-
-  return data
-}
-
-export async function deleteCandidateResume(resumeId: string) {
-  const user = await getCurrentUser()
-  if (!user) {
-    throw new Error('Unauthorized: You must be logged in to delete a CV')
-  }
-
-  const supabase = createSupabaseServiceClient()
-
-  const { data: existingResume } = await supabase
-    .from('resumes')
-    .select('id, candidate_id, storage_path')
-    .eq('id', resumeId)
-    .single()
-
-  if (!existingResume || existingResume.candidate_id !== user.id) {
-    throw new Error('Unauthorized: You do not own this resume')
-  }
-
-  await supabase.storage.from('resumes').remove([existingResume.storage_path])
-
-  const { error } = await supabase
-    .from('resumes')
-    .delete()
-    .eq('id', resumeId)
+    .single();
 
   if (error) {
-    throw new Error(`Failed to delete resume: ${error.message}`)
+    throw new Error(`Failed to update resume: ${error.message}`);
   }
 
-  return { success: true }
+  return { success: true };
 }
 
 export async function reorderCandidateResumes(resumeIds: string[]) {
-  const user = await getCurrentUser()
+  const user = await getCurrentUser();
   if (!user) {
-    throw new Error('Unauthorized: You must be logged in to reorder CVs')
+    throw new Error('Unauthorized: You must be logged in to reorder CVs');
   }
 
-  const supabase = createSupabaseServiceClient()
+  const supabase = createSupabaseServiceClient();
 
   const { data: resumes } = await supabase
     .from('resumes')
     .select('id, candidate_id')
-    .in('id', resumeIds)
+    .in('id', resumeIds);
 
   if (!resumes || resumes.length !== resumeIds.length) {
-    throw new Error('One or more resumes not found')
+    throw new Error('One or more resumes not found');
   }
 
-  const unauthorizedResumes = resumes.filter((r) => r.candidate_id !== user.id)
+  const unauthorizedResumes = resumes.filter((r) => r.candidate_id !== user.id);
   if (unauthorizedResumes.length > 0) {
-    throw new Error('Unauthorized: You do not own all resumes')
+    throw new Error('Unauthorized: You do not own all resumes');
   }
 
   const updates = resumes.map((resume, index) => ({
     id: resume.id,
     display_order: index + 1,
-  }))
+  }));
 
   const { error } = await supabase
     .from('resumes')
-    .upsert(updates)
+    .upsert(updates);
 
   if (error) {
-    throw new Error(`Failed to reorder resumes: ${error.message}`)
+    throw new Error(`Failed to reorder resumes: ${error.message}`);
   }
 
-  return { success: true }
+  return { success: true };
 }
 
-export { createCandidateResume as registerCandidateResume }
+export type { RegisterCandidateResumeState, ResumeActionState } from "./schemas";
