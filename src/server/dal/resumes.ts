@@ -1,4 +1,6 @@
-import { createSupabaseServiceClient } from '@/src/server/db/supabase-server'
+import { createSupabaseServerClient } from "@/server/db/supabase-server"
+import { createSupabaseServiceClient } from "@/server/db/supabase-server"
+import { getCurrentUser } from "@/server/dal/user"
 
 export async function getCandidateResumes(userId: string) {
   const supabase = createSupabaseServiceClient()
@@ -16,6 +18,26 @@ export async function getCandidateResumes(userId: string) {
   return resumes || []
 }
 
+export async function listMyResumes() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return [];
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: resumes, error } = await supabase
+    .from("resumes")
+    .select("id, candidate_id, title, original_filename, storage_path, file_size, mime_type, display_order, created_at")
+    .eq("candidate_id", user.id)
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    throw new Error(`Failed to fetch resumes: ${error.message}`);
+  }
+
+  return resumes || [];
+}
+
 export async function getCandidateResumeById(resumeId: string) {
   const supabase = createSupabaseServiceClient()
 
@@ -30,4 +52,39 @@ export async function getCandidateResumeById(resumeId: string) {
   }
 
   return resume
+}
+
+export async function registerResume({
+  storagePath,
+  originalFilename,
+  fileSizeBytes,
+  mimeType,
+  pageCount,
+}: {
+  storagePath: string;
+  originalFilename: string;
+  fileSizeBytes: number;
+  mimeType: string;
+  pageCount?: number;
+}): Promise<string> {
+  const user = await getCurrentUser();
+  if (!user) {
+    throw new Error("Unauthorized: You must be logged in to register a resume");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("create_resume", {
+    _candidate_id: user.id,
+    _storage_path: storagePath,
+    _original_filename: originalFilename,
+    _file_size_bytes: fileSizeBytes,
+    _mime_type: mimeType,
+    _page_count: pageCount ?? null,
+  });
+
+  if (error) {
+    throw new Error(`Failed to register resume: ${error.message}`);
+  }
+
+  return data;
 }
