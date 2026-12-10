@@ -25,15 +25,15 @@ export async function saveCandidateProfile(
     .eq("id", user.id)
     .maybeSingle();
 
-  const fullName = formData.get("fullName") ?? "";
-  const headline = formData.get("headline") ?? "";
-  const location = formData.get("location") ?? "";
-  const skillsText = formData.get("skillsText") ?? "";
-  const summary = formData.get("summary") ?? "";
-  const jobTypePreference = formData.get("jobTypePreference") ?? "";
-  const workplaceModePreference = formData.get("workplaceModePreference") ?? "";
-  const availability = formData.get("availability") ?? "";
-  const phone = formData.get("phone") ?? "";
+  const fullName = (formData.get("fullName") as string) ?? "";
+  const headline = (formData.get("headline") as string) ?? "";
+  const location = (formData.get("location") as string) ?? "";
+  const skillsText = (formData.get("skillsText") as string) ?? "";
+  const summary = (formData.get("summary") as string) ?? "";
+  const jobTypePreference = (formData.get("jobTypePreference") as string) ?? "";
+  const workplaceModePreference = (formData.get("workplaceModePreference") as string) ?? "";
+  const availability = (formData.get("availability") as string) ?? "";
+  const phone = (formData.get("phone") as string) ?? "";
 
   let experience: unknown[] = [];
   let education: unknown[] = [];
@@ -42,11 +42,11 @@ export async function saveCandidateProfile(
   let links: unknown[] = [];
 
   try {
-    experience = JSON.parse(formData.get("experience") ?? "[]");
-    education = JSON.parse(formData.get("education") ?? "[]");
-    languages = JSON.parse(formData.get("languages") ?? "[]");
-    certifications = JSON.parse(formData.get("certifications") ?? "[]");
-    links = JSON.parse(formData.get("links") ?? "[]");
+    experience = JSON.parse((formData.get("experience") as string) ?? "[]");
+    education = JSON.parse((formData.get("education") as string) ?? "[]");
+    languages = JSON.parse((formData.get("languages") as string) ?? "[]");
+    certifications = JSON.parse((formData.get("certifications") as string) ?? "[]");
+    links = JSON.parse((formData.get("links") as string) ?? "[]");
   } catch {
     return { status: "error", message: "invalid" };
   }

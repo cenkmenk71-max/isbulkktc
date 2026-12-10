@@ -1,8 +1,9 @@
 import { createSupabaseServerClient } from "@/server/db/supabase-server"
 import { createSupabaseServiceClient } from "@/server/db/supabase-server"
 import { getCurrentUser } from "@/server/dal/user"
+import type { ResumeRow } from "@/features/candidates/resume-schemas"
 
-export async function getCandidateResumes(userId: string) {
+export async function getCandidateResumes(userId: string): Promise<ResumeRow[]> {
   const supabase = createSupabaseServiceClient()
 
   const { data: resumes, error } = await supabase
@@ -15,10 +16,26 @@ export async function getCandidateResumes(userId: string) {
     throw new Error(`Failed to fetch resumes: ${error.message}`)
   }
 
-  return resumes || []
+  return (resumes || []) as unknown as ResumeRow[];
 }
 
-export async function listMyResumes() {
+export async function getApplicationResume(applicationId: string): Promise<ResumeRow | null> {
+  const supabase = createSupabaseServiceClient()
+
+  const { data: resume, error } = await supabase
+    .from('resumes')
+    .select('id, candidate_id, title, original_filename, storage_path, file_size, mime_type, display_order, created_at')
+    .eq('id', applicationId)
+    .maybeSingle()
+
+  if (error) {
+    throw new Error(`Failed to fetch application resume: ${error.message}`)
+  }
+
+  return resume as ResumeRow | null;
+}
+
+export async function listMyResumes(): Promise<ResumeRow[]> {
   const user = await getCurrentUser();
   if (!user) {
     return [];
@@ -35,7 +52,7 @@ export async function listMyResumes() {
     throw new Error(`Failed to fetch resumes: ${error.message}`);
   }
 
-  return resumes || [];
+  return (resumes || []) as unknown as ResumeRow[];
 }
 
 export async function getCandidateResumeById(resumeId: string) {

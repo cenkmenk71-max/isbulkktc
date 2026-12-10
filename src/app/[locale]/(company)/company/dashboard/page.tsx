@@ -248,7 +248,7 @@ export default async function CompanyDashboardPage({
           </header>
           {applications.length ? (
             <ul className="company-application-list">
-              {applications.map((application) => (
+              {applications.map((application: any) => (
                 <li key={application.application_id}>
                   <article className="company-application-card">
                     <div>

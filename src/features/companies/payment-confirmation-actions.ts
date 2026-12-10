@@ -66,7 +66,6 @@ async function createPaymentConfirmationInternal(
 
   if (!existingConfirmation) {
     const { error: insertError } = await supabase.rpc(
-      // @ts-expect-error - RPC not yet in generated types
       "create_payment_confirmation",
       {
         _company_id: company.id,

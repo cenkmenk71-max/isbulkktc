@@ -27,16 +27,7 @@ export async function getPendingPayments() {
     throw new Error("Pending payments could not be loaded.", { cause: error });
   }
 
-  return (data ?? []).map((row: {
-    id: string;
-    company_id: string;
-    package_id: string;
-    amount: number;
-    currency: string;
-    requested_at: string;
-    companies: { name: string; slug: string; public_email: string | null };
-    job_packages: { code: string; display_name: string; max_active_jobs: number };
-  }) => ({
+  return (data ?? []).map((row: any) => ({
     id: row.id,
     company_id: row.company_id,
     company_name: row.companies.name,

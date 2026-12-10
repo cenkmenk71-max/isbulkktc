@@ -71,7 +71,7 @@ export default async function CandidateDashboardPage() {
           <p role="alert">{copy("applicationsLoadFailed")}</p>
         ) : applicationData.applications.length ? (
           <ul className="candidate-application-list">
-            {applicationData.applications.map((application) => (
+            {applicationData.applications.map((application: any) => (
               <li key={application.application_id}>
                 <article className="candidate-application-card">
                   <h3>

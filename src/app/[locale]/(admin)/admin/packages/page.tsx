@@ -71,7 +71,7 @@ export default async function AdminPackagesPage({
         <NewAdminPackageForm />
         {packages.length ? (
           <div className="admin-package-list">
-            {packages.map((jobPackage) => (
+            {packages.map((jobPackage: any) => (
               <article className="admin-package-card" key={jobPackage.id}>
                 <header>
                   <div>
@@ -113,7 +113,7 @@ export default async function AdminPackagesPage({
         <CompanyPackageAssignmentForm companies={companies} packages={packages} />
         {companies.length ? (
           <div className="admin-company-list">
-            {companies.map((company) => (
+            {companies.map((company: any) => (
               <article className="admin-company-package-card" key={company.id}>
                 <div>
                   <h3>{company.name}</h3>

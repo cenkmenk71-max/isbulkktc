@@ -1,5 +1,5 @@
-import { createSupabaseServiceClient } from '@/src/server/db/supabase-server'
-import { getCurrentUser } from '@/server/auth/session'
+import { createSupabaseServiceClient } from "@/server/db/supabase-server"
+import { getCurrentUser } from "@/server/auth/session"
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +21,7 @@ export async function GET(
 
   const { data: resume, error } = await supabase
     .from('resumes')
-    .select('id, candidate_id, storage_path, storage_bucket')
+    .select('id, candidate_id, original_filename, storage_path, storage_bucket')
     .eq('id', id)
     .single()
 

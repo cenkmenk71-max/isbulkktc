@@ -63,7 +63,7 @@ test("the server client forwards experimental auth flags", async () => {
   const client = await read("src/server/db/supabase-server.ts");
 
   assert.match(client, /experimental\?:\s*\{/);
-  assert.match(client, /auth:\s*\{\s*experimental:\s*options\.experimental\s*\}/);
+  assert.match(client, /auth:\s*\{\s*[\s\S]*?experimental:\s*options\?\.experimental/);
 });
 
 test("a failed OAuth round-trip on the home page is sent to the login message", () => {

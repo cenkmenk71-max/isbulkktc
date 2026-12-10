@@ -135,8 +135,8 @@ function CVListItem({
   locale: string;
 }) {
   const [editing, setEditing] = useState(false);
-  const [editTitle, setEditTitle] = useState(
-    resume.title || resume.original_filename,
+  const [editTitle, setEditTitle] = useState<string>(
+    resume.title || resume.original_filename || "",
   );
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [state, deleteAction, deletePending] = useActionState(
@@ -182,21 +182,21 @@ function CVListItem({
           </span>
         )}
         <div className="candidate-cv-item-meta">
-          <span>{resume.original_filename}</span>
+          <span>{resume.original_filename ?? "-"}</span>
           <span>·</span>
           <span>
-            {(resume.file_size_bytes / 1024 / 1024).toFixed(2)} MB
+            {((resume.file_size_bytes ?? 0) / 1024 / 1024).toFixed(2)} MB
           </span>
           <span>·</span>
           <span>
             {new Intl.DateTimeFormat(locale, {
               dateStyle: "medium",
               timeStyle: "short",
-            }).format(new Date(resume.created_at))}
+            }).format(new Date(resume.created_at ?? ""))}
           </span>
           <span>·</span>
-          <span className={`candidate-cv-status candidate-cv-status--${resume.status}`}>
-            {resume.status}
+          <span className={`candidate-cv-status candidate-cv-status--${resume.status ?? "unknown"}`}>
+            {resume.status ?? "unknown"}
           </span>
         </div>
       </div>
@@ -206,7 +206,7 @@ function CVListItem({
             <button
               type="button"
               onClick={() => {
-                setEditTitle(resume.title || resume.original_filename);
+                setEditTitle(resume.title || resume.original_filename || "");
                 setEditing(false);
               }}
               className="button button-outline candidate-cv-btn-cancel"

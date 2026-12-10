@@ -42,7 +42,7 @@ export default async function CompanyApplicationPage({
   if (
     !companyApplications.some((applications) =>
       applications.some(
-        (application) => application.application_id === applicationId,
+        (application: any) => application.application_id === applicationId,
       ),
     )
   ) {
