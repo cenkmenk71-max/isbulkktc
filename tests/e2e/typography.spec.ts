@@ -18,6 +18,7 @@ const localeDisplayFonts = [
   { path: "/el", locale: "el", font: "Literata" },
   { path: "/fa", locale: "fa", font: "IBM Plex Sans Arabic" },
   { path: "/de", locale: "de", font: "Literata" },
+  { path: "/he", locale: "he", font: "Literata" },
 ] as const;
 
 test("global display typography follows each locale's writing system", async ({
@@ -42,6 +43,8 @@ test("global display typography follows each locale's writing system", async ({
     expect(typography.displayFont).toContain(font);
     if (locale === "fa") {
       expect(typography.bodyFont).toContain(font);
+    }
+    if (locale === "fa" || locale === "he") {
       expect(typography.direction).toBe("rtl");
     }
     expect(typography.documentWidth).toBeLessThanOrEqual(
@@ -53,7 +56,7 @@ test("global display typography follows each locale's writing system", async ({
 test("shared navigation stays usable across locale-specific desktop widths", async ({
   page,
 }) => {
-  // Six locales are visited in one test and the default-locale homepage runs
+  // Seven locales are visited in one test and the default-locale homepage runs
   // animated 3D scenes; software WebGL in CI needs more than the 60s default.
   test.setTimeout(240_000);
   for (const { path, locale } of localeDisplayFonts) {
@@ -125,7 +128,7 @@ test("shared navigation stays usable across locale-specific desktop widths", asy
 test("freelance desktop hero keeps its headline within three lines", async ({
   page,
 }) => {
-  // Six locales x three desktop widths = 18 full navigations in one test.
+  // Seven locales x three desktop widths = 18 full navigations in one test.
   // Measured at ~25s, the heaviest unbudgeted test in the suite, so the 60s
   // default is the tightest margin here; give it the same budget the other
   // multi-navigation sweeps carry.
