@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { useActionState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { applyToJob } from "@/features/jobs/actions";
@@ -15,12 +15,14 @@ export function JobApplicationForm({
   jobId,
   slug,
   jobTitle,
+  companyName,
   contact,
   resumes = [],
 }: {
   jobId: string;
   slug: string;
   jobTitle?: string;
+  companyName?: string;
   contact: { email: string | null; emailConfirmed: boolean } | null;
   resumes?: ResumeRow[];
 }) {
@@ -38,10 +40,74 @@ export function JobApplicationForm({
   const nextPath = `${prefix}/jobs/${slug}`;
   const signInHref = `${prefix}/login?next=${encodeURIComponent(nextPath)}`;
   const signUpHref = `${prefix}/register?next=${encodeURIComponent(nextPath)}`;
+  const dashboardHref = `${prefix}/profile/dashboard#my-applications`;
+
+  // A completed submission is a distinct end state, not a disabled form.
+  // Replacing the form removes the misleading grey submit button and makes
+  // the next action — tracking the application — unmistakable.
+  if (state.status === "success") {
+    return (
+      <section
+        className="job-application-card job-application-card--success"
+        aria-labelledby="job-application-confirmation-title"
+      >
+        <article
+          className="job-application-confirmation"
+          aria-live="polite"
+          role="status"
+        >
+          <div className="job-application-confirmation-heading">
+            <span className="job-application-confirmation-icon" aria-hidden="true">
+              <CheckCircle2 size={27} strokeWidth={1.8} />
+            </span>
+            <div>
+              <p className="job-application-confirmation-eyebrow">
+                {t("messages.confirmationTitle")}
+              </p>
+              <h2 id="job-application-confirmation-title">
+                {t("messages.confirmationTitle")}
+              </h2>
+            </div>
+          </div>
+
+          {jobTitle ? (
+            <p className="job-application-confirmation-job">
+              {companyName
+                ? t("messages.confirmationJob", { jobTitle, companyName })
+                : jobTitle}
+            </p>
+          ) : null}
+
+          <p className="job-application-confirmation-next">
+            {t("messages.confirmationNext")}
+          </p>
+
+          {state.applicationId ? (
+            <div className="job-application-reference">
+              <span className="job-application-reference-label">
+                {t("messages.confirmationId", { applicationId: "" })}
+              </span>
+              <code>{state.applicationId}</code>
+            </div>
+          ) : null}
+
+          <div className="job-application-confirmation-actions">
+            <Link className="button button-primary" href={dashboardHref}>
+              {t("messages.dashboardLink")}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </article>
+      </section>
+    );
+  }
 
   if (!contact) {
     return (
-      <section className="job-application-card job-application-card--cta" aria-labelledby="job-application-cta-title">
+      <section
+        className="job-application-card job-application-card--cta"
+        aria-labelledby="job-application-cta-title"
+      >
         <h2 id="job-application-cta-title">{t("ctaTitle")}</h2>
         <p>{t("ctaDescription")}</p>
         <div className="job-application-cta-actions">
@@ -58,35 +124,34 @@ export function JobApplicationForm({
   }
 
   return (
-    <section className="job-application-card" aria-labelledby="job-application-title">
-      {state.status === "success" ? (
-        <article className="job-application-confirmation" aria-labelledby="job-application-confirmation-title">
-          <h2 id="job-application-confirmation-title">{t("messages.confirmationTitle")}</h2>
-          {jobTitle ? (
-            <p>{t("messages.confirmationJob", { jobTitle, companyName: "" })}</p>
-          ) : null}
-          {state.applicationId ? (
-            <p>{t("messages.confirmationId", { applicationId: state.applicationId })}</p>
-          ) : null}
-          <p>{t("messages.confirmationNext")}</p>
-          <p>
-            <Link className="button button-outline" href={`${prefix}/profile/dashboard#my-applications`}>
-              {t("messages.dashboardLink")}
-            </Link>
-          </p>
-        </article>
-      ) : null}
-
-      <article className="job-application-transparency" aria-labelledby="job-application-transparency-title">
-        <h3 id="job-application-transparency-title" className="job-application-transparency-title">
+    <section
+      className="job-application-card"
+      aria-labelledby="job-application-title"
+    >
+      <article
+        className="job-application-transparency"
+        aria-labelledby="job-application-transparency-title"
+      >
+        <h3
+          id="job-application-transparency-title"
+          className="job-application-transparency-title"
+        >
           {t("transparencyTitle")}
         </h3>
-        <p className="job-application-transparency-body">{t("transparencyBody")}</p>
+        <p className="job-application-transparency-body">
+          {t("transparencyBody")}
+        </p>
       </article>
 
-      <form action={action} className="job-application-form" aria-labelledby="job-application-title">
-        <h2 id="job-application-title">{t("title")}</h2>
-        <p>{t("description")}</p>
+      <form
+        action={action}
+        className="job-application-form"
+        aria-labelledby="job-application-title"
+      >
+        <div className="job-application-form-heading">
+          <h2 id="job-application-title">{t("title")}</h2>
+          <p>{t("description")}</p>
+        </div>
         <input type="hidden" name="jobId" value={jobId} />
 
         <label htmlFor="job-cover-letter">{t("coverLetterLabel")}</label>
@@ -96,13 +161,20 @@ export function JobApplicationForm({
           rows={5}
           maxLength={5000}
           placeholder={t("coverLetterPlaceholder")}
+          aria-describedby="job-cover-letter-hint"
         />
-        <p className="job-application-hint">{t("coverLetterHint")}</p>
+        <p id="job-cover-letter-hint" className="job-application-hint">
+          {t("coverLetterHint")}
+        </p>
 
         {attachableResumes.length > 0 ? (
           <>
             <label htmlFor="job-resume">{t("resumeLabel")}</label>
-            <select id="job-resume" name="resumeId" className="job-application-resume-select">
+            <select
+              id="job-resume"
+              name="resumeId"
+              className="job-application-resume-select"
+            >
               <option value="">{t("resumePlaceholder")}</option>
               {attachableResumes.map((resume) => (
                 <option key={resume.id} value={resume.id}>
@@ -113,8 +185,12 @@ export function JobApplicationForm({
           </>
         ) : (
           <div className="job-application-resume-card job-application-resume-card--empty">
-            <h3 className="job-application-resume-card-title">{t("noResumeCardTitle")}</h3>
-            <p className="job-application-resume-card-body">{t("noResumeCardBody")}</p>
+            <h3 className="job-application-resume-card-title">
+              {t("noResumeCardTitle")}
+            </h3>
+            <p className="job-application-resume-card-body">
+              {t("noResumeCardBody")}
+            </p>
             <Link
               className="button button-outline job-application-resume-card-link"
               href={`${prefix}/profile/dashboard`}
@@ -127,9 +203,9 @@ export function JobApplicationForm({
         <button
           className="button button-primary job-application-submit"
           type="submit"
-          disabled={pending || state.status === "success"}
+          disabled={pending}
         >
-          <ArrowRight size={15} aria-hidden="true" />
+          <ArrowRight size={16} aria-hidden="true" />
           {pending ? t("submitting") : t("submit")}
         </button>
       </form>
