@@ -255,23 +255,26 @@ test("all advertised locales render with correct direction and complete SEO alte
       level: 1,
       name: locale.freelanceTitle,
     });
-    if (locale.code === "he" && !(await freelanceHeading.count())) {
+    if (locale.code === "he") {
       const diagnostics = {
         status: freelanceResponse?.status() ?? null,
         url: page.url(),
         lang: await page.locator("html").getAttribute("lang"),
         direction: await page.locator("html").getAttribute("dir"),
         headings: await page.locator("h1").allTextContents(),
-        bodyText: (await page.locator("body").innerText()).slice(0, 1200),
+        bodyText: (await page.locator("body").innerText()).slice(0, 900),
       };
-      expect(diagnostics, "Hebrew freelance route diagnostic").toMatchObject({
-        status: 200,
-        url: expect.stringContaining("/he/freelance"),
-        lang: "he",
-        direction: "rtl",
-      });
+      expect(freelanceResponse?.status(), JSON.stringify(diagnostics)).toBe(200);
+      expect(diagnostics.url, JSON.stringify(diagnostics)).toContain("/he/freelance");
+      expect(diagnostics.lang, JSON.stringify(diagnostics)).toBe("he");
+      expect(diagnostics.direction, JSON.stringify(diagnostics)).toBe("rtl");
+      await expect(
+        freelanceHeading,
+        `Hebrew freelance heading missing: ${JSON.stringify(diagnostics)}`,
+      ).toBeVisible({ timeout: 15_000 });
+    } else {
+      await expect(freelanceHeading).toBeVisible();
     }
-    await expect(freelanceHeading).toBeVisible({ timeout: 15_000 });
 
     if (locale.code === "fa") {
       await page.goto("/fa/register", { waitUntil: "domcontentloaded" });
