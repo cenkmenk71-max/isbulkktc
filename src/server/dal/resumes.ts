@@ -8,7 +8,7 @@ export async function getCandidateResumes(userId: string): Promise<ResumeRow[]> 
 
   const { data: resumes, error } = await supabase
     .from('resumes')
-    .select('id, candidate_id, title, original_filename, storage_path, file_size_bytes, mime_type, display_order, created_at')
+    .select('id, candidate_id, title, original_filename, storage_path, file_size_bytes, mime_type, status, display_order, created_at')
     .eq('candidate_id', userId)
     .order('display_order', { ascending: true })
 
@@ -24,7 +24,7 @@ export async function getApplicationResume(applicationId: string): Promise<Resum
 
   const { data: resume, error } = await supabase
     .from('resumes')
-    .select('id, candidate_id, title, original_filename, storage_path, file_size_bytes, mime_type, display_order, created_at')
+    .select('id, candidate_id, title, original_filename, storage_path, file_size_bytes, mime_type, status, display_order, created_at')
     .eq('id', applicationId)
     .maybeSingle()
 
@@ -44,7 +44,7 @@ export async function listMyResumes(): Promise<ResumeRow[]> {
   const supabase = await createSupabaseServerClient();
   const { data: resumes, error } = await supabase
     .from("resumes")
-    .select("id, candidate_id, title, original_filename, storage_path, file_size_bytes, mime_type, display_order, created_at")
+    .select("id, candidate_id, title, original_filename, storage_path, file_size_bytes, mime_type, status, display_order, created_at")
     .eq("candidate_id", user.id)
     .order("display_order", { ascending: true });
 
