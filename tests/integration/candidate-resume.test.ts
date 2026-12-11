@@ -118,6 +118,7 @@ test("listMyResumes selects the title required by the resume row schema", async 
   const selectedColumns = query.ops.find((op) => op.startsWith("select:")) ?? "";
   assert.match(selectedColumns, /\btitle\b/);
   assert.match(selectedColumns, /\bfile_size_bytes\b/);
+  assert.match(selectedColumns, /\bstatus\b/);
   assert.doesNotMatch(selectedColumns, /\bfile_size\b/);
 });
 
