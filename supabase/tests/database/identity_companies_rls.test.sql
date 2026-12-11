@@ -1,6 +1,6 @@
 begin;
 
-select plan(58);
+select plan(59);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -48,6 +48,11 @@ values
     '00000000-0000-4000-8000-000000000012',
     'v4-untrusted-locale@example.test',
     '{"display_name":"Invalid Locale","locale":"xx"}'
+  ),
+  (
+    '00000000-0000-4000-8000-000000000013',
+    'v4-signup-locale-he@example.test',
+    '{"display_name":"Locale He","locale":"he"}'
   );
 
 select is(
@@ -90,6 +95,13 @@ select is(
    where id = '00000000-0000-4000-8000-000000000012'),
   'tr',
   'an unsupported signup locale falls back to the profile default'
+);
+
+select is(
+  (select locale from public.profiles
+   where id = '00000000-0000-4000-8000-000000000013'),
+  'he',
+  'a Hebrew signup locale is persisted on the new profile'
 );
 
 insert into public.companies (name, slug, verification_status)
