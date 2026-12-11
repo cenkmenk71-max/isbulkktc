@@ -198,69 +198,62 @@ export async function deleteCandidateResume(
   formData: FormData,
 ): Promise<ResumeActionState> {
   const user = await getCurrentUser();
-  if (!user) {
+  if (!user || user.status !== "active") {
     return { status: "error", message: "unauthorized" };
   }
 
   const resumeId = formData.get("resumeId") as string;
-  if (!resumeId) {
-    return { status: "error", message: "invalid" };
-  }
+  if (!resumeId) return { status: "error", message: "invalid" };
 
-  const supabase = await createSupabaseServerClient();
-
-  const { data: existingResume } = await supabase
+  const supabase = createSupabaseServiceClient();
+  const { data: existingResume, error: lookupError } = await supabase
     .from("resumes")
     .select("id, candidate_id, storage_path")
     .eq("id", resumeId)
-    .single();
+    .maybeSingle();
 
+  if (lookupError) return { status: "error", message: "deleteFailed" };
   if (!existingResume || existingResume.candidate_id !== user.id) {
     return { status: "error", message: "unauthorized" };
   }
 
-  const { error: removeError } = await supabase.storage.from("private-resumes").remove([existingResume.storage_path]);
+  const { error: removeError } = await supabase.storage
+    .from("private-resumes")
+    .remove([existingResume.storage_path]);
 
-  if (removeError) {
-    return { status: "error", message: "deleteFailed" };
-  }
+  if (removeError) return { status: "error", message: "deleteFailed" };
 
   const { error } = await supabase
     .from("resumes")
     .delete()
-    .eq("id", resumeId);
+    .eq("id", resumeId)
+    .eq("candidate_id", user.id);
 
-  if (error) {
-    return { status: "error", message: "deleteFailed" };
-  }
-
+  if (error) return { status: "error", message: "deleteFailed" };
   return { status: "success", message: "deleted" };
 }
-
 export async function updateCandidateResumeTitle(
   state: ResumeActionState,
   formData: FormData,
 ): Promise<ResumeActionState> {
   const user = await getCurrentUser();
-  if (!user) {
+  if (!user || user.status !== "active") {
     return { status: "error", message: "unauthorized" };
   }
 
   const resumeId = formData.get("resumeId") as string;
-  const title = formData.get("title") as string;
+  const title = (formData.get("title") as string)?.trim();
 
-  if (!resumeId || !title) {
-    return { status: "error", message: "invalid" };
-  }
+  if (!resumeId || !title) return { status: "error", message: "invalid" };
 
-  const supabase = await createSupabaseServerClient();
-
-  const { data: existingResume } = await supabase
+  const supabase = createSupabaseServiceClient();
+  const { data: existingResume, error: lookupError } = await supabase
     .from("resumes")
     .select("id, candidate_id")
     .eq("id", resumeId)
-    .single();
+    .maybeSingle();
 
+  if (lookupError) return { status: "error", message: "updateFailed" };
   if (!existingResume || existingResume.candidate_id !== user.id) {
     return { status: "error", message: "unauthorized" };
   }
@@ -268,22 +261,19 @@ export async function updateCandidateResumeTitle(
   const { error } = await supabase
     .from("resumes")
     .update({ title })
-    .eq("id", resumeId);
+    .eq("id", resumeId)
+    .eq("candidate_id", user.id);
 
-  if (error) {
-    return { status: "error", message: "updateFailed" };
-  }
-
+  if (error) return { status: "error", message: "updateFailed" };
   return { status: "success", message: "updated" };
 }
-
 export async function updateCandidateResume(resumeId: string, updates: { title?: string; is_primary?: boolean }) {
   const user = await getCurrentUser();
   if (!user) {
     throw new Error('Unauthorized: You must be logged in to update a CV');
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
 
   const { data: existingResume } = await supabase
     .from('resumes')
@@ -315,7 +305,7 @@ export async function reorderCandidateResumes(resumeIds: string[]) {
     throw new Error('Unauthorized: You must be logged in to reorder CVs');
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
 
   const { data: resumes } = await supabase
     .from('resumes')
