@@ -1,6 +1,6 @@
 "use server";
 
-import { createSupabaseServiceClient } from "@/server/db/supabase-server"
+import { createSupabaseServerClient } from "@/server/db/supabase-server"
 import { getCurrentUser } from "@/server/dal/user"
 import {
   type CandidateProfileFormState,
@@ -82,7 +82,7 @@ export async function saveCandidateProfile(
     links: validatedLinks,
   } = parsed.data;
 
-  const supabase = createSupabaseServiceClient();
+  const supabase = await createSupabaseServerClient();
 
   const { data: currentProfile } = await supabase
     .from("profiles")
@@ -137,7 +137,7 @@ export async function registerCandidateResume(
     return { status: "error", message: "inactive" };
   }
 
-  const supabase = createSupabaseServiceClient();
+  const supabase = await createSupabaseServerClient();
 
   const file = formData.get("resumeFile") as File | null;
   if (!file) {
@@ -204,7 +204,7 @@ export async function deleteCandidateResume(
     return { status: "error", message: "invalid" };
   }
 
-  const supabase = createSupabaseServiceClient();
+  const supabase = await createSupabaseServerClient();
 
   const { data: existingResume } = await supabase
     .from("resumes")
@@ -216,7 +216,11 @@ export async function deleteCandidateResume(
     return { status: "error", message: "unauthorized" };
   }
 
-  await supabase.storage.from("private-resumes").remove([existingResume.storage_path]);
+  const { error: removeError } = await supabase.storage.from("private-resumes").remove([existingResume.storage_path]);
+
+  if (removeError) {
+    return { status: "error", message: "deleteFailed" };
+  }
 
   const { error } = await supabase
     .from("resumes")
@@ -246,7 +250,7 @@ export async function updateCandidateResumeTitle(
     return { status: "error", message: "invalid" };
   }
 
-  const supabase = createSupabaseServiceClient();
+  const supabase = await createSupabaseServerClient();
 
   const { data: existingResume } = await supabase
     .from("resumes")
@@ -276,7 +280,7 @@ export async function updateCandidateResume(resumeId: string, updates: { title?:
     throw new Error('Unauthorized: You must be logged in to update a CV');
   }
 
-  const supabase = createSupabaseServiceClient();
+  const supabase = await createSupabaseServerClient();
 
   const { data: existingResume } = await supabase
     .from('resumes')
@@ -308,7 +312,7 @@ export async function reorderCandidateResumes(resumeIds: string[]) {
     throw new Error('Unauthorized: You must be logged in to reorder CVs');
   }
 
-  const supabase = createSupabaseServiceClient();
+  const supabase = await createSupabaseServerClient();
 
   const { data: resumes } = await supabase
     .from('resumes')
