@@ -46,16 +46,46 @@ test("protected pages guard the session and company resource at page level", () 
   assert.match(routes[2], /query\.company && company\.id !== query\.company/);
   assert.match(routes[3], /isJobCompanyMember\(company\.id\)/);
   assert.match(routes[3], /if \(!job\) notFound\(\)/);
-  assert.match(routes[4], /getCompanyApplications/);
+  assert.match(routes[4], /getCompanyApplicationDetail/);
+  assert.match(routes[4], /getApplicationResume/);
+  assert.doesNotMatch(routes[4], /getCompanyApplications|getEmployerWorkspace/);
   assert.match(routes[4], /if \(!application\) notFound\(\)/);
 });
 
-test("admin pages check the platform role before loading admin data", () => {
+test("sensitive admin pages require AAL2 before loading protected data", () => {
   const companyReviews = source(
     "src/app/[locale]/(admin)/admin/company-profiles/page.tsx",
   );
+  const talentPool = source(
+    "src/app/[locale]/(admin)/admin/talent-pool/page.tsx",
+  );
+  const pendingPayments = source(
+    "src/app/[locale]/(admin)/admin/payments/pending/page.tsx",
+  );
   const content = source("src/app/[locale]/(admin)/admin/content/page.tsx");
-  assert.match(companyReviews, /requirePlatformRole\("platform_admin"\)/);
+  const adminMfa = source("src/server/dal/user.ts");
+
+  for (const page of [companyReviews, talentPool, pendingPayments]) {
+    assert.match(page, /getPlatformAdminMfaStatus/);
+    assert.match(page, /if \(!mfa\.aal2\)/);
+    assert.match(page, /AdminMfaGate/);
+  }
+
+  assert.ok(
+    companyReviews.indexOf("if (!mfa.aal2)") <
+      companyReviews.indexOf("getAdminCompanyProfileReviewQueues()"),
+  );
+  assert.ok(
+    talentPool.indexOf("if (!mfa.aal2)") <
+      talentPool.indexOf("const supabase = await createSupabaseServerClient()"),
+  );
+  assert.ok(
+    pendingPayments.indexOf("if (!mfa.aal2)") <
+      pendingPayments.indexOf("const payments = await getPendingPayments()"),
+  );
+  assert.match(adminMfa, /hasAssignedPlatformRole\("platform_admin"\)/);
+  assert.match(adminMfa, /assurance\.currentLevel === "aal2"/);
+
   assert.match(content, /requireAuthenticatedUser/);
   assert.match(content, /hasAssignedPlatformRole\("platform_admin"\)/);
 });
