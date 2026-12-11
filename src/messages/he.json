@@ -61,8 +61,8 @@
     "description": "Current jobs, vacancies and career opportunities in Northern Cyprus (TRNC). Search listings by district, employment type and workplace, and find work with İşBul KKTC."
   },
   "FreelanceMeta": {
-    "title": "Independent work in Northern Cyprus",
-    "description": "Create a freelance profile with your professional headline, location, and skills. Manage your details with your İşBul KKTC account."
+    "title": "עבודה עצמאית בצפון קפריסין",
+    "description": "צרו פרופיל מקצועי לעבודה עצמאית, הוסיפו כותרת מקצועית, מיקום ומיומנויות, ונהלו את הפרטים בחשבון האישי שלכם."
   },
   "PackagesMeta": {
     "title": "Employer job entitlements | Northern Cyprus",
@@ -1610,30 +1610,30 @@
     "delete": "Delete"
   },
   "Freelance": {
-    "eyebrow": "FOR INDEPENDENT PROFESSIONALS",
-    "title": "Organise your freelance experience in your candidate profile.",
-    "description": "Add your professional headline, location and skills to your candidate profile. Your details stay in your account; this page does not create a public freelancer listing.",
-    "createProfile": "Create your profile",
-    "signIn": "Sign in to your account",
-    "benefitsEyebrow": "YOUR PROFILE",
-    "benefitsTitle": "The essentials that tell your professional story.",
-    "benefitsDescription": "Organise the key details of your experience in a clear profile.",
+    "eyebrow": "לעצמאים ולאנשי מקצוע עצמאיים",
+    "title": "הציגו את הניסיון העצמאי שלכם בפרופיל המועמד.",
+    "description": "הוסיפו לפרופיל המועמד שלכם כותרת מקצועית, מיקום ומיומנויות. הפרטים נשארים בחשבונכם; בעמוד זה לא מתפרסמת רשימת פרילנסרים ציבורית.",
+    "createProfile": "יצירת פרופיל",
+    "signIn": "כניסה לחשבון",
+    "benefitsEyebrow": "הפרופיל שלכם",
+    "benefitsTitle": "הפרטים שמציגים את הסיפור המקצועי שלכם.",
+    "benefitsDescription": "ארגנו את עיקרי הניסיון שלכם בפרופיל ברור ונוח.",
     "points": {
       "headline": {
-        "title": "Professional headline",
-        "body": "Describe your expertise in one concise statement."
+        "title": "כותרת מקצועית",
+        "body": "תארו את תחום המומחיות שלכם במשפט קצר."
       },
       "location": {
-        "title": "Location",
-        "body": "Add the area where you are looking to work."
+        "title": "מיקום",
+        "body": "ציינו את האזור שבו אתם מחפשים עבודה."
       },
       "skills": {
-        "title": "Skills",
-        "body": "Highlight the capabilities you want employers to notice."
+        "title": "מיומנויות",
+        "body": "הדגישו את היכולות שחשוב למעסיקים להכיר."
       }
     },
-    "ctaEyebrow": "GET STARTED",
-    "ctaTitle": "Create your profile and keep your details in your hands."
+    "ctaEyebrow": "מתחילים כאן",
+    "ctaTitle": "צרו פרופיל ושמרו על שליטה בפרטים שלכם."
   },
   "Legal": {
     "eyebrow": "Legal information",
