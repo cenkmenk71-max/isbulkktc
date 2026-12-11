@@ -54,3 +54,18 @@ test("seed carries real per-locale legal translations, not Turkish fallbacks", (
   assert.ok(committed.includes('"title":"Privacy Policy"'));
   assert.ok(committed.includes('"title":"Datenschutzerklärung"'));
 });
+
+test("seed includes the seventh locale's Hebrew FAQ while legal copy stays six-locale until translated", () => {
+  assert.ok(
+    committed.includes("('he', 'מה זה İşBul KKTC?'"),
+    "seed is missing the Hebrew FAQ entry",
+  );
+  assert.ok(
+    committed.includes("הממשק זמין בשבע שפות: טורקית, אנגלית, רוסית, יוונית, פרסית, גרמנית ועברית."),
+    "seed is missing the accurate seven-language Hebrew answer",
+  );
+  assert.ok(
+    !committed.includes("'legal.privacy', 'he',"),
+    "Hebrew legal pages must not be seeded until their copy is genuinely translated",
+  );
+});
