@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useState, type SubmitEvent } from "react";
+import { useActionState, useEffect, useState, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Edit2, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
@@ -92,10 +93,19 @@ function CVUploadForm({
   initialState: RegisterCandidateResumeState;
   copy: ReturnType<typeof useTranslations<"CVManagement">>;
 }) {
+  const router = useRouter();
   const [state, formAction, pending] = useActionState(
     registerCandidateResume,
     initialState,
   );
+
+  // The resume list is server-rendered. Refresh its RSC payload after a
+  // successful upload so the newly registered CV becomes immediately visible.
+  useEffect(() => {
+    if (state.status === "success" && state.resumeId) {
+      router.refresh();
+    }
+  }, [router, state.status, state.resumeId]);
 
   return (
     <form action={formAction} className="candidate-cv-upload-form">
@@ -139,6 +149,7 @@ function CVListItem({
     resume.title || resume.original_filename || "",
   );
   const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const router = useRouter();
   const [state, deleteAction, deletePending] = useActionState(
     deleteCandidateResume,
     { status: "idle", message: "idle" } as ResumeActionState,
@@ -147,6 +158,12 @@ function CVListItem({
     updateCandidateResumeTitle,
     { status: "idle", message: "idle" } as ResumeActionState,
   );
+
+  useEffect(() => {
+    if (state.status === "success" || updateState.status === "success") {
+      router.refresh();
+    }
+  }, [router, state.status, updateState.status]);
 
   const handleDelete = (e: SubmitEvent) => {
     e.preventDefault();
