@@ -27,6 +27,51 @@ alter table public.push_subscriptions
   add constraint push_subscriptions_locale_check
   check (locale in ('tr', 'en', 'ru', 'el', 'fa', 'de', 'he'));
 
+-- Publish the Hebrew FAQ content in existing production projects too.
+-- The seed file is used by local resets only; it is not run by production
+-- deployments. Insert only missing questions so this migration is safe to retry.
+insert into public.faq_entries (locale, question, answer, sort_order, is_published)
+select 'he', seed.question, seed.answer, seed.sort_order, true
+from (
+  values
+    (
+      'מה זה İşBul KKTC?',
+      'İşBul KKTC היא פלטפורמת משרות וקריירה שנבנתה עבור הרפובליקה הטורקית של צפון קפריסין. מחפשי עבודה מחפשים מודעות ומגישים מועמדות; מעסיקים מפרסמים משרות ומנהלים מועמדויות.',
+      0
+    ),
+    (
+      'אילו אזורים הפלטפורמה מכסה?',
+      'הפלטפורמה מכסה את ששת המחוזות של צפון קפריסין: ניקוסיה, פמגוסטה, קירניה, מורפו, טריקומו ולפקה.',
+      1
+    ),
+    (
+      'האם פרסום משרה או הגשת מועמדות כרוכים בתשלום?',
+      'חיפוש והגשת מועמדות חינם למחפשי עבודה. מעסיקים בוחנים חבילות משרות; התשלום לא נגבה באתר — פרטי IBAN והוראות תשלום משותפים באופן פרטי במייל או בווטסאפ לאחר דיון בחבילה.',
+      2
+    ),
+    (
+      'האם הרישומים במדריך החברות אומתו?',
+      'מדריך החברות מאפשר חיפוש רישומים; רישום אינו פירושו ש-İşBul KKTC אימת את החברה.',
+      3
+    ),
+    (
+      'כיצד אוכל ליצור קשר עם İşBul KKTC?',
+      'במייל (info@isbulkktc.com), טלפון או ווטסאפ. ערוצי התמיכה רשומים בתחתית האתר ובדף צור קשר.',
+      4
+    ),
+    (
+      'אילו שפות הפלטפורמה תומכת?',
+      'הממשק זמין בשבע שפות: טורקית, אנגלית, רוסית, יוונית, פרסית, גרמנית ועברית.',
+      5
+    )
+) as seed(question, answer, sort_order)
+where not exists (
+  select 1
+  from public.faq_entries existing
+  where existing.locale = 'he'
+    and existing.question = seed.question
+);
+
 -- Several SECURITY DEFINER RPCs validate or normalise locales themselves.
 -- Recreate the existing definitions with pg_get_functiondef() so every
 -- guardrail, search_path, owner and existing EXECUTE grant is preserved; only
