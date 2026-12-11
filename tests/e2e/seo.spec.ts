@@ -255,26 +255,36 @@ test("all advertised locales render with correct direction and complete SEO alte
       level: 1,
       name: locale.freelanceTitle,
     });
-    if (locale.code === "he") {
-      const diagnostics = {
-        status: freelanceResponse?.status() ?? null,
-        url: page.url(),
-        lang: await page.locator("html").getAttribute("lang"),
-        direction: await page.locator("html").getAttribute("dir"),
-        headings: await page.locator("h1").allTextContents(),
-        bodyText: (await page.locator("body").innerText()).slice(0, 900),
-      };
-      expect(freelanceResponse?.status(), JSON.stringify(diagnostics)).toBe(200);
-      expect(diagnostics.url, JSON.stringify(diagnostics)).toContain("/he/freelance");
-      expect(diagnostics.lang, JSON.stringify(diagnostics)).toBe("he");
-      expect(diagnostics.direction, JSON.stringify(diagnostics)).toBe("rtl");
-      await expect(
-        freelanceHeading,
-        `Hebrew freelance heading missing: ${JSON.stringify(diagnostics)}`,
-      ).toBeVisible({ timeout: 15_000 });
-    } else {
-      await expect(freelanceHeading).toBeVisible();
+    const freelanceDiagnostics = {
+      localeCode: locale.code,
+      localePrefix: locale.prefix,
+      expectedHeading: locale.freelanceTitle,
+      status: freelanceResponse?.status() ?? null,
+      url: page.url(),
+      lang: await page.locator("html").getAttribute("lang"),
+      direction: await page.locator("html").getAttribute("dir"),
+      headings: await page.locator("h1").allTextContents(),
+      bodyText: (await page.locator("body").innerText()).slice(0, 900),
+    };
+    expect(freelanceDiagnostics.status, JSON.stringify(freelanceDiagnostics)).toBe(200);
+    expect(
+      freelanceDiagnostics.url,
+      JSON.stringify(freelanceDiagnostics),
+    ).toContain(`${locale.prefix}/freelance`);
+    expect(freelanceDiagnostics.lang, JSON.stringify(freelanceDiagnostics)).toBe(
+      locale.code,
+    );
+    expect(
+      freelanceDiagnostics.direction,
+      JSON.stringify(freelanceDiagnostics),
+    ).toBe(locale.direction);
+    if (locale.freelanceTitle.includes("הציגו את הניסיון העצמאי")) {
+      expect(locale.code, JSON.stringify(freelanceDiagnostics)).toBe("he");
     }
+    await expect(
+      freelanceHeading,
+      `Freelance heading missing: ${JSON.stringify(freelanceDiagnostics)}`,
+    ).toBeVisible({ timeout: 15_000 });
 
     if (locale.code === "fa") {
       await page.goto("/fa/register", { waitUntil: "domcontentloaded" });
