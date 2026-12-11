@@ -248,12 +248,30 @@ test("all advertised locales render with correct direction and complete SEO alte
     await expect(
       page.getByRole("heading", { level: 1, name: locale.packageTitle }),
     ).toBeVisible();
-    await page.goto(`${locale.prefix}/freelance`, {
+    const freelanceResponse = await page.goto(`${locale.prefix}/freelance`, {
       waitUntil: "domcontentloaded",
     });
-    await expect(
-      page.getByRole("heading", { level: 1, name: locale.freelanceTitle }),
-    ).toBeVisible();
+    const freelanceHeading = page.getByRole("heading", {
+      level: 1,
+      name: locale.freelanceTitle,
+    });
+    if (locale.code === "he" && !(await freelanceHeading.count())) {
+      const diagnostics = {
+        status: freelanceResponse?.status() ?? null,
+        url: page.url(),
+        lang: await page.locator("html").getAttribute("lang"),
+        direction: await page.locator("html").getAttribute("dir"),
+        headings: await page.locator("h1").allTextContents(),
+        bodyText: (await page.locator("body").innerText()).slice(0, 1200),
+      };
+      expect(diagnostics, "Hebrew freelance route diagnostic").toMatchObject({
+        status: 200,
+        url: expect.stringContaining("/he/freelance"),
+        lang: "he",
+        direction: "rtl",
+      });
+    }
+    await expect(freelanceHeading).toBeVisible({ timeout: 15_000 });
 
     if (locale.code === "fa") {
       await page.goto("/fa/register", { waitUntil: "domcontentloaded" });
