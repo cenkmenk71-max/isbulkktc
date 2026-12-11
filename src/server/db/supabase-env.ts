@@ -51,16 +51,20 @@ export function getSupabaseAnonKey(env: SupabaseEnvironment = process.env): stri
     );
   }
 
-  let payload: { role?: unknown };
+  let decodedPayload: unknown;
   try {
-    payload = JSON.parse(Buffer.from(segments[1], "base64url").toString("utf8")) as {
-      role?: unknown;
-    };
+    decodedPayload = JSON.parse(Buffer.from(segments[1], "base64url").toString("utf8")) as unknown;
   } catch {
     throw new Error("NEXT_PUBLIC_SUPABASE_ANON_KEY must contain a valid JWT payload");
   }
 
-  if (payload.role !== "anon") {
+  if (
+    typeof decodedPayload !== "object" ||
+    decodedPayload === null ||
+    Array.isArray(decodedPayload) ||
+    !("role" in decodedPayload) ||
+    decodedPayload.role !== "anon"
+  ) {
     throw new Error("NEXT_PUBLIC_SUPABASE_ANON_KEY must contain the anon role, never an elevated role");
   }
 
