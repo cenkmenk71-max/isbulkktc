@@ -277,9 +277,14 @@ export function CookieConsent() {
       )}
 
       {showTrigger && (
-        <button type="button" className="consent-settings-trigger" onClick={openPanel}>
+        <button
+          type="button"
+          className="consent-settings-trigger"
+          aria-label={t("settings")}
+          onClick={openPanel}
+        >
           <Cookie size={13} aria-hidden="true" />
-          {t("settings")}
+          <span aria-hidden="true">{t("settings")}</span>
         </button>
       )}
     </>
