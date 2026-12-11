@@ -18,6 +18,16 @@ import { z } from "zod";
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
 
+type CompanyApplication = {
+  application_id: string;
+  job_id: string;
+  job_title: string;
+  candidate_name: string;
+  application_status: string;
+  submitted_at: string;
+  first_viewed_at: string;
+};
+
 type CompanyApplicationPageProps = {
   params: Promise<{ locale: string; applicationId: string }>;
 };
@@ -42,7 +52,7 @@ export default async function CompanyApplicationPage({
   if (
     !companyApplications.some((applications) =>
       applications.some(
-        (application: any) => application.application_id === applicationId,
+        (application: CompanyApplication) => application.application_id === applicationId,
       ),
     )
   ) {

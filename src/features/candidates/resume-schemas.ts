@@ -40,7 +40,7 @@ export type ResumeRow = {
   page_count: number | null;
   status: string | null;
   retention_until: string | null;
-  parsed_data: any | null;
+  parsed_data: Record<string, unknown> | null;
   created_at: string | null;
   updated_at: string | null;
 }

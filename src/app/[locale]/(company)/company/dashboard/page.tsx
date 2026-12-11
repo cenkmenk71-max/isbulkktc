@@ -39,6 +39,14 @@ import { PendingActionSubmitButton } from "@/components/forms/pending-action-sub
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
 
+type CompanyApplicationRow = {
+  application_id: string;
+  job_title: string;
+  candidate_name: string;
+  application_status: string;
+  submitted_at: string;
+};
+
 type CompanyDashboardPageProps = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ company?: string }>;
@@ -248,7 +256,7 @@ export default async function CompanyDashboardPage({
           </header>
           {applications.length ? (
             <ul className="company-application-list">
-              {applications.map((application: any) => (
+              {applications.map((application: CompanyApplicationRow) => (
                 <li key={application.application_id}>
                   <article className="company-application-card">
                     <div>

@@ -20,6 +20,31 @@ type AdminPackagesPageProps = {
   params: Promise<{ locale: string }>;
 };
 
+type AdminJobPackage = {
+  id: string;
+  code: string;
+  display_name: string;
+  description: string;
+  max_active_jobs: number;
+  job_duration_days: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+type VerifiedCompany = {
+  id: string;
+  name: string;
+  slug: string;
+  package_id: string | null;
+  package_code: string | null;
+  package_name: string | null;
+  max_active_jobs: number;
+  job_duration_days: number;
+  active_jobs: number;
+  assignment_expires_at: string | null;
+};
+
 export default async function AdminPackagesPage({
   params,
 }: AdminPackagesPageProps) {
@@ -71,7 +96,7 @@ export default async function AdminPackagesPage({
         <NewAdminPackageForm />
         {packages.length ? (
           <div className="admin-package-list">
-            {packages.map((jobPackage: any) => (
+            {packages.map((jobPackage: AdminJobPackage) => (
               <article className="admin-package-card" key={jobPackage.id}>
                 <header>
                   <div>
@@ -113,7 +138,7 @@ export default async function AdminPackagesPage({
         <CompanyPackageAssignmentForm companies={companies} packages={packages} />
         {companies.length ? (
           <div className="admin-company-list">
-            {companies.map((company: any) => (
+            {companies.map((company: VerifiedCompany) => (
               <article className="admin-company-package-card" key={company.id}>
                 <div>
                   <h3>{company.name}</h3>

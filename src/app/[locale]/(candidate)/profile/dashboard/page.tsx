@@ -19,6 +19,16 @@ import { PendingActionSubmitButton } from "@/components/forms/pending-action-sub
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
 
+type MyApplication = {
+  application_id: string;
+  job_id: string;
+  job_title: string;
+  job_slug: string;
+  application_status: string;
+  submitted_at: string;
+  first_viewed_at: string;
+};
+
 export default async function CandidateDashboardPage() {
   await requireAuthenticatedUser();
   const { user, profile } = await getCandidateWorkspace();
@@ -71,7 +81,7 @@ export default async function CandidateDashboardPage() {
           <p role="alert">{copy("applicationsLoadFailed")}</p>
         ) : applicationData.applications.length ? (
           <ul className="candidate-application-list">
-            {applicationData.applications.map((application: any) => (
+            {applicationData.applications.map((application: MyApplication) => (
               <li key={application.application_id}>
                 <article className="candidate-application-card">
                   <h3>
