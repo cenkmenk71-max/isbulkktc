@@ -34,7 +34,6 @@ export type ResumeRow = {
   title: string | null;
   original_filename: string | null;
   storage_path: string | null;
-  file_size: number | null;
   file_size_bytes: number | null;
   mime_type: string | null;
   page_count: number | null;
