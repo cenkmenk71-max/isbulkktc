@@ -248,11 +248,17 @@ jobs:
           source /tmp/supabase.env
           set +a
           test -n "${API_URL:-}"
-          key="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
-          test -n "$key"
+          # The server-rendered Supabase SSR client still requires the legacy
+          # JWT anon key for its Authorization bearer token. A publishable
+          # sb_publishable_* key is not a JWT and causes PostgREST PGRST301
+          # ("Expected 3 parts in JWT; got 1") on public pages and E2E tests.
+          anon_key="${ANON_KEY:-}"
+          test -n "$anon_key"
+          publishable_key="${PUBLISHABLE_KEY:-$anon_key}"
           {
             printf 'NEXT_PUBLIC_SUPABASE_URL=%s\n' "$API_URL"
-            printf 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$key"
+            printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$anon_key"
+            printf 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$publishable_key"
             printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SERVICE_ROLE_KEY"
           } >> "$GITHUB_ENV"
 

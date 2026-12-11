@@ -6294,6 +6294,15 @@ a {
   background: var(--green-soft);
   color: var(--green);
 }
+.company-workspace-nav a[aria-current="page"] {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.company-workspace-nav a:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
 .company-workspace-overview {
   position: relative;
   display: grid;
@@ -8956,49 +8965,48 @@ main :where(p) {
   padding-top: clamp(72px, 8vw, 96px);
 }
 
-@media (max-width: 740px) {
-.admin-console-nav {
-  width: min(calc(100% - 2 * var(--page-gutter)), var(--page-max));
-  margin-inline: auto;
-  padding-top: clamp(72px, 8vw, 96px);
-  padding-bottom: clamp(24px, 3vw, 40px);
+.admin-console-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(14px, 2vw, 28px);
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: clamp(16px, 2vw, 24px);
 }
 
 .admin-console-nav-list {
   display: flex;
-  gap: clamp(16px, 2vw, 32px);
+  flex: 1 1 auto;
+  align-items: center;
+  gap: clamp(5px, 0.8vw, 12px);
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
   overflow-x: auto;
+  overflow-y: hidden;
   white-space: nowrap;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
 
-.admin-console-nav-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(20px, 3vw, 40px);
-  border-bottom: 1px solid var(--line);
-  padding-bottom: clamp(16px, 2vw, 24px);
-}
-
 .admin-console-nav-item {
   display: flex;
+  flex: 0 0 auto;
 }
 
 .admin-console-nav-link {
   display: inline-flex;
   align-items: center;
+  min-height: 40px;
   min-width: 0;
+  padding: 8px clamp(7px, 0.8vw, 12px);
+  border-radius: var(--radius-sm);
   color: var(--ink-3);
   text-decoration: none;
-  font-size: clamp(15px, 1.8vw, 17px);
+  font-size: clamp(12px, 0.95vw, 14px);
   font-weight: 600;
-  padding: clamp(8px, 1vw, 12px) clamp(6px, 1vw, 10px);
-  border-radius: var(--radius-sm);
   transition: color 0.2s ease, background 0.2s ease;
 }
 
@@ -9007,22 +9015,64 @@ main :where(p) {
   background: var(--accent);
 }
 
-.admin-console-nav-link--active {
-  color: var(--green);
-  background: var(--green-pale);
-}
-
+.admin-console-nav-link--active,
 .admin-console-nav-link[aria-current="page"] {
   color: var(--green);
   background: var(--green-pale);
 }
 
 .admin-console-nav-return {
-  font-size: clamp(14px, 1.6vw, 16px);
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 12px;
+  font-size: clamp(12px, 0.95vw, 14px);
   font-weight: 600;
   white-space: nowrap;
 }
 
+.admin-console-nav-return-icon {
+  flex: 0 0 auto;
+}
+
+[dir="rtl"] .admin-console-nav-return-icon {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 740px) {
+  .admin-console-nav {
+    width: min(calc(100% - 2 * var(--page-gutter)), var(--page-max));
+    margin-inline: auto;
+    padding-top: clamp(72px, 8vw, 96px);
+    padding-bottom: clamp(24px, 3vw, 40px);
+  }
+
+  .admin-console-nav-inner {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-console-nav-list {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .admin-console-nav-link {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  .admin-console-nav-return {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 740px) {
 .admin-talent-pool-stats {
   display: flex;
   gap: clamp(16px, 2vw, 28px);
@@ -16789,5 +16839,456 @@ body:has(.pwa-update-toast) .support-widget {
   }
   .candidate-resume-file {
     white-space: normal;
+  }
+}
+
+
+/* Candidate application experience refinement.
+   Keep one clear hierarchy: the section introduces the list, each application
+   is its own card, and the employer-view state reads as useful metadata. */
+.candidate-applications {
+  margin-block: 0 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.candidate-applications-heading {
+  margin-bottom: 18px;
+}
+.candidate-applications h2 {
+  margin: 8px 0 7px;
+  font-size: clamp(23px, 2vw, 28px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.candidate-applications header > div > p:not(.eyebrow) {
+  max-width: 660px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.candidate-applications-feedback {
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink-3);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.candidate-application-list {
+  gap: 14px;
+  margin-top: 0;
+}
+.candidate-application-card {
+  gap: 17px;
+  padding: 21px 22px;
+  border-color: color-mix(in srgb, var(--line) 78%, transparent);
+  border-radius: 17px;
+  background: var(--surface-raised);
+  box-shadow: 0 8px 24px rgba(31, 43, 37, 0.045);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.candidate-application-card:hover {
+  border-color: color-mix(in srgb, var(--green) 32%, var(--line));
+  box-shadow: 0 12px 30px rgba(31, 43, 37, 0.075);
+  transform: translateY(-1px);
+}
+.candidate-application-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+.candidate-application-card h3 {
+  min-width: 0;
+  margin: 1px 0 0;
+  font-size: clamp(16px, 1.55vw, 19px);
+  font-weight: 580;
+  line-height: 1.42;
+  letter-spacing: -0.025em;
+}
+.candidate-application-card h3 a {
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.candidate-application-card h3 a:hover {
+  text-decoration: underline;
+}
+.candidate-application-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  margin: 0;
+  padding: 5px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-deep);
+}
+.candidate-application-status > span {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+.candidate-application-status strong {
+  font-size: 11px;
+  font-weight: 680;
+  line-height: 1.2;
+}
+.candidate-application-status[data-status="reviewing"] {
+  border-color: color-mix(in srgb, var(--color-vanadium-300) 72%, transparent);
+  background: var(--color-vanadium-50);
+  color: var(--color-vanadium-700);
+}
+.candidate-application-status[data-status="shortlisted"],
+.candidate-application-status[data-status="hired"] {
+  border-color: color-mix(in srgb, var(--color-status-success) 24%, transparent);
+  background: var(--color-status-success-bg);
+  color: var(--color-status-success);
+}
+.candidate-application-status[data-status="rejected"],
+.candidate-application-status[data-status="withdrawn"] {
+  border-color: color-mix(in srgb, var(--color-status-error) 24%, transparent);
+  background: var(--color-status-error-bg);
+  color: var(--color-status-error);
+}
+.candidate-application-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.candidate-application-meta > div {
+  min-width: 0;
+}
+.candidate-application-meta dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 6px;
+  color: var(--ink-4);
+  font-size: 10px;
+  font-weight: 680;
+  letter-spacing: 0.075em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.candidate-application-meta dt svg {
+  flex: 0 0 auto;
+  color: var(--green-mid);
+}
+.candidate-application-meta dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.candidate-application-view-state[data-view-state="pending"] {
+  color: var(--ink-3);
+}
+.candidate-application-view-state[data-view-state="viewed"] {
+  color: var(--green-deep);
+  font-weight: 600;
+}
+
+/* Application form and success state: the form disappears after submission,
+   and the success card has a clear primary next step and quiet reference ID. */
+.job-application-card {
+  min-width: 0;
+  padding: clamp(19px, 2.2vw, 25px);
+  border: 1px solid var(--border-medium);
+  border-radius: 19px;
+  background: var(--surface-raised);
+  box-shadow: 0 10px 28px rgba(31, 43, 37, 0.055);
+}
+.job-application-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(21px, 2vw, 25px);
+  font-weight: 540;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+.job-application-transparency {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 22px;
+  padding: 15px 16px;
+  border-color: color-mix(in srgb, var(--green-mid) 25%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--green-soft) 42%, var(--surface-raised));
+}
+.job-application-transparency-title {
+  margin: 0;
+  font-size: 13px;
+}
+.job-application-transparency-body {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.job-application-form {
+  gap: 11px;
+  margin-top: 0;
+}
+.job-application-form-heading {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+.job-application-form-heading > p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.job-application-form label {
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 680;
+}
+.job-application-form textarea,
+.job-application-resume-select {
+  min-height: 48px;
+  padding: 13px 14px;
+  border: 1px solid var(--border-medium);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.job-application-form textarea {
+  min-height: 132px;
+}
+.job-application-form textarea:focus-visible,
+.job-application-resume-select:focus-visible {
+  border-color: var(--green);
+  outline: 3px solid color-mix(in srgb, var(--green) 16%, transparent);
+  outline-offset: 1px;
+}
+.job-application-hint {
+  margin-top: -4px;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.job-application-submit {
+  min-height: 52px;
+  margin-top: 8px !important;
+  padding-inline: 20px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(25, 68, 53, 0.16);
+}
+.job-application-submit:disabled {
+  opacity: 0.72;
+}
+.job-application-message {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-status-error) 8%, var(--surface));
+}
+.job-application-card--success {
+  border-color: color-mix(in srgb, var(--color-status-success) 24%, transparent);
+  background: linear-gradient(160deg, var(--surface-raised) 0%, color-mix(in srgb, var(--color-shade-green-50) 72%, var(--surface-raised)) 100%);
+  box-shadow: 0 12px 32px rgba(25, 68, 53, 0.075);
+}
+.job-application-confirmation {
+  display: grid;
+  gap: 17px;
+}
+.job-application-confirmation-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.job-application-confirmation-icon {
+  display: inline-flex;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--color-status-success) 24%, transparent);
+  border-radius: 15px;
+  background: var(--color-status-success-bg);
+  color: var(--color-status-success);
+}
+.job-application-confirmation-eyebrow {
+  margin: 0 0 4px;
+  color: var(--green-deep);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.job-application-confirmation-heading h2 {
+  font-size: clamp(21px, 2vw, 25px);
+}
+.job-application-confirmation-job {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 570;
+  line-height: 1.6;
+}
+.job-application-confirmation-next {
+  margin: 0;
+  padding: 14px 15px;
+  border: 1px solid color-mix(in srgb, var(--green-mid) 24%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-shade-green-50) 72%, var(--surface-raised));
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.job-application-reference {
+  display: grid;
+  gap: 7px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.job-application-reference-label {
+  color: var(--ink-4);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.job-application-reference code {
+  display: block;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-3);
+  font: 11px/1.5 var(--font-geist-mono), monospace;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.job-application-confirmation-actions {
+  display: flex;
+  margin-top: 2px;
+}
+.job-application-confirmation-actions .button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Fixed utilities remain understandable but stop competing with mobile CTAs. */
+@media (max-width: 600px) {
+  .candidate-applications {
+    margin-bottom: 24px;
+  }
+  .candidate-applications-heading {
+    margin-bottom: 15px;
+  }
+  .candidate-application-card {
+    gap: 14px;
+    padding: 17px 16px;
+    border-radius: 15px;
+  }
+  .candidate-application-card__top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .candidate-application-card h3 {
+    font-size: 17px;
+  }
+  .candidate-application-status {
+    min-height: 28px;
+  }
+  .candidate-application-meta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding-top: 13px;
+  }
+  .candidate-application-meta dt {
+    margin-bottom: 4px;
+  }
+  .job-application-card {
+    padding: 17px 15px;
+    border-radius: 16px;
+  }
+  .job-application-transparency {
+    margin-bottom: 18px;
+    padding: 13px 14px;
+  }
+  .job-application-form {
+    gap: 10px;
+  }
+  .job-application-form textarea {
+    min-height: 122px;
+    font-size: 14px;
+  }
+  .job-application-submit {
+    min-height: 52px;
+    width: 100%;
+  }
+  .job-application-confirmation {
+    gap: 14px;
+  }
+  .job-application-confirmation-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+  .support-widget__launcher {
+    width: 52px;
+    height: 52px;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+  }
+  .support-widget__launcher-label {
+    display: none;
+  }
+  .consent-settings-trigger {
+    min-height: 42px;
+    padding: 7px 11px;
+    gap: 5px;
+    font-size: 10.5px;
+  }
+  .support-widget__panel {
+    width: min(22rem, calc(100vw - 24px));
+    max-height: min(70dvh, 32rem);
+  }
+}
+
+@media (max-width: 380px) {
+  .candidate-application-card {
+    padding: 15px 13px;
+  }
+  .job-application-confirmation-heading {
+    align-items: flex-start;
+  }
+  .job-application-confirmation-icon {
+    width: 42px;
+    height: 42px;
+  }
+  .consent-settings-trigger {
+    min-height: 40px;
+    padding-inline: 9px;
   }
 }

@@ -187,3 +187,27 @@ test("the launcher stays tappable in a right-to-left locale", async ({
   // with it, so the two must still clear each other.
   await expectClearOf(panel(page), consentPill(page));
 });
+
+test("mobile utility controls stay compact and keep their accessible names", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedDecidedConsent(page);
+  await goto(page, "/tr");
+
+  const support = launcher(page);
+  const preferences = consentPill(page);
+  await expect(support).toBeVisible();
+  await expect(preferences).toBeVisible();
+  await expect(support).toHaveAttribute("aria-label", /.+/);
+  await expect(preferences).toHaveAttribute("aria-label", /.+/);
+
+  const [supportBox, preferencesBox] = await Promise.all([
+    box(support),
+    box(preferences),
+  ]);
+  expect(supportBox.width).toBeLessThanOrEqual(56);
+  expect(supportBox.height).toBeLessThanOrEqual(56);
+  expect(preferencesBox.height).toBeLessThanOrEqual(44);
+  await expectClearOf(support, preferences);
+});

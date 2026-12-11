@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { BriefcaseBusiness, Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { CompanyWorkspaceNav } from "@/components/company/company-workspace-nav";
 import { getEmployerWorkspace } from "@/server/dal/companies";
 import { requireAuthenticatedUser } from "@/server/dal/user";
 import { getCompanyJobsPage, getCompanyJobEntitlements } from "@/server/dal/jobs";
@@ -49,6 +50,11 @@ export default async function EmployerJobsPage({
 
   return (
     <main className="employer-jobs-page page-container">
+      <CompanyWorkspaceNav
+        companyId={company.id}
+        activeSection="jobs"
+        canReviewApplications={true}
+      />
       <header className="employer-jobs-heading">
         <p className="eyebrow"><span className="eyebrow-rule" />{company.name}</p>
         <div className="employer-jobs-heading-row">

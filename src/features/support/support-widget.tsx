@@ -150,6 +150,7 @@ export function SupportWidget({
       <button
         type="button"
         className="support-widget__launcher"
+        aria-label={open ? t("close") : t("launcherLabel")}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
@@ -159,7 +160,9 @@ export function SupportWidget({
         ) : (
           <MessageCircle aria-hidden="true" size={20} />
         )}
-        <span>{open ? t("close") : t("launcherLabel")}</span>
+        <span className="support-widget__launcher-label" aria-hidden="true">
+          {open ? t("close") : t("launcherLabel")}
+        </span>
       </button>
 
       {open ? (

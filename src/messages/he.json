@@ -2029,12 +2029,14 @@
     "entryDeleted": "Candidate record deleted."
   },
   "AdminConsole": {
-    "ariaLabel": "Admin console navigation",
-    "companyManagement": "Company Management",
-    "talentPool": "Talent Pool",
-    "jobModeration": "Job Moderation",
-    "packagesPayments": "Packages & Payments",
-    "outreachEmails": "Promotional Emails",
-    "returnToSite": "Return to Site"
+    "ariaLabel": "ניווט במסוף הניהול",
+    "companyManagement": "ניהול חברות",
+    "talentPool": "מאגר מועמדים",
+    "jobModeration": "ניהול מודעות דרושים",
+    "jobPackages": "חבילות מודעות דרושים",
+    "pendingPayments": "תשלומים ממתינים",
+    "contentManagement": "ניהול תוכן",
+    "outreachEmails": "הודעות דוא״ל שיווקיות",
+    "returnToSite": "חזרה לאתר"
   }
 }

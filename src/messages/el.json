@@ -2029,12 +2029,14 @@
     "headline": "Τίτλος"
   },
   "AdminConsole": {
-    "ariaLabel": "Πλοήγηση Κονσόλας Διαχείρισης",
-    "companyManagement": "Διαχείριση Εταιρειών",
-    "talentPool": "Αμιθύτητοι Υπαλλήλοι",
-    "jobModeration": "Ελέγχος Εργασίας",
-    "packagesPayments": "Πακέτα & Πληρωμές",
-    "outreachEmails": "Ενημερωτικά Email",
-    "returnToSite": "Επιστροφή στον Ιστότοπο"
+    "ariaLabel": "Πλοήγηση κονσόλας διαχείρισης",
+    "companyManagement": "Διαχείριση εταιρειών",
+    "talentPool": "Δεξαμενή υποψηφίων",
+    "jobModeration": "Έλεγχος αγγελιών εργασίας",
+    "jobPackages": "Πακέτα αγγελιών",
+    "pendingPayments": "Εκκρεμείς πληρωμές",
+    "contentManagement": "Διαχείριση περιεχομένου",
+    "outreachEmails": "Ενημερωτικά email",
+    "returnToSite": "Επιστροφή στον ιστότοπο"
   }
 }

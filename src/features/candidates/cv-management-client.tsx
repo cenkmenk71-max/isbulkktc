@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useState, type SubmitEvent } from "react";
+import { useActionState, useEffect, useState, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Edit2, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
@@ -92,10 +93,19 @@ function CVUploadForm({
   initialState: RegisterCandidateResumeState;
   copy: ReturnType<typeof useTranslations<"CVManagement">>;
 }) {
+  const router = useRouter();
   const [state, formAction, pending] = useActionState(
     registerCandidateResume,
     initialState,
   );
+
+  // The resume list is server-rendered. Refresh its RSC payload after a
+  // successful upload so the newly registered CV becomes immediately visible.
+  useEffect(() => {
+    if (state.status === "success" && state.resumeId) {
+      router.refresh();
+    }
+  }, [router, state.status, state.resumeId]);
 
   return (
     <form action={formAction} className="candidate-cv-upload-form">
@@ -135,10 +145,11 @@ function CVListItem({
   locale: string;
 }) {
   const [editing, setEditing] = useState(false);
-  const [editTitle, setEditTitle] = useState(
-    resume.title || resume.original_filename,
+  const [editTitle, setEditTitle] = useState<string>(
+    resume.title || resume.original_filename || "",
   );
   const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const router = useRouter();
   const [state, deleteAction, deletePending] = useActionState(
     deleteCandidateResume,
     { status: "idle", message: "idle" } as ResumeActionState,
@@ -147,6 +158,12 @@ function CVListItem({
     updateCandidateResumeTitle,
     { status: "idle", message: "idle" } as ResumeActionState,
   );
+
+  useEffect(() => {
+    if (state.status === "success" || updateState.status === "success") {
+      router.refresh();
+    }
+  }, [router, state.status, updateState.status]);
 
   const handleDelete = (e: SubmitEvent) => {
     e.preventDefault();
@@ -182,21 +199,29 @@ function CVListItem({
           </span>
         )}
         <div className="candidate-cv-item-meta">
-          <span>{resume.original_filename}</span>
+          <span>{resume.original_filename ?? "-"}</span>
           <span>·</span>
           <span>
-            {(resume.file_size_bytes / 1024 / 1024).toFixed(2)} MB
+            {((resume.file_size_bytes ?? 0) / 1024 / 1024).toFixed(2)} MB
           </span>
           <span>·</span>
           <span>
             {new Intl.DateTimeFormat(locale, {
               dateStyle: "medium",
               timeStyle: "short",
-            }).format(new Date(resume.created_at))}
+            }).format(new Date(resume.created_at ?? ""))}
           </span>
           <span>·</span>
-          <span className={`candidate-cv-status candidate-cv-status--${resume.status}`}>
-            {resume.status}
+          <span className={`candidate-cv-status candidate-cv-status--${resume.status ?? "unknown"}`}>
+            {resume.status === "uploaded"
+              ? copy("statusUploaded")
+              : resume.status === "processing"
+                ? copy("statusProcessing")
+                : resume.status === "parsed"
+                  ? copy("statusParsed")
+                  : resume.status === "failed"
+                    ? copy("statusFailed")
+                    : copy("status")}
           </span>
         </div>
       </div>
@@ -206,7 +231,7 @@ function CVListItem({
             <button
               type="button"
               onClick={() => {
-                setEditTitle(resume.title || resume.original_filename);
+                setEditTitle(resume.title || resume.original_filename || "");
                 setEditing(false);
               }}
               className="button button-outline candidate-cv-btn-cancel"

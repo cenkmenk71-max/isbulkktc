@@ -157,7 +157,6 @@ export async function submitCompanyProfile(
   const supabase = await createSupabaseServerClient();
 
   // Call SECURITY DEFINER RPC to finalize company profile with auto-verification
-  // @ts-expect-error - RPC not yet in generated types
   const { error: rpcError } = await supabase.rpc("finalize_company_profile", {
     _company_id: company.id,
     _company_name: result.data.companyName,

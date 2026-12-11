@@ -20,6 +20,16 @@ type AdminPackagesPageProps = {
   params: Promise<{ locale: string }>;
 };
 
+type AdminPackageConsoleData = Awaited<
+  ReturnType<typeof getAdminPackageConsoleData>
+>;
+type AdminJobPackage = NonNullable<
+  AdminPackageConsoleData["packages"]
+>[number];
+type VerifiedCompany = NonNullable<
+  AdminPackageConsoleData["companies"]
+>[number];
+
 export default async function AdminPackagesPage({
   params,
 }: AdminPackagesPageProps) {
@@ -71,7 +81,7 @@ export default async function AdminPackagesPage({
         <NewAdminPackageForm />
         {packages.length ? (
           <div className="admin-package-list">
-            {packages.map((jobPackage) => (
+            {packages.map((jobPackage: AdminJobPackage) => (
               <article className="admin-package-card" key={jobPackage.id}>
                 <header>
                   <div>
@@ -113,7 +123,7 @@ export default async function AdminPackagesPage({
         <CompanyPackageAssignmentForm companies={companies} packages={packages} />
         {companies.length ? (
           <div className="admin-company-list">
-            {companies.map((company) => (
+            {companies.map((company: VerifiedCompany) => (
               <article className="admin-company-package-card" key={company.id}>
                 <div>
                   <h3>{company.name}</h3>

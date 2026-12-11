@@ -17,15 +17,10 @@ import {
   getAdminListingPlans,
   getAdminSiteContentEntries,
 } from "@/server/dal/content";
-import {
-  hasAssignedPlatformRole,
-  getPlatformAdminMfaStatus,
-  requireAuthenticatedUser,
-} from "@/server/dal/user";
-import { Link } from "@/i18n/navigation";
+import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
-import { redirectLocalized } from "@/i18n/redirect";
+import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -86,16 +81,13 @@ export default async function AdminContentPage({
   if (!locale) notFound();
 
   setRequestLocale(locale);
-  await requireAuthenticatedUser();
-  if (!(await hasAssignedPlatformRole("platform_admin"))) {
-    return redirectLocalized("/");
-  }
   const mfa = await getPlatformAdminMfaStatus();
   const copy = await getTranslations("AdminContent");
 
   if (!mfa.aal2) {
     return (
       <main className="admin-packages-page page-container">
+        <AdminConsoleNav />
         <AdminMfaGate verifiedFactorId={mfa.verifiedTotpFactorId} />
       </main>
     );
@@ -120,6 +112,7 @@ export default async function AdminContentPage({
 
   return (
     <main className="admin-packages-page page-container">
+      <AdminConsoleNav />
       <header className="admin-packages-heading">
         <p className="eyebrow">
           <span className="eyebrow-rule" />
@@ -132,9 +125,6 @@ export default async function AdminContentPage({
             <ShieldCheck size={15} aria-hidden="true" />
             {copy("mfaVerified")}
           </span>
-          <Link href="/admin/packages">{copy("catalogLink")}</Link>
-          <Link href="/admin/company-profiles">{copy("reviewsLink")}</Link>
-          <Link href="/admin/outreach">{copy("outreachLink")}</Link>
         </div>
       </header>
 

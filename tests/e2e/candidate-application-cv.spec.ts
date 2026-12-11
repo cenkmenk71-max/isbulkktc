@@ -270,9 +270,17 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       buffer: resumeContents,
     });
     await page.getByRole("button", { name: "Upload CV" }).click();
+    // Distinguish an upload/action failure from a stale server-rendered list.
+    await expect(page.locator(".candidate-cv-success")).toContainText(
+      "CV uploaded",
+      { timeout: 20_000 },
+    );
     const resumeItem = page.locator(".candidate-cv-list-item").filter({ hasText: resumeFilename });
-    await expect(resumeItem).toBeVisible();
-    await expect(resumeItem).toContainText("uploaded");
+    await expect(resumeItem).toBeVisible({ timeout: 20_000 });
+    await expect(resumeItem.locator(".candidate-cv-status")).toHaveClass(
+      /candidate-cv-status--uploaded/,
+    );
+    await expect(resumeItem.locator(".candidate-cv-status")).toHaveText("Uploaded");
 
     await page.goto(`/en/jobs/${jobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
@@ -280,10 +288,17 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await page.getByLabel("CV / résumé (optional)").selectOption({ label: resumeFilename });
     await page.getByRole("button", { name: "Submit application" }).click();
     await expect(page.getByRole("heading", { name: "Application received" })).toBeVisible();
+    await expect(page.locator(".job-application-form")).toHaveCount(0);
+    await expect(page.locator(".job-application-transparency")).toHaveCount(0);
+    await expect(page.locator(".job-application-confirmation-job")).toContainText(
+      `E2E Resume Company ${stamp}`,
+    );
 
     const confirmation = await page.locator(".job-application-confirmation").innerText();
     const applicationId = confirmation.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0];
     expect(applicationId).toBeTruthy();
+    await expect(page.locator(".job-application-reference code")).toHaveText(applicationId!);
+    await expect(page.locator(".job-application-confirmation-actions a")).toBeVisible();
 
     const savedApplications = await readRows<{
       candidate_id: string;

@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { CompanyWorkspaceNav } from "@/components/company/company-workspace-nav";
 import { signOut } from "@/features/identity/actions";
 import { DeleteAccountButton } from "@/features/identity/delete-account-button";
 import { AccountPanel } from "@/features/identity/account-panel";
@@ -39,6 +40,10 @@ import { PendingActionSubmitButton } from "@/components/forms/pending-action-sub
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
 
+type CompanyApplicationRow = NonNullable<
+  Awaited<ReturnType<typeof getCompanyApplications>>
+>[number];
+
 type CompanyDashboardPageProps = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ company?: string }>;
@@ -64,13 +69,11 @@ export default async function CompanyDashboardPage({
     copy,
     deleteCopy,
     managedDirectory,
-    jobCopy,
   ] = await Promise.all([
     getEmployerWorkspace(query.company),
     getTranslations("CompanyManagement"),
     getTranslations("CandidateDashboard.deleteAccount"),
     getManagedDirectoryEntries(),
-    getTranslations("JobManagement.employer"),
   ]);
   if (query.company && company.id !== query.company) notFound();
   const directoryEntries = managedDirectory ?? companyDirectory;
@@ -220,15 +223,11 @@ export default async function CompanyDashboardPage({
         </section>
       </header>
 
-      <nav
-        aria-label={copy("workspace.navigation")}
-        className="company-workspace-nav"
-      >
-        <a href="#overview">{copy("workspace.overview")}</a>
-        <a href="#company-profile">{copy("workspace.companyProfile")}</a>
-        <a href="#directory-listing">{copy("workspace.directoryListing")}</a>
-        <Link href={{ pathname: "/company/jobs", query: { company: company.id } }}>{jobCopy("title")}</Link>
-      </nav>
+      <CompanyWorkspaceNav
+        companyId={company.id}
+        activeSection="dashboard"
+        canReviewApplications={canReviewApplications}
+      />
 
       {canReviewApplications ? (
         <section
@@ -248,7 +247,7 @@ export default async function CompanyDashboardPage({
           </header>
           {applications.length ? (
             <ul className="company-application-list">
-              {applications.map((application) => (
+              {applications.map((application: CompanyApplicationRow) => (
                 <li key={application.application_id}>
                   <article className="company-application-card">
                     <div>

@@ -1,7 +1,7 @@
-import { createSupabaseServiceClient } from "@/server/db/supabase-server"
+import { createSupabaseServerClient } from "@/server/db/supabase-server"
 
 export async function getCurrentUser() {
-  const supabase = createSupabaseServiceClient()
+  const supabase = await createSupabaseServerClient()
   if (!supabase) {
     return null
   }

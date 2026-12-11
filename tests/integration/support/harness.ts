@@ -382,6 +382,11 @@ export function resetBoundary(
   authCalls.resend = null;
   mailFailures.clear();
   requestHeaders = new Headers();
+  if (serviceScript) {
+    script.user = script.user ?? serviceScript.user;
+    script.tables = { ...script.tables, ...serviceScript.tables };
+    script.rpcs = { ...script.rpcs, ...serviceScript.rpcs };
+  }
   fakeSupabase = new FakeSupabase(script);
   fakeServiceSupabase = serviceScript ? new FakeSupabase(serviceScript) : null;
   return fakeSupabase;

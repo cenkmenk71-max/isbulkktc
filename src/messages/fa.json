@@ -2031,9 +2031,11 @@
   "AdminConsole": {
     "ariaLabel": "ناوبری کنسول مدیریت",
     "companyManagement": "مدیریت شرکت‌ها",
-    "talentPool": "استخر talents",
-    "jobModeration": "بررسی مشاغل",
-    "packagesPayments": "بسته‌ها و پرداخت‌ها",
+    "talentPool": "بانک متقاضیان",
+    "jobModeration": "بازبینی آگهی‌های شغلی",
+    "jobPackages": "بسته‌های آگهی",
+    "pendingPayments": "پرداخت‌های در انتظار",
+    "contentManagement": "مدیریت محتوا",
     "outreachEmails": "ایمیل‌های تبلیغاتی",
     "returnToSite": "بازگشت به سایت"
   }

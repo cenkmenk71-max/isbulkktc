@@ -2029,12 +2029,14 @@
     "headline": "Überschrift"
   },
   "AdminConsole": {
-    "ariaLabel": "Admin-Konsole-Navigation",
+    "ariaLabel": "Navigation der Admin-Konsole",
     "companyManagement": "Unternehmensverwaltung",
-    "talentPool": "Talent Pool",
-    "jobModeration": "Stellenmoderation",
-    "packagesPayments": "Pakete & Zahlungen",
-    "outreachEmails": "Werbe-E-Mails",
+    "talentPool": "Bewerberpool",
+    "jobModeration": "Stellenanzeigen moderieren",
+    "jobPackages": "Stellenpakete",
+    "pendingPayments": "Ausstehende Zahlungen",
+    "contentManagement": "Inhaltsverwaltung",
+    "outreachEmails": "Marketing-E-Mails",
     "returnToSite": "Zur Website"
   }
 }

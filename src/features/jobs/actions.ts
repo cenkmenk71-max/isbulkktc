@@ -349,7 +349,6 @@ export async function updatePublishedJob(
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc(
-    // @ts-expect-error - RPC not yet in generated types
     "update_published_job",
     {
       _job_id: result.data.jobId,

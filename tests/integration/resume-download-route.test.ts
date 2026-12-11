@@ -35,9 +35,13 @@ function resumeRow() {
 function resetDownloadBoundary(
   userId: string | undefined,
   serviceTables: FakeSupabaseScript["tables"] = {},
+  companyMember = true,
 ) {
   const userScript: FakeSupabaseScript = {
     user: userId ? fakeAuthUser({ id: userId }) : undefined,
+    rpcs: {
+      is_active_company_member: { data: companyMember, error: null },
+    },
   };
   const serviceScript: FakeSupabaseScript = {
     tables: {
@@ -48,7 +52,6 @@ function resetDownloadBoundary(
         error: null,
       },
       jobs: { data: { company_id: COMPANY }, error: null },
-      company_members: { data: { user_id: EMPLOYER }, error: null },
       "private-resumes": { data: new Blob(["%PDF-test"]), error: null },
       ...(serviceTables ?? {}),
     },
@@ -107,9 +110,7 @@ test("the employer can download the resume attached to the requested application
 });
 
 test("a different company member cannot download the resume", async () => {
-  resetDownloadBoundary(OTHER_EMPLOYER, {
-    company_members: { data: null, error: null },
-  });
+  resetDownloadBoundary(OTHER_EMPLOYER, {}, false);
 
   const response = await getResumeDownload(APPLICATION);
 

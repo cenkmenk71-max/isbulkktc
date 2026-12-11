@@ -1,13 +1,14 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Building2 } from "lucide-react";
+import { AdminMfaGate } from "@/features/identity/admin-mfa-gate";
 import { CompanyProfileReviewForm } from "@/features/companies/company-profile-review-form";
 import { CompanyVerificationReviewForm } from "@/features/companies/company-verification-review-form";
 import {
   getAdminCompanyProfileReviewQueues,
 } from "@/server/dal/companies";
 import { deleteCompany } from "@/features/companies/actions";
-import { AdminRoleRequiredError, requirePlatformRole } from "@/server/dal/user";
+import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
 import { DeleteCompanyButton } from "./delete-company-button";
@@ -31,24 +32,16 @@ export default async function CompanyProfileReviewPage({
   if (!locale) notFound();
 
   setRequestLocale(locale);
-  try {
-    await requirePlatformRole("platform_admin");
-  } catch (error) {
-    if (error instanceof AdminRoleRequiredError) {
-      return (
-        <main className="page-container">
-          <section aria-labelledby="admin-role-required-title">
-            <h2 id="admin-role-required-title">Yönetici yetkisi gerekli</h2>
-            <p>
-              Bu sayfaya erişmek için platform yöneticisi
-              (platform_admin) yetkisine sahip olmalısınız.
-            </p>
-          </section>
-        </main>
-      );
-    }
-    throw error;
+  const mfa = await getPlatformAdminMfaStatus();
+  if (!mfa.aal2) {
+    return (
+      <main className="company-review-page page-container">
+        <AdminConsoleNav />
+        <AdminMfaGate verifiedFactorId={mfa.verifiedTotpFactorId} />
+      </main>
+    );
   }
+
   const [queues, copy] = await Promise.all([
     getAdminCompanyProfileReviewQueues(),
     getTranslations("CompanyReview"),
