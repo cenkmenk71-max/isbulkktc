@@ -5,8 +5,7 @@ import type { AppLocale } from "@/i18n/routing";
  * published copy. There is no machine translation here: the Turkish and English
  * answers restate the exact sentences the about/contact/packages pages already
  * ship (`AboutPage.realityBody`, `PackagesMeta.description`,
- * `ContactPage.*`), and the remaining four languages were written directly in
- * that language. Nothing claims a feature the site does not have — payment
+ * `ContactPage.*`), and the remaining five languages were written directly in their respective languages. Nothing claims a feature the site does not have — payment
  * really is off-site by IBAN, the directory really is a searchable record
  * set, and the support channels are the ones the footer renders.
  *
@@ -65,7 +64,7 @@ export const faqByLocale: Record<AppLocale, readonly FaqEntry[]> = {
       question: "Platform hangi dilleri destekliyor?",
       paraphrases: ["hangi diller", "dil desteği", "hangi dilleri destekliyor", "kaç dil", "diller neler", "hangi dilde", "hangi dillerde", "site hangi dillerde", "site hangi dilleri destekliyor"],
       answer:
-        "Arayüz altı dilde sunulur: Türkçe, İngilizce, Rusça, Yunanca, Farsça ve Almanca.",
+        "Arayüz yedi dilde sunulur: Türkçe, İngilizce, Rusça, Yunanca, Farsça, Almanca ve İbranice.",
     },
   ],
   en: [
@@ -103,7 +102,7 @@ export const faqByLocale: Record<AppLocale, readonly FaqEntry[]> = {
       question: "Which languages does the platform support?",
       paraphrases: ["which languages", "language support", "what languages", "how many languages"],
       answer:
-        "The interface is available in six languages: Turkish, English, Russian, Greek, Persian and German.",
+        "The interface is available in seven languages: Turkish, English, Russian, Greek, Persian, German and Hebrew.",
     },
   ],
   de: [
@@ -141,7 +140,7 @@ export const faqByLocale: Record<AppLocale, readonly FaqEntry[]> = {
       question: "Welche Sprachen unterstützt die Plattform?",
       paraphrases: ["welche sprachen", "wie viele sprachen"],
       answer:
-        "Die Oberfläche ist in sechs Sprachen verfügbar: Türkisch, Englisch, Russisch, Griechisch, Persisch und Deutsch.",
+        "Die Oberfläche ist in sieben Sprachen verfügbar: Türkisch, Englisch, Russisch, Griechisch, Persisch, Deutsch und Hebräisch.",
     },
   ],
   fa: [
@@ -179,7 +178,7 @@ export const faqByLocale: Record<AppLocale, readonly FaqEntry[]> = {
       question: "پلتفرم از چه زبان‌هایی پشتیبانی می‌کند؟",
       paraphrases: ["چه زبان‌هایی", "پشتیبانی زبان", "چند زبان"],
       answer:
-        "رابط کاربری به شش زبان ارائه می‌شود: ترکی، انگلیسی، روسی، یونانی، فارسی و آلمانی.",
+        "رابط کاربری به هفت زبان ارائه می‌شود: ترکی، انگلیسی، روسی، یونانی، فارسی، آلمانی و عبری.",
     },
   ],
   ru: [
@@ -217,7 +216,7 @@ export const faqByLocale: Record<AppLocale, readonly FaqEntry[]> = {
       question: "Какие языки поддерживает платформа?",
       paraphrases: ["какие языки", "поддержка языков", "сколько языков"],
       answer:
-        "Интерфейс доступен на шести языках: турецком, английском, русском, греческом, персидском и немецком.",
+        "Интерфейс доступен на семи языках: турецком, английском, русском, греческом, персидском, немецком и иврите.",
     },
   ],
   el: [
@@ -255,7 +254,7 @@ export const faqByLocale: Record<AppLocale, readonly FaqEntry[]> = {
       question: "Ποιες γλώσσες υποστηρίζει η πλατφόρμα;",
       paraphrases: ["ποιες γλώσσες", "υποστήριξη γλωσσών", "πόσες γλώσσες"],
       answer:
-        "Η διεπαφή είναι διαθέσιμη σε έξι γλώσσες: τουρκικά, αγγλικά, ρωσικά, ελληνικά, περσικά και γερμανικά.",
+        "Η διεπαφή είναι διαθέσιμη σε επτά γλώσσες: τουρκικά, αγγλικά, ρωσικά, ελληνικά, περσικά, γερμανικά και εβραϊκά.",
     },
   ],
   he: [
