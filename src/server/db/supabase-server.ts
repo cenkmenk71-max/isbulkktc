@@ -1,4 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
+import { createServerClient } from '@supabase/ssr'
+import { cookies } from 'next/headers'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "http://localhost:54321"
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "test-anon-key"
@@ -15,11 +17,32 @@ export const createSupabasePublicClient = () => {
   return createSupabaseClient()
 }
 
-export const createSupabaseServerClient = (options?: {
+export const createSupabaseServerClient = async (options?: {
   allowCookieWrites?: boolean
   experimental?: { appendPkceFlowIdToRedirects?: boolean }
 }) => {
-  return createSupabaseServiceClient(options)
+  const cookieStore = await cookies()
+  return createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookieOptions: {
+      path: "/",
+      sameSite: "lax",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+    },
+    cookies: {
+      getAll: () => cookieStore.getAll(),
+      setAll(cookiesToSet) {
+        for (const { name, value, options } of cookiesToSet) {
+          cookieStore.set(name, value, options)
+        }
+      },
+    },
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      experimental: options?.experimental,
+    },
+  })
 }
 
 export const createSupabaseServiceClient = (options?: {
