@@ -27,7 +27,7 @@ import { jobTypeSlugs } from "@/features/jobs/job-type-slugs";
  * nobody watching.
  */
 
-const locales = ["tr", "en", "ru", "el", "fa", "de"] as const;
+const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 
 const publicRoutes = [
   { path: "/", name: "home" },
@@ -61,12 +61,12 @@ const publicRoutes = [
   // District and job-type landing pages share `JobsExperience` with `/jobs`, but
   // each adds a cross-link block the plain listing does not render. Their slugs
   // are the same under every locale prefix (the pages canonicalise to the
-  // default locale), so a single slug per family covers all six.
+  // default locale), so a single slug per family covers all seven.
   { path: `/is-ilanlari/${districtSlug("Girne")}`, name: "district" },
   { path: `/is-turleri/${jobTypeSlugs.full_time}`, name: "job-type" },
   // A job detail page. Imported listings carry one Turkish slug under every
   // prefix (they canonicalise to the default locale), so one seeded slug covers
-  // all six. The route renders the employer card, the fact row and — for a
+  // all seven. The route renders the employer card, the fact row and — for a
   // `platform` listing — the application form, none of which `/jobs` shows, so
   // it is a distinct layout the guard has to reach. The slug is the same one
   // `jobs.spec.ts` and `seo.spec.ts` already rely on.
@@ -98,7 +98,7 @@ const viewports = [
 // the RTL reference, and Turkish is the default: those three cover the layout
 // risks. Every locale is still audited at mobile width, where the routes differ
 // most.
-const desktopLocales = new Set(["tr", "de", "fa"]);
+const desktopLocales = new Set(["tr", "de", "fa", "he"]);
 
 function localePrefix(locale: string): string {
   return locale === "tr" ? "" : `/${locale}`;
