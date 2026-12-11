@@ -630,7 +630,7 @@ export async function parseResumeWithFallback(
     const visionAttempt = await requestGroqVision(
       pageImages,
       providers.groqApiKey,
-      providers.groqVisionModel ?? "llama-3.3-70b-versatile",
+      providers.groqVisionModel ?? "qwen/qwen3.8-27b",
     );
     if (visionAttempt.ok) {
       const visionDraft = toDraft(visionAttempt.output, text);
