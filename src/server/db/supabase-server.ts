@@ -3,15 +3,12 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import 'server-only'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "http://localhost:54321"
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "test-anon-key"
+import { getSupabaseAnonKey, getSupabaseUrl } from './supabase-env'
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error("Missing Supabase environment variables")
-}
+const supabaseUrl = getSupabaseUrl()
 
 export const createSupabaseClient = () => {
-  return createClient(supabaseUrl, supabaseAnonKey)
+  return createClient(supabaseUrl, getSupabaseAnonKey())
 }
 
 export const createSupabasePublicClient = () => {
@@ -22,8 +19,9 @@ export const createSupabaseServerClient = async (options?: {
   allowCookieWrites?: boolean
   experimental?: { appendPkceFlowIdToRedirects?: boolean }
 }) => {
+  const anonKey = getSupabaseAnonKey()
   const cookieStore = await cookies()
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
+  return createServerClient(supabaseUrl, anonKey, {
     cookieOptions: {
       path: "/",
       sameSite: "lax",
