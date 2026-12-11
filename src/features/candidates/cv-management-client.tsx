@@ -213,7 +213,15 @@ function CVListItem({
           </span>
           <span>·</span>
           <span className={`candidate-cv-status candidate-cv-status--${resume.status ?? "unknown"}`}>
-            {resume.status ?? "unknown"}
+            {resume.status === "uploaded"
+              ? copy("statusUploaded")
+              : resume.status === "processing"
+                ? copy("statusProcessing")
+                : resume.status === "parsed"
+                  ? copy("statusParsed")
+                  : resume.status === "failed"
+                    ? copy("statusFailed")
+                    : copy("status")}
           </span>
         </div>
       </div>
