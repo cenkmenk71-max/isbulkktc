@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { Link } from "@/i18n/navigation";
+import { CompanyWorkspaceNav } from "@/components/company/company-workspace-nav";
 import { JobDraftForm } from "@/features/jobs/job-management-forms";
 import { getEmployerWorkspace } from "@/server/dal/companies";
 import {
@@ -43,9 +43,11 @@ export default async function EditEmployerJobPage({
 
   return (
     <main className="employer-job-editor page-container">
-      <Link className="button button-outline" href={{ pathname: "/company/jobs", query: { company: company.id } }}>
-        {copy("back")}
-      </Link>
+      <CompanyWorkspaceNav
+        companyId={company.id}
+        activeSection="jobs"
+        canReviewApplications={true}
+      />
       <header>
         <p className="eyebrow"><span className="eyebrow-rule" />{company.name}</p>
         <h1>{copy("editJob")}</h1>

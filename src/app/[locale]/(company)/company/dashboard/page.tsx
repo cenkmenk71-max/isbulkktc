@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { CompanyWorkspaceNav } from "@/components/company/company-workspace-nav";
 import { signOut } from "@/features/identity/actions";
 import { DeleteAccountButton } from "@/features/identity/delete-account-button";
 import { AccountPanel } from "@/features/identity/account-panel";
@@ -224,18 +225,11 @@ export default async function CompanyDashboardPage({
         </section>
       </header>
 
-      <nav
-        aria-label={copy("workspace.navigation")}
-        className="company-workspace-nav"
-      >
-        <a href="#overview">{copy("workspace.overview")}</a>
-        <a href="#company-profile">{copy("workspace.companyProfile")}</a>
-        <a href="#directory-listing">{copy("workspace.directoryListing")}</a>
-        {canReviewApplications ? (
-          <a href="#applications">{copy("applicationsTitle")}</a>
-        ) : null}
-        <Link href={{ pathname: "/company/jobs", query: { company: company.id } }}>{jobCopy("title")}</Link>
-      </nav>
+      <CompanyWorkspaceNav
+        companyId={company.id}
+        activeSection="dashboard"
+        canReviewApplications={canReviewApplications}
+      />
 
       {canReviewApplications ? (
         <section

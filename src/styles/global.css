@@ -6294,6 +6294,15 @@ a {
   background: var(--green-soft);
   color: var(--green);
 }
+.company-workspace-nav a[aria-current="page"] {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.company-workspace-nav a:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
 .company-workspace-overview {
   position: relative;
   display: grid;

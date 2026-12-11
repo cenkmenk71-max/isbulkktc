@@ -90,6 +90,24 @@ test("sensitive admin pages require AAL2 before loading protected data", () => {
   assert.match(content, /hasAssignedPlatformRole\("platform_admin"\)/);
 });
 
+test("company dashboard and job editor use the shared workspace navigation", () => {
+  const routes = [
+    source("src/app/[locale]/(company)/company/dashboard/page.tsx"),
+    source("src/app/[locale]/(company)/company/jobs/page.tsx"),
+    source("src/app/[locale]/(company)/company/jobs/new/page.tsx"),
+    source("src/app/[locale]/(company)/company/jobs/[jobId]/edit/page.tsx"),
+  ];
+  const navigation = source("src/components/company/company-workspace-nav.tsx");
+
+  for (const route of routes) {
+    assert.match(route, /CompanyWorkspaceNav/);
+  }
+  assert.match(navigation, /workspace\.companyProfile/);
+  assert.match(navigation, /workspace\.directoryListing/);
+  assert.match(navigation, /applicationsTitle/);
+  assert.match(navigation, /pathname: "\/company\/jobs"/);
+});
+
 test("company registration redirects owners to their existing workspace", () => {
   const page = source("src/app/[locale]/(company)/company/new/page.tsx");
   assert.match(page, /hasActiveCompanyOwnership\(user\.id\)/);
