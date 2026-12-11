@@ -48,7 +48,7 @@ function resetDownloadBoundary(
         error: null,
       },
       jobs: { data: { company_id: COMPANY }, error: null },
-      company_members: { data: { user_id: EMPLOYER }, error: null },
+      company_members: { data: { user_id: EMPLOYER, company_id: COMPANY }, error: null },
       "private-resumes": { data: new Blob(["%PDF-test"]), error: null },
       ...(serviceTables ?? {}),
     },

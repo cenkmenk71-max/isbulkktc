@@ -49,6 +49,7 @@ export async function GET(
         .from("applications")
         .select("job_id, resume_id")
         .eq("id", applicationId)
+        .eq("resume_id", id)
         .single();
 
       if (application && application.resume_id === id) {
@@ -88,7 +89,7 @@ export async function GET(
   }
 
   const { data, error: downloadError } = await supabase.storage
-    .from(resume.storage_bucket || 'resumes')
+    .from(resume.storage_bucket || 'private-resumes')
     .download(resume.storage_path)
 
   if (downloadError || !data) {
