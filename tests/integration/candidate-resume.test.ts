@@ -106,6 +106,7 @@ test("listMyResumes selects the title required by the resume row schema", async 
   const resumes = await listMyResumes();
 
   assert.equal(resumes[0].title, "Product Designer CV");
+  assert.equal(resumes[0].file_size_bytes, 1024);
   const query = recorded.supabase.find(
     (call) =>
       call.kind === "from" &&
@@ -114,7 +115,10 @@ test("listMyResumes selects the title required by the resume row schema", async 
   );
   assert.ok(query);
   if (query.kind !== "from") throw new Error("Expected a from call for resume listing.");
-  assert.match(query.ops.find((op) => op.startsWith("select:")) ?? "", /\btitle\b/);
+  const selectedColumns = query.ops.find((op) => op.startsWith("select:")) ?? "";
+  assert.match(selectedColumns, /\btitle\b/);
+  assert.match(selectedColumns, /\bfile_size_bytes\b/);
+  assert.doesNotMatch(selectedColumns, /\bfile_size\b/);
 });
 
 test("registerCandidateResume rejects a file without a PDF signature", async () => {
