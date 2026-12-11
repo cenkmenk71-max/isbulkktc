@@ -44,6 +44,7 @@ begin
     select signatures.signature::regprocedure
     from unnest(array[
       'public.get_public_faq(text)',
+      'public.handle_new_auth_user()',
       'public.admin_upsert_faq_entry(uuid, text, text, text, integer, boolean)',
       'public.submit_support_message(text, text, text, text, text)',
       'public.submit_feedback(text, text, text, integer, text, text)',
