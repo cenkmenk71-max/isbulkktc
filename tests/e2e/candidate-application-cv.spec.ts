@@ -277,7 +277,10 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     );
     const resumeItem = page.locator(".candidate-cv-list-item").filter({ hasText: resumeFilename });
     await expect(resumeItem).toBeVisible({ timeout: 20_000 });
-    await expect(resumeItem).toContainText("uploaded");
+    await expect(resumeItem.locator(".candidate-cv-status")).toHaveClass(
+      /candidate-cv-status--uploaded/,
+    );
+    await expect(resumeItem.locator(".candidate-cv-status")).toHaveText("Uploaded");
 
     await page.goto(`/en/jobs/${jobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
