@@ -6,7 +6,7 @@ import {
   getCandidateWorkspace,
   requireAuthenticatedUser,
 } from "@/server/dal/user";
-import { BriefcaseBusiness, LogOut } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, Eye, LogOut } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { noIndexMetadata } from "@/lib/seo";
 import { getMyApplications } from "@/server/dal/jobs";
@@ -26,7 +26,7 @@ type MyApplication = {
   job_slug: string;
   application_status: string;
   submitted_at: string;
-  first_viewed_at: string;
+  first_viewed_at: string | null;
 };
 
 export default async function CandidateDashboardPage() {
@@ -36,6 +36,13 @@ export default async function CandidateDashboardPage() {
     getTranslations("CandidateDashboard"),
     getMyApplications(),
   ]);
+
+  const dateTime = (value: string) =>
+    new Intl.DateTimeFormat(user.locale, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(value));
+
   return (
     <div className="candidate-dashboard page-container">
       <MarkerConversion marker="signup" event="sign_up" params={{ method: "oauth" }} />
@@ -63,12 +70,13 @@ export default async function CandidateDashboardPage() {
           </div>
         </div>
       </header>
+
       <section
         aria-labelledby="candidate-applications-title"
         className="candidate-applications"
         id="my-applications"
       >
-        <header>
+        <header className="candidate-applications-heading">
           <div>
             <p className="eyebrow">{copy("eyebrow")}</p>
             <h2 id="candidate-applications-title">
@@ -77,45 +85,57 @@ export default async function CandidateDashboardPage() {
             <p>{copy("applicationsDescription")}</p>
           </div>
         </header>
+
         {applicationData.error ? (
-          <p role="alert">{copy("applicationsLoadFailed")}</p>
+          <p className="candidate-applications-feedback" role="alert">
+            {copy("applicationsLoadFailed")}
+          </p>
         ) : applicationData.applications.length ? (
           <ul className="candidate-application-list">
             {applicationData.applications.map((application: MyApplication) => (
               <li key={application.application_id}>
                 <article className="candidate-application-card">
-                  <h3>
-                    <Link href={`/jobs/${application.job_slug}`}>
-                      {application.job_title}
-                    </Link>
-                  </h3>
-                  <p>
-                    <strong>
-                      {copy(
-                        getApplicationStatusMessageKey(
-                          application.application_status,
-                        ),
-                      )}
-                    </strong>
-                  </p>
-                  <dl>
+                  <div className="candidate-application-card__top">
+                    <h3>
+                      <Link href={`/jobs/${application.job_slug}`}>
+                        {application.job_title}
+                      </Link>
+                    </h3>
+                    <p
+                      className="candidate-application-status"
+                      data-status={application.application_status}
+                    >
+                      <span aria-hidden="true" />
+                      <strong>
+                        {copy(
+                          getApplicationStatusMessageKey(
+                            application.application_status,
+                          ),
+                        )}
+                      </strong>
+                    </p>
+                  </div>
+                  <dl className="candidate-application-meta">
                     <div>
-                      <dt>{copy("applicationSubmittedAt")}</dt>
-                      <dd>
-                        {new Intl.DateTimeFormat(user.locale, {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        }).format(new Date(application.submitted_at))}
-                      </dd>
+                      <dt>
+                        <CalendarDays size={14} aria-hidden="true" />
+                        {copy("applicationSubmittedAt")}
+                      </dt>
+                      <dd>{dateTime(application.submitted_at)}</dd>
                     </div>
                     <div>
-                      <dt>{copy("applicationViewedAt")}</dt>
-                      <dd>
+                      <dt>
+                        <Eye size={14} aria-hidden="true" />
+                        {copy("applicationViewedAt")}
+                      </dt>
+                      <dd
+                        className="candidate-application-view-state"
+                        data-view-state={
+                          application.first_viewed_at ? "viewed" : "pending"
+                        }
+                      >
                         {application.first_viewed_at
-                          ? new Intl.DateTimeFormat(user.locale, {
-                              dateStyle: "medium",
-                              timeStyle: "short",
-                            }).format(new Date(application.first_viewed_at))
+                          ? dateTime(application.first_viewed_at)
                           : copy("applicationNotViewed")}
                       </dd>
                     </div>
@@ -125,9 +145,12 @@ export default async function CandidateDashboardPage() {
             ))}
           </ul>
         ) : (
-          <p role="status">{copy("noApplications")}</p>
+          <p className="candidate-applications-feedback" role="status">
+            {copy("noApplications")}
+          </p>
         )}
       </section>
+
       <CandidateProfileForm
         account={{
           displayName: user.displayName,
