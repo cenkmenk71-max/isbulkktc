@@ -177,18 +177,18 @@ select lives_ok(
 );
 
 select lives_ok(
-  $select public.admin_upsert_faq_entry(
+  $query$select public.admin_upsert_faq_entry(
       null, 'tr', 'Taslak soru', 'Taslak cevap', 2, false
-    )$,
+    )$query$,
   'an aal2 administrator can create a draft FAQ entry'
 );
 
 select lives_ok(
-  $select public.admin_upsert_faq_entry(
+  $query$select public.admin_upsert_faq_entry(
       null, 'he', 'אילו שפות הפלטפורמה תומכת?',
       'הממשק זמין בשבע שפות: טורקית, אנגלית, רוסית, יוונית, פרסית, גרמנית ועברית.',
       3, true
-    )$,
+    )$query$,
   'an aal2 administrator can publish a Hebrew FAQ entry'
 );
 
