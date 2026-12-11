@@ -347,7 +347,7 @@ test("no locale reintroduces the forbidden source vocabulary", () => {
 
 // The FAQ copy lives in `src/content/ai-visibility/faq.ts` (the text portion of
 // the content bundle), not in the message catalogs, so the ratchet above cannot
-// see it. All six languages shipped the pipeline's own "supplied source files"
+// see it. All seven languages shipped the pipeline's own "supplied source files"
 // wording (#308 removed it from the interface copy but not from the FAQ), so the
 // per-locale forbidden vocabulary is applied to the FAQ text as well.
 test("the FAQ copy keeps internal source vocabulary off the visitor surface", () => {
