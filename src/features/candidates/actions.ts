@@ -6,6 +6,7 @@ import {
   type CandidateProfileFormState,
   type RegisterCandidateResumeState,
   type ResumeActionState,
+  candidateProfileUpdateSchema,
 } from "./schemas";
 
 export async function saveCandidateProfile(
@@ -16,14 +17,6 @@ export async function saveCandidateProfile(
   if (!user) {
     return { status: "error", message: "unauthorized" };
   }
-
-  const supabase = createSupabaseServiceClient();
-
-  const { data: currentProfile } = await supabase
-    .from("profiles")
-    .select("display_name")
-    .eq("id", user.id)
-    .maybeSingle();
 
   const fullName = (formData.get("fullName") as string) ?? "";
   const headline = (formData.get("headline") as string) ?? "";
@@ -51,33 +44,80 @@ export async function saveCandidateProfile(
     return { status: "error", message: "invalid" };
   }
 
+  const parsed = candidateProfileUpdateSchema.safeParse({
+    phone,
+    jobTypePreference,
+    workplaceModePreference,
+    availability,
+    headline,
+    location,
+    skillsText,
+    experience,
+    education,
+    languages,
+    certifications,
+    summary,
+    fullName,
+    links,
+  });
+
+  if (!parsed.success) {
+    return { status: "error", message: "invalid" };
+  }
+
+  const {
+    phone: validatedPhone,
+    jobTypePreference: validatedJobTypePreference,
+    workplaceModePreference: validatedWorkplaceModePreference,
+    availability: validatedAvailability,
+    headline: validatedHeadline,
+    location: validatedLocation,
+    skillsText: validatedSkillsText,
+    experience: validatedExperience,
+    education: validatedEducation,
+    languages: validatedLanguages,
+    certifications: validatedCertifications,
+    summary: validatedSummary,
+    fullName: validatedFullName,
+    links: validatedLinks,
+  } = parsed.data;
+
+  const supabase = createSupabaseServiceClient();
+
+  const { data: currentProfile } = await supabase
+    .from("profiles")
+    .select("display_name")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const skills = validatedSkillsText;
+
   const { error: upsertError } = await supabase
-    .from("candidate_profiles")
-    .upsert({
+    .from("candidate_profiles").upsert({
       user_id: user.id,
-      headline: headline || null,
-      location: location || null,
-      skills: skillsText.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean),
-      experience,
-      education,
-      languages,
-      certifications,
-      summary: summary || null,
-      links,
-      phone: phone || null,
-      job_type_preference: jobTypePreference ? [jobTypePreference] : [],
-      workplace_mode_preference: workplaceModePreference ? [workplaceModePreference] : [],
-      availability: availability || null,
+      headline: validatedHeadline || null,
+      location: validatedLocation || null,
+      skills,
+      experience: validatedExperience,
+      education: validatedEducation,
+      languages: validatedLanguages,
+      certifications: validatedCertifications,
+      summary: validatedSummary || null,
+      links: validatedLinks,
+      phone: validatedPhone || null,
+      job_type_preference: validatedJobTypePreference ? [validatedJobTypePreference] : [],
+      workplace_mode_preference: validatedWorkplaceModePreference ? [validatedWorkplaceModePreference] : [],
+      availability: validatedAvailability || null,
     });
 
   if (upsertError) {
     return { status: "error", message: "saveFailed" };
   }
 
-  if (fullName && currentProfile?.display_name !== fullName) {
+  if (validatedFullName && currentProfile?.display_name !== validatedFullName) {
     await supabase
       .from("profiles")
-      .update({ display_name: fullName })
+      .update({ display_name: validatedFullName })
       .eq("id", user.id);
   }
 
