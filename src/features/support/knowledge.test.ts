@@ -212,8 +212,8 @@ test("a paraphrase of an FAQ question is answered in-process", () => {
     ["tr", "hangi ilçelerde", /Lefkoşa/],
     ["tr", "hangi bölgeler", /Lefkoşa/],
     ["tr", "nerede hizmet veriyorsunuz", /Lefkoşa/],
-    ["tr", "hangi diller", /altı dilde/],
-    ["tr", "dil desteği", /altı dilde/],
+    ["tr", "hangi diller", /yedi dilde/],
+    ["tr", "dil desteği", /yedi dilde/],
     ["tr", "şirket rehberi nedir", /doğrulan/],
     ["tr", "şirketler doğrulanmış mı", /doğrulan/],
     ["tr", "iletişim bilgileri", /info@isbulkktc\.com/],
@@ -231,7 +231,7 @@ test("a paraphrase of an FAQ question is answered in-process", () => {
     ["en", "listing prices", /free for job seekers/i],
     ["en", "job packages", /free for job seekers/i],
     ["en", "which districts", /Nicosia/],
-    ["en", "which languages", /six languages/],
+    ["en", "which languages", /seven languages/],
     ["en", "phone number", /info@isbulkktc\.com/],
     ["en", "are companies verified", /verified/],
     // de
@@ -240,26 +240,28 @@ test("a paraphrase of an FAQ question is answered in-process", () => {
     ["de", "anzeigenpakete", /kostenlos/],
     ["de", "kostenlos", /kostenlos/],
     ["de", "welche bezirke", /Nikosia/],
-    ["de", "welche sprachen", /sechs Sprachen/],
+    ["de", "welche sprachen", /sieben Sprachen/],
     ["de", "wie erreiche ich euch", /info@isbulkktc\.com/],
     // ru
     ["ru", "это бесплатно", /бесплатн/],
     ["ru", "сколько стоит", /бесплатн/],
     ["ru", "пакеты вакансий", /бесплатн/],
     ["ru", "какие районы", /Никосия/],
-    ["ru", "какие языки", /шести языках/],
+    ["ru", "какие языки", /семи языках/],
     ["ru", "как с вами связаться", /info@isbulkktc\.com/],
     // el
     ["el", "είναι δωρεάν", /δωρεάν/],
     ["el", "πόσο κοστίζει", /δωρεάν/],
     ["el", "ποιες περιοχές", /Λευκωσία/],
-    ["el", "ποιες γλώσσες", /έξι γλώσσες/],
+    ["el", "ποιες γλώσσες", /επτά γλώσσες/],
     ["el", "πώς να επικοινωνήσω", /info@isbulkktc\.com/],
     // fa
     ["fa", "رایگان است", /رایگان/],
     ["fa", "چقدر هزینه دارد", /رایگان/],
     ["fa", "کدام مناطق", /نیکوزیا/],
-    ["fa", "چه زبان‌هایی", /شش زبان/],
+    ["fa", "چه زبان‌هایی", /هفت زبان/],
+    // he
+    ["he", "כמה שפות", /שבע שפות/],
     ["fa", "چگونه تماس بگیرم", /info@isbulkktc\.com/],
   ];
   for (const [locale, message, expected] of cases) {
