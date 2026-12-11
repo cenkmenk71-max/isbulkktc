@@ -161,6 +161,7 @@ export async function JobDetailExperience({
                   jobId={job.id}
                   slug={job.slug}
                   jobTitle={job.title}
+                  companyName={job.company.name}
                   resumes={resumes}
                 />
               ) : null}
