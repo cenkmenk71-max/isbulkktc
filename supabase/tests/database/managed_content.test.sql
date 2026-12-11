@@ -61,14 +61,14 @@ select is(
 );
 
 select throws_ok(
-  $select * from public.get_public_faq('xx')$,
+  $query$select * from public.get_public_faq('xx')$query$,
   '22023',
   null,
   'an unsupported locale is rejected'
 );
 
 select lives_ok(
-  $select * from public.get_public_faq('he')$,
+  $query$select * from public.get_public_faq('he')$query$,
   'the public FAQ RPC accepts the Hebrew locale'
 );
 
