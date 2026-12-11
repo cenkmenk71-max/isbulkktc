@@ -69,13 +69,11 @@ export default async function CompanyDashboardPage({
     copy,
     deleteCopy,
     managedDirectory,
-    jobCopy,
   ] = await Promise.all([
     getEmployerWorkspace(query.company),
     getTranslations("CompanyManagement"),
     getTranslations("CandidateDashboard.deleteAccount"),
     getManagedDirectoryEntries(),
-    getTranslations("JobManagement.employer"),
   ]);
   if (query.company && company.id !== query.company) notFound();
   const directoryEntries = managedDirectory ?? companyDirectory;

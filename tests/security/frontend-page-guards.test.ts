@@ -86,8 +86,13 @@ test("sensitive admin pages require AAL2 before loading protected data", () => {
   assert.match(adminMfa, /hasAssignedPlatformRole\("platform_admin"\)/);
   assert.match(adminMfa, /assurance\.currentLevel === "aal2"/);
 
-  assert.match(content, /requireAuthenticatedUser/);
-  assert.match(content, /hasAssignedPlatformRole\("platform_admin"\)/);
+  assert.match(content, /getPlatformAdminMfaStatus/);
+  assert.match(content, /if \(!mfa\.aal2\)/);
+  assert.match(content, /AdminMfaGate/);
+  assert.ok(
+    content.indexOf("if (!mfa.aal2)") <
+      content.indexOf("getAdminSiteContentEntries()"),
+  );
 });
 
 test("company dashboard and job editor use the shared workspace navigation", () => {
