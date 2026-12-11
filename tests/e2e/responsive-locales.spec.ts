@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const locales = ["tr", "en", "ru", "el", "fa", "de"] as const;
+const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 const publicRoutes = [
   "/",
   "/companies",
@@ -26,7 +26,7 @@ const localePreservingRedirects = [
 ] as const;
 
 test("guarded redirects keep the visitor in their locale", async ({ page }) => {
-  // Six locales x four redirects = 24 request round-trips in one test. That is
+  // Seven locales x four redirects = 24 request round-trips in one test. That is
   // the same shape as the multi-navigation sweeps this suite already budgets, so
   // it declares its own budget rather than running inside the 60s default, where
   // a loaded runner reports a bare timeout that names no locale or route.
@@ -50,7 +50,7 @@ test("guarded redirects keep the visitor in their locale", async ({ page }) => {
 /**
  * One test per (locale, route) instead of one test covering all 252 checks.
  *
- * The previous shape was a single test looping 6 locales x 7 routes x 6 widths:
+ * The previous shape was a single test looping 7 locales x 7 routes x 6 widths:
  * ~1.6 minutes in one Playwright test. Any overflow threw on the first offender,
  * so the ~200 checks after it never ran, and a shard that drew this file got a
  * monolith it could not split. The work is identical — the same 42 navigations
