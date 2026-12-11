@@ -2033,7 +2033,9 @@
     "companyManagement": "Şirket Yönetimi",
     "talentPool": "Aday Havuzu",
     "jobModeration": "İlan Moderasyonu",
-    "packagesPayments": "Paket & Ödemeler",
+    "jobPackages": "İlan Paketleri",
+    "pendingPayments": "Bekleyen Ödemeler",
+    "contentManagement": "İçerik Yönetimi",
     "outreachEmails": "Tanıtım E-Postaları",
     "returnToSite": "Siteye Dön"
   }

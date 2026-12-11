@@ -2031,9 +2031,11 @@
   "AdminConsole": {
     "ariaLabel": "Admin console navigation",
     "companyManagement": "Company Management",
-    "talentPool": "Talent Pool",
+    "talentPool": "Candidate Pool",
     "jobModeration": "Job Moderation",
-    "packagesPayments": "Packages & Payments",
+    "jobPackages": "Job Packages",
+    "pendingPayments": "Pending Payments",
+    "contentManagement": "Content Management",
     "outreachEmails": "Promotional Emails",
     "returnToSite": "Return to Site"
   }

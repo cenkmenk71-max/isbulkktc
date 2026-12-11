@@ -3,12 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ApplicationStatusForm } from "@/features/jobs/application-status-form";
 import { getApplicationStatusMessageKey } from "@/features/jobs/presentation";
-import {
-  getCompanyApplicationDetail,
-  getCompanyApplications,
-} from "@/server/dal/jobs";
+import { getCompanyApplicationDetail } from "@/server/dal/jobs";
 import { getApplicationResume } from "@/server/dal/resumes";
-import { getEmployerWorkspace } from "@/server/dal/companies";
 import { requireAuthenticatedUser } from "@/server/dal/user";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -17,16 +13,6 @@ import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
-
-type CompanyApplication = {
-  application_id: string;
-  job_id: string;
-  job_title: string;
-  candidate_name: string;
-  application_status: string;
-  submitted_at: string;
-  first_viewed_at: string;
-};
 
 type CompanyApplicationPageProps = {
   params: Promise<{ locale: string; applicationId: string }>;
@@ -44,20 +30,6 @@ export default async function CompanyApplicationPage({
   setRequestLocale(locale);
   await requireAuthenticatedUser({ audience: "employer" });
   if (!z.string().uuid().safeParse(applicationId).success) notFound();
-
-  const { companies } = await getEmployerWorkspace();
-  const companyApplications = await Promise.all(
-    companies.map((company) => getCompanyApplications(company.id)),
-  );
-  if (
-    !companyApplications.some((applications) =>
-      applications.some(
-        (application: CompanyApplication) => application.application_id === applicationId,
-      ),
-    )
-  ) {
-    notFound();
-  }
 
   const [application, resume, copy] = await Promise.all([
     getCompanyApplicationDetail(applicationId),

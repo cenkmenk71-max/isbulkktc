@@ -2,10 +2,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AdminMfaGate } from "@/features/identity/admin-mfa-gate";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
-import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
 import { getPendingPayments } from "@/server/dal/admin-payments";
+import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -26,18 +26,21 @@ export default async function AdminPaymentsPendingPage({
   setRequestLocale(locale);
   const mfa = await getPlatformAdminMfaStatus();
   const copy = await getTranslations("AdminPayments");
-  const payments = await getPendingPayments();
 
   if (!mfa.aal2) {
     return (
       <main className="admin-payments-page page-container">
+        <AdminConsoleNav />
         <AdminMfaGate verifiedFactorId={mfa.verifiedTotpFactorId} />
       </main>
     );
   }
 
+  const payments = await getPendingPayments();
+
   return (
     <main className="admin-payments-page page-container">
+      <AdminConsoleNav />
       <header className="admin-payments-heading">
         <p className="eyebrow">
           <span className="eyebrow-rule" />
@@ -45,13 +48,6 @@ export default async function AdminPaymentsPendingPage({
         </p>
         <h1>{copy("title")}</h1>
         <p>{copy("description")}</p>
-        <div className="admin-payments-links">
-          <Link href="/admin/packages">{copy("packagesLink")}</Link>
-          <Link href="/admin/company-profiles">{copy("companyReviewsLink")}</Link>
-          <Link href="/admin/jobs">{copy("jobsLink")}</Link>
-          <Link href="/admin/content">{copy("contentLink")}</Link>
-          <Link href="/admin/outreach">{copy("outreachLink")}</Link>
-        </div>
       </header>
 
       <section className="admin-payments-section" aria-labelledby="pending-payments-title">

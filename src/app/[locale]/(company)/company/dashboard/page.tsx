@@ -39,13 +39,9 @@ import { PendingActionSubmitButton } from "@/components/forms/pending-action-sub
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
 
-type CompanyApplicationRow = {
-  application_id: string;
-  job_title: string;
-  candidate_name: string;
-  application_status: string;
-  submitted_at: string;
-};
+type CompanyApplicationRow = NonNullable<
+  Awaited<ReturnType<typeof getCompanyApplications>>
+>[number];
 
 type CompanyDashboardPageProps = {
   params: Promise<{ locale: string }>;
@@ -235,6 +231,9 @@ export default async function CompanyDashboardPage({
         <a href="#overview">{copy("workspace.overview")}</a>
         <a href="#company-profile">{copy("workspace.companyProfile")}</a>
         <a href="#directory-listing">{copy("workspace.directoryListing")}</a>
+        {canReviewApplications ? (
+          <a href="#applications">{copy("applicationsTitle")}</a>
+        ) : null}
         <Link href={{ pathname: "/company/jobs", query: { company: company.id } }}>{jobCopy("title")}</Link>
       </nav>
 

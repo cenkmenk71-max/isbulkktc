@@ -20,30 +20,15 @@ type AdminPackagesPageProps = {
   params: Promise<{ locale: string }>;
 };
 
-type AdminJobPackage = {
-  id: string;
-  code: string;
-  display_name: string;
-  description: string;
-  max_active_jobs: number;
-  job_duration_days: number;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-};
-
-type VerifiedCompany = {
-  id: string;
-  name: string;
-  slug: string;
-  package_id: string | null;
-  package_code: string | null;
-  package_name: string | null;
-  max_active_jobs: number;
-  job_duration_days: number;
-  active_jobs: number;
-  assignment_expires_at: string | null;
-};
+type AdminPackageConsoleData = Awaited<
+  ReturnType<typeof getAdminPackageConsoleData>
+>;
+type AdminJobPackage = NonNullable<
+  AdminPackageConsoleData["packages"]
+>[number];
+type VerifiedCompany = NonNullable<
+  AdminPackageConsoleData["companies"]
+>[number];
 
 export default async function AdminPackagesPage({
   params,
