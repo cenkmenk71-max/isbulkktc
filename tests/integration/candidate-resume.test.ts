@@ -254,3 +254,53 @@ test("deleteCandidateResume preserves the row when Storage removal fails", async
     false,
   );
 });
+
+
+test("getApplicationResume resolves application.resume_id and checks active company membership", async () => {
+  const companyId = "00000000-0000-4000-8000-000000000009";
+  const jobId = "00000000-0000-4000-8000-00000000000a";
+  const applicationId = "00000000-0000-4000-8000-00000000000b";
+  const employerId = "00000000-0000-4000-8000-00000000000c";
+
+  resetBoundary(
+    {
+      user: fakeAuthUser({ id: employerId }),
+      tables: {
+        profiles: { data: fakeProfileRow({ id: employerId }), error: null },
+        jobs: { data: { company_id: companyId }, error: null },
+      },
+      rpcs: { is_active_company_member: { data: true, error: null } },
+    },
+    {
+      tables: {
+        applications: { data: { job_id: jobId, resume_id: RESUME_ID }, error: null },
+        resumes: {
+          data: { id: RESUME_ID, original_filename: "resume.pdf" },
+          error: null,
+        },
+      },
+    },
+  );
+
+  const { getApplicationResume } = await import("@/server/dal/resumes");
+  const resume = await getApplicationResume(applicationId);
+
+  assert.deepEqual(resume, {
+    id: RESUME_ID,
+    original_filename: "resume.pdf",
+  });
+
+  const applicationLookup = recorded.supabase.find(
+    (call) => call.kind === "from" && call.table === "applications",
+  );
+  assert.ok(applicationLookup);
+  if (applicationLookup.kind !== "from") throw new Error("Expected applications lookup.");
+  assert.ok(applicationLookup.ops.includes(`eq:id="${applicationId}"`));
+
+  const resumeLookup = recorded.supabase.find(
+    (call) => call.kind === "from" && call.table === "resumes",
+  );
+  assert.ok(resumeLookup);
+  if (resumeLookup.kind !== "from") throw new Error("Expected resumes lookup.");
+  assert.ok(resumeLookup.ops.includes(`eq:id="${RESUME_ID}"`));
+});
