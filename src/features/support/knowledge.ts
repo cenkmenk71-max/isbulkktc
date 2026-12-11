@@ -5,7 +5,7 @@ import type { AppLocale } from "@/i18n/routing";
 /**
  * Deterministic, fact-grounded answers for the live-support widget.
  *
- * The bot answers only from the platform's own published copy: the six-language
+ * The bot answers only from the platform's own published copy: the seven-language
  * FAQ bundle in `src/content/ai-visibility/faq.ts`, which restates the exact
  * sentences the about / contact / packages pages already ship, plus the
  * procedural flows in `support-flows.ts`, which restate the interface's own
