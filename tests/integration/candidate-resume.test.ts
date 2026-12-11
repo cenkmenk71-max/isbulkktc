@@ -274,6 +274,7 @@ test("getApplicationResume resolves application.resume_id and checks active comp
     {
       tables: {
         applications: { data: { job_id: jobId, resume_id: RESUME_ID }, error: null },
+        jobs: { data: { company_id: companyId }, error: null },
         resumes: {
           data: { id: RESUME_ID, original_filename: "resume.pdf" },
           error: null,
