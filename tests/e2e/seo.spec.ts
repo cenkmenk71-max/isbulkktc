@@ -212,7 +212,7 @@ test("all advertised locales render with correct direction and complete SEO alte
       direction: "rtl",
       directoryTitle: "Find the company you need.",
       packageTitle: "Choose the right job package for your company.",
-      freelanceTitle: "Organise your freelance experience in your candidate profile.",
+      freelanceTitle: "הציגו את הניסיון העצמאי שלכם בפרופיל המועמד.",
       socialImageAlt: "נמל כירניה וחוף צפון קפריסין",
     },
   ];
