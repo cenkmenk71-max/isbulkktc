@@ -2,6 +2,7 @@ import { createSupabaseServerClient } from "@/server/db/supabase-server"
 import { createSupabaseServiceClient } from "@/server/db/supabase-server"
 import { getCurrentUser } from "@/server/dal/user"
 import type { ResumeRow } from "@/features/candidates/resume-schemas"
+import { isJobCompanyMember } from "@/server/dal/jobs"
 
 export async function getCandidateResumes(userId: string): Promise<ResumeRow[]> {
   const supabase = createSupabaseServiceClient()
@@ -19,20 +20,57 @@ export async function getCandidateResumes(userId: string): Promise<ResumeRow[]> 
   return (resumes || []) as unknown as ResumeRow[];
 }
 
-export async function getApplicationResume(applicationId: string): Promise<ResumeRow | null> {
-  const supabase = createSupabaseServiceClient()
+export type ApplicationResumeDownload = {
+  id: string;
+  original_filename: string;
+};
 
-  const { data: resume, error } = await supabase
-    .from('resumes')
-    .select('id, candidate_id, title, original_filename, storage_path, file_size_bytes, mime_type, status, display_order, created_at')
-    .eq('id', applicationId)
-    .maybeSingle()
+export async function getApplicationResume(
+  applicationId: string,
+): Promise<ApplicationResumeDownload | null> {
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active") return null;
 
-  if (error) {
-    throw new Error(`Failed to fetch application resume: ${error.message}`)
+  const supabase = createSupabaseServiceClient();
+  const { data: application, error: applicationError } = await supabase
+    .from("applications")
+    .select("job_id, resume_id")
+    .eq("id", applicationId)
+    .maybeSingle();
+
+  if (applicationError) {
+    throw new Error("The application resume reference could not be loaded.", {
+      cause: applicationError,
+    });
+  }
+  if (!application?.resume_id) return null;
+
+  const { data: job, error: jobError } = await supabase
+    .from("jobs")
+    .select("company_id")
+    .eq("id", application.job_id)
+    .maybeSingle();
+
+  if (jobError) {
+    throw new Error("The application company could not be verified.", {
+      cause: jobError,
+    });
+  }
+  if (!job || !(await isJobCompanyMember(job.company_id))) return null;
+
+  const { data: resume, error: resumeError } = await supabase
+    .from("resumes")
+    .select("id, original_filename")
+    .eq("id", application.resume_id)
+    .maybeSingle();
+
+  if (resumeError) {
+    throw new Error("The attached resume could not be loaded.", {
+      cause: resumeError,
+    });
   }
 
-  return resume as ResumeRow | null;
+  return resume;
 }
 
 export async function listMyResumes(): Promise<ResumeRow[]> {
