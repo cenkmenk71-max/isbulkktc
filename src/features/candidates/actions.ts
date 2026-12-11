@@ -1,6 +1,6 @@
 "use server";
 
-import { createSupabaseServerClient } from "@/server/db/supabase-server"
+import { createSupabaseServerClient, createSupabaseServiceClient } from "@/server/db/supabase-server"
 import { getCurrentUser } from "@/server/dal/user"
 import {
   type CandidateProfileFormState,
@@ -137,7 +137,10 @@ export async function registerCandidateResume(
     return { status: "error", message: "inactive" };
   }
 
+  // Private Storage has no client policy by design. Use service role only for
+  // the object operation; keep create_resume on the authenticated user session.
   const supabase = await createSupabaseServerClient();
+  const storageSupabase = createSupabaseServiceClient();
 
   const file = formData.get("resumeFile") as File | null;
   if (!file) {
@@ -158,7 +161,7 @@ export async function registerCandidateResume(
 
   const storagePath = `${user.id}/${crypto.randomUUID()}.pdf`;
 
-  const { error: uploadError } = await supabase.storage
+  const { error: uploadError } = await storageSupabase.storage
     .from("private-resumes")
     .upload(storagePath, bytes, {
       contentType: "application/pdf",
@@ -178,7 +181,7 @@ export async function registerCandidateResume(
   });
 
   if (dbError || data == null) {
-    await supabase.storage.from("private-resumes").remove([storagePath]);
+    await storageSupabase.storage.from("private-resumes").remove([storagePath]);
     return { status: "error", message: "registerFailed" };
   }
 
