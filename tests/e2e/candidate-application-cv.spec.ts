@@ -270,8 +270,13 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       buffer: resumeContents,
     });
     await page.getByRole("button", { name: "Upload CV" }).click();
+    // Distinguish an upload/action failure from a stale server-rendered list.
+    await expect(page.locator(".candidate-cv-success")).toContainText(
+      "CV uploaded",
+      { timeout: 20_000 },
+    );
     const resumeItem = page.locator(".candidate-cv-list-item").filter({ hasText: resumeFilename });
-    await expect(resumeItem).toBeVisible();
+    await expect(resumeItem).toBeVisible({ timeout: 20_000 });
     await expect(resumeItem).toContainText("uploaded");
 
     await page.goto(`/en/jobs/${jobSlug}`);
