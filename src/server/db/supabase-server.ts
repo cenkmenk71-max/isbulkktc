@@ -5,10 +5,8 @@ import 'server-only'
 
 import { getSupabaseAnonKey, getSupabaseUrl } from './supabase-env'
 
-const supabaseUrl = getSupabaseUrl()
-
 export const createSupabaseClient = () => {
-  return createClient(supabaseUrl, getSupabaseAnonKey())
+  return createClient(getSupabaseUrl(), getSupabaseAnonKey())
 }
 
 export const createSupabasePublicClient = () => {
@@ -19,6 +17,7 @@ export const createSupabaseServerClient = async (options?: {
   allowCookieWrites?: boolean
   experimental?: { appendPkceFlowIdToRedirects?: boolean }
 }) => {
+  const supabaseUrl = getSupabaseUrl()
   const anonKey = getSupabaseAnonKey()
   const cookieStore = await cookies()
   return createServerClient(supabaseUrl, anonKey, {
@@ -48,6 +47,7 @@ export const createSupabaseServiceClient = (options?: {
   allowCookieWrites?: boolean
   experimental?: { appendPkceFlowIdToRedirects?: boolean }
 }) => {
+  const supabaseUrl = getSupabaseUrl()
   const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseServiceRoleKey) {
     throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY")
