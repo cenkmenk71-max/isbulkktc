@@ -6,7 +6,13 @@ begin;
 -- first and the transaction rolls the deletion back for the E2E run that
 -- follows.
 
-select plan(37);
+select plan(38);
+
+select is(
+  (select count(*)::integer from public.get_public_faq('he')),
+  6,
+  'the six published Hebrew FAQ entries are available after migration and seed'
+);
 
 delete from public.directory_locations;
 delete from public.directory_companies;
