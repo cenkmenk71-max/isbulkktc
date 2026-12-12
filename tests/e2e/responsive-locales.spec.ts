@@ -26,7 +26,7 @@ const localePreservingRedirects = [
 ] as const;
 
 test("guarded redirects keep the visitor in their locale", async ({ page }) => {
-  // Seven locales x four redirects = 24 request round-trips in one test. That is
+  // Seven locales x four redirects = 28 request round-trips in one test. That is
   // the same shape as the multi-navigation sweeps this suite already budgets, so
   // it declares its own budget rather than running inside the 60s default, where
   // a loaded runner reports a bare timeout that names no locale or route.
