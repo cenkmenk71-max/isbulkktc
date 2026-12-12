@@ -28,8 +28,6 @@ const OutreachInputSchema = z.object({
   testEmail: z.string().email().optional(),
 });
 
-type OutreachInput = z.infer<typeof OutreachInputSchema>;
-
 type SendResult = {
   email: string;
   status: "sent" | "unsubscribed_skipped" | "invalid_email" | "error";
