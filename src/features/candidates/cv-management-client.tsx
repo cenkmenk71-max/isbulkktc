@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useState, type SubmitEvent } from "react";
+import { useActionState, useEffect, useState, useTransition, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Edit2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Edit2, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
   deleteCandidateResume,
+  reorderCandidateResumes,
   registerCandidateResume,
   updateCandidateResumeTitle,
   type RegisterCandidateResumeState,
@@ -22,6 +23,25 @@ export default function CVManagementClient({
   resumes: ResumeRow[];
 }) {
   const copy = useTranslations("CVManagement");
+  const router = useRouter();
+  const [reordering, startReordering] = useTransition();
+  const [reorderFailed, setReorderFailed] = useState(false);
+
+  function moveResume(index: number, direction: "up" | "down") {
+    const nextIndex = direction === "up" ? index - 1 : index + 1;
+    if (nextIndex < 0 || nextIndex >= resumes.length || reordering) return;
+    const resumeIds = resumes.map((resume) => resume.id);
+    [resumeIds[index], resumeIds[nextIndex]] = [resumeIds[nextIndex], resumeIds[index]];
+    setReorderFailed(false);
+    startReordering(async () => {
+      try {
+        await reorderCandidateResumes(resumeIds);
+        router.refresh();
+      } catch {
+        setReorderFailed(true);
+      }
+    });
+  }
 
   return (
     <div className="candidate-cv-management page-container">
@@ -60,6 +80,10 @@ export default function CVManagementClient({
           <header>
             <h2 id="candidate-cv-list-title">{copy("title")}</h2>
           </header>
+          {reorderFailed ? (
+            <p className="candidate-cv-error" role="alert">{copy("messages.reorderFailed")}</p>
+          ) : null}
+          {resumes.length > 1 ? <p className="candidate-cv-reorder-hint">{copy("reorderHint")}</p> : null}
           {resumes.length === 0 ? (
             <div className="candidate-cv-empty">
               <p>{copy("noCVs")}</p>
@@ -71,8 +95,10 @@ export default function CVManagementClient({
                 <li key={resume.id} className="candidate-cv-list-item">
                   <CVListItem
                     resume={resume}
-                    _index={index}
-                    _total={resumes.length}
+                    index={index}
+                    total={resumes.length}
+                    onMove={moveResume}
+                    reordering={reordering}
                     copy={copy}
                     locale={locale}
                   />
@@ -133,14 +159,18 @@ function CVUploadForm({
 
 function CVListItem({
   resume,
-  _index,
-  _total,
+  index,
+  total,
+  onMove,
+  reordering,
   copy,
   locale,
 }: {
   resume: ResumeRow;
-  _index: number;
-  _total: number;
+  index: number;
+  total: number;
+  onMove: (index: number, direction: "up" | "down") => void;
+  reordering: boolean;
   copy: ReturnType<typeof useTranslations<"CVManagement">>;
   locale: string;
 }) {
@@ -226,6 +256,12 @@ function CVListItem({
         </div>
       </div>
       <div className="candidate-cv-item-actions">
+        <button type="button" onClick={() => onMove(index, "up")} disabled={reordering || index === 0} className="button button-outline candidate-cv-btn-move" aria-label={copy("moveUp")} title={copy("moveUp")}>
+          <ArrowUp size={14} aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => onMove(index, "down")} disabled={reordering || index === total - 1} className="button button-outline candidate-cv-btn-move" aria-label={copy("moveDown")} title={copy("moveDown")}>
+          <ArrowDown size={14} aria-hidden="true" />
+        </button>
         {editing ? (
           <>
             <button
