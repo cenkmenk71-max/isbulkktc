@@ -25,11 +25,13 @@ select ok(
   'read policy requires platform administrator role'
 );
 select ok(
-  (select count(*) = 4 from pg_policies
+  (select count(*) = 4 and bool_and(
+       qual ilike '%aal2%'
+       and (cmd not in ('INSERT', 'UPDATE') or with_check ilike '%aal2%')
+     )
+   from pg_policies
    where schemaname = 'public'
-     and tablename = 'company_prospects'
-     and qual ilike '%aal2%'
-     and coalesce(with_check, '') ilike '%aal2%'),
+     and tablename = 'company_prospects'),
   'all read and write policies require aal2 MFA assurance'
 );
 
