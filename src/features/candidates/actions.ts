@@ -311,7 +311,7 @@ export async function reorderCandidateResumes(resumeIds: string[]) {
     throw new Error("Invalid CV order");
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   const { data: ownedResumes, error: lookupError } = await supabase
     .from("resumes")
     .select("id")
@@ -321,12 +321,16 @@ export async function reorderCandidateResumes(resumeIds: string[]) {
     throw new Error("One or more CVs could not be found");
   }
 
-  const { error } = await supabase.rpc("reorder_candidate_resumes", {
-    _resume_ids: resumeIds,
-  });
+  for (const [index, resumeId] of resumeIds.entries()) {
+    const { error } = await supabase
+      .from("resumes")
+      .update({ display_order: index + 1 })
+      .eq("id", resumeId)
+      .eq("candidate_id", user.id);
 
-  if (error) {
-    throw new Error("Could not reorder CVs");
+    if (error) {
+      throw new Error("Could not reorder CVs");
+    }
   }
 
   return { success: true };
