@@ -201,9 +201,28 @@ create index outreach_job_needs_prospect_idx
 create index outreach_contact_permissions_status_idx
   on public.outreach_contact_permissions(permission_status, channel);
 
--- All CRM tables are private. Authenticated administrators get access only
--- after the database role predicate passes; no anonymous/API-public read.
-do $$
+-- All CRM tables are private. Keep the security posture explicit in SQL
+-- so both PostgreSQL and the repository's static hardening gate can verify it.
+alter table public.outreach_prospects enable row level security;
+alter table public.outreach_prospects force row level security;
+alter table public.outreach_prospect_sources enable row level security;
+alter table public.outreach_prospect_sources force row level security;
+alter table public.outreach_prospect_contacts enable row level security;
+alter table public.outreach_prospect_contacts force row level security;
+alter table public.outreach_prospect_job_needs enable row level security;
+alter table public.outreach_prospect_job_needs force row level security;
+alter table public.outreach_contact_permissions enable row level security;
+alter table public.outreach_contact_permissions force row level security;
+
+revoke all on table
+  public.outreach_prospects,
+  public.outreach_prospect_sources,
+  public.outreach_prospect_contacts,
+  public.outreach_prospect_job_needs,
+  public.outreach_contact_permissions
+from public, anon, authenticated;
+
+do $
 declare
   table_name text;
 begin
@@ -214,9 +233,6 @@ begin
     'outreach_prospect_job_needs',
     'outreach_contact_permissions'
   ] loop
-    execute format('alter table public.%I enable row level security', table_name);
-    execute format('alter table public.%I force row level security', table_name);
-    execute format('revoke all on table public.%I from public, anon', table_name);
     execute format('grant select, insert on table public.%I to authenticated', table_name);
     if table_name = 'outreach_prospects' then
       execute 'grant update (status, description, updated_at) on table public.outreach_prospects to authenticated';
