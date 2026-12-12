@@ -293,6 +293,38 @@ declare
   evidence_file_name text;
   evidence_sha256 text;
 begin
+  if tg_op = 'UPDATE' then
+    if old.permission_status = 'withdrawn' then
+      if new.permission_status <> 'withdrawn' then
+        -- A withdrawal is sticky. Re-consent must be captured as a new, later
+        -- evidence artifact and reviewed again before the permission can return
+        -- to confirmed; the old approval must never be replayed.
+        if new.permission_status <> 'pending_confirmation'
+           or old.withdrawn_at is null
+           or new.evidence_source_id is null
+           or new.evidence_source_id is not distinct from old.evidence_source_id
+           or new.consent_proof_reference is null
+           or new.consent_proof_reference is not distinct from old.consent_proof_reference
+           or new.consent_actor_id is null
+           or new.consented_at is null
+           or new.consented_at <= old.withdrawn_at then
+          raise exception 'A withdrawn permission can only restart with new consent evidence captured after withdrawal.'
+            using errcode = '23514';
+        end if;
+        new.withdrawn_at := old.withdrawn_at;
+      elsif new.withdrawn_at is distinct from old.withdrawn_at then
+        raise exception 'The withdrawal timestamp is immutable.'
+          using errcode = '23514';
+      end if;
+    elsif new.permission_status = 'withdrawn' then
+      -- Timestamp withdrawals at the database boundary, not from client input.
+      new.withdrawn_at := statement_timestamp();
+    elsif new.withdrawn_at is distinct from old.withdrawn_at then
+      raise exception 'The withdrawal timestamp is managed by the database.'
+        using errcode = '23514';
+    end if;
+  end if;
+
   if new.permission_status = 'confirmed' then
     if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
       raise exception 'AAL2 is required to confirm marketing permission.'
@@ -361,7 +393,8 @@ revoke all on function public.validate_outreach_contact_permission_evidence()
 
 create trigger outreach_contact_permission_requires_manual_evidence
 before insert or update of permission_status, evidence_source_id, consent_text_version,
-  consent_text, consent_capture_method, consent_actor_id, consent_proof_reference, consented_at
+  consent_text, consent_capture_method, consent_actor_id, consent_proof_reference, consented_at,
+  withdrawn_at
 on public.outreach_contact_permissions
 for each row
 execute function public.validate_outreach_contact_permission_evidence();
@@ -444,7 +477,7 @@ create policy outreach_prospect_job_needs_platform_admin_all
   with check (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2');
 
 grant select, insert on table public.outreach_contact_permissions to authenticated;
-grant update (permission_status, evidence_source_id, consent_text_version, consent_text, consent_capture_method, consent_actor_id, consent_proof_reference, consented_at, withdrawn_at, notes, updated_at)
+grant update (permission_status, evidence_source_id, consent_text_version, consent_text, consent_capture_method, consent_actor_id, consent_proof_reference, consented_at, notes, updated_at)
   on public.outreach_contact_permissions to authenticated;
 grant all on table public.outreach_contact_permissions to service_role;
 create policy outreach_contact_permissions_platform_admin_all

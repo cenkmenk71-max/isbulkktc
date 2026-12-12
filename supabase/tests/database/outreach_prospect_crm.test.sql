@@ -1,6 +1,6 @@
 begin;
 
-select plan(25);
+select plan(28);
 
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospects'::regclass), 'prospects force RLS');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_sources'::regclass), 'sources force RLS');
@@ -30,6 +30,26 @@ select is(
      and coalesce(with_check,'') like '%aal2%'),
   5,
   'all CRM administrator policies require AAL2 for reads and writes'
+);
+
+
+select ok(not has_column_privilege('authenticated','public.outreach_contact_permissions','withdrawn_at','UPDATE'),
+  'clients cannot forge or rewrite the withdrawal timestamp');
+
+select ok(
+  pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%old.permission_status%'
+  and pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%old.withdrawn_at%'
+  and pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%new.consented_at%'
+  and pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%pending_confirmation%',
+  'withdrawn consent requires fresh evidence captured after the withdrawal'
+);
+
+select ok(
+  pg_get_triggerdef((select oid from pg_trigger
+    where tgrelid='public.outreach_contact_permissions'::regclass
+      and tgname='outreach_contact_permission_requires_manual_evidence'))
+    like '%withdrawn_at%',
+  'withdrawal timestamp changes are guarded by the database trigger'
 );
 
 select ok(not has_table_privilege('authenticated','public.outreach_prospect_sources','UPDATE'), 'source evidence is append-only');
