@@ -33,7 +33,7 @@ export type VisualShot = {
   note: string;
 };
 
-const locales = ["tr", "en", "ru", "el", "fa", "de"] as const;
+const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 
 /** `tr` is unprefixed (`localePrefix: "as-needed"`); the rest carry a prefix. */
 export function localePrefix(locale: string): string {
@@ -46,7 +46,6 @@ const coreShots: VisualShot[] = [
     path: "/",
     selector: ".home-job-search",
     locale: "tr",
-    maxDiffPixelRatio: 0.45,
     note: "Homepage job-search band: heading, fields, submit control.",
   },
   {
@@ -54,7 +53,6 @@ const coreShots: VisualShot[] = [
     path: "/jobs",
     selector: ".jobs-card",
     locale: "tr",
-    maxDiffPixelRatio: 0.45,
     note: "A listing card: topline, employer, tags, summary, actions.",
   },
   {
@@ -62,7 +60,6 @@ const coreShots: VisualShot[] = [
     path: "/jobs/source-iskibris-garson-pol-ay-investment-ltd",
     selector: ".job-detail-card",
     locale: "tr",
-    maxDiffPixelRatio: 0.45,
     note: "Job-detail header, facts and body column.",
   },
   {
@@ -70,7 +67,6 @@ const coreShots: VisualShot[] = [
     path: "/login",
     selector: ".editorial-form",
     locale: "tr",
-    maxDiffPixelRatio: 0.10,
     note: "Sign-in form: fields, submit, OAuth block, footnote.",
   },
   {
@@ -99,23 +95,31 @@ const headerMatrix: VisualShot[] = locales.map((locale) => ({
   path: `${localePrefix(locale)}/`,
   selector: "header.site-header",
   locale,
-  note: locale === "fa" ? "Header in RTL (`dir=rtl`)." : `Header in \`${locale}\`.`,
+  note: locale === "fa" || locale === "he" ? "Header in RTL (`dir=rtl`)." : `Header in \`${locale}\`.`,
 }));
 
 /**
  * A wider RTL sample. The header proves direction on a single row; this band
  * proves the search form and its two-column layout mirror correctly.
  */
-const rtlShot: VisualShot = {
+const rtlShots: VisualShot[] = [
+  {
     name: "home-search-fa",
     path: "/fa",
     selector: ".home-job-search",
     locale: "fa",
-    maxDiffPixelRatio: 0.45,
-    note: "Homepage search band under RTL.",
-};
+    note: "Homepage search band under Persian RTL.",
+  },
+  {
+    name: "home-search-he",
+    path: "/he",
+    selector: ".home-job-search",
+    locale: "he",
+    note: "Homepage search band under Hebrew RTL.",
+  },
+];
 
-export const visualShots: VisualShot[] = [...coreShots, ...headerMatrix, rtlShot];
+export const visualShots: VisualShot[] = [...coreShots, ...headerMatrix, ...rtlShots];
 
 /** Default allowance: 0.2% of pixels, matching Playwright's own default. */
 export const defaultMaxDiffPixelRatio = 0.002;
