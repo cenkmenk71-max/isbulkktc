@@ -546,10 +546,7 @@ async function sendAll({ templates, byName, names, sendTo, site }) {
   // promotional families carry the RFC 8058 one-click `List-Unsubscribe` pair. A
   // preview that omits them does not reproduce what the inbox actually sees
   // (#196) — a plain `from/to/subject` send is what a spam filter penalises.
-  const replyToInbox =
-    process.env.SALES_INBOX_EMAIL ||
-    process.env.SALES_CONTACT_EMAIL ||
-    'info@isbulkktc.com';
+  const replyToInbox = 'info@isbulkktc.com';
   const signingKey = resolveUnsubscribeSigningKey();
   if (!signingKey) {
     console.warn(
@@ -581,12 +578,8 @@ async function sendAll({ templates, byName, names, sendTo, site }) {
     }
     assertNoPreviewLink(name, email);
 
-    // The acquisition family sends from the monitored `info@` mailbox (mirrors
-    // the mailer); every other template keeps the transactional `no-reply@`.
-    const from =
-      name === 'marketing'
-        ? 'İşBul KKTC <info@isbulkktc.com>'
-        : 'İşBul KKTC <no-reply@isbulkktc.com>';
+    // Every template uses the same verified sender as the production mailer.
+    const from = 'İşBul KKTC <bildirim@isbulkktc.com>';
     const extra = buildEmailHeaders({
       replyToInbox,
       unsubscribeUrl: plan.unsubscribeUrl,

@@ -2,7 +2,7 @@
 
 > Gizlilik notu: Kişisel test alıcıları sentetik `example.invalid` adresleriyle gösterilir. Gerçek alıcı adresleri ve üretim alıcı listeleri bu herkese açık runbook'ta tutulmaz.
 
-Bu runbook, `info@isbulkktc.com` üzerinden giden pazarlama/edinim e-postalarının
+Bu runbook, `bildirim@isbulkktc.com` üzerinden giden pazarlama/edinim e-postalarının
 spam'e değil gelen kutusuna düşmesi için gereken DNS durumunu ve bozulduğunda
 nasıl teşhis edileceğini tanımlar. Ölçüm tek komuttur; token gerekmez.
 
@@ -279,7 +279,7 @@ alıcıların "spam değil" işaretlemesini sağla. Hacmi haftalar içinde kadem
 > bırakıldı.
 
 `RESEND_API_KEY='re_…' node scripts/email-preview.mjs --only marketing --send <adres>`
-ile üç adrese gönderildi. Hepsi `from İşBul KKTC <info@isbulkktc.com>`,
+ile üç adrese gönderildi. Tarihsel testlerde `from İşBul KKTC <info@isbulkktc.com>`,
 `reply_to info@isbulkktc.com`, konu TR:
 
 | Alıcı                             | Resend e-posta id                      | son olay |
@@ -411,7 +411,7 @@ gönderimlerin hepsi Outlook'a gitti ve yalnızca `delivery_delayed` gösterdi �
 yani hiçbiri teyitli `delivered` durumuna ulaşmadı. Gmail farklı bir alıcı
 sunucudur ve bu testte **greylisting yapmadı**.
 
-`RESEND*API_KEY='re*…' RESEND_FROM_EMAIL='İşBul KKTC <info@isbulkktc.com>' node scripts/verify-deliverability.mjs --send <owner-supplied-test-mailbox> --confirm-send
+`RESEND*API_KEY='re*…' RESEND_FROM_EMAIL='İşBul KKTC <bildirim@isbulkktc.com>' node scripts/verify-deliverability.mjs --send <owner-supplied-test-mailbox> --confirm-send
 
 | Alıcı                             | Resend e-posta id                      | gönderim anı | sonraki ölçüm |
 | --------------------------------- | -------------------------------------- | ------------ | ------------- |

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import {
   BRAND,
@@ -78,6 +78,13 @@ function contrastRatio(foreground: string, background: string): number {
   const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
   return ((values[0] ?? 0) + 0.05) / ((values[1] ?? 0) + 0.05);
 }
+
+test("the hosted email logo URL resolves to a tracked public asset", () => {
+  const logo = new URL(LOGO_URL);
+  assert.equal(logo.origin, "https://isbulkktc.com");
+  assert.equal(logo.pathname, "/images/isbul-logo-mark-white.png");
+  assert.ok(existsSync(new URL("../../public/images/isbul-logo-mark-white.png", import.meta.url)));
+});
 
 test("escapeHtml neutralises markup from untrusted copy", () => {
   assert.equal(escapeHtml("<script>alert(1)</script>"), "&lt;script&gt;alert(1)&lt;/script&gt;");

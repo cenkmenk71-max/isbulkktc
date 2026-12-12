@@ -96,7 +96,6 @@ export const LEADING = {
 
 /** Absolute URL to the hosted brand mark, used as the email header logo. */
 export const LOGO_URL = "https://isbulkktc.com/images/isbul-logo-mark-white.png";
-export const LOGO_URL_DARK = "https://isbulkktc.com/images/isbul-logo-mark-dark.png";
 
 export function escapeHtml(value: string): string {
   return value

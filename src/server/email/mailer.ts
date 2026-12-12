@@ -48,15 +48,13 @@ import { EMAIL_HEALTH_EVENT, reportDeliveryFailure } from "./delivery-health";
  * from here.
  */
 
-const DEFAULT_FROM = "İşBul KKTC <info@isbulkktc.com>";
+const DEFAULT_FROM = "İşBul KKTC <bildirim@isbulkktc.com>";
 
 /**
- * The acquisition family sends from a monitored, reply-able mailbox rather than
- * `info@…`: a prospect who replies to an outreach message must reach a human,
- * and `info@` is the address the site already publishes as the contact point.
- * Kept separate from `DEFAULT_FROM` so a transactional send is unaffected.
+ * The acquisition family uses the same verified sender as transactional mail.
+ * Replies are routed separately through the shared Reply-To inbox.
  */
-const MARKETING_FROM = "İşBul KKTC <info@isbulkktc.com>";
+const MARKETING_FROM = DEFAULT_FROM;
 
 function getResend(): Resend | null {
   const status = classifyResendApiKey(process.env.RESEND_API_KEY);
@@ -103,18 +101,11 @@ export function getCompanyReviewInbox(): string | null {
 }
 
 /**
- * The monitored mailbox a reply to an outbound message should reach. The
- * default `from` is `info@…`, so without a `Reply-To` a reply disappears
- * (#196). Falls back to the sales contact, then the feedback inbox, then to
- * the monitored `info@` mailbox itself.
+ * All outbound replies go to the published support inbox. Keeping this
+ * deterministic prevents environment-specific reply routing from drifting.
  */
-function getReplyToInbox(): string | null {
-  const inbox =
-    process.env.SALES_INBOX_EMAIL?.trim() ||
-    process.env.SALES_CONTACT_EMAIL?.trim() ||
-    getFeedbackInbox() ||
-    "info@isbulkktc.com";
-  return inbox && inbox.includes("@") ? inbox : null;
+function getReplyToInbox(): string {
+  return "info@isbulkktc.com";
 }
 
 function localeUrl(locale: AppLocale, path: string): string {
@@ -457,10 +448,8 @@ export async function sendCompanyProfileEmails(
 /**
  * Acquisition / marketing outreach to a prospect the platform has not met.
  *
- * Two things set it apart from every other send here: it goes out from
- * `info@isbulkktc.com` (a monitored, reply-able mailbox — see `MARKETING_FROM`)
- * and it always carries the one-click unsubscribe header, because it is
- * promotional. The caller supplies `unsubscribeUrl` (the same signed link the
+ * It uses the shared verified sender and always carries the one-click
+ * unsubscribe header, because it is promotional. The caller supplies `unsubscribeUrl` (the same signed link the
  * engagement digest uses) and the campaign id used to key the idempotency, so a
  * retried batch never double-sends. Returns whether Resend accepted the
  * message, so the campaign worker marks a lead `contacted` only on a send that
