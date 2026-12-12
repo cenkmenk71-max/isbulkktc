@@ -2051,7 +2051,7 @@
     "empty": "There are no employer prospect records yet.",
     "publisher": "Source publisher",
     "confidentialEmployer": "Employer name not disclosed in source",
-    "sourcePages": "PDF pages: {pages}",
+    "sourcePages": "PDF pages:",
     "roles": "Positions",
     "location": "Location",
     "phone": "Source phone",
