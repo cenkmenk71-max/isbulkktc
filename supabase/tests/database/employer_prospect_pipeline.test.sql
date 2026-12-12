@@ -1,6 +1,6 @@
 begin;
 
-select plan(21);
+select plan(23);
 
 select has_table('public', 'employer_prospects',
   'the private employer prospect table exists');
@@ -71,6 +71,25 @@ select throws_ok(
   '42501',
   null,
   'a platform administrator without aal2 cannot update employer prospects'
+);
+
+set local "request.jwt.claims" =
+  '{"sub":"65000000-0000-4000-8000-000000000001","role":"authenticated"}';
+
+select throws_ok(
+  $q$select * from public.admin_list_employer_prospects()$q$,
+  '42501',
+  null,
+  'a platform administrator without an assurance claim cannot read employer prospects'
+);
+
+select throws_ok(
+  $q$select public.admin_update_employer_prospect(
+      '00000000-0000-4000-8000-000000000000', 'closed', null
+    )$q$,
+  '42501',
+  null,
+  'a platform administrator without an assurance claim cannot update employer prospects'
 );
 
 set local "request.jwt.claims" =
