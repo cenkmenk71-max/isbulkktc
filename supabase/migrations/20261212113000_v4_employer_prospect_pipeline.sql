@@ -58,7 +58,7 @@ stable
 as $$
 begin
   if (select auth.uid()) is null
-     or (select auth.jwt() ->> 'aal') <> 'aal2'
+     or (select auth.jwt() ->> 'aal') is distinct from 'aal2'
      or not public.has_platform_role('platform_admin')
      or not exists (
        select 1 from public.profiles p
@@ -102,7 +102,7 @@ declare
   v_previous_status text;
 begin
   if v_actor is null
-     or (select auth.jwt() ->> 'aal') <> 'aal2'
+     or (select auth.jwt() ->> 'aal') is distinct from 'aal2'
      or not public.has_platform_role('platform_admin')
      or not exists (
        select 1 from public.profiles p
@@ -112,7 +112,8 @@ begin
       using errcode = '42501';
   end if;
 
-  if _status not in ('new', 'researching', 'contacted', 'verified', 'converted', 'closed')
+  if _status is null
+     or _status not in ('new', 'researching', 'contacted', 'verified', 'converted', 'closed')
      or char_length(coalesce(_internal_note, '')) > 2000 then
     raise exception 'The prospect status or note is invalid.'
       using errcode = '22023';
