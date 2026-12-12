@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(21);
 
 select has_table('public', 'employer_prospects',
   'the private employer prospect table exists');
@@ -110,6 +110,36 @@ select is(
   (select source_contact_email from public.employer_prospects where source_key = 'kti-koop-secretary'),
   'info@kti-koop.com',
   'KTI-KOOP email is preserved exactly as printed in the PDF'
+);
+
+select is(
+  (select source_contact_phone from public.employer_prospects where source_key = 'mado-lefkosa-dereboyu'),
+  null,
+  'MADO has no invented contact number because the PDF does not show one'
+);
+
+select is(
+  (select source_contact_phone from public.employer_prospects where source_key = 'taskin-homes-maintenance'),
+  null,
+  'Taşkın Homes has no invented contact number because the PDF does not show one'
+);
+
+select is(
+  (select employer_name from public.employer_prospects where source_key = 'munhal-kibris-clothing-retail-confidential'),
+  null,
+  'the unnamed clothing retailer is not incorrectly attributed to its publisher'
+);
+
+select is(
+  (select source_pages from public.employer_prospects where source_key = 'narin-eatery-lefkosa'),
+  array[1,2,9]::smallint[],
+  'duplicate Narin screenshots are collapsed while the second source post is retained'
+);
+
+select is(
+  (select cardinality(role_titles)::integer from public.employer_prospects where source_key = 'pidecy-girne'),
+  4,
+  'all four PideCY roles from the PDF are preserved'
 );
 
 select * from finish();
