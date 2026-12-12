@@ -52,6 +52,7 @@ const packagesShowcase = await read(
 const packagesPanel = await read(
   "src/experience/scenes/vend-pricing/components/Panel.tsx",
 );
+const packageInquiry = await read("src/components/packages/package-inquiry.ts");
 const packagesScene = await read(
   "src/experience/scenes/vend-pricing/components/Scene.tsx",
 );
@@ -622,7 +623,19 @@ assert.match(packagesPanel, /aria-pressed=/);
 // and displayed price to the user's chosen contact channel.
 assert.match(
   packagesPanel,
-  /const messageBody = inquiryBody\s*\.replaceAll\("%PACKAGE%", plan\.name\)\s*\.replaceAll\("%DAYS%", new Intl\.NumberFormat\(locale\)\.format\(selectedDuration\)\)\s*\.replaceAll\("%PRICE%", formattedPrice\)/,
+  /const formattedDuration = new Intl\.NumberFormat\(locale,\s*\{\s*style: "unit",\s*unit: "day",\s*unitDisplay: "long",\s*\}\)\.format\(selectedDuration\)/,
+);
+assert.match(
+  packagesPanel,
+  /const messageBody = inquiryBody\s*\.replaceAll\("%PACKAGE%", plan\.name\)\s*\.replaceAll\("%DURATION%", formattedDuration\)\s*\.replaceAll\("%PRICE%", formattedPrice\)/,
+);
+assert.match(
+  packageInquiry,
+  /new Intl\.NumberFormat\(locale,\s*\{\s*style: "unit",\s*unit: "day",\s*unitDisplay: "long",\s*\}\)\.format\(durationDays\)/,
+);
+assert.match(
+  packageInquiry,
+  /\.replaceAll\("%PACKAGE%", packageName\.trim\(\)\)[\s\S]*\.replaceAll\("%DURATION%", duration\)[\s\S]*\.replaceAll\("%PRICE%", price\?\.trim\(\) \|\| customPrice\)/,
 );
 assert.match(
   packagesPanel,
@@ -692,11 +705,11 @@ assert.match(css, /\.packages-vend-fallback/);
 assert.equal(Object.keys(trMessages.PackagesPage.showcase.cards).length, 4);
 assert.match(
   trMessages.PackagesPage.showcase.pricing.inquiryBody,
-  /%PACKAGE%[\s\S]*%DAYS%[\s\S]*%PRICE%/,
+  /%PACKAGE%[\s\S]*%DURATION%[\s\S]*%PRICE%/,
 );
 assert.match(
   enMessages.PackagesPage.showcase.pricing.inquiryBody,
-  /%PACKAGE%[\s\S]*%DAYS%[\s\S]*%PRICE%/,
+  /%PACKAGE%[\s\S]*%DURATION%[\s\S]*%PRICE%/,
 );
 assert.equal(
   trMessages.PackagesPage.showcase.scene.viewScope,
