@@ -58,16 +58,16 @@ set local "request.jwt.claims" =
   '{"sub":"65000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
 
 select throws_ok(
-  $select * from public.admin_list_employer_prospects()$,
+  $q$select * from public.admin_list_employer_prospects()$q$,
   '42501',
   null,
   'a platform administrator without aal2 cannot read employer prospects'
 );
 
 select throws_ok(
-  $select public.admin_update_employer_prospect(
+  $q$select public.admin_update_employer_prospect(
       '00000000-0000-4000-8000-000000000000', 'closed', null
-    )$,
+    )$q$,
   '42501',
   null,
   'a platform administrator without aal2 cannot update employer prospects'
@@ -77,16 +77,16 @@ set local "request.jwt.claims" =
   '{"sub":"65000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}';
 
 select throws_ok(
-  $select * from public.admin_list_employer_prospects()$,
+  $q$select * from public.admin_list_employer_prospects()$q$,
   '42501',
   null,
   'aal2 without the platform administrator role cannot read employer prospects'
 );
 
 select throws_ok(
-  $select public.admin_update_employer_prospect(
+  $q$select public.admin_update_employer_prospect(
       '00000000-0000-4000-8000-000000000000', 'closed', null
-    )$,
+    )$q$,
   '42501',
   null,
   'aal2 without the platform administrator role cannot update employer prospects'
