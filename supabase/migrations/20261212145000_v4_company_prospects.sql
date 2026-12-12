@@ -115,13 +115,14 @@ comment on column public.company_prospects.source_pages is
   'One-based page numbers in the source PDF supporting this prospect.';
 
 insert into public.company_prospects (
-  company_name, branch_name, location, positions, contact_phone_source,
-  contact_email_source, source_document, source_pages, source_notes, status
+  company_name, record_type, branch_name, location, positions,
+  contact_phone_source, contact_email_source, contact_phone_verified,
+  contact_email_verified, source_document, source_pages, source_notes, status
 ) values
   (
     'Narin Eatery', 'employer', 'Lefkoşa Şubesi', 'Lefkoşa',
     array['Kasiyer / Ön Satış Sorumlusu'],
-    '0548 895 30 33', null,
+    '0548 895 30 33', null, null, null,
     'güncel aday arayan firmalar.pdf', array[1,2,9]::smallint[],
     'Sayfa 1-2 aynı paylaşımın tekrarıdır. Sayfa 9 ikinci paylaşım olup pozisyonu açıkça Kasiyer / Ön Satış Sorumlusu olarak belirtir. İlk paylaşımda ekip üyelerinin kasa, satış, servis ve operasyon süreçlerinde destekleştiği yazılıdır. İlan metninde lojman ve ulaşım desteği olmadığı, günde bir öğün yemek, asgari ücret ve yasal haklar, eğitim ve gelişim fırsatları bulunduğu belirtilir.',
     'new'
@@ -129,7 +130,7 @@ insert into public.company_prospects (
   (
     'Luna Chicken', 'employer', null, null,
     array['Komi'],
-    '0555 027 31 31', null,
+    '0555 027 31 31', null, null, null,
     'güncel aday arayan firmalar.pdf', array[3]::smallint[],
     'Görselde açıkça Komi pozisyonu ve Luna Chicken adı yer alır.',
     'new'
@@ -137,7 +138,7 @@ insert into public.company_prospects (
   (
     'MADO', 'employer', 'Lefkoşa Dereboyu Şubesi', 'Lefkoşa – Dereboyu',
     array['Paket Servis Elemanı'],
-    null, null,
+    null, null, null, null,
     'güncel aday arayan firmalar.pdf', array[4]::smallint[],
     'İlan görseli Lefkoşa Dereboyu şubesini ve paket servis elemanı pozisyonunu açıkça belirtir. Kaynak PDF üzerinde telefon numarası görünmüyor; harici bulunan numaralar kaynak telefon alanına yazılmamıştır.',
     'new'
@@ -145,7 +146,7 @@ insert into public.company_prospects (
   (
     'PideCY', 'employer', 'Girne Şubesi', 'Girne – Öğretmenevi yakını, Milli Arşiv karşısı',
     array['Paketçi', 'Temizlik Personeli', 'Kebap Ustası', 'Fırıncı'],
-    '+90 548 877 4141', null,
+    '+90 548 877 4141', null, null, null,
     'güncel aday arayan firmalar.pdf', array[5]::smallint[],
     'Görselde dört pozisyon, Girne konumu ve iletişim numarası yer alır.',
     'new'
@@ -153,7 +154,7 @@ insert into public.company_prospects (
   (
     'Taşkın Homes', 'employer', null, null,
     array['Konut tipi yapıların bakım ve onarım personeli'],
-    null, null,
+    null, null, null, null,
     'güncel aday arayan firmalar.pdf', array[6]::smallint[],
     'Görselde bakım ve onarım alanında istihdam ifadesi vardır; ekran görüntüsünde pozisyonun devamı ve iletişim bilgisi görünmüyor. Harici kaynaklardan bulunan telefon PDF kaynağıymış gibi kaydedilmemiştir.',
     'researching'
@@ -161,7 +162,7 @@ insert into public.company_prospects (
   (
     'Kıbrıs Türk İnşaat Kooperatifi (KTI-KOOP)', 'employer', null, null,
     array['Sekreter'],
-    null, 'info@kti-koop.com',
+    null, 'info@kti-koop.com', null, null,
     'güncel aday arayan firmalar.pdf', array[7]::smallint[],
     'Özgür Gazete paylaşımındaki ilan görselinde sekreter pozisyonu ve e-posta adresi yer alır.',
     'new'
@@ -169,7 +170,7 @@ insert into public.company_prospects (
   (
     'Münhal Kıbrıs', 'recruitment_channel', null, 'Lefkoşa – Dereboyu',
     array['Bayan Satış Danışmanı'],
-    '0533 887 00 99', null,
+    '0533 887 00 99', null, null, null,
     'güncel aday arayan firmalar.pdf', array[8]::smallint[],
     'Görselde Lefkoşa Dereboyu mağazasında tam zamanlı satış danışmanı arandığı ve Nebim programı ile tekstil/perakende deneyimi gibi nitelikler belirtildiği görülür. Bu kayıt işverenin adı değil, ilanı yayımlayan Münhal Kıbrıs kanalı olabilir; işveren eşleştirmesi ayrıca doğrulanmalıdır.',
     'researching'
