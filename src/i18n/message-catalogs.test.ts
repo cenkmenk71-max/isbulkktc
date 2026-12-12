@@ -16,7 +16,7 @@ import type { AppLocale } from "@/i18n/routing";
 const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 // Hebrew is routed and RTL-enabled, but its full catalogue and legal content are not yet translated.
 // Keep it in structural/core-surface checks below, not in the completed-translation ratchet.
-const translatedLocales = ["en", "ru", "el", "fa", "de"] as const;
+const translatedLocales = ["en", "ru", "el", "fa", "de", "he"] as const;
 
 const readMessages = (locale: string) =>
   JSON.parse(
@@ -504,6 +504,7 @@ const DISTRICT_ALIASES: Record<string, Record<string, string[]>> = {
   ru: { "Лефке": ["Лефка"] },
   el: { "Αμμόχωστος": ["Αμμόχωστο"] },
   de: { "Lefke": ["Lefka"] },
+  he: { "לפקה": ["ולפקה"] },
 };
 
 test("the FAQ names the districts as the interface does", () => {
