@@ -67,8 +67,11 @@ const coreShots: VisualShot[] = [
     path: "/login",
     selector: ".editorial-form",
     locale: "tr",
-    maskSelectors: [".editorial-turnstile"],
-    note: "Sign-in form: fields, submit, OAuth block, footnote. The third-party Turnstile widget is masked because its test site key renders a provider-only warning in CI.",
+    maskSelectors: [
+      ".editorial-turnstile",
+      'iframe[src*="challenges.cloudflare.com"]',
+    ],
+    note: "Sign-in form: fields, submit, OAuth block, footnote. Only the third-party Turnstile container/iframe is hidden in the screenshot because the CI test key renders a provider-owned warning; the actual form remains visible.",
   },
   {
     name: "packages-lead",
