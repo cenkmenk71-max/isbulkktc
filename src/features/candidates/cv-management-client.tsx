@@ -204,11 +204,13 @@ function CVListItem({
 
   useEffect(() => {
     if (state.status === "success") router.refresh();
-    if (updateState.status === "success") {
+    if (updateState.status !== "success") return;
+    const frame = requestAnimationFrame(() => {
       setEditing(false);
       setEditTitle(resume.title || resume.original_filename || "");
-      router.refresh();
-    }
+    });
+    router.refresh();
+    return () => cancelAnimationFrame(frame);
   }, [router, state.status, updateState.status, resume.title, resume.original_filename]);
 
   const handleDelete = (e: SubmitEvent) => {
