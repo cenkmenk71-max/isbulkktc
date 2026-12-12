@@ -1,6 +1,6 @@
 begin;
 
-select plan(12);
+select plan(16);
 
 select has_table('public', 'employer_prospects',
   'the private employer prospect table exists');
@@ -44,6 +44,55 @@ select ok(
   not has_function_privilege('anon', 'public.admin_update_employer_prospect(uuid, text, text)', 'EXECUTE'),
   'anonymous role cannot invoke the admin update RPC'
 );
+
+insert into auth.users (id, email, raw_user_meta_data)
+values
+  ('65000000-0000-4000-8000-000000000001', 'prospect-aal1-admin@example.test', '{"display_name":"AAL1 Admin"}'),
+  ('65000000-0000-4000-8000-000000000002', 'prospect-aal2-member@example.test', '{"display_name":"AAL2 Member"}');
+
+insert into public.user_roles (user_id, role)
+values ('65000000-0000-4000-8000-000000000001', 'platform_admin');
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"65000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+
+select throws_ok(
+  $select * from public.admin_list_employer_prospects()$,
+  '42501',
+  null,
+  'a platform administrator without aal2 cannot read employer prospects'
+);
+
+select throws_ok(
+  $select public.admin_update_employer_prospect(
+      '00000000-0000-4000-8000-000000000000', 'closed', null
+    )$,
+  '42501',
+  null,
+  'a platform administrator without aal2 cannot update employer prospects'
+);
+
+set local "request.jwt.claims" =
+  '{"sub":"65000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}';
+
+select throws_ok(
+  $select * from public.admin_list_employer_prospects()$,
+  '42501',
+  null,
+  'aal2 without the platform administrator role cannot read employer prospects'
+);
+
+select throws_ok(
+  $select public.admin_update_employer_prospect(
+      '00000000-0000-4000-8000-000000000000', 'closed', null
+    )$,
+  '42501',
+  null,
+  'aal2 without the platform administrator role cannot update employer prospects'
+);
+
+reset role;
 
 select is(
   (select count(*)::integer from public.employer_prospects),
