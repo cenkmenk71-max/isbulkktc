@@ -841,6 +841,7 @@ async function sendTestEmail(to) {
       body: JSON.stringify({
         from: process.env.RESEND_FROM_EMAIL ?? `İşBul KKTC <bildirim@${DOMAIN}>`,
         to,
+        reply_to: "info@isbulkktc.com",
         subject: "isbulkktc deliverability test",
         text:
           "Deliverability probe sent by scripts/verify-deliverability.mjs. " +
