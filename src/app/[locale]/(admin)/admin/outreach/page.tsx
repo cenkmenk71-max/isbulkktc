@@ -28,7 +28,7 @@ export default async function AdminOutreachPage({
 
   setRequestLocale(locale);
   const mfa = await getPlatformAdminMfaStatus();
-  const [copy, prospects] = await Promise.all([
+  const [copy, crm] = await Promise.all([
     getTranslations("AdminOutreach"),
     getOutreachProspects(),
   ]);
@@ -110,19 +110,33 @@ export default async function AdminOutreachPage({
           </div>
         </header>
         <OutreachProspectTable
-          prospects={prospects}
+          available={crm.available}
+          prospects={crm.prospects}
           labels={{
             anonymous: copy("prospectCrmAnonymous"),
             companyContact: copy("prospectCrmEmployerContact"),
             intermediaryContact: copy("prospectCrmIntermediary"),
             noContact: copy("prospectCrmNoContact"),
             noNeeds: copy("prospectCrmNoNeeds"),
-            permissionNotEstablished: copy("prospectCrmPermissionNotEstablished"),
-            needsVerification: copy("prospectCrmNeedsVerification"),
+            permissionStatus: {
+              not_established: copy("prospectCrmPermissionNotEstablished"),
+              pending_confirmation: copy("prospectCrmPermissionPending"),
+              confirmed: copy("prospectCrmPermissionConfirmed"),
+              withdrawn: copy("prospectCrmPermissionWithdrawn"),
+            },
+            needsStatus: {
+              needs_verification: copy("prospectCrmNeedsVerification"),
+              open_confirmed: copy("prospectCrmNeedOpen"),
+              closed: copy("prospectCrmNeedClosed"),
+              filled: copy("prospectCrmNeedFilled"),
+              unknown: copy("prospectCrmNeedUnknown"),
+            },
             contactHeading: copy("prospectCrmContacts"),
             needHeading: copy("prospectCrmNeeds"),
             sourceHeading: copy("prospectCrmSources"),
             employerHeading: copy("prospectCrmCompany"),
+            empty: copy("prospectCrmEmpty"),
+            unavailable: copy("prospectCrmUnavailable"),
             deadlineLabel: copy("prospectCrmDeadline"),
           }}
         />
