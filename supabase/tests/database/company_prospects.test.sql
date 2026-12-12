@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(16);
 
 select has_table('public', 'company_prospects', 'private employer prospect table exists');
 select ok(
@@ -75,6 +75,17 @@ select is(
   null,
   'MADO phone remains null because the PDF does not show one'
 );
+select is(
+  (select contact_email_source from public.company_prospects where company_name = 'Kıbrıs Türk İnşaat Kooperatifi (KTI-KOOP)'),
+  'info@kti-koop.com',
+  'KTI-KOOP email is preserved exactly as shown in the PDF'
+);
+select ok(
+  (select positions @> array['Paketçi','Temizlik Personeli','Kebap Ustası','Fırıncı']
+   from public.company_prospects where company_name = 'PideCY'),
+  'all four PideCY positions from the PDF are preserved'
+);
+
 
 select * from finish();
 rollback;
