@@ -57,12 +57,12 @@
     "pushSaveFailed": "The subscription could not be saved. Please try again."
   },
   "HomeMeta": {
-    "title": "Jobs in Northern Cyprus (TRNC) and Job Search Platform",
-    "description": "Current jobs, vacancies and career opportunities in Northern Cyprus (TRNC). Search listings by district, employment type and workplace, and find work with İşBul KKTC."
+    "title": "משרות בצפון קפריסין (TRNC)",
+    "description": "חיפוש משרות בצפון קפריסין לפי מחוז, סוג משרה ואופן עבודה. מצאו הזדמנויות תעסוקה והגישו מועמדות דרך İşBul KKTC."
   },
   "FreelanceMeta": {
-    "title": "Independent work in Northern Cyprus",
-    "description": "Create a freelance profile with your professional headline, location, and skills. Manage your details with your İşBul KKTC account."
+    "title": "עבודה עצמאית בצפון קפריסין",
+    "description": "צרו פרופיל מקצועי לעבודה עצמאית, הוסיפו כותרת מקצועית, מיקום ומיומנויות, ונהלו את הפרטים בחשבון האישי שלכם."
   },
   "PackagesMeta": {
     "title": "Employer job entitlements | Northern Cyprus",
@@ -420,7 +420,8 @@
         "instagramAction": "Open Instagram profile",
         "instagramNote": "Instagram does not support prefilled profile messages; send your message from the profile.",
         "inquirySubject": "İşBul KKTC · Listing package inquiry",
-        "inquiryBody": "Hello,\n\nI am interested in the %PACKAGE% listing package.\nPreferred listing duration: %DAYS% days.\nDisplayed package price / quote: %PRICE% (for information only; payment is not collected on the website).\n\nCompany name:\nContact details:\n\nPlease share the package terms and the steps for arranging payment outside the website."
+        "inquiryBody": "Hello,\n\nI am interested in the %PACKAGE% listing package.\nPreferred listing duration: %DURATION%\nDisplayed package price / quote: %PRICE% (for information only; payment is not collected on the website).\n\nCompany name:\nContact details:\n\nPlease share the package terms and the steps for arranging payment outside the website.",
+        "customDuration": "ייקבע במסגרת ההצעה"
       },
       "sound": {
         "button": "Sound mode",
@@ -467,26 +468,26 @@
     }
   },
   "Nav": {
-    "login": "Sign in",
-    "openMenu": "Open menu",
-    "closeMenu": "Close menu",
-    "skipToContent": "Skip to content",
-    "primaryNavigation": "Primary navigation",
-    "jobs": "Jobs",
-    "freelance": "Freelance",
-    "candidate": "Candidates",
-    "employer": "Companies",
-    "packages": "Packages",
-    "about": "About",
-    "blog": "Business News",
-    "contact": "Contact",
-    "account": "My account",
-    "signOut": "Sign out securely",
-    "register": "Create a free account",
-    "adminPanel": "Admin Panel",
-    "talentPool": "Talent Pool",
-    "homeLabel": "İşBul KKTC home",
-    "currentLanguage": "Current language"
+    "login": "התחברות",
+    "openMenu": "פתיחת תפריט",
+    "closeMenu": "סגירת תפריט",
+    "skipToContent": "דילוג לתוכן",
+    "primaryNavigation": "ניווט ראשי",
+    "jobs": "משרות",
+    "freelance": "פרילנס",
+    "candidate": "מועמדים",
+    "employer": "חברות",
+    "packages": "חבילות",
+    "about": "אודות",
+    "blog": "חדשות עסקיות",
+    "contact": "יצירת קשר",
+    "account": "החשבון שלי",
+    "signOut": "התנתקות מאובטחת",
+    "register": "יצירת חשבון בחינם",
+    "adminPanel": "לוח ניהול",
+    "talentPool": "מאגר מועמדים",
+    "homeLabel": "דף הבית של İşBul KKTC",
+    "currentLanguage": "השפה הנוכחית"
   },
   "Footer": {
     "tagline": "Candidate and company registration for Northern Cyprus.",
@@ -792,8 +793,8 @@
     "applyBody": "Update your information in your account whenever needed."
   },
   "LanguageMenu": {
-    "title": "Interface language",
-    "notice": "Turkish, English, Russian, Greek, Persian and German interface translations are available."
+    "title": "שפת הממשק",
+    "notice": "התרגום לעברית נמצא בתהליך השלמה. חלקים נוספים באתר עשויים להופיע באנגלית."
   },
   "Analytics": {
     "description": "We use cookies to improve your experience and keep the site secure. You can change your choices at any time.",
@@ -820,102 +821,102 @@
     "managePreferences": "Manage cookie preferences"
   },
   "HomePage": {
-    "eyebrow": "JOBS AND EMPLOYMENT NETWORK IN NORTHERN CYPRUS",
-    "title": "<line>Jobs in Northern Cyprus,</line> <line>vacancies and career</line> <accent>opportunities in one place.</accent>",
-    "sectorEyebrow": "REGIONAL FOCUS",
-    "sectorTitle": "Career areas across Northern Cyprus",
-    "sectorRegion": "Northern Cyprus",
-    "sectorMoreLabel": "Explore career areas",
-    "sectorLessLabel": "Close directory",
-    "sectorExplorerTitle": "Explore career fields across Northern Cyprus",
-    "sectorExplorerDescription": "Explore all 16 career areas, then narrow the list by topic.",
-    "sectorSearchLabel": "Search career areas",
-    "sectorSearchPlaceholder": "Job or career area",
-    "sectorFilterLabel": "Career field groups",
-    "sectorAllLabel": "All",
-    "sectorTotalLabel": "areas",
-    "sectorTotalCount": "{count} career areas in total",
-    "sectorFeaturedLabel": "Featured",
-    "sectorResultCountSingular": "Showing {count} career area",
-    "sectorResultCountPlural": "Showing {count} career areas",
-    "sectorClearSearch": "Clear search",
-    "sectorEmptyTitle": "No career areas match this search",
-    "sectorEmptyDescription": "Try another career area or remove the selected filters.",
-    "sectorClearFilters": "Clear all filters",
+    "eyebrow": "רשת התעסוקה והדרושים בצפון קפריסין",
+    "title": "<line>משרות בצפון קפריסין,</line> <line>הזדמנויות תעסוקה וקריירה</line> <accent>במקום אחד.</accent>",
+    "sectorEyebrow": "מיקוד אזורי",
+    "sectorTitle": "תחומי תעסוקה ברחבי צפון קפריסין",
+    "sectorRegion": "צפון קפריסין",
+    "sectorMoreLabel": "לגלות תחומי תעסוקה",
+    "sectorLessLabel": "סגירת הרשימה",
+    "sectorExplorerTitle": "גלו תחומי תעסוקה בצפון קפריסין",
+    "sectorExplorerDescription": "עיינו בכל 16 תחומי התעסוקה וסננו לפי תחום עניין.",
+    "sectorSearchLabel": "חיפוש תחומי תעסוקה",
+    "sectorSearchPlaceholder": "תפקיד או תחום עיסוק",
+    "sectorFilterLabel": "קבוצות תחומי תעסוקה",
+    "sectorAllLabel": "הכול",
+    "sectorTotalLabel": "תחומים",
+    "sectorTotalCount": "בסך הכול {count} תחומי תעסוקה",
+    "sectorFeaturedLabel": "מומלץ",
+    "sectorResultCountSingular": "מוצג תחום תעסוקה אחד",
+    "sectorResultCountPlural": "מוצגים {count} תחומי תעסוקה",
+    "sectorClearSearch": "ניקוי החיפוש",
+    "sectorEmptyTitle": "לא נמצאו תחומי תעסוקה התואמים לחיפוש",
+    "sectorEmptyDescription": "נסו תחום אחר או הסירו את המסננים שנבחרו.",
+    "sectorClearFilters": "ניקוי כל המסננים",
     "sectorCategories": {
-      "digital": "Digital, creative & flexible work",
-      "services": "People & services",
-      "industry": "Industry & infrastructure"
+      "digital": "דיגיטל, יצירה ועבודה גמישה",
+      "services": "אנשים ושירותים",
+      "industry": "תעשייה ותשתיות"
     },
     "sectorCategoryBadges": {
-      "digital": "Digital & creative",
-      "services": "People & services",
-      "industry": "Industry & infrastructure"
+      "digital": "דיגיטל ויצירה",
+      "services": "אנשים ושירותים",
+      "industry": "תעשייה ותשתיות"
     },
     "sectors": {
       "technology": {
-        "title": "Technology & Software",
-        "description": "Shape the future with digital solutions."
+        "title": "טכנולוגיה ותוכנה",
+        "description": "עצבו את העתיד באמצעות פתרונות דיגיטליים."
       },
       "education": {
-        "title": "Education",
-        "description": "Open doors to opportunity through learning."
+        "title": "חינוך והוראה",
+        "description": "פתחו דלתות להזדמנויות באמצעות למידה."
       },
       "health": {
-        "title": "Healthcare",
-        "description": "Bring expertise that supports community health."
+        "title": "בריאות ורפואה",
+        "description": "הביאו מומחיות התומכת בבריאות הקהילה."
       },
       "tourism": {
-        "title": "Tourism & Travel",
-        "description": "Help create memorable experiences across the island."
+        "title": "תיירות ונסיעות",
+        "description": "סייעו ביצירת חוויות בלתי נשכחות ברחבי האי."
       },
       "architecture": {
-        "title": "Architecture & Interior Design",
-        "description": "Shape the spaces where people live and work."
+        "title": "אדריכלות ועיצוב פנים",
+        "description": "עצבו את המרחבים שבהם אנשים חיים ועובדים."
       },
       "construction": {
-        "title": "Construction & Engineering",
-        "description": "Build safer structures and stronger infrastructure."
+        "title": "בנייה והנדסה",
+        "description": "בנו מבנים בטוחים יותר ותשתיות חזקות יותר."
       },
       "businessServices": {
-        "title": "Business & Professional Services",
-        "description": "Help organisations grow with your expertise."
+        "title": "שירותים עסקיים ומקצועיים",
+        "description": "סייעו לארגונים לצמוח בעזרת המומחיות שלכם."
       },
       "gastronomy": {
-        "title": "Food & Beverage",
-        "description": "Bring together thoughtful service and great food."
+        "title": "מזון ומשקאות",
+        "description": "שלבו שירות מוקפד עם אוכל איכותי."
       },
       "manufacturing": {
-        "title": "Manufacturing & Industry",
-        "description": "Create value through skilled production."
+        "title": "ייצור ותעשייה",
+        "description": "צרו ערך באמצעות ייצור מקצועי ומיומן."
       },
       "creativeMedia": {
-        "title": "Digital Design & Media",
-        "description": "Turn creative ideas into compelling experiences."
+        "title": "עיצוב דיגיטלי ומדיה",
+        "description": "הפכו רעיונות יצירתיים לחוויות מעוררות עניין."
       },
       "remoteWork": {
-        "title": "Remote & Freelance Work",
-        "description": "Bring your expertise to flexible ways of working."
+        "title": "עבודה מרחוק ופרילנס",
+        "description": "הביאו את המומחיות שלכם למסגרות עבודה גמישות."
       },
       "renewableEnergy": {
-        "title": "Renewable Energy",
-        "description": "Help power a more sustainable future."
+        "title": "אנרגיה מתחדשת",
+        "description": "קחו חלק בבניית עתיד אנרגטי בר־קיימא."
       },
       "agriculture": {
-        "title": "Agriculture & Greenhouses",
-        "description": "Contribute to the people and work growing our food."
+        "title": "חקלאות וחממות",
+        "description": "תרמו לעבודה ולגידול המזון שלנו."
       },
       "foodProduction": {
-        "title": "Food Production & Supply",
-        "description": "Support trusted production from farm to table."
+        "title": "ייצור ואספקת מזון",
+        "description": "תמכו בייצור אמין מן החווה ועד לשולחן."
       },
       "hospitality": {
-        "title": "Hotels & Accommodation",
-        "description": "Create thoughtful, welcoming guest experiences."
+        "title": "מלונאות ואירוח",
+        "description": "צרו חוויות אירוח נעימות ומסבירות פנים."
       },
       "logistics": {
-        "title": "Logistics & Transport",
-        "description": "Connect products, businesses and communities."
+        "title": "לוגיסטיקה ותחבורה",
+        "description": "חברו בין מוצרים, עסקים וקהילות."
       }
     }
   },
@@ -967,51 +968,51 @@
     }
   },
   "HomeJobSearch": {
-    "eyebrow": "OPEN ROLES FOR YOUR NEXT STEP",
-    "title": "Explore opportunities without signing up.",
-    "description": "Privacy-minded previews show only the job title and verified company name.",
-    "keywordLabel": "Role or company",
-    "keywordPlaceholder": "Job title, company name or keyword",
-    "districtLabel": "Location",
-    "allDistricts": "All districts",
-    "jobTypeLabel": "Employment type",
-    "allJobTypes": "All types",
-    "workplaceLabel": "Work arrangement",
-    "allWorkplaces": "All arrangements",
-    "searchAction": "Search jobs",
-    "clearFilters": "Clear filters",
-    "resultsTitle": "Current openings",
-    "resultCountSingular": "1 job found",
-    "resultCountPlural": "{count} jobs found",
-    "emptyTitle": "No live jobs match your search",
-    "emptyDescription": "Adjust your filters or check back when new opportunities are posted.",
-    "invalidFilters": "These search filters are invalid. Review your selections and try again.",
-    "paginationLabel": "Job search results pages",
-    "previousPage": "Previous",
-    "nextPage": "Next",
-    "pageCount": "Page {page} of {pages}",
+    "eyebrow": "משרות פתוחות לצעד הבא בקריירה",
+    "title": "גלו הזדמנויות תעסוקה ללא הרשמה.",
+    "description": "התצוגה המקדימה שומרת על פרטיות ומציגה רק את שם המשרה ואת שם החברה המאומתת.",
+    "keywordLabel": "תפקיד או חברה",
+    "keywordPlaceholder": "שם משרה, שם חברה או מילת חיפוש",
+    "districtLabel": "מיקום",
+    "allDistricts": "כל האזורים",
+    "jobTypeLabel": "סוג העסקה",
+    "allJobTypes": "כל סוגי ההעסקה",
+    "workplaceLabel": "מתכונת העבודה",
+    "allWorkplaces": "כל המתכונות",
+    "searchAction": "חיפוש משרות",
+    "clearFilters": "ניקוי מסננים",
+    "resultsTitle": "משרות פתוחות כעת",
+    "resultCountSingular": "נמצאה משרה אחת",
+    "resultCountPlural": "נמצאו {count} משרות",
+    "emptyTitle": "לא נמצאו משרות פעילות התואמות לחיפוש",
+    "emptyDescription": "עדכנו את המסננים או חזרו לבדוק כשיתפרסמו הזדמנויות חדשות.",
+    "invalidFilters": "מסנני החיפוש אינם תקינים. בדקו את הבחירות ונסו שוב.",
+    "paginationLabel": "עמודי תוצאות חיפוש המשרות",
+    "previousPage": "הקודם",
+    "nextPage": "הבא",
+    "pageCount": "עמוד {page} מתוך {pages}",
     "districts": {
-      "lefkosia": "לפקושה",
+      "lefkosia": "ניקוסיה",
       "magusa": "פמגוסטה",
-      "girne": "גירניה",
+      "girne": "קירניה",
       "guzelyurt": "מורפו",
       "iskele": "טריקומו",
       "lefke": "לפקה"
     },
     "jobTypes": {
-      "full_time": "Full-time",
-      "part_time": "Part-time",
-      "contract": "Contract",
-      "temporary": "Temporary",
-      "internship": "Internship",
-      "freelance": "Freelance"
+      "full_time": "משרה מלאה",
+      "part_time": "משרה חלקית",
+      "contract": "חוזה",
+      "temporary": "משרה זמנית",
+      "internship": "התמחות",
+      "freelance": "פרילנס"
     },
     "workplaceModes": {
-      "on_site": "On-site",
-      "hybrid": "Hybrid",
-      "remote": "Remote"
+      "on_site": "במקום העבודה",
+      "hybrid": "במתכונת היברידית",
+      "remote": "מרחוק"
     },
-    "unavailable": "Job listings are temporarily unavailable. Please try again shortly."
+    "unavailable": "רשימות המשרות אינן זמינות כרגע. נסו שוב בעוד זמן קצר."
   },
   "JobsPage": {
     "eyebrow": "İŞBUL KKTC · CAREER OPPORTUNITIES",
@@ -1144,12 +1145,12 @@
     "locationLabel": "District",
     "locationAll": "All districts",
     "districts": {
-      "lefkosia": "Nicosia",
-      "magusa": "Famagusta",
-      "girne": "Kyrenia",
-      "guzelyurt": "Morphou",
-      "iskele": "Trikomo",
-      "lefke": "Lefka"
+      "lefkosia": "ניקוסיה",
+      "magusa": "פמגוסטה",
+      "girne": "קירניה",
+      "guzelyurt": "מורפו",
+      "iskele": "טריקומו",
+      "lefke": "לפקה"
     },
     "locationPlaceholder": "Select a district",
     "sortLabel": "Sort companies",
@@ -1240,12 +1241,12 @@
     "linksDescription": "Add LinkedIn, GitHub and other professional links",
     "linksAdd": "Add link",
     "districts": {
-      "lefkosia": "Nicosia",
-      "magusa": "Famagusta",
-      "girne": "Kyrenia",
-      "guzelyurt": "Morphou",
-      "iskele": "Trikomo",
-      "lefke": "Lefka"
+      "lefkosia": "ניקוסיה",
+      "magusa": "פמגוסטה",
+      "girne": "קירניה",
+      "guzelyurt": "מורפו",
+      "iskele": "טריקומו",
+      "lefke": "לפקה"
     },
     "skillsLabel": "Skills",
     "skillsPlaceholder": "Separate skills with commas or new lines",
@@ -1535,12 +1536,12 @@
     "municipality": "District",
     "districtPlaceholder": "Select a district",
     "districts": {
-      "lefkosia": "Nicosia",
-      "magusa": "Famagusta",
-      "girne": "Kyrenia",
-      "guzelyurt": "Morphou",
-      "iskele": "Trikomo",
-      "lefke": "Lefka"
+      "lefkosia": "ניקוסיה",
+      "magusa": "פמגוסטה",
+      "girne": "קירניה",
+      "guzelyurt": "מורפו",
+      "iskele": "טריקומו",
+      "lefke": "לפקה"
     },
     "directoryTarget": "Existing directory company and branch",
     "directorySearchLabel": "Find your company in the directory",
@@ -1635,111 +1636,111 @@
     "delete": "Delete"
   },
   "Freelance": {
-    "eyebrow": "FOR INDEPENDENT PROFESSIONALS",
-    "title": "Organise your freelance experience in your candidate profile.",
-    "description": "Add your professional headline, location and skills to your candidate profile. Your details stay in your account; this page does not create a public freelancer listing.",
-    "createProfile": "Create your profile",
-    "signIn": "Sign in to your account",
-    "benefitsEyebrow": "YOUR PROFILE",
-    "benefitsTitle": "The essentials that tell your professional story.",
-    "benefitsDescription": "Organise the key details of your experience in a clear profile.",
+    "eyebrow": "לעצמאים ולאנשי מקצוע עצמאיים",
+    "title": "הציגו את הניסיון העצמאי שלכם בפרופיל המועמד.",
+    "description": "הוסיפו לפרופיל המועמד שלכם כותרת מקצועית, מיקום ומיומנויות. הפרטים נשארים בחשבונכם; בעמוד זה לא מתפרסמת רשימת פרילנסרים ציבורית.",
+    "createProfile": "יצירת פרופיל",
+    "signIn": "כניסה לחשבון",
+    "benefitsEyebrow": "הפרופיל שלכם",
+    "benefitsTitle": "הפרטים שמציגים את הסיפור המקצועי שלכם.",
+    "benefitsDescription": "ארגנו את עיקרי הניסיון שלכם בפרופיל ברור ונוח.",
     "points": {
       "headline": {
-        "title": "Professional headline",
-        "body": "Describe your expertise in one concise statement."
+        "title": "כותרת מקצועית",
+        "body": "תארו את תחום המומחיות שלכם במשפט קצר."
       },
       "location": {
-        "title": "Location",
-        "body": "Add the area where you are looking to work."
+        "title": "מיקום",
+        "body": "ציינו את האזור שבו אתם מחפשים עבודה."
       },
       "skills": {
-        "title": "Skills",
-        "body": "Highlight the capabilities you want employers to notice."
+        "title": "מיומנויות",
+        "body": "הדגישו את היכולות שחשוב למעסיקים להכיר."
       }
     },
-    "ctaEyebrow": "GET STARTED",
-    "ctaTitle": "Create your profile and keep your details in your hands."
+    "ctaEyebrow": "מתחילים כאן",
+    "ctaTitle": "צרו פרופיל ושמרו על שליטה בפרטים שלכם."
   },
   "Legal": {
-    "eyebrow": "Legal information",
-    "backLabel": "Go back",
-    "backToHome": "Back to home",
-    "lastUpdated": "Last updated: {date}",
-    "contactNote": "If you have questions about these documents, you can reach us.",
+    "eyebrow": "מידע משפטי",
+    "backLabel": "חזרה",
+    "backToHome": "חזרה לדף הבית",
+    "lastUpdated": "עודכן לאחרונה: {date}",
+    "contactNote": "לשאלות בנוגע למסמכים אלה, תוכלו לפנות אלינו.",
     "contactEmail": "info@isbulkktc.com",
-    "relatedLabel": "Other legal documents",
+    "relatedLabel": "מסמכים משפטיים נוספים",
     "privacy": {
-      "title": "Privacy Policy",
-      "intro": "At İşBul KKTC we process your personal data in line with KVKK and GDPR principles, and only to the extent needed to provide the service.",
-      "updated": "9 November 2026",
+      "title": "מדיניות פרטיות",
+      "intro": "ב־İşBul KKTC אנו מעבדים את המידע האישי שלכם בהתאם לעקרונות KVKK ו־GDPR, ורק במידה הנדרשת למתן השירות.",
+      "updated": "9 בנובמבר 2026",
       "sections": {
         "s1": {
-          "title": "Data we collect",
-          "p1": "When you create an account we collect information such as your name, email address, account type and preferred interface language. When you build a candidate profile, your experience, education and skills are stored as well.",
-          "p2": "Session and security records created while you use the platform are kept to prevent misuse of the service."
+          "title": "המידע שאנו אוספים",
+          "p1": "בעת יצירת חשבון אנו אוספים מידע כגון שמכם, כתובת הדוא״ל, סוג החשבון והשפה המועדפת לממשק. בעת בניית פרופיל מועמד נשמרים גם פרטי הניסיון, ההשכלה והכישורים שלכם.",
+          "p2": "רישומי התחברות ואבטחה שנוצרים במהלך השימוש בפלטפורמה נשמרים כדי למנוע שימוש לרעה בשירות."
         },
         "s2": {
-          "title": "Why we process data",
-          "p1": "We process your data to create and verify your account, let you sign in, pass your job applications to employers, and keep the platform secure.",
-          "p2": "With your consent we use analytics cookies to measure the site experience, and marketing cookies for advertising relevant to your interests. You can always decline these cookies or change your choice later."
+          "title": "מטרות עיבוד המידע",
+          "p1": "אנו מעבדים את המידע שלכם כדי ליצור ולאמת את החשבון, לאפשר לכם להתחבר, להעביר את המועמדויות שלכם למעסיקים ולשמור על אבטחת הפלטפורמה.",
+          "p2": "בהסכמתכם אנו משתמשים בעוגיות לניתוח נתונים כדי למדוד את חוויית השימוש באתר, ובעוגיות שיווק לצורך הצגת פרסום הרלוונטי לתחומי העניין שלכם. תמיד תוכלו לסרב לעוגיות אלה או לשנות את בחירתכם בהמשך."
         },
         "s3": {
-          "title": "Sharing and retention",
-          "p1": "Employers you apply to see the profile information you share as part of your application. We do not sell your data to third parties for advertising.",
-          "p2": "We keep your data for as long as the service requires and for as long as our legal obligations demand. You can ask us to delete your account and your data by contacting us."
+          "title": "שיתוף מידע ושמירתו",
+          "p1": "מעסיקים שאליהם הגשתם מועמדות יכולים לראות את פרטי הפרופיל שבחרתם לשתף במסגרת המועמדות. איננו מוכרים את המידע שלכם לצדדים שלישיים לצורכי פרסום.",
+          "p2": "אנו שומרים את המידע שלכם כל עוד הוא נדרש להפעלת השירות וכל עוד חובותינו המשפטיות מחייבות זאת. תוכלו ליצור קשר איתנו כדי לבקש מחיקה של החשבון ושל המידע שלכם."
         },
         "s4": {
-          "title": "Your rights",
-          "p1": "Under KVKK you have the right to access, correct and delete your data, and to object to its processing. You can contact us with your requests.",
-          "p2": "We respond to your request within 30 days at the latest. We may need to verify your identity before we act."
+          "title": "הזכויות שלכם",
+          "p1": "בהתאם ל־KVKK עומדות לכם הזכות לעיין במידע, לתקן ולמחוק אותו ולהתנגד לעיבודו. תוכלו לפנות אלינו בכל בקשה בנושא.",
+          "p2": "נשיב לבקשתכם בתוך 30 ימים לכל היותר. ייתכן שנצטרך לאמת את זהותכם לפני שנפעל."
         }
       }
     },
     "cookies": {
-      "title": "Cookie Policy",
-      "intro": "Cookies are small text files saved to your browser to make the site work properly and to remember your preferences.",
-      "updated": "10 November 2026",
+      "title": "מדיניות עוגיות",
+      "intro": "עוגיות (Cookies) הן קובצי טקסט קטנים הנשמרים בדפדפן כדי לאפשר לאתר לפעול כראוי ולזכור את ההעדפות שלכם.",
+      "updated": "10 בנובמבר 2026",
       "sections": {
         "s1": {
-          "title": "Strictly necessary cookies",
-          "p1": "The session cookie that keeps you signed in, the NEXT_LOCALE cookie that remembers your language, and the security cookie used during social sign-up are required. The session cookie lasts 400 days, the security cookie 15 minutes, and NEXT_LOCALE only for the session; the site does not work without them."
+          "title": "עוגיות חיוניות בלבד",
+          "p1": "עוגיית ההפעלה שמשאירה אתכם מחוברים, עוגיית NEXT_LOCALE שזוכרת את שפת הממשק ועוגיית האבטחה המשמשת במהלך הרשמה באמצעות חשבון חיצוני הן חיוניות. עוגיית ההפעלה נשמרת 400 ימים, עוגיית האבטחה 15 דקות, ועוגיית NEXT_LOCALE נשמרת למשך ההפעלה בלבד; האתר אינו יכול לפעול בלעדיהן."
         },
         "s2": {
-          "title": "Analytics and marketing cookies",
-          "p1": "Google Analytics cookies load only when you give consent and are kept for up to 2 years; they help us measure the pages visited anonymously. Advertising and marketing cookies activate only when you consent to that category and are used for content and ads relevant to your interests.",
-          "p2": "If you do not consent to one of these categories, the related script or cookie never loads. You can change your choice at any time from the cookie settings on the site."
+          "title": "עוגיות לניתוח נתונים ולשיווק",
+          "p1": "עוגיות Google Analytics נטענות רק לאחר שנתתם הסכמה ונשמרות עד 2 שנים; הן מסייעות לנו למדוד באופן אנונימי אילו עמודים נצפו. עוגיות פרסום ושיווק מופעלות רק לאחר שתסכימו לקטגוריה זו ומשמשות להצגת תוכן ומודעות הרלוונטיים לתחומי העניין שלכם.",
+          "p2": "אם לא תסכימו לאחת הקטגוריות האלה, הסקריפט או העוגייה הקשורים אליה לא ייטענו כלל. תוכלו לשנות את בחירתכם בכל עת דרך הגדרות העוגיות באתר."
         },
         "s3": {
-          "title": "Managing preferences",
-          "p1": "Your cookie choices are stored in your browser and affect only this site. The decision you make is no longer valid after 180 days and you will be asked again. You can delete or block cookies entirely from your browser settings.",
-          "p2": "If you block cookies, some functions such as signing in and profile actions may not work."
+          "title": "ניהול העדפות",
+          "p1": "בחירות העוגיות שלכם נשמרות בדפדפן ומשפיעות על אתר זה בלבד. תוקף הבחירה הוא 180 ימים; לאחר מכן נבקש מכם לבחור מחדש. תוכלו למחוק או לחסום עוגיות לחלוטין דרך הגדרות הדפדפן.",
+          "p2": "אם תחסמו עוגיות, ייתכן שחלק מהפונקציות, כגון התחברות לחשבון ופעולות בפרופיל, לא יפעלו כראוי."
         }
       }
     },
     "terms": {
-      "title": "Terms of Use",
-      "intro": "By using İşBul KKTC you accept these terms. You are expected to use the platform only for lawful purposes and with accurate information.",
-      "updated": "29 October 2026",
+      "title": "תנאי שימוש",
+      "intro": "השימוש ב־İşBul KKTC מהווה הסכמה לתנאים אלה. עליכם להשתמש בפלטפורמה למטרות חוקיות בלבד ולמסור מידע מדויק.",
+      "updated": "29 באוקטובר 2026",
       "sections": {
         "s1": {
-          "title": "Account responsibility",
-          "p1": "You are responsible for the security of your account and the accuracy of the information you share. You must not share your password with anyone.",
-          "p2": "If you notice unauthorised use of your account, you must tell us immediately."
+          "title": "אחריות לחשבון",
+          "p1": "אתם אחראים לאבטחת החשבון ולדיוק המידע שאתם משתפים. אין למסור את הסיסמה שלכם לאדם אחר.",
+          "p2": "אם הבחנתם בשימוש בלתי מורשה בחשבון, עליכם להודיע לנו מיד."
         },
         "s2": {
-          "title": "Acceptable use",
-          "p1": "Behaviour such as misleading listings, spam applications or collecting other people's data without permission is prohibited.",
-          "p2": "We reserve the right to suspend or close accounts that breach these terms."
+          "title": "שימוש מותר",
+          "p1": "חל איסור לפרסם מודעות מטעות, להגיש מועמדויות כספאם או לאסוף מידע של אחרים ללא רשות.",
+          "p2": "אנו שומרים לעצמנו את הזכות להשעות או לסגור חשבונות המפרים תנאים אלה."
         },
         "s3": {
-          "title": "Content and intellectual property",
-          "p1": "The content you upload remains yours; however, you allow us to display this content on the platform.",
-          "p2": "The İşBul KKTC brand, design and software belong to us and may not be used without permission."
+          "title": "תוכן וקניין רוחני",
+          "p1": "התוכן שאתם מעלים נשאר בבעלותכם; עם זאת, אתם מעניקים לנו רשות להציג אותו בפלטפורמה.",
+          "p2": "המותג, העיצוב והתוכנה של İşBul KKTC שייכים לנו, ואין להשתמש בהם ללא רשות."
         },
         "s4": {
-          "title": "Limitation of liability",
-          "p1": "We do not guarantee that the platform will be uninterrupted or error-free. We are not a party to agreements between employers and candidates.",
-          "p2": "These terms may be updated; we announce significant changes on the site."
+          "title": "הגבלת אחריות",
+          "p1": "איננו מתחייבים שהפלטפורמה תפעל ללא הפרעות או שגיאות. איננו צד להסכמים בין מעסיקים למועמדים.",
+          "p2": "ייתכן שנעדכן תנאים אלה; שינויים מהותיים יפורסמו באתר."
         }
       }
     }
@@ -1797,7 +1798,7 @@
   },
   "DistrictPage": {
     "eyebrow": "JOBS IN NORTHERN CYPRUS",
-    "title": "Jobs in {district}",
+    "title": "משרות ב{district}",
     "metaTitle": "Jobs and Vacancies in {district} | Northern Cyprus",
     "metaDescription": "Current jobs, vacancies and career opportunities in {district}, Northern Cyprus. Browse {district} listings and apply with İşBul KKTC.",
     "intro": "Browse current jobs and vacancies published in {district}, Northern Cyprus. Filter by position, employment type and workplace, then apply to the role that fits you.",
@@ -1808,7 +1809,7 @@
   },
   "JobTypePage": {
     "eyebrow": "JOBS IN NORTHERN CYPRUS",
-    "title": "{type} Jobs",
+    "title": "משרות בתחום {type}",
     "metaTitle": "{type} Jobs | Northern Cyprus (TRNC)",
     "metaDescription": "{type} jobs and vacancies in Northern Cyprus (TRNC). Browse {type} positions and apply with İşBul KKTC.",
     "intro": "Browse {type} jobs and vacancies across Northern Cyprus (TRNC). Filter by district and position, then apply to the role that fits you.",
