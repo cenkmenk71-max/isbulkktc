@@ -119,7 +119,7 @@ insert into public.company_prospects (
   contact_email_source, source_document, source_pages, source_notes, status
 ) values
   (
-    'Narin Eatery', 'Lefkoşa Şubesi', 'Lefkoşa',
+    'Narin Eatery', 'employer', 'Lefkoşa Şubesi', 'Lefkoşa',
     array['Kasiyer / Ön Satış Sorumlusu'],
     '0548 895 30 33', null,
     'güncel aday arayan firmalar.pdf', array[1,2,9]::smallint[],
@@ -127,7 +127,7 @@ insert into public.company_prospects (
     'new'
   ),
   (
-    'Luna Chicken', null, null,
+    'Luna Chicken', 'employer', null, null,
     array['Komi'],
     '0555 027 31 31', null,
     'güncel aday arayan firmalar.pdf', array[3]::smallint[],
@@ -135,7 +135,7 @@ insert into public.company_prospects (
     'new'
   ),
   (
-    'MADO', 'Lefkoşa Dereboyu Şubesi', 'Lefkoşa – Dereboyu',
+    'MADO', 'employer', 'Lefkoşa Dereboyu Şubesi', 'Lefkoşa – Dereboyu',
     array['Paket Servis Elemanı'],
     null, null,
     'güncel aday arayan firmalar.pdf', array[4]::smallint[],
@@ -143,7 +143,7 @@ insert into public.company_prospects (
     'new'
   ),
   (
-    'PideCY', 'Girne Şubesi', 'Girne – Öğretmenevi yakını, Milli Arşiv karşısı',
+    'PideCY', 'employer', 'Girne Şubesi', 'Girne – Öğretmenevi yakını, Milli Arşiv karşısı',
     array['Paketçi', 'Temizlik Personeli', 'Kebap Ustası', 'Fırıncı'],
     '+90 548 877 4141', null,
     'güncel aday arayan firmalar.pdf', array[5]::smallint[],
@@ -151,7 +151,7 @@ insert into public.company_prospects (
     'new'
   ),
   (
-    'Taşkın Homes', null, null,
+    'Taşkın Homes', 'employer', null, null,
     array['Konut tipi yapıların bakım ve onarım personeli'],
     null, null,
     'güncel aday arayan firmalar.pdf', array[6]::smallint[],
@@ -159,7 +159,7 @@ insert into public.company_prospects (
     'researching'
   ),
   (
-    'Kıbrıs Türk İnşaat Kooperatifi (KTI-KOOP)', null, null,
+    'Kıbrıs Türk İnşaat Kooperatifi (KTI-KOOP)', 'employer', null, null,
     array['Sekreter'],
     null, 'info@kti-koop.com',
     'güncel aday arayan firmalar.pdf', array[7]::smallint[],
@@ -167,7 +167,7 @@ insert into public.company_prospects (
     'new'
   ),
   (
-    'Münhal Kıbrıs', null, 'Lefkoşa – Dereboyu',
+    'Münhal Kıbrıs', 'recruitment_channel', null, 'Lefkoşa – Dereboyu',
     array['Bayan Satış Danışmanı'],
     '0533 887 00 99', null,
     'güncel aday arayan firmalar.pdf', array[8]::smallint[],
