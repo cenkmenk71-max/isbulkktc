@@ -45,7 +45,7 @@ export function OutreachProspectTable({
   }
 
   return (
-    <div className="admin-outreach-prospects-table-wrap">
+    <div className="admin-outreach-prospects-table-wrap" role="region" aria-label={labels.employerHeading} tabIndex={0}>
       <table className="results-table">
         <thead>
           <tr>
