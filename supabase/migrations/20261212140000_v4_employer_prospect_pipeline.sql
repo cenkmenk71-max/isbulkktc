@@ -26,6 +26,9 @@ create index if not exists employer_prospects_status_created_idx
 create index if not exists employer_prospects_employer_name_idx
   on public.employer_prospects(lower(employer_name))
   where employer_name is not null;
+create index if not exists employer_prospects_reviewed_by_idx
+  on public.employer_prospects(reviewed_by)
+  where reviewed_by is not null;
 
 alter table public.employer_prospects enable row level security;
 revoke all on table public.employer_prospects from public, anon, authenticated;
