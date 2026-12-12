@@ -197,22 +197,18 @@ export async function PackagesExperience({
                      )}
 <div className="package-catalog-contact-actions">
                         <WhatsAppButton
-                          _locale={locale}
-                          packageCode={profile.code}
-                          _packageName={profile.title}
+                          packageName={profile.title}
                           duration={prices ? 1 : undefined}
-                          _price={prices ? new Intl.NumberFormat(locale, {
+                          price={prices ? new Intl.NumberFormat(locale, {
                             style: "currency",
                             currency: "TRY",
                             maximumFractionDigits: 0,
                           }).format(prices[1]) : undefined}
                         />
                         <EmailButton
-                          _locale={locale}
-                          packageCode={profile.code}
-                          _packageName={profile.title}
+                          packageName={profile.title}
                           duration={prices ? 1 : undefined}
-                          _price={prices ? new Intl.NumberFormat(locale, {
+                          price={prices ? new Intl.NumberFormat(locale, {
                             style: "currency",
                             currency: "TRY",
                             maximumFractionDigits: 0,
