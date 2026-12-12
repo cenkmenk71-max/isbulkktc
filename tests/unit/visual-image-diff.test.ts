@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
 import { diffRgba, renderDiff, type RawImage } from "../visual/support/image-diff";
+import { visualShots } from "../visual/support/shots";
 
 /**
  * The visual layer's diff engine is the one part that decides pass/fail, so it
@@ -117,4 +118,11 @@ test("the diff image dims pixels that are within tolerance", async () => {
     .toBuffer({ resolveWithObject: true });
   // 200 * 0.35 = 70, dimmed rather than red.
   assert.deepEqual([data[0], data[1], data[2]], [70, 70, 70]);
+});
+
+test("login visual shot masks the provider-owned Turnstile test iframe", () => {
+  const loginShot = visualShots.find((shot) => shot.name === "login-form");
+  assert.ok(loginShot, "login-form shot must exist");
+  assert.ok(loginShot.maskSelectors?.includes(".editorial-turnstile"));
+  assert.ok(loginShot.maskSelectors?.includes('iframe[src*="challenges.cloudflare.com"]'));
 });
