@@ -137,7 +137,7 @@ select is(
   'each imported contact has an explicit not-established permission record'
 );
 select throws_ok(
-  $update public.outreach_contact_permissions as op
+  $pgassert$update public.outreach_contact_permissions as op
     set permission_status = 'confirmed',
         evidence_source_id = source_row.id,
         consent_text_version = 'vacancy-pdf-is-not-consent',
@@ -150,7 +150,7 @@ select throws_ok(
      and source_row.page_number = 7
      and source_row.source_type = 'uploaded_pdf'
     where op.contact_id = contact_row.id
-      and prospect_row.identity_key = 'kti-koop'$,
+      and prospect_row.identity_key = 'kti-koop'$pgassert$,
   '23514',
   null,
   'a recruitment PDF cannot be used as marketing-consent evidence'
