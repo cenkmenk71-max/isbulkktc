@@ -131,6 +131,6 @@ test("login visual shot masks the provider-owned Turnstile test iframe", () => {
 
 
 test("visual capture blocks only Turnstile provider resources while E2E retains challenge coverage", () => {
-  assert.match(visualRunner, /context\\.route\\("https:\\/\\/challenges\\.cloudflare\\.com\\/\\*\\*"/);
-  assert.match(visualRunner, /route\\.abort\\("blockedbyclient"\\)/);
+  assert.ok(visualRunner.includes('context.route("https://challenges.cloudflare.com/**"'));
+  assert.ok(visualRunner.includes('route.abort("blockedbyclient")'));
 });
