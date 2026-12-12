@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(12);
 
 select has_table('public', 'company_prospects', 'private employer prospect table exists');
 select ok(
