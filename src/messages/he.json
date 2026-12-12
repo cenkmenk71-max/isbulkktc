@@ -1636,85 +1636,85 @@
     "ctaTitle": "צרו פרופיל ושמרו על שליטה בפרטים שלכם."
   },
   "Legal": {
-    "eyebrow": "Legal information",
-    "backLabel": "Go back",
-    "backToHome": "Back to home",
-    "lastUpdated": "Last updated: {date}",
-    "contactNote": "If you have questions about these documents, you can reach us.",
+    "eyebrow": "מידע משפטי",
+    "backLabel": "חזרה",
+    "backToHome": "חזרה לדף הבית",
+    "lastUpdated": "עודכן לאחרונה: {date}",
+    "contactNote": "לשאלות בנוגע למסמכים אלה, תוכלו לפנות אלינו.",
     "contactEmail": "info@isbulkktc.com",
-    "relatedLabel": "Other legal documents",
+    "relatedLabel": "מסמכים משפטיים נוספים",
     "privacy": {
-      "title": "Privacy Policy",
-      "intro": "At İşBul KKTC we process your personal data in line with KVKK and GDPR principles, and only to the extent needed to provide the service.",
-      "updated": "9 November 2026",
+      "title": "מדיניות פרטיות",
+      "intro": "ב־İşBul KKTC אנו מעבדים את המידע האישי שלכם בהתאם לעקרונות KVKK ו־GDPR, ורק במידה הנדרשת למתן השירות.",
+      "updated": "9 בנובמבר 2026",
       "sections": {
         "s1": {
-          "title": "Data we collect",
-          "p1": "When you create an account we collect information such as your name, email address, account type and preferred interface language. When you build a candidate profile, your experience, education and skills are stored as well.",
-          "p2": "Session and security records created while you use the platform are kept to prevent misuse of the service."
+          "title": "המידע שאנו אוספים",
+          "p1": "בעת יצירת חשבון אנו אוספים מידע כגון שמכם, כתובת הדוא״ל, סוג החשבון והשפה המועדפת לממשק. בעת בניית פרופיל מועמד נשמרים גם פרטי הניסיון, ההשכלה והכישורים שלכם.",
+          "p2": "רישומי התחברות ואבטחה שנוצרים במהלך השימוש בפלטפורמה נשמרים כדי למנוע שימוש לרעה בשירות."
         },
         "s2": {
-          "title": "Why we process data",
-          "p1": "We process your data to create and verify your account, let you sign in, pass your job applications to employers, and keep the platform secure.",
-          "p2": "With your consent we use analytics cookies to measure the site experience, and marketing cookies for advertising relevant to your interests. You can always decline these cookies or change your choice later."
+          "title": "מטרות עיבוד המידע",
+          "p1": "אנו מעבדים את המידע שלכם כדי ליצור ולאמת את החשבון, לאפשר לכם להתחבר, להעביר את המועמדויות שלכם למעסיקים ולשמור על אבטחת הפלטפורמה.",
+          "p2": "בהסכמתכם אנו משתמשים בעוגיות לניתוח נתונים כדי למדוד את חוויית השימוש באתר, ובעוגיות שיווק לצורך הצגת פרסום הרלוונטי לתחומי העניין שלכם. תמיד תוכלו לסרב לעוגיות אלה או לשנות את בחירתכם בהמשך."
         },
         "s3": {
-          "title": "Sharing and retention",
-          "p1": "Employers you apply to see the profile information you share as part of your application. We do not sell your data to third parties for advertising.",
-          "p2": "We keep your data for as long as the service requires and for as long as our legal obligations demand. You can ask us to delete your account and your data by contacting us."
+          "title": "שיתוף מידע ושמירתו",
+          "p1": "מעסיקים שאליהם הגשתם מועמדות יכולים לראות את פרטי הפרופיל שבחרתם לשתף במסגרת המועמדות. איננו מוכרים את המידע שלכם לצדדים שלישיים לצורכי פרסום.",
+          "p2": "אנו שומרים את המידע שלכם כל עוד הוא נדרש להפעלת השירות וכל עוד חובותינו המשפטיות מחייבות זאת. תוכלו ליצור קשר איתנו כדי לבקש מחיקה של החשבון ושל המידע שלכם."
         },
         "s4": {
-          "title": "Your rights",
-          "p1": "Under KVKK you have the right to access, correct and delete your data, and to object to its processing. You can contact us with your requests.",
-          "p2": "We respond to your request within 30 days at the latest. We may need to verify your identity before we act."
+          "title": "הזכויות שלכם",
+          "p1": "בהתאם ל־KVKK עומדות לכם הזכות לעיין במידע, לתקן ולמחוק אותו ולהתנגד לעיבודו. תוכלו לפנות אלינו בכל בקשה בנושא.",
+          "p2": "נשיב לבקשתכם בתוך 30 ימים לכל היותר. ייתכן שנצטרך לאמת את זהותכם לפני שנפעל."
         }
       }
     },
     "cookies": {
-      "title": "Cookie Policy",
-      "intro": "Cookies are small text files saved to your browser to make the site work properly and to remember your preferences.",
-      "updated": "10 November 2026",
+      "title": "מדיניות עוגיות",
+      "intro": "עוגיות (Cookies) הן קובצי טקסט קטנים הנשמרים בדפדפן כדי לאפשר לאתר לפעול כראוי ולזכור את ההעדפות שלכם.",
+      "updated": "10 בנובמבר 2026",
       "sections": {
         "s1": {
-          "title": "Strictly necessary cookies",
-          "p1": "The session cookie that keeps you signed in, the NEXT_LOCALE cookie that remembers your language, and the security cookie used during social sign-up are required. The session cookie lasts 400 days, the security cookie 15 minutes, and NEXT_LOCALE only for the session; the site does not work without them."
+          "title": "עוגיות חיוניות בלבד",
+          "p1": "עוגיית ההפעלה שמשאירה אתכם מחוברים, עוגיית NEXT_LOCALE שזוכרת את שפת הממשק ועוגיית האבטחה המשמשת במהלך הרשמה באמצעות חשבון חיצוני הן חיוניות. עוגיית ההפעלה נשמרת 400 ימים, עוגיית האבטחה 15 דקות, ועוגיית NEXT_LOCALE נשמרת למשך ההפעלה בלבד; האתר אינו יכול לפעול בלעדיהן."
         },
         "s2": {
-          "title": "Analytics and marketing cookies",
-          "p1": "Google Analytics cookies load only when you give consent and are kept for up to 2 years; they help us measure the pages visited anonymously. Advertising and marketing cookies activate only when you consent to that category and are used for content and ads relevant to your interests.",
-          "p2": "If you do not consent to one of these categories, the related script or cookie never loads. You can change your choice at any time from the cookie settings on the site."
+          "title": "עוגיות לניתוח נתונים ולשיווק",
+          "p1": "עוגיות Google Analytics נטענות רק לאחר שנתתם הסכמה ונשמרות עד 2 שנים; הן מסייעות לנו למדוד באופן אנונימי אילו עמודים נצפו. עוגיות פרסום ושיווק מופעלות רק לאחר שתסכימו לקטגוריה זו ומשמשות להצגת תוכן ומודעות הרלוונטיים לתחומי העניין שלכם.",
+          "p2": "אם לא תסכימו לאחת הקטגוריות האלה, הסקריפט או העוגייה הקשורים אליה לא ייטענו כלל. תוכלו לשנות את בחירתכם בכל עת דרך הגדרות העוגיות באתר."
         },
         "s3": {
-          "title": "Managing preferences",
-          "p1": "Your cookie choices are stored in your browser and affect only this site. The decision you make is no longer valid after 180 days and you will be asked again. You can delete or block cookies entirely from your browser settings.",
-          "p2": "If you block cookies, some functions such as signing in and profile actions may not work."
+          "title": "ניהול העדפות",
+          "p1": "בחירות העוגיות שלכם נשמרות בדפדפן ומשפיעות על אתר זה בלבד. תוקף הבחירה הוא 180 ימים; לאחר מכן נבקש מכם לבחור מחדש. תוכלו למחוק או לחסום עוגיות לחלוטין דרך הגדרות הדפדפן.",
+          "p2": "אם תחסמו עוגיות, ייתכן שחלק מהפונקציות, כגון התחברות לחשבון ופעולות בפרופיל, לא יפעלו כראוי."
         }
       }
     },
     "terms": {
-      "title": "Terms of Use",
-      "intro": "By using İşBul KKTC you accept these terms. You are expected to use the platform only for lawful purposes and with accurate information.",
-      "updated": "29 October 2026",
+      "title": "תנאי שימוש",
+      "intro": "השימוש ב־İşBul KKTC מהווה הסכמה לתנאים אלה. עליכם להשתמש בפלטפורמה למטרות חוקיות בלבד ולמסור מידע מדויק.",
+      "updated": "29 באוקטובר 2026",
       "sections": {
         "s1": {
-          "title": "Account responsibility",
-          "p1": "You are responsible for the security of your account and the accuracy of the information you share. You must not share your password with anyone.",
-          "p2": "If you notice unauthorised use of your account, you must tell us immediately."
+          "title": "אחריות לחשבון",
+          "p1": "אתם אחראים לאבטחת החשבון ולדיוק המידע שאתם משתפים. אין למסור את הסיסמה שלכם לאדם אחר.",
+          "p2": "אם הבחנתם בשימוש בלתי מורשה בחשבון, עליכם להודיע לנו מיד."
         },
         "s2": {
-          "title": "Acceptable use",
-          "p1": "Behaviour such as misleading listings, spam applications or collecting other people's data without permission is prohibited.",
-          "p2": "We reserve the right to suspend or close accounts that breach these terms."
+          "title": "שימוש מותר",
+          "p1": "חל איסור לפרסם מודעות מטעות, להגיש מועמדויות כספאם או לאסוף מידע של אחרים ללא רשות.",
+          "p2": "אנו שומרים לעצמנו את הזכות להשעות או לסגור חשבונות המפרים תנאים אלה."
         },
         "s3": {
-          "title": "Content and intellectual property",
-          "p1": "The content you upload remains yours; however, you allow us to display this content on the platform.",
-          "p2": "The İşBul KKTC brand, design and software belong to us and may not be used without permission."
+          "title": "תוכן וקניין רוחני",
+          "p1": "התוכן שאתם מעלים נשאר בבעלותכם; עם זאת, אתם מעניקים לנו רשות להציג אותו בפלטפורמה.",
+          "p2": "המותג, העיצוב והתוכנה של İşBul KKTC שייכים לנו, ואין להשתמש בהם ללא רשות."
         },
         "s4": {
-          "title": "Limitation of liability",
-          "p1": "We do not guarantee that the platform will be uninterrupted or error-free. We are not a party to agreements between employers and candidates.",
-          "p2": "These terms may be updated; we announce significant changes on the site."
+          "title": "הגבלת אחריות",
+          "p1": "איננו מתחייבים שהפלטפורמה תפעל ללא הפרעות או שגיאות. איננו צד להסכמים בין מעסיקים למועמדים.",
+          "p2": "ייתכן שנעדכן תנאים אלה; שינויים מהותיים יפורסמו באתר."
         }
       }
     }
