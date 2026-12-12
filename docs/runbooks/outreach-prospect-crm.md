@@ -15,9 +15,15 @@ This CRM is separate from registered employer accounts and sales-lead records. I
 - New contact permissions default to `not_established`.
 - A contact is not campaign-eligible unless there is verifiable, affirmative, purpose- and channel-specific permission.
 - Confirmation requires a dedicated `consent_evidence` source with a private artifact filename and SHA-256 digest, plus the exact consent wording/version, capture method, authenticated actor, timestamp, and matching digest reference.
-- The SHA-256 digest proves artifact integrity only; it does not prove the artifact contains valid consent. An authorized reviewer must inspect the private artifact and record the result before setting `confirmed`. A `manual_note`, recruitment PDF, public listing, or free-form reference is never sufficient.
+- The SHA-256 digest proves artifact integrity only; it does not prove the artifact contains valid consent. A second platform administrator, different from the capture actor, must inspect the private artifact and append an `approved` review record before setting `confirmed`. The database enforces AAL2, distinct actors, matching source/digest, and append-only review history. A `manual_note`, recruitment PDF, public listing, or free-form reference is never sufficient.
 - The database trigger requires a dedicated, hash-identified consent artifact and an authenticated platform administrator with AAL2; row-level policies independently enforce the same administrator/AAL2 boundary.
 - A withdrawal blocks future sends. Suppression checks must fail closed on errors.
+
+## Independent review and current storage boundary
+
+- The migration records second-person review attestations in `outreach_consent_reviews`; the table is append-only for authenticated clients and requires platform-admin AAL2.
+- The review row is a human attestation, not automated content validation. The reviewer must inspect the original artifact through an approved private channel and verify the consent wording, scope, identity, date, and withdrawal terms.
+- No dedicated Storage bucket, upload/download policy, signed URL, malware scanning, quarantine, quota, or retention workflow is enabled for these artifacts. Do not mark any permission `confirmed` until a private artifact can be safely retrieved and independently reviewed under an approved process.
 
 ## Access and rollout
 

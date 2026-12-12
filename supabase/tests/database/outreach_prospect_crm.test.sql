@@ -1,6 +1,6 @@
 begin;
 
-select plan(19);
+select plan(24);
 
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospects'::regclass), 'prospects force RLS');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_sources'::regclass), 'sources force RLS');
@@ -60,6 +60,31 @@ select ok(
 select ok((select pg_get_constraintdef(oid) like '%consent_evidence%' from pg_constraint where conrelid='public.outreach_prospect_sources'::regclass and conname='outreach_prospect_sources_source_type_check'), 'consent evidence has a dedicated source type');
 
 select ok(pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%consent_evidence%' and pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%source_file_sha256%' and pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%consent_proof_reference%', 'permission confirmation requires a hash-matched evidence artifact, not a manual note');
+
+
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_consent_reviews'::regclass), 'consent reviews force RLS');
+
+select ok(not has_table_privilege('anon','public.outreach_consent_reviews','SELECT'), 'anon cannot read consent reviews');
+
+select ok(not has_table_privilege('authenticated','public.outreach_consent_reviews','UPDATE')
+  and not has_table_privilege('authenticated','public.outreach_consent_reviews','DELETE'),
+  'consent review history is append-only for authenticated clients');
+
+select is(
+  (select count(*)::integer from pg_policies
+   where schemaname='public' and tablename='outreach_consent_reviews'
+     and coalesce(qual,'') like '%aal2%'
+     and coalesce(with_check,'') like '%aal2%'),
+  2,
+  'consent review read and insert policies both require AAL2'
+);
+
+select ok(
+  pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%outreach_consent_reviews%'
+  and pg_get_functiondef('public.validate_outreach_consent_review()'::regprocedure) like '%reviewer_id%'
+  and pg_get_functiondef('public.validate_outreach_consent_review()'::regprocedure) like '%aal2%',
+  'permission confirmation requires a separate AAL2 reviewer attestation'
+);
 
 select * from finish();
 rollback;
