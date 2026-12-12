@@ -343,6 +343,25 @@ jobs:
           path: test-results/visual/
           if-no-files-found: ignore
 
+      # TEMPORARY: export runner-produced PNG bytes so reviewed baselines can be
+      # committed through the repository API. Remove this step with the baseline
+      # commit; never make baseline updates automatic in normal CI.
+      - name: Temporary visual baseline byte export
+        if: failure() && matrix.shard == 1 && github.event.pull_request.number == 800
+        shell: bash
+        run: |
+          set -euo pipefail
+          for shot in home-search jobs-card job-detail-card login-form packages-lead header-he home-search-fa home-search-he; do
+            file="test-results/visual/${shot}.actual.png"
+            if [ ! -s "$file" ]; then
+              echo "::error::Missing runner screenshot for ${shot}: $file"
+              exit 1
+            fi
+            echo "VISUAL_BASELINE_BEGIN:${shot}"
+            base64 -w 0 "$file" | fold -w 40000 | sed 's/^/VISUAL_BASELINE_DATA:/'
+            echo "VISUAL_BASELINE_END:${shot}"
+          done
+
       - name: Resolve installed Chrome for Lighthouse CI
         if: matrix.shard == 1
         shell: bash

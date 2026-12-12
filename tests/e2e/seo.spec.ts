@@ -208,7 +208,7 @@ test("all advertised locales render with correct direction and complete SEO alte
     {
       code: "he",
       prefix: "/he",
-      title: "Jobs in Northern Cyprus (TRNC) and Job Search Platform",
+      title: "משרות בצפון קפריסין (TRNC)",
       direction: "rtl",
       directoryTitle: "Find the company you need.",
       packageTitle: "Choose the right job package for your company.",
