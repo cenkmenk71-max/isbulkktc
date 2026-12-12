@@ -2051,7 +2051,7 @@
     "empty": "Keine Arbeitgeberkontakte vorhanden.",
     "publisher": "Quellenherausgeber",
     "confidentialEmployer": "Arbeitgeber im Dokument nicht genannt",
-    "sourcePages": "PDF-Seiten: {pages}",
+    "sourcePages": "PDF-Seiten:",
     "roles": "Positionen",
     "location": "Ort",
     "phone": "Telefon aus Quelle",
