@@ -183,7 +183,7 @@ test("missing MADO and Taşkın Homes contacts are not filled with researched va
   assert.ok(migration.includes("MADO Lefkoşa Dereboyu"));
   assert.ok(migration.includes("Telefon/e-posta görünmüyor"));
   assert.ok(migration.includes("Taşkın Homes"));
-  assert.ok(migration.includes("İletişim bilgileri doğrulanmalı"));
+  assert.ok(migration.includes("iletişim bilgileri doğrulanmalı"));
   assert.ok(!/0533 852 62 36/.test(migration));
   assert.ok(!/0533 885 65 45/.test(migration));
 });
