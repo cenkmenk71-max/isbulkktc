@@ -26,8 +26,11 @@ select ok(
 );
 select ok(
   (select count(*) = 4 and bool_and(
-       qual ilike '%aal2%'
-       and (cmd not in ('INSERT', 'UPDATE') or with_check ilike '%aal2%')
+       case
+         when cmd = 'INSERT' then with_check ilike '%aal2%'
+         when cmd = 'UPDATE' then qual ilike '%aal2%' and with_check ilike '%aal2%'
+         else qual ilike '%aal2%'
+       end
      )
    from pg_policies
    where schemaname = 'public'
