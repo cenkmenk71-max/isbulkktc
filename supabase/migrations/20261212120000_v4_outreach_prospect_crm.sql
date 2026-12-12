@@ -222,39 +222,47 @@ revoke all on table
   public.outreach_contact_permissions
 from public, anon, authenticated;
 
-do $
-declare
-  table_name text;
-begin
-  foreach table_name in array array[
-    'outreach_prospects',
-    'outreach_prospect_sources',
-    'outreach_prospect_contacts',
-    'outreach_prospect_job_needs',
-    'outreach_contact_permissions'
-  ] loop
-    execute format('grant select, insert on table public.%I to authenticated', table_name);
-    if table_name = 'outreach_prospects' then
-      execute 'grant update (status, description, updated_at) on table public.outreach_prospects to authenticated';
-    elsif table_name = 'outreach_prospect_contacts' then
-      execute 'grant update (normalized_value, verification_status, updated_at) on table public.outreach_prospect_contacts to authenticated';
-    elsif table_name = 'outreach_prospect_job_needs' then
-      execute 'grant update (location_text, employment_type, description, deadline_local_text, status, updated_at) on table public.outreach_prospect_job_needs to authenticated';
-    elsif table_name = 'outreach_contact_permissions' then
-      execute 'grant update (permission_status, evidence_source_id, consent_text_version, consented_at, withdrawn_at, notes, updated_at) on table public.outreach_contact_permissions to authenticated';
-    end if;
-    -- Source evidence is append-only. Original contact values and identifiers
-    -- are also protected by column-level UPDATE grants.
-    execute format('grant all on table public.%I to service_role', table_name);
-    execute format(
-      'create policy %I on public.%I for all to authenticated using (public.has_platform_role(''platform_admin''::public.platform_role)) with check (public.has_platform_role(''platform_admin''::public.platform_role))',
-      table_name || '_platform_admin_all',
-      table_name
-    );
-  end loop;
-end;
-$$;
+grant select, insert on table public.outreach_prospects to authenticated;
+grant update (status, description, updated_at) on table public.outreach_prospects to authenticated;
+grant all on table public.outreach_prospects to service_role;
+create policy outreach_prospects_platform_admin_all
+  on public.outreach_prospects for all to authenticated
+  using (public.has_platform_role('platform_admin'::public.platform_role))
+  with check (public.has_platform_role('platform_admin'::public.platform_role));
 
+grant select, insert on table public.outreach_prospect_sources to authenticated;
+grant all on table public.outreach_prospect_sources to service_role;
+create policy outreach_prospect_sources_platform_admin_all
+  on public.outreach_prospect_sources for all to authenticated
+  using (public.has_platform_role('platform_admin'::public.platform_role))
+  with check (public.has_platform_role('platform_admin'::public.platform_role));
+
+grant select, insert on table public.outreach_prospect_contacts to authenticated;
+grant update (normalized_value, verification_status, updated_at)
+  on public.outreach_prospect_contacts to authenticated;
+grant all on table public.outreach_prospect_contacts to service_role;
+create policy outreach_prospect_contacts_platform_admin_all
+  on public.outreach_prospect_contacts for all to authenticated
+  using (public.has_platform_role('platform_admin'::public.platform_role))
+  with check (public.has_platform_role('platform_admin'::public.platform_role));
+
+grant select, insert on table public.outreach_prospect_job_needs to authenticated;
+grant update (location_text, employment_type, description, deadline_local_text, status, updated_at)
+  on public.outreach_prospect_job_needs to authenticated;
+grant all on table public.outreach_prospect_job_needs to service_role;
+create policy outreach_prospect_job_needs_platform_admin_all
+  on public.outreach_prospect_job_needs for all to authenticated
+  using (public.has_platform_role('platform_admin'::public.platform_role))
+  with check (public.has_platform_role('platform_admin'::public.platform_role));
+
+grant select, insert on table public.outreach_contact_permissions to authenticated;
+grant update (permission_status, evidence_source_id, consent_text_version, consented_at, withdrawn_at, notes, updated_at)
+  on public.outreach_contact_permissions to authenticated;
+grant all on table public.outreach_contact_permissions to service_role;
+create policy outreach_contact_permissions_platform_admin_all
+  on public.outreach_contact_permissions for all to authenticated
+  using (public.has_platform_role('platform_admin'::public.platform_role))
+  with check (public.has_platform_role('platform_admin'::public.platform_role));
 -- Seed the latest user-provided PDF only. Its SHA-256 is recorded for audit;
 -- page-specific source rows preserve duplicate pages and source attribution.
 insert into public.outreach_prospects (identity_key, prospect_type, display_name, description)
