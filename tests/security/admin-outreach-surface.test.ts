@@ -152,3 +152,12 @@ test("CRM queries are paginated, bounded, and scoped to visible prospects", () =
   assert.match(outreachPage, /searchParams: Promise/);
   assert.match(prospectsTable, /hasNextPage/);
 });
+
+test("confirmed marketing permission requires a dedicated hash-identified consent artifact", () => {
+  const migration = read("../../supabase/migrations/20261212120000_v4_outreach_prospect_crm.sql");
+  assert.match(migration, /'consent_evidence'/);
+  assert.match(migration, /evidence_source_type is distinct from 'consent_evidence'/);
+  assert.match(migration, /new\.consent_proof_reference is distinct from evidence_sha256/);
+  assert.doesNotMatch(migration, /evidence_source_type is distinct from 'manual_note'/);
+  assert.match(migration, /translate\(consent_proof_reference, '0123456789abcdef', ''\) = ''/);
+});

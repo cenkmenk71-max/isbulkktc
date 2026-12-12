@@ -48,7 +48,12 @@ export function OutreachProspectTable({
     return <p role="status">{labels.unavailable}</p>;
   }
   if (prospects.length === 0) {
-    return <p role="status">{labels.empty}</p>;
+    return (
+      <div>
+        <p role="status">{labels.empty}</p>
+        {page > 1 ? <a href={"?crmPage=" + (page - 1)}>{labels.previousPage}</a> : null}
+      </div>
+    );
   }
 
   return (

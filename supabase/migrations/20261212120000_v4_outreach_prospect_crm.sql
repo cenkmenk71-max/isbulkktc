@@ -154,7 +154,8 @@ create table public.outreach_contact_permissions (
       and consent_capture_method is not null
       and consent_actor_id is not null
       and consent_proof_reference is not null
-      and consent_proof_reference ~ '^[0-9a-f]{64}
+      and char_length(consent_proof_reference) = 64
+      and translate(consent_proof_reference, '0123456789abcdef', '') = ''
       and consented_at is not null
     )
   ),
@@ -195,7 +196,11 @@ begin
 
     if evidence_source_type is distinct from 'consent_evidence'
        or nullif(btrim(evidence_file_name), '') is null
-       or evidence_sha256 !~ '^[0-9a-f]{64}
+       or evidence_sha256 is null
+       or char_length(evidence_sha256) <> 64
+       or translate(evidence_sha256, '0123456789abcdef', '') <> ''
+       or new.consent_proof_reference is distinct from evidence_sha256 then
+      raise exception 'Confirmed marketing permission requires a separately stored, hash-identified consent evidence artifact.'
         using errcode = '23514';
     end if;
 
@@ -203,7 +208,8 @@ begin
        or char_length(btrim(new.consent_text)) < 10
        or new.consent_capture_method is null
        or new.consent_proof_reference is null
-       or new.consent_proof_reference !~ '^[0-9a-f]{64}
+       or char_length(new.consent_proof_reference) <> 64
+       or translate(new.consent_proof_reference, '0123456789abcdef', '') <> ''
        or new.consented_at is null then
       raise exception 'Complete affirmative consent evidence is required.'
         using errcode = '23514';
