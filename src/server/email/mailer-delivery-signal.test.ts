@@ -24,16 +24,19 @@ test("the mailer imports the email_health reporter", () => {
 });
 
 test("a returned Resend error is reported as an email_health signal", () => {
-  // The branch that handles `result.error` from the SDK. Comments sit between
-  // the brace and the call, so match across them.
-  const returnedBranch = mailerSource.match(
-    /if\s*\(\s*result\.error\s*\)\s*\{([\s\S]*?)\n\s*\}/,
-  );
-  assert.ok(returnedBranch, "mailer.ts should keep the `result.error` branch");
+  // Successful acceptance returns early; every returned SDK error must flow
+  // through the retry decision and ultimately reach the health reporter.
+  // Keep this guard aligned with the retry loop rather than requiring a
+  // particular if/else syntax.
   assert.match(
-    returnedBranch[1],
+    mailerSource,
+    /if\s*\(\s*!result\.error\s*\)\s*return\s+true\s*;/,
+    "successful Resend acceptance must return true",
+  );
+  assert.match(
+    mailerSource,
     /reportDeliveryFailure\(\s*result\.error\s*\)/,
-    "a returned Resend error must call reportDeliveryFailure",
+    "a returned Resend error must reach reportDeliveryFailure after retry handling",
   );
 });
 
