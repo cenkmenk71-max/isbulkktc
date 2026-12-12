@@ -64,7 +64,7 @@ export const servedDistricts: ReadonlyArray<{
       ru: "Никосия",
       el: "Λευκωσία",
       fa: "نیکوزیا",
-      he: "לפקושה",
+      he: "ניקוסיה",
     },
     alternates: ["Lefkosia", "Nicosia"],
   },
