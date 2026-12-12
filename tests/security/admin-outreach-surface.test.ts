@@ -101,3 +101,42 @@ test("Resend configuration is not described as marketing permission", () => {
   assert.match(messages.en.AdminOutreach.readyDescription, /does not grant permission/);
   assert.match(messages.tr.AdminOutreach.readyDescription, /tek başına.*izin vermez/);
 });
+
+
+test("composer preserves client-side email validation and duplicate prevention", () => {
+  assert.match(outreachComposer, /EMAIL_REGEX/);
+  assert.match(outreachComposer, /EMAIL_REGEX\.test/);
+  assert.match(outreachComposer, /duplicateEmails/);
+  assert.match(outreachComposer, /toLowerCase\(\)/);
+});
+
+test("composer preserves the 25-recipient paste limit while sending stays disabled", () => {
+  assert.match(outreachComposer, /if \(newRecipients\.length >= 25\) break;/);
+  assert.match(outreachComposer, /disabled=\{true\}/);
+  assert.match(outreachComposer, /bulkSendDisabled/);
+  assert.match(messages.tr.AdminOutreach.bulkPlaceholder, /maksimum 25/);
+  assert.match(messages.en.AdminOutreach.bulkPlaceholder, /max 25/);
+});
+
+test("outreach input still validates recipient structure and bounded batch size", () => {
+  assert.match(outreachActions, /const RecipientSchema = z\.object\(/);
+  assert.match(outreachActions, /email: z\.string\(\)\.email\(\)/);
+  assert.match(outreachActions, /const OutreachInputSchema = z\.object\(/);
+  assert.match(outreachActions, /recipients: z\.array\(RecipientSchema\)\.max\(MAX_BATCH_SIZE\)/);
+  assert.match(outreachActions, /OutreachInputSchema\.safeParse\(input\)/);
+});
+
+test("outreach test action retains signed unsubscribe link and does not expose secrets", () => {
+  assert.match(outreachActions, /unsubscribeUrlFor/);
+  assert.match(outreachActions, /isUnsubscribeSigningConfigured/);
+  assert.match(outreachActions, /if \(!unsubscribeUrl\)/);
+  assert.ok(!/RESEND_API_KEY/.test(outreachActions));
+  assert.ok(!/ENGAGEMENT_UNSUBSCRIBE_SECRET/.test(outreachActions));
+});
+
+test("legacy direct selection from registered companies and unqualified sales leads is removed", () => {
+  assert.ok(!/getCompaniesWithEmail/.test(outreachActions));
+  assert.ok(!/getSalesLeadsWithEmail/.test(outreachActions));
+  assert.ok(!/from\("companies"\)/.test(outreachActions));
+  assert.ok(!/from\("sales_leads"\)/.test(outreachActions));
+});
