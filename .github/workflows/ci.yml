@@ -370,7 +370,8 @@ jobs:
         with:
           name: lighthouse-ci-reports
           path: .lighthouseci/
-          if-no-files-found: ignore
+          if-no-files-found: error
+          include-hidden-files: true
           retention-days: 7
 
       - name: End-to-end tests against seeded Supabase
