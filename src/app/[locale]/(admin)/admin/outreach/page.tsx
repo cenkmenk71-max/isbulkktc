@@ -7,6 +7,8 @@ import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
 import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
+import { getOutreachProspects } from "@/features/admin/outreach-prospect-actions";
+import { OutreachProspectTable } from "@/features/admin/outreach-prospect-table";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -26,7 +28,10 @@ export default async function AdminOutreachPage({
 
   setRequestLocale(locale);
   const mfa = await getPlatformAdminMfaStatus();
-  const [copy] = await Promise.all([getTranslations("AdminOutreach")]);
+  const [copy, prospects] = await Promise.all([
+    getTranslations("AdminOutreach"),
+    getOutreachProspects(),
+  ]);
 
   if (!mfa.aal2) {
     return (
@@ -91,6 +96,36 @@ export default async function AdminOutreachPage({
             </div>
           )}
         </div>
+      </section>
+
+      <section className="admin-outreach-composer-section" aria-labelledby="prospect-crm-title">
+        <header className="admin-packages-section-heading">
+          <div>
+            <p className="eyebrow">
+              <span className="eyebrow-rule" />
+              {copy("prospectCrmEyebrow")}
+            </p>
+            <h2 id="prospect-crm-title">{copy("prospectCrmTitle")}</h2>
+            <p>{copy("prospectCrmDescription")}</p>
+          </div>
+        </header>
+        <OutreachProspectTable
+          prospects={prospects}
+          labels={{
+            anonymous: copy("prospectCrmAnonymous"),
+            companyContact: copy("prospectCrmEmployerContact"),
+            intermediaryContact: copy("prospectCrmIntermediary"),
+            noContact: copy("prospectCrmNoContact"),
+            noNeeds: copy("prospectCrmNoNeeds"),
+            permissionNotEstablished: copy("prospectCrmPermissionNotEstablished"),
+            needsVerification: copy("prospectCrmNeedsVerification"),
+            contactHeading: copy("prospectCrmContacts"),
+            needHeading: copy("prospectCrmNeeds"),
+            sourceHeading: copy("prospectCrmSources"),
+            employerHeading: copy("prospectCrmCompany"),
+            deadlineLabel: copy("prospectCrmDeadline"),
+          }}
+        />
       </section>
 
       <section className="admin-outreach-composer-section" aria-labelledby="composer-title">
