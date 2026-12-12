@@ -221,6 +221,12 @@ begin
         and review_row.prospect_id = new.prospect_id
         and review_row.evidence_source_id = new.evidence_source_id
         and review_row.evidence_sha256 = new.consent_proof_reference
+        and review_row.channel = new.channel
+        and review_row.purpose = new.purpose
+        and review_row.consent_text_version = new.consent_text_version
+        and review_row.consent_text = new.consent_text
+        and review_row.consent_capture_method = new.consent_capture_method
+        and review_row.consented_at = new.consented_at
         and review_row.decision = 'approved'
         and review_row.reviewer_id <> new.consent_actor_id
     ) then
@@ -383,6 +389,12 @@ declare
   permission_status text;
   permission_source uuid;
   permission_digest text;
+  permission_channel text;
+  permission_purpose text;
+  permission_text_version text;
+  permission_text text;
+  permission_capture_method text;
+  permission_consented_at timestamptz;
   source_type text;
   source_digest text;
 begin
@@ -397,9 +409,13 @@ begin
   end if;
 
   select p.consent_actor_id, p.permission_status, p.evidence_source_id,
-         p.consent_proof_reference, s.source_type, s.source_file_sha256
+         p.consent_proof_reference, p.channel, p.purpose, p.consent_text_version,
+         p.consent_text, p.consent_capture_method, p.consented_at,
+         s.source_type, s.source_file_sha256
     into permission_actor, permission_status, permission_source,
-         permission_digest, source_type, source_digest
+         permission_digest, permission_channel, permission_purpose, permission_text_version,
+         permission_text, permission_capture_method, permission_consented_at,
+         source_type, source_digest
   from public.outreach_contact_permissions as p
   join public.outreach_prospect_sources as s
     on s.id = new.evidence_source_id and s.prospect_id = p.prospect_id
@@ -410,7 +426,13 @@ begin
      or permission_source is distinct from new.evidence_source_id
      or source_type is distinct from 'consent_evidence'
      or source_digest is distinct from new.evidence_sha256
-     or permission_digest is distinct from new.evidence_sha256 then
+     or permission_digest is distinct from new.evidence_sha256
+     or permission_channel is distinct from new.channel
+     or permission_purpose is distinct from new.purpose
+     or permission_text_version is distinct from new.consent_text_version
+     or permission_text is distinct from new.consent_text
+     or permission_capture_method is distinct from new.consent_capture_method
+     or permission_consented_at is distinct from new.consented_at then
     raise exception 'Review must reference the pending permission and its matching consent evidence artifact.'
       using errcode = '23514';
   end if;
