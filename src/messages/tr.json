@@ -2055,7 +2055,7 @@
     "phone": "Telefon",
     "email": "E-posta",
     "sourceDetails": "Kaynak ve doğrulama ayrıntıları",
-    "sourcePages": "PDF sayfaları: {pages}",
+    "sourcePages": "PDF sayfaları",
     "statusLabel": "Takip durumu",
     "reviewNote": "Yönetici notu",
     "save": "Kaydet",
