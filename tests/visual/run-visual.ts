@@ -113,13 +113,20 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       ".support-widget__launcher",
       ...(shot.maskSelectors ?? []),
     ];
+    // Apply the mask to the whole document as well as the locator capture.
+    // Turnstile's CI test-key warning can be rendered in a provider iframe
+    // outside the form wrapper; a locator-scoped mask alone does not reliably
+    // suppress that third-party overlay.
+    const maskStyles = maskSelectors
+      .map((selector) => `${selector} { display: none !important; }`)
+      .join("\n");
+    await page.addStyleTag({ content: maskStyles });
+
     return await target.screenshot({
       // Do not paint Playwright's default magenta mask over the UI. These are
       // external widgets / fixed launchers, not part of the component under
       // test; hide them for the capture so the screenshot remains reviewable.
-      style: maskSelectors
-        .map((selector) => `${selector} { visibility: hidden !important; }`)
-        .join("\n"),
+      style: maskStyles,
     });
   } finally {
     await context.close();
