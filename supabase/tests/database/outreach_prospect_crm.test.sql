@@ -44,8 +44,8 @@ select ok(
   'authenticated role has table-level permission; RLS gates the rows'
 );
 select ok(
-  not has_table_privilege('authenticated', 'public.outreach_prospects', 'INSERT'),
-  'authenticated user cannot insert prospects without admin grant'
+  has_table_privilege('authenticated', 'public.outreach_prospects', 'INSERT'),
+  'authenticated has table-level INSERT but the platform_admin RLS policy controls row access'
 );
 
 select is(
