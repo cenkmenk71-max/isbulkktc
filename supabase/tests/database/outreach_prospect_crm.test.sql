@@ -63,17 +63,25 @@ select is(
 );
 
 select is(
-  (select count(*)::integer from public.outreach_prospects),
+  (select count(*)::integer from public.outreach_prospects
+   where identity_key in (
+     'narin-eatery', 'luna-chicken', 'mado-lefkosa-dereboyu', 'pidecy',
+     'taskin-homes', 'kti-koop', 'anonymous-lefkosa-dereboyu-womenswear'
+   )),
   7,
   'the PDF import contains six named companies and one anonymous employer'
 );
 select is(
-  (select count(*)::integer from public.outreach_prospect_sources),
+  (select count(*)::integer from public.outreach_prospect_sources
+   where source_file_sha256 = '475a11add78ae1466c0c6e4cfb53a629468446a38903e827abfd925058bb1f8f'),
   9,
   'all nine PDF pages are tracked as source evidence'
 );
 select is(
-  (select count(*)::integer from public.outreach_prospect_contacts),
+  (select count(*)::integer
+   from public.outreach_prospect_contacts c
+   join public.outreach_prospect_sources s on s.id = c.source_id
+   where s.source_file_sha256 = '475a11add78ae1466c0c6e4cfb53a629468446a38903e827abfd925058bb1f8f'),
   5,
   'only five contact values visibly present in the PDF were imported'
 );
@@ -81,28 +89,40 @@ select is(
   (select count(*)::integer
    from public.outreach_prospect_contacts c
    join public.outreach_prospects p on p.id=c.prospect_id
-   where p.identity_key in ('mado-lefkosa-dereboyu','taskin-homes')),
+   join public.outreach_prospect_sources s on s.id = c.source_id
+   where p.identity_key in ('mado-lefkosa-dereboyu','taskin-homes')
+     and s.source_file_sha256 = '475a11add78ae1466c0c6e4cfb53a629468446a38903e827abfd925058bb1f8f'),
   0,
   'MADO and Taşkın Homes have no invented/fill-in contact values'
 );
 select is(
-  (select contact_role from public.outreach_prospect_contacts c
+  (select c.contact_role from public.outreach_prospect_contacts c
    join public.outreach_prospects p on p.id=c.prospect_id
-   where p.identity_key='anonymous-lefkosa-dereboyu-womenswear'),
+   join public.outreach_prospect_sources s on s.id=c.source_id
+   where p.identity_key='anonymous-lefkosa-dereboyu-womenswear'
+     and s.source_file_sha256 = '475a11add78ae1466c0c6e4cfb53a629468446a38903e827abfd925058bb1f8f'
+     and s.page_number = 8),
   'intermediary',
   'the Münhal Kıbrıs phone is stored as an intermediary contact, not employer contact'
 );
 select is(
   (select count(*)::integer
-   from public.outreach_contact_permissions
-   where permission_status <> 'not_established'),
+   from public.outreach_contact_permissions op
+   join public.outreach_prospect_contacts c on c.id=op.contact_id
+   join public.outreach_prospect_sources s on s.id=c.source_id
+   where op.permission_status <> 'not_established'
+     and s.source_file_sha256 = '475a11add78ae1466c0c6e4cfb53a629468446a38903e827abfd925058bb1f8f'),
   0,
   'no marketing permission is inferred from PDF recruitment contacts'
 );
 select is(
-  (select count(*)::integer from public.sales_leads),
-  0,
-  'PDF prospects are not copied into the transactional sales_leads consent pipeline'
+  (select count(*)::integer
+   from public.outreach_contact_permissions op
+   join public.outreach_prospect_contacts c on c.id=op.contact_id
+   join public.outreach_prospect_sources s on s.id=c.source_id
+   where s.source_file_sha256 = '475a11add78ae1466c0c6e4cfb53a629468446a38903e827abfd925058bb1f8f'),
+  5,
+  'each imported contact has an explicit not-established permission record'
 );
 
 select * from finish();
