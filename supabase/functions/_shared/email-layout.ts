@@ -190,6 +190,8 @@ export type EmailLayoutOptions = {
   contactsHeading?: string;
   footerNote: string;
   siteUrl: string;
+  /** Hide promotional tagline in security/authentication messages. */
+  showBrandTagline?: boolean;
   unsubscribeUrl?: string;
   unsubscribeLabel?: string;
   /** Marketing-specific: hero section with hook, features, packages */
@@ -599,7 +601,7 @@ ${heroHtml ? `
 </td>
 <td class="ibk-brand-copy" style="vertical-align:middle;padding-${dir === "rtl" ? "right" : "left"}:14px;word-wrap:break-word;">
 <div class="ibk-brand-name" style="color:${BRAND.white};font-size:${TYPE.h1}px;font-weight:800;letter-spacing:-0.4px;line-height:1.1;">${BRAND.name}</div>
-<div class="ibk-brand-tagline" style="color:rgba(255,255,255,0.85);font-size:${TYPE.micro}px;margin-top:3px;">${BRAND.tagline}</div>
+${options.showBrandTagline === false ? "" : `<div class="ibk-brand-tagline" style="color:rgba(255,255,255,0.85);font-size:${TYPE.micro}px;margin-top:3px;">${BRAND.tagline}</div>`}
 </td>
 </tr></table>
 </td></tr>
@@ -611,7 +613,7 @@ ${heroHtml ? `
 </td>
 <td class="ibk-brand-copy" style="vertical-align:middle;padding-${dir === "rtl" ? "right" : "left"}:14px;word-wrap:break-word;">
 <div class="ibk-brand-name" style="color:${BRAND.white};font-size:${TYPE.h1}px;font-weight:800;letter-spacing:-0.4px;line-height:1.1;">${BRAND.name}</div>
-<div class="ibk-brand-tagline" style="color:rgba(255,255,255,0.85);font-size:${TYPE.micro}px;margin-top:3px;">${BRAND.tagline}</div>
+${options.showBrandTagline === false ? "" : `<div class="ibk-brand-tagline" style="color:rgba(255,255,255,0.85);font-size:${TYPE.micro}px;margin-top:3px;">${BRAND.tagline}</div>`}
 </td>
 </tr></table>
 </td></tr>
