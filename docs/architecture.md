@@ -84,15 +84,22 @@ geçirip kaydetmeden profili değiştirmez; CV dosyası kalıcı library'ye anca
 "CV olarak kaydet" adımıyla gider. Başvuru, sahibin `uploaded` veya `parsed`
 durumundaki CV'sini ilişkilendirir; profile parsing başarı şartı değildir.
 
-CV akışı kaynak kodunda erişilebilir ve bu task branch'inde sentetik integration,
-pgTAP ve local Playwright ile doğrulanmıştır. `20261208101910` migration'ı yalnızca
-yerel Supabase test veritabanına uygulanmıştır; hosted production schema,
-migration history, Storage bucket ayarları ve e-posta zamanlayıcısı bu değişiklik
-ile doğrulanmış sayılmaz. Resume title/order migration'ı için 2026-12-02 tarihli
-salt-okunur denetim canlı schema nesnelerinin mevcut, fakat migration ledger
-kaydının eksik olduğunu raporladı. Migration'ın display_order backfill'i mevcut
-kullanıcı sıralamasını değiştirebileceği için `20261129100000` production'da
-ledger drift'i gidermek amacıyla körlemesine çalıştırılmamalıdır.
+CV akışı kaynak kodunda erişilebilir; sentetik integration, pgTAP ve
+local Playwright testleriyle doğrulanmıştır. 2026-12-12 salt-okunur production
+kontrolünde `20261129100000` (resume title/order), `20261208101910`
+(uploadable application) ve `20261208111353` (server-only management RPC)
+migration'larının production migration history içinde bulunduğu; `resumes.title`
+ve `resumes.display_order` sütunlarının mevcut olduğu doğrulanmıştır. Bu
+kontrol yalnızca şema/migration varlığını kanıtlar; gerçek aday oturumuyla
+yükleme, sıralama, yeniden adlandırma, silme ve başvuruya ekleme akışlarının
+canlı uçtan uca doğrulandığı anlamına gelmez. Özellikle
+`reorder_candidate_resumes(uuid[])` RPC'si bilinçli olarak `anon` ve
+`authenticated` rollerinden yürütmeye kapatılmıştır; uygulama bu RPC'yi
+kullanıcı oturumundan çağırmamalı, sunucu tarafında aktif kullanıcı ve tam CV
+sahipliği doğrulamasından sonra yalnız service-role yolunu kullanmalıdır.
+2026-12-12 tarihli `qa-staging` düzeltmesi bu sınırı izole eder ve CI
+sonuçlarıyla ayrıca doğrulanmalıdır. Production verisinde CV değişikliği
+yapılmamış, canlı kullanıcıyla mutation testi yürütülmemiştir.
 
 Sohbet UI'si uygulanmamıştır. V4'te platform içi ödeme ve kredi defteri kapsam
 dışıdır; `20261125020000` migration'ı mimari karar güncellenmeden uygulanmamalıdır.
