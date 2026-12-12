@@ -2059,7 +2059,7 @@
     "internalNotes": "Internal notes",
     "save": "Save changes",
     "empty": "There are no employer prospects yet.",
-    "privacyNotice": "This area is restricted to MFA-verified platform administrators. Source contact details are preserved verbatim; external research does not replace source data.",
+    "privacyNotice": "This area is restricted to MFA-verified platform administrators. Contact details shown in the PDF are preserved verbatim; details found elsewhere never replace them.",
     "statuses": {
       "new": "New",
       "researching": "Researching",
