@@ -311,8 +311,11 @@ export async function reorderCandidateResumes(resumeIds: string[]) {
     throw new Error("Invalid CV order");
   }
 
-  const supabase = createSupabaseServiceClient();
-  const { data: ownedResumes, error: lookupError } = await supabase
+  // Use the service client only to verify the complete submitted list belongs
+  // to this user. The actual mutation runs through the authenticated client so
+  // the SECURITY DEFINER RPC receives auth.uid() and enforces ownership.
+  const serviceClient = createSupabaseServiceClient();
+  const { data: ownedResumes, error: lookupError } = await serviceClient
     .from("resumes")
     .select("id")
     .eq("candidate_id", user.id)
@@ -322,16 +325,13 @@ export async function reorderCandidateResumes(resumeIds: string[]) {
     throw new Error("One or more CVs could not be found");
   }
 
-  for (const [index, resumeId] of resumeIds.entries()) {
-    const { error } = await supabase
-      .from("resumes")
-      .update({ display_order: index + 1 })
-      .eq("id", resumeId)
-      .eq("candidate_id", user.id);
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("reorder_candidate_resumes", {
+    _resume_ids: resumeIds,
+  });
 
-    if (error) {
-      throw new Error("Could not reorder CVs");
-    }
+  if (error) {
+    throw new Error("Could not reorder CVs");
   }
 
   return { success: true };
