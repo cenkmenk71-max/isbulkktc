@@ -54,7 +54,14 @@ async function rpc<T>(
   if (!result.ok) {
     throw new Error(`supabase_rpc_${name}_${result.status}`);
   }
-  return (await result.json()) as T;
+
+  // PostgREST returns an empty 204 response for void RPCs such as
+  // finish_notification_email. Parse JSON only when a response body exists.
+  const responseText = await result.text();
+  if (responseText.trim() === "") {
+    return undefined as T;
+  }
+  return JSON.parse(responseText) as T;
 }
 
 function getEmailContent(item: OutboxItem, appUrl: URL) {
