@@ -256,6 +256,90 @@ test("deleteCandidateResume preserves the row when Storage removal fails", async
 });
 
 
+const SECOND_RESUME_ID = "00000000-0000-4000-8000-0000000000e2";
+
+test("reorderCandidateResumes atomically updates only the complete owned CV list", async () => {
+  resetBoundary(
+    {
+      user: fakeAuthUser({ id: USER }),
+      tables: { profiles: { data: fakeProfileRow({ id: USER }), error: null } },
+    },
+    {
+      tables: {
+        resumes: {
+          data: [{ id: RESUME_ID }, { id: SECOND_RESUME_ID }],
+          error: null,
+        },
+      },
+    },
+  );
+
+  const { reorderCandidateResumes } = await actions();
+  const result = await reorderCandidateResumes([SECOND_RESUME_ID, RESUME_ID]);
+
+  assert.deepEqual(result, { success: true });
+  const resumeCalls = recorded.supabase.filter(
+    (call): call is Extract<SupabaseCall, { kind: "from" }> =>
+      call.kind === "from" && call.table === "resumes",
+  );
+  assert.equal(resumeCalls.length, 2);
+  assert.ok(resumeCalls[0].ops.includes(`eq:candidate_id="${USER}"`));
+  const upsert = resumeCalls[1].ops.find((op) => op.startsWith("upsert:"));
+  assert.ok(upsert);
+  assert.ok(upsert!.includes(`"id":"${SECOND_RESUME_ID}","display_order":1`));
+  assert.ok(upsert!.includes(`"id":"${RESUME_ID}","display_order":2`));
+  assert.equal(rpcCalls("reorder_candidate_resumes").length, 0);
+});
+
+test("reorderCandidateResumes rejects partial or foreign CV lists before writing", async () => {
+  resetBoundary(
+    {
+      user: fakeAuthUser({ id: USER }),
+      tables: { profiles: { data: fakeProfileRow({ id: USER }), error: null } },
+    },
+    {
+      tables: {
+        resumes: {
+          data: [{ id: RESUME_ID }, { id: SECOND_RESUME_ID }],
+          error: null,
+        },
+      },
+    },
+  );
+
+  const { reorderCandidateResumes } = await actions();
+  await assert.rejects(
+    () => reorderCandidateResumes([RESUME_ID]),
+    /One or more CVs could not be found/,
+  );
+  assert.equal(
+    recorded.supabase.some(
+      (call) =>
+        call.kind === "from" &&
+        call.table === "resumes" &&
+        call.ops.some((op) => op.startsWith("upsert:")),
+    ),
+    false,
+  );
+});
+
+test("reorderCandidateResumes rejects duplicate IDs before querying or writing", async () => {
+  resetBoundary({
+    user: fakeAuthUser({ id: USER }),
+    tables: { profiles: { data: fakeProfileRow({ id: USER }), error: null } },
+  });
+
+  const { reorderCandidateResumes } = await actions();
+  await assert.rejects(
+    () => reorderCandidateResumes([RESUME_ID, RESUME_ID]),
+    /Invalid CV order/,
+  );
+  assert.equal(
+    recorded.supabase.some((call) => call.kind === "from" && call.table === "resumes"),
+    false,
+  );
+});
+
 test("getApplicationResume resolves application.resume_id and checks active company membership", async () => {
   const companyId = "00000000-0000-4000-8000-000000000009";
   const jobId = "00000000-0000-4000-8000-00000000000a";
