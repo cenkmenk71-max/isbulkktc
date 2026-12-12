@@ -20,7 +20,7 @@ const exists = async (path) =>
 // effort 6 AVIF only matches WebP 90 for the same bytes while taking ~33s per
 // image instead of ~0.6s, so `formats: ["image/webp"]` stays.
 const homepageImageQuality = 90;
-const homeHeroImageQuality = 80;
+const homeHeroImageQuality = 75;
 
 const css = await read("src/styles/global.css");
 const home = await read("src/components/home/home-experience.tsx");
