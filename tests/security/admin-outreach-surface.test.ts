@@ -99,7 +99,7 @@ test("Resend configuration is not described as marketing permission", () => {
     assert.ok(messages[locale].AdminOutreach.readyDescription);
   }
   assert.match(messages.en.AdminOutreach.readyDescription, /does not grant permission/);
-  assert.match(messages.tr.AdminOutreach.readyDescription, /tek başına.*izin vermez/);
+  assert.match(messages.tr.AdminOutreach.readyDescription, /tek başına.*pazarlama.*izni vermez/);
 });
 
 
