@@ -147,8 +147,8 @@ begin
 end;
 $$;
 
-revoke all on function public.admin_list_employer_prospects() from public, anon;
-revoke all on function public.admin_update_employer_prospect(uuid, text, text) from public, anon;
+revoke all on function public.admin_list_employer_prospects() from public, anon, authenticated;
+revoke all on function public.admin_update_employer_prospect(uuid, text, text) from public, anon, authenticated;
 grant execute on function public.admin_list_employer_prospects() to authenticated;
 grant execute on function public.admin_update_employer_prospect(uuid, text, text) to authenticated;
 
