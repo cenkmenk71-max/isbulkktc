@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(30);
+select plan(31);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -291,6 +291,11 @@ select ok(
     'EXECUTE'
   ),
   'the job match email worker can finish job match email'
+);
+
+select ok(
+  to_regprocedure('public.apply_to_job(uuid, text, boolean)') is null,
+  'the ambiguous legacy three-argument apply_to_job overload is absent'
 );
 
 -- ---------------------------------------------------------------------------
