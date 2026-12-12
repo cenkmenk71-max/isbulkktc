@@ -11,7 +11,8 @@ import type { EngagementJob } from "../../../../../supabase/functions/_shared/em
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const BATCH_SIZE = 50;
+const BATCH_SIZE = 20;
+const SEND_SPACING_MS = 500;
 const DIGEST_JOB_COUNT = 5;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -116,7 +117,8 @@ export async function POST(request: Request) {
   }
 
   const recipients = (data ?? []) as EngagementRecipient[];
-  for (const recipient of recipients) {
+  for (let index = 0; index < recipients.length; index += 1) {
+    const recipient = recipients[index];
     const unsubscribeUrl = unsubscribeUrlFor(
       recipient.email,
       siteUrl,
@@ -145,6 +147,10 @@ export async function POST(request: Request) {
       console.error("Engagement email could not be sent.", {
         error: error instanceof Error ? error.name : "unknown_error",
       });
+    }
+
+    if (index < recipients.length - 1) {
+      await new Promise((resolve) => setTimeout(resolve, SEND_SPACING_MS));
     }
   }
 

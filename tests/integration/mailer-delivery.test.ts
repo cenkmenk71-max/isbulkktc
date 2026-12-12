@@ -48,10 +48,14 @@ type SentPayload = {
 type SentCall = { payload: SentPayload; options?: { idempotencyKey?: string } };
 
 /** What the next `resend.emails.send` should do: return `{ error }` or throw. */
-type Outcome = { error?: unknown } | { throw: unknown };
+type Outcome = {
+  error?: unknown;
+  headers?: Record<string, string> | null;
+} | { throw: unknown };
 
 const sent: SentCall[] = [];
 let outcome: Outcome = {};
+const retryOutcomes = new Map<string, Outcome[]>();
 
 // The only faked edge. `server-only` resolves to its real throwing module here,
 // which is the point — the production import graph stays intact.
@@ -65,8 +69,15 @@ mock.module("resend", {
           options?: { idempotencyKey?: string },
         ) => {
           sent.push({ payload, options });
-          if ("throw" in outcome) throw outcome.throw;
-          return { error: "error" in outcome ? outcome.error : null };
+          const retryQueue = options?.idempotencyKey
+            ? retryOutcomes.get(options.idempotencyKey)
+            : undefined;
+          const next = retryQueue?.length ? retryQueue.shift()! : outcome;
+          if ("throw" in next) throw next.throw;
+          return {
+            error: "error" in next ? next.error : null,
+            headers: "headers" in next ? next.headers ?? null : null,
+          };
         },
       };
     },
@@ -117,6 +128,8 @@ function captureConsole(method: "error" | "warn"): {
 function deliverableEnv(): () => void {
   return withEnv({
     RESEND_API_KEY: VALID_KEY,
+    NODE_ENV: "production",
+    VERCEL_ENV: "production",
     NEXT_PUBLIC_APP_URL: APP_ORIGIN,
     APP_URL: undefined,
   });
@@ -283,6 +296,32 @@ test("a malformed key is reported under email_health, not hidden as 'not configu
   }
 });
 
+test("a production-shaped Preview deployment refuses to send with a valid Resend key", async () => {
+  reset();
+  const restore = withEnv({
+    RESEND_API_KEY: VALID_KEY,
+    NODE_ENV: "production",
+    VERCEL_ENV: "preview",
+    NEXT_PUBLIC_APP_URL: APP_ORIGIN,
+    APP_URL: undefined,
+  });
+  const warn = captureConsole("warn");
+  try {
+    const { sendWelcomeEmail } = await mailer();
+    await sendWelcomeEmail(WELCOME);
+
+    assert.equal(sent.length, 0, "Preview must never reach the production Resend account");
+    assert.ok(
+      warn.calls.some((args) =>
+        /disabled outside the production environment/.test(String(args[0])),
+      ),
+    );
+  } finally {
+    warn.restore();
+    restore();
+  }
+});
+
 // ---------------------------------------------------------------------------
 // #372 — both failure shapes reach the same email_health signal
 // ---------------------------------------------------------------------------
@@ -307,6 +346,39 @@ test("a returned Resend error is reported under email_health with its code and s
     assert.equal(payload.statusCode, 422);
   } finally {
     error.restore();
+    restore();
+  }
+});
+
+test("a Resend 429 retries once with Retry-After and reuses the idempotency key", async () => {
+  reset();
+  const retryUserId = "retry-429-test";
+  const retryKey = "welcome/" + retryUserId;
+  retryOutcomes.set(retryKey, [
+    {
+      error: {
+        name: "rate_limit_exceeded",
+        message: "Too many requests.",
+        statusCode: 429,
+      },
+      headers: { "retry-after": "0" },
+    },
+    {},
+  ]);
+  const restore = deliverableEnv();
+  try {
+    const { sendWelcomeEmail } = await mailer();
+    await sendWelcomeEmail({ ...WELCOME, userId: retryUserId });
+
+    assert.equal(sent.filter((call) => call.options?.idempotencyKey === retryKey).length, 2);
+    assert.equal(retryOutcomes.get(retryKey)?.length, 0, "the retry's successful response was consumed");
+    assert.equal(
+      sent.filter((call) => call.options?.idempotencyKey === retryKey)[0]?.options?.idempotencyKey,
+      sent.filter((call) => call.options?.idempotencyKey === retryKey)[1]?.options?.idempotencyKey,
+      "both attempts represent the same logical message",
+    );
+  } finally {
+    retryOutcomes.delete(retryKey);
     restore();
   }
 });

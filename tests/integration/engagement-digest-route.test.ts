@@ -64,7 +64,7 @@ function jobRows(count: number) {
 /**
  * The service-role client script. `pages` is the recipient list per
  * `list_engagement_recipients` call, in order; the route stops when a page is
- * shorter than `BATCH_SIZE` (50), so a single short page is one batch.
+ * shorter than `BATCH_SIZE` (20), so a single short page is one batch.
  */
 function serviceScript(
   pages: Recipient[][],
@@ -344,7 +344,7 @@ test("a per-recipient send failure is counted, not thrown", async () => {
 });
 
 test("a full page returns a cursor and the next HTTP request resumes without repeating recipients", async () => {
-  const firstPage = Array.from({ length: 50 }, (_, index) =>
+  const firstPage = Array.from({ length: 20 }, (_, index) =>
     recipient({
       user_id: `00000000-0000-4000-8000-000000000${String(index).padStart(3, "0")}`,
       email: `u${index}@example.com`,
@@ -361,10 +361,10 @@ test("a full page returns a cursor and the next HTTP request resumes without rep
     assert.equal(firstResponse.status, 200);
     const firstBody = await firstResponse.json();
     assert.equal(firstBody.message, "Engagement digest page complete");
-    assert.equal(firstBody.sent, 50);
+    assert.equal(firstBody.sent, 20);
     assert.equal(firstBody.failed, 0);
     assert.equal(firstBody.complete, false);
-    assert.equal(firstBody.nextCursor, firstPage[49].user_id);
+    assert.equal(firstBody.nextCursor, firstPage[19].user_id);
 
     const secondResponse = await POST(request(`Bearer ${CRON_SECRET}`, firstBody.nextCursor));
     assert.equal(secondResponse.status, 200);
@@ -378,10 +378,10 @@ test("a full page returns a cursor and the next HTTP request resumes without rep
     const calls = rpcCalls("list_engagement_recipients");
     assert.equal(calls.length, 2, "each HTTP request must fetch exactly one page");
     assert.equal(calls[0].args._after, null);
-    assert.equal(calls[1].args._after, firstPage[49].user_id);
-    assert.equal(recorded.engagementMail.length, 51);
+    assert.equal(calls[1].args._after, firstPage[19].user_id);
+    assert.equal(recorded.engagementMail.length, 21);
     const links = new Set(recorded.engagementMail.map((mail) => mail.unsubscribeUrl));
-    assert.equal(links.size, 51);
+    assert.equal(links.size, 21);
   } finally {
     restore();
   }
