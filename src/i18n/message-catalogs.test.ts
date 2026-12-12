@@ -14,7 +14,7 @@ import { oauthSignupIntentMaxAgeSeconds } from "@/features/identity/oauth-signup
 import type { AppLocale } from "@/i18n/routing";
 
 const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
-const translatedLocales = ["en", "ru", "el", "fa", "de", "he"] as const;
+// Hebrew is routed and RTL-enabled, but its full catalogue and legal content are not yet translated.\n// Keep it in structural/core-surface checks below, not in the completed-translation ratchet.\nconst translatedLocales = ["en", "ru", "el", "fa", "de"] as const;
 
 const readMessages = (locale: string) =>
   JSON.parse(
@@ -89,6 +89,33 @@ const resumeImportUiKeys = [
   "resumeImport.errors.inactive",
   "resumeImport.errors.unsupported",
 ] as const;
+
+
+test("Hebrew remains available as an RTL locale with translated core landing-page copy", () => {
+  const hebrew = flatten(readMessages("he"));
+  const requiredHebrewKeys = [
+    "HomeMeta.title",
+    "HomeMeta.description",
+    "FreelanceMeta.title",
+    "FreelanceMeta.description",
+    "DistrictPage.title",
+    "JobTypePage.title",
+    "Freelance.title",
+    "Freelance.description",
+    "Freelance.createProfile",
+    "Freelance.signIn",
+    "HomeJobSearch.districts.lefkosia",
+    "HomeJobSearch.districts.magusa",
+    "HomeJobSearch.districts.girne",
+    "HomeJobSearch.districts.guzelyurt",
+    "HomeJobSearch.districts.iskele",
+    "HomeJobSearch.districts.lefke",
+  ];
+  for (const key of requiredHebrewKeys) {
+    assert.ok(hebrew[key], `he is missing ${key}`);
+    assert.match(hebrew[key], /\\p{Script=Hebrew}/u, `he.${key} must contain Hebrew copy`);
+  }
+});
 
 test("candidate dashboard refresh copy is complete and translated in every locale", () => {
   for (const locale of locales) {
