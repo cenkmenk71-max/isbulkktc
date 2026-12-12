@@ -182,7 +182,7 @@ Her veri değişikliğini yalnız UI'dan değil, aşağıdaki katman zinciriyle 
 - Baseline update bir düzeltme kanıtı değildir. Önce görsel değişiminin amaçlı olduğunu doğrula; sonra baseline'ı güncelle ve diff'i gözden geçir.
 - Accessibility: axe-core WCAG 2.2 AA testleri; gerçek keyboard nav, focus order/visibility, labels, visible text/accessible name uyumu, contrast, target size, RTL ve reduced motion manuel/otomatik testleri.
 - Responsive: dar mobil, normal mobil, tablet, dizüstü ve geniş masaüstü. Overflow, sticky/fixed overlap, drawer/toolbar, table/card dönüşümü, touch/pointer hedefleri.
-- Locale: uygulama yönlendirmesi ve veritabanı alanları TR/EN/RU/EL/FA/DE/HE için tanımlıdır; Hebrew katalogda 1.650 anahtarın yalnızca 35'i İngilizceden farklı olduğundan dil henüz tam çevrilmiş/üretime hazır sayılmaz. Hebrew RTL ve içerik çevirisi ayrı kabul kapısıdır. Farsi ve Hebrew RTL; locale routing, form alignment, font fallback, punctuation, number/date ve metadata kontrol edilir.
+- Locale: uygulama yönlendirmesi ve veritabanı alanları TR/EN/RU/EL/FA/DE/HE için tanımlıdır; Hebrew katalogda 1.650 anahtarın yalnızca 104'ü (yaklaşık %6,3) İngilizceden farklı olduğundan dil henüz tam çevrilmiş/üretime hazır sayılmaz. Hebrew RTL ve içerik çevirisi ayrı kabul kapısıdır. Farsi ve Hebrew RTL; locale routing, form alignment, font fallback, punctuation, number/date ve metadata kontrol edilir.
 - Görsel review'da marka asset'leri, gerçek metin, tasarım token'ları ve referans kompozisyonu korunur; uydurma içerik veya sahte logo eklenmez.
 
 ## 8. Performans, SEO ve üretim görünürlüğü
