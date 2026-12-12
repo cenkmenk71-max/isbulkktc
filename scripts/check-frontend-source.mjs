@@ -20,6 +20,7 @@ const exists = async (path) =>
 // effort 6 AVIF only matches WebP 90 for the same bytes while taking ~33s per
 // image instead of ~0.6s, so `formats: ["image/webp"]` stays.
 const homepageImageQuality = 90;
+const homeHeroImageQuality = 80;
 
 const css = await read("src/styles/global.css");
 const home = await read("src/components/home/home-experience.tsx");
@@ -316,10 +317,10 @@ assert.match(css, /font-family:\s*var\(--font-display\)/);
 assert.doesNotMatch(css, /-webkit-font-smoothing:\s*antialiased/);
 assert.match(
   home,
-  /loading=\{slide\.district === "girne" \|\| slide\.district === "gazimagusa" \? "eager" : "lazy"\}/,
+  /loading=\{slide\.district === "girne" \? "eager" : "lazy"\}/,
 );
 assert.match(home, /sizes="100vw"/);
-assert.match(home, new RegExp(`quality=\\{${homepageImageQuality}\\}`));
+assert.match(home, new RegExp(`quality=\\{${homeHeroImageQuality}\\}`));
 assert.match(home, /hero-light-layer--readability/);
 assert.match(home, /hero-light-layer--warmth/);
 assert.match(home, /hero-light-layer--vignette/);
