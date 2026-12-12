@@ -1,6 +1,6 @@
 begin;
 
-select plan(22);
+select plan(23);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.outreach_prospects'::regclass),
@@ -135,6 +135,25 @@ select is(
    where s.source_file_sha256 = '475a11add78ae1466c0c6e4cfb53a629468446a38903e827abfd925058bb1f8f'),
   5,
   'each imported contact has an explicit not-established permission record'
+);
+select throws_ok(
+  $update public.outreach_contact_permissions as op
+    set permission_status = 'confirmed',
+        evidence_source_id = source_row.id,
+        consent_text_version = 'vacancy-pdf-is-not-consent',
+        consented_at = now()
+    from public.outreach_prospect_contacts as contact_row
+    join public.outreach_prospects as prospect_row
+      on prospect_row.id = contact_row.prospect_id
+    join public.outreach_prospect_sources as source_row
+      on source_row.prospect_id = contact_row.prospect_id
+     and source_row.page_number = 7
+     and source_row.source_type = 'uploaded_pdf'
+    where op.contact_id = contact_row.id
+      and prospect_row.identity_key = 'kti-koop'$,
+  '23514',
+  null,
+  'a recruitment PDF cannot be used as marketing-consent evidence'
 );
 
 select * from finish();
