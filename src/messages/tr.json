@@ -2068,6 +2068,12 @@
       "converted": "İşverene dönüştü",
       "not_interested": "İlgilenmiyor",
       "archived": "Arşivlendi"
+    },
+    "verifiedPhone": "Doğrulanmış telefon",
+    "verifiedEmail": "Doğrulanmış e-posta",
+    "recordTypes": {
+      "employer": "İşveren adayı",
+      "recruitmentChannel": "İşe alım / ilan kanalı"
     }
   }
 }
