@@ -54,6 +54,15 @@ test("every shot has a committed baseline and every baseline a shot", () => {
   );
 });
 
+test("the login shot masks the provider-owned Turnstile iframe directly", () => {
+  const login = visualShots.find((shot) => shot.name === "login-form");
+  assert.ok(login, "the login visual shot must exist");
+  assert.ok(
+    login.maskSelectors?.includes('iframe[src*="challenges.cloudflare.com"]'),
+    "the provider-owned Turnstile iframe must be masked independently of its React container",
+  );
+});
+
 test("shot names are unique, because the name is the baseline file name", () => {
   const names = visualShots.map((shot) => shot.name);
   const duplicates = names.filter((name, index) => names.indexOf(name) !== index);
