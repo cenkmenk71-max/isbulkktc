@@ -839,7 +839,7 @@ async function sendTestEmail(to) {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" },
       body: JSON.stringify({
-        from: process.env.RESEND_FROM_EMAIL ?? `İşBul KKTC <no-reply@${DOMAIN}>`,
+        from: process.env.RESEND_FROM_EMAIL ?? `İşBul KKTC <bildirim@${DOMAIN}>`,
         to,
         subject: "isbulkktc deliverability test",
         text:
