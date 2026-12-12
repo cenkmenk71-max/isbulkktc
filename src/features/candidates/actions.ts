@@ -2,6 +2,7 @@
 
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/server/db/supabase-server"
 import { getCurrentUser } from "@/server/dal/user"
+import { ResumeReorderSchema } from "./resume-schemas";
 import {
   type CandidateProfileFormState,
   type RegisterCandidateResumeState,
@@ -301,37 +302,31 @@ export async function updateCandidateResume(resumeId: string, updates: { title?:
 
 export async function reorderCandidateResumes(resumeIds: string[]) {
   const user = await getCurrentUser();
-  if (!user) {
-    throw new Error('Unauthorized: You must be logged in to reorder CVs');
+  if (!user || user.status !== "active") {
+    throw new Error("Unauthorized: You must be logged in with an active account to reorder CVs");
   }
 
-  const supabase = createSupabaseServiceClient();
-
-  const { data: resumes } = await supabase
-    .from('resumes')
-    .select('id, candidate_id')
-    .in('id', resumeIds);
-
-  if (!resumes || resumes.length !== resumeIds.length) {
-    throw new Error('One or more resumes not found');
+  const parsed = ResumeReorderSchema.safeParse({ resumeIds });
+  if (!parsed.success || new Set(resumeIds).size !== resumeIds.length) {
+    throw new Error("Invalid CV order");
   }
 
-  const unauthorizedResumes = resumes.filter((r) => r.candidate_id !== user.id);
-  if (unauthorizedResumes.length > 0) {
-    throw new Error('Unauthorized: You do not own all resumes');
+  const supabase = await createSupabaseServerClient();
+  const { data: ownedResumes, error: lookupError } = await supabase
+    .from("resumes")
+    .select("id")
+    .in("id", resumeIds);
+
+  if (lookupError || !ownedResumes || ownedResumes.length !== resumeIds.length) {
+    throw new Error("One or more CVs could not be found");
   }
 
-  const updates = resumes.map((resume, index) => ({
-    id: resume.id,
-    display_order: index + 1,
-  }));
-
-  const { error } = await supabase
-    .from('resumes')
-    .upsert(updates);
+  const { error } = await supabase.rpc("reorder_candidate_resumes", {
+    _resume_ids: resumeIds,
+  });
 
   if (error) {
-    throw new Error(`Failed to reorder resumes: ${error.message}`);
+    throw new Error("Could not reorder CVs");
   }
 
   return { success: true };
