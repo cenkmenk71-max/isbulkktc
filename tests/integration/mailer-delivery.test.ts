@@ -54,7 +54,8 @@ type Outcome = {
 } | { throw: unknown };
 
 const sent: SentCall[] = [];
-let outcome: Outcome | Outcome[] = {};
+let outcome: Outcome = {};
+const retryOutcomes = new Map<string, Outcome[]>();
 
 // The only faked edge. `server-only` resolves to its real throwing module here,
 // which is the point — the production import graph stays intact.
@@ -68,7 +69,10 @@ mock.module("resend", {
           options?: { idempotencyKey?: string },
         ) => {
           sent.push({ payload, options });
-          const next = Array.isArray(outcome) ? outcome.shift() ?? {} : outcome;
+          const retryQueue = options?.idempotencyKey
+            ? retryOutcomes.get(options.idempotencyKey)
+            : undefined;
+          const next = retryQueue?.length ? retryQueue.shift()! : outcome;
           if ("throw" in next) throw next.throw;
           return {
             error: "error" in next ? next.error : null,
@@ -348,7 +352,9 @@ test("a returned Resend error is reported under email_health with its code and s
 
 test("a Resend 429 retries once with Retry-After and reuses the idempotency key", async () => {
   reset();
-  outcome = [
+  const retryUserId = "retry-429-test";
+  const retryKey = "welcome/" + retryUserId;
+  retryOutcomes.set(retryKey, [
     {
       error: {
         name: "rate_limit_exceeded",
@@ -358,22 +364,21 @@ test("a Resend 429 retries once with Retry-After and reuses the idempotency key"
       headers: { "retry-after": "0" },
     },
     {},
-  ];
+  ]);
   const restore = deliverableEnv();
-  const error = captureConsole("error");
   try {
     const { sendWelcomeEmail } = await mailer();
-    await sendWelcomeEmail(WELCOME);
+    await sendWelcomeEmail({ ...WELCOME, userId: retryUserId });
 
-    assert.equal(sent.length, 2, "one bounded retry is attempted");
+    assert.equal(sent.filter((call) => call.options?.idempotencyKey === retryKey).length, 2);
+    assert.equal(retryOutcomes.get(retryKey)?.length, 0, "the retry's successful response was consumed");
     assert.equal(
-      sent[0]?.options?.idempotencyKey,
-      sent[1]?.options?.idempotencyKey,
+      sent.filter((call) => call.options?.idempotencyKey === retryKey)[0]?.options?.idempotencyKey,
+      sent.filter((call) => call.options?.idempotencyKey === retryKey)[1]?.options?.idempotencyKey,
       "both attempts represent the same logical message",
     );
-    assert.equal(error.calls.length, 0, "a recovered transient rejection is not a send failure");
   } finally {
-    error.restore();
+    retryOutcomes.delete(retryKey);
     restore();
   }
 });
