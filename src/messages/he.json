@@ -2038,6 +2038,37 @@
     "pendingPayments": "תשלומים ממתינים",
     "contentManagement": "ניהול תוכן",
     "outreachEmails": "הודעות דוא״ל שיווקיות",
-    "returnToSite": "חזרה לאתר"
+    "returnToSite": "חזרה לאתר",
+    "employerProspects": "מעסיקים פוטנציאליים"
+  },
+  "EmployerProspects": {
+    "eyebrow": "גיוס מעסיקים",
+    "title": "מעסיקים פוטנציאליים ומקורות",
+    "description": "פרטי מעסיקים ומשרות מתוך קובץ ה-PDF המקורי. פרטי הקשר המקוריים נשמרים ללא שינוי. מסך זה אינו שולח הודעות אוטומטיות ואינו מפרסם רשומות במאגר הציבורי.",
+    "updated": "רשומת המעסיק עודכנה.",
+    "queueLabel": "תור מעסיקים פוטנציאליים",
+    "totalCount": "מספר רשומות: {count}",
+    "empty": "אין עדיין רשומות.",
+    "publisher": "מפרסם המקור",
+    "confidentialEmployer": "שם המעסיק אינו מצוין במקור",
+    "sourcePages": "עמודי PDF:",
+    "roles": "משרות",
+    "location": "מיקום",
+    "phone": "טלפון מהמקור",
+    "email": "דוא״ל מהמקור",
+    "status": "סטטוס",
+    "notProvided": "לא צוין במקור",
+    "sourceDetails": "הצגת פרטי המקור",
+    "sourceDocument": "מסמך המקור",
+    "internalNote": "הערת מנהל פנימית",
+    "save": "שמירת סטטוס והערה",
+    "statuses": {
+      "new": "חדש",
+      "researching": "בבדיקה",
+      "contacted": "נוצר קשר",
+      "verified": "אומת",
+      "converted": "הפך למעסיק",
+      "closed": "נסגר"
+    }
   }
 }

@@ -11,7 +11,8 @@ type AdminConsoleLabelKey =
   | "jobPackages"
   | "pendingPayments"
   | "contentManagement"
-  | "outreachEmails";
+  | "outreachEmails"
+  | "employerProspects";
 
 type AdminConsoleTab = {
   href: string;
@@ -26,6 +27,7 @@ const TABS = [
   { href: "/admin/payments/pending", labelKey: "pendingPayments" },
   { href: "/admin/content", labelKey: "contentManagement" },
   { href: "/admin/outreach", labelKey: "outreachEmails" },
+  { href: "/admin/employer-prospects", labelKey: "employerProspects" },
 ] as const satisfies readonly AdminConsoleTab[];
 
 export function AdminConsoleNav() {

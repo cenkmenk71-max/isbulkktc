@@ -2038,6 +2038,37 @@
     "pendingPayments": "پرداخت‌های در انتظار",
     "contentManagement": "مدیریت محتوا",
     "outreachEmails": "ایمیل‌های تبلیغاتی",
-    "returnToSite": "بازگشت به سایت"
+    "returnToSite": "بازگشت به سایت",
+    "employerProspects": "کارفرمایان بالقوه"
+  },
+  "EmployerProspects": {
+    "eyebrow": "جذب کارفرما",
+    "title": "کارفرمایان بالقوه و منابع",
+    "description": "اطلاعات کارفرمایان و فرصت‌های شغلی استخراج‌شده از PDF منبع. اطلاعات تماس اصلی بدون تغییر نگهداری می‌شود. این صفحه پیام خودکار ارسال نمی‌کند و رکوردها را در فهرست عمومی منتشر نمی‌کند.",
+    "updated": "رکورد کارفرما به‌روزرسانی شد.",
+    "queueLabel": "صف کارفرمایان بالقوه",
+    "totalCount": "تعداد کل رکوردها: {count, number}",
+    "empty": "هنوز رکوردی وجود ندارد.",
+    "publisher": "ناشر منبع",
+    "confidentialEmployer": "نام کارفرما در منبع ذکر نشده است",
+    "sourcePages": "صفحات PDF:",
+    "roles": "موقعیت‌ها",
+    "location": "مکان",
+    "phone": "تلفن منبع",
+    "email": "ایمیل منبع",
+    "status": "وضعیت",
+    "notProvided": "در منبع ذکر نشده است",
+    "sourceDetails": "نمایش جزئیات منبع",
+    "sourceDocument": "سند منبع",
+    "internalNote": "یادداشت داخلی مدیر",
+    "save": "ذخیره وضعیت و یادداشت",
+    "statuses": {
+      "new": "جدید",
+      "researching": "در حال بررسی",
+      "contacted": "تماس گرفته شد",
+      "verified": "تأیید شد",
+      "converted": "به کارفرما تبدیل شد",
+      "closed": "بسته شد"
+    }
   }
 }

@@ -2038,6 +2038,37 @@
     "pendingPayments": "Pending Payments",
     "contentManagement": "Content Management",
     "outreachEmails": "Promotional Emails",
-    "returnToSite": "Return to Site"
+    "returnToSite": "Return to Site",
+    "employerProspects": "Employer Prospects"
+  },
+  "EmployerProspects": {
+    "eyebrow": "EMPLOYER ACQUISITION",
+    "title": "Employer prospects and source records",
+    "description": "Employer and vacancy prospects extracted from the source PDF. Original contact details are preserved; this screen sends no automatic messages and does not publish records to the public directory.",
+    "updated": "Employer prospect record updated.",
+    "queueLabel": "Employer prospects queue",
+    "totalCount": "Total records: {count}",
+    "empty": "There are no employer prospect records yet.",
+    "publisher": "Source publisher",
+    "confidentialEmployer": "Employer name not disclosed in source",
+    "sourcePages": "PDF pages:",
+    "roles": "Positions",
+    "location": "Location",
+    "phone": "Source phone",
+    "email": "Source email",
+    "status": "Status",
+    "notProvided": "Not provided in source",
+    "sourceDetails": "Show source details",
+    "sourceDocument": "Source document",
+    "internalNote": "Internal admin note",
+    "save": "Save status and note",
+    "statuses": {
+      "new": "New",
+      "researching": "Researching",
+      "contacted": "Contacted",
+      "verified": "Verified",
+      "converted": "Converted to employer",
+      "closed": "Closed"
+    }
   }
 }
