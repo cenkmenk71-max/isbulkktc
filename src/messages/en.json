@@ -2055,7 +2055,7 @@
     "phone": "Phone",
     "email": "Email",
     "sourceDetails": "Source and verification details",
-    "sourcePages": "PDF pages: {pages}",
+    "sourcePages": "PDF pages",
     "statusLabel": "Follow-up status",
     "reviewNote": "Admin note",
     "save": "Save",
