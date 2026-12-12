@@ -2038,6 +2038,37 @@
     "pendingPayments": "Ausstehende Zahlungen",
     "contentManagement": "Inhaltsverwaltung",
     "outreachEmails": "Marketing-E-Mails",
-    "returnToSite": "Zur Website"
+    "returnToSite": "Zur Website",
+    "employerProspects": "Arbeitgeberkontakte"
+  },
+  "EmployerProspects": {
+    "eyebrow": "ARBEITGEBERGEWINNUNG",
+    "title": "Arbeitgeberkontakte und Quellen",
+    "description": "Arbeitgeber- und Stellenhinweise aus dem Quelldokument. Ursprüngliche Kontaktdaten bleiben unverändert. Diese Ansicht sendet keine Nachrichten und veröffentlicht keine Einträge im öffentlichen Firmenverzeichnis.",
+    "updated": "Arbeitgeberkontakt aktualisiert.",
+    "queueLabel": "Warteschlange für Arbeitgeberkontakte",
+    "totalCount": "Einträge insgesamt: {count}",
+    "empty": "Keine Arbeitgeberkontakte vorhanden.",
+    "publisher": "Quellenherausgeber",
+    "confidentialEmployer": "Arbeitgeber im Dokument nicht genannt",
+    "sourcePages": "PDF-Seiten: {pages}",
+    "roles": "Positionen",
+    "location": "Ort",
+    "phone": "Telefon aus Quelle",
+    "email": "E-Mail aus Quelle",
+    "status": "Status",
+    "notProvided": "In der Quelle nicht angegeben",
+    "sourceDetails": "Quelldetails anzeigen",
+    "sourceDocument": "Quelldokument",
+    "internalNote": "Interne Admin-Notiz",
+    "save": "Status und Notiz speichern",
+    "statuses": {
+      "new": "Neu",
+      "researching": "Wird recherchiert",
+      "contacted": "Kontaktiert",
+      "verified": "Verifiziert",
+      "converted": "Als Arbeitgeber gewonnen",
+      "closed": "Geschlossen"
+    }
   }
 }
