@@ -167,6 +167,7 @@ Deno.serve(async (request) => {
         body: JSON.stringify({
           from: emailFrom,
           to: [item.recipient_email],
+          reply_to: "info@isbulkktc.com",
           subject: email.subject,
           text: email.text,
           html: email.html,
