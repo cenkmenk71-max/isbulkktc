@@ -27,8 +27,8 @@ import { MARKETING_COPY } from "../../supabase/functions/_shared/email-copy-mark
  *    a rejection and a network failure alike) must reach `reportDeliveryFailure`
  *    under `email_health`, not a bare sentence a rule cannot match.
  *  - #196 — promotional mail needs the RFC 8058 `List-Unsubscribe` pair and a
- *    `Reply-To` (the default `from` is `no-reply@…`), while transactional mail
- *    must carry `Reply-To` but **no** unsubscribe header.
+ *    `Reply-To`, while transactional mail must carry `Reply-To` but **no**
+ *    unsubscribe header.
  *
  * The Resend edge is a recorder, so a failure here means the production code
  * between the public `send*Email` functions and the SDK — the part no test
