@@ -315,6 +315,7 @@ export async function reorderCandidateResumes(resumeIds: string[]) {
   const { data: ownedResumes, error: lookupError } = await supabase
     .from("resumes")
     .select("id")
+    .eq("candidate_id", user.id)
     .in("id", resumeIds);
 
   if (lookupError || !ownedResumes || ownedResumes.length !== resumeIds.length) {
