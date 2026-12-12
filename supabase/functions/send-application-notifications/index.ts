@@ -1,4 +1,5 @@
 import { renderNotificationEmail } from "../_shared/email-render.ts";
+import { readPostgrestRpcResponse } from "../_shared/postgrest-rpc-response.ts";
 
 type EventType = "submitted" | "viewed" | "status_changed";
 
@@ -51,17 +52,7 @@ async function rpc<T>(
     body: JSON.stringify(body),
   });
 
-  if (!result.ok) {
-    throw new Error(`supabase_rpc_${name}_${result.status}`);
-  }
-
-  // PostgREST returns an empty 204 response for void RPCs such as
-  // finish_notification_email. Parse JSON only when a response body exists.
-  const responseText = await result.text();
-  if (responseText.trim() === "") {
-    return undefined as T;
-  }
-  return JSON.parse(responseText) as T;
+  return readPostgrestRpcResponse<T>(result, name);
 }
 
 function getEmailContent(item: OutboxItem, appUrl: URL) {
