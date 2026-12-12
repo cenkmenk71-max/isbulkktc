@@ -2038,6 +2038,36 @@
     "pendingPayments": "Bekleyen Ödemeler",
     "contentManagement": "İçerik Yönetimi",
     "outreachEmails": "Tanıtım E-Postaları",
-    "returnToSite": "Siteye Dön"
+    "returnToSite": "Siteye Dön",
+    "companyProspects": "İşveren Adayları"
+  },
+  "AdminCompanyProspects": {
+    "eyebrow": "İŞVEREN GELİŞTİRME",
+    "title": "İşveren Adayları",
+    "description": "Kaynaklardan gelen işveren ve ilan fırsatlarını özel olarak takip edin. Bu kayıtlar doğrulanmış şirket veya yayımlanmış iş ilanı değildir.",
+    "loadErrorTitle": "Aday kayıtları yüklenemedi",
+    "loadErrorDescription": "Veritabanı şeması henüz uygulanmamış olabilir. Yöneticiye bildirin; kayıtlar güvenli biçimde korunur.",
+    "summary": "Aday özeti",
+    "total": "toplam kayıt",
+    "positions": "Aranan pozisyonlar",
+    "sourcePhone": "Kaynak telefon",
+    "sourceEmail": "Kaynak e-posta",
+    "source": "Kaynak",
+    "pages": "Sayfa",
+    "notProvided": "Kaynakta belirtilmemiş",
+    "status": "Durum",
+    "internalNotes": "Dahili notlar",
+    "save": "Değişiklikleri kaydet",
+    "empty": "Henüz işveren adayı bulunmuyor.",
+    "privacyNotice": "Bu alan yalnızca MFA doğrulamalı platform yöneticilerine açıktır. Kaynak iletişim bilgileri değiştirilmeden saklanır; harici araştırma bilgileri kaynak verisinin yerine geçmez.",
+    "statuses": {
+      "new": "Yeni",
+      "researching": "Araştırılıyor",
+      "contacted": "İletişime geçildi",
+      "qualified": "Nitelikli",
+      "converted": "İşverene dönüştü",
+      "not_interested": "İlgilenmiyor",
+      "archived": "Arşivlendi"
+    }
   }
 }
