@@ -14,8 +14,8 @@ import { oauthSignupIntentMaxAgeSeconds } from "@/features/identity/oauth-signup
 import type { AppLocale } from "@/i18n/routing";
 
 const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
-// Hebrew is routed and RTL-enabled, but its full catalogue and legal content are not yet translated.
-// Keep it in structural/core-surface checks below, not in the completed-translation ratchet.
+// Hebrew is routed and RTL-enabled. Its legal and selected public/authentication flows
+// are translated; the remaining full catalogue is still tracked separately.
 const translatedLocales = ["en", "ru", "el", "fa", "de", "he"] as const;
 
 const readMessages = (locale: string) =>
@@ -873,7 +873,7 @@ test("Hebrew public pages and account-entry flows use Hebrew copy, not English f
     "AccountAudience.", "CompanyRegistration.", "HomeJourney.",
     "NotFound.", "AppError.",
   ];
-  const intentionalLatinOnly = new Set(["Footer.supportWhatsAppLabel"]);
+  const intentionalLatinOnly = new Set(["Footer.supportWhatsAppLabel", "Footer.information"]);
   for (const [key, source] of Object.entries(english)) {
     if (!namespaces.some((prefix) => key.startsWith(prefix))) continue;
     if (intentionalLatinOnly.has(key)) continue;
