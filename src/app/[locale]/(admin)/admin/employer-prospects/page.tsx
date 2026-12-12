@@ -53,7 +53,7 @@ export default async function EmployerProspectsPage({params}:PageProps){
     {prospect.role_details?<p>{prospect.role_details}</p>:null}
     {prospect.phone?<p><strong>{copy("phone")}:</strong> <a href={`tel:${prospect.phone.replace(/[^+0-9]/g,"")}`}>{prospect.phone}</a></p>:null}
     {prospect.email?<p><strong>{copy("email")}:</strong> <a href={`mailto:${prospect.email}`}>{prospect.email}</a></p>:null}
-    <details><summary>{copy("sourceDetails")}</summary><p>{prospect.source_excerpt}</p><p>{copy("sourcePages",{pages:prospect.source_pages.join(", ")})}</p><p>{prospect.source_document}</p></details>
+    <details><summary>{copy("sourceDetails")}</summary><p>{prospect.source_excerpt}</p><p>{copy("sourcePages")}: {prospect.source_pages.map(page => new Intl.NumberFormat(locale).format(page)).join(", ")}</p><p>{prospect.source_document}</p></details>
     <form action={updateEmployerProspect} className="company-review-form">
      <input type="hidden" name="sourceKey" value={prospect.source_key}/>
      <label>{copy("statusLabel")}<select name="status" defaultValue={prospect.status}>
