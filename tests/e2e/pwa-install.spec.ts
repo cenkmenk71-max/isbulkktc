@@ -97,7 +97,14 @@ test("the install page renders in every locale without a device-specific claim",
 
     // The device is unknown on the server, so the page must not promise an
     // Android prompt or iOS steps before the client snapshot exists.
+    await expect(page.locator("html")).toHaveAttribute(
+      "dir",
+      locale === "fa" || locale === "he" ? "rtl" : "ltr",
+    );
     await expect(page.locator("h1")).toBeVisible();
+    if (locale === "he") {
+      await expect(page.locator("h1")).toHaveText("הוסיפו את İşBul KKTC למסך הבית");
+    }
     await expect(page.locator('[data-state="detecting"]')).toHaveCount(0);
 
     // The continuation link is always present and always in-scope.
