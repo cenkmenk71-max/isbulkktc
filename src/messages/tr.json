@@ -2038,6 +2038,37 @@
     "pendingPayments": "Bekleyen Ödemeler",
     "contentManagement": "İçerik Yönetimi",
     "outreachEmails": "Tanıtım E-Postaları",
-    "returnToSite": "Siteye Dön"
+    "returnToSite": "Siteye Dön",
+    "employerProspects": "İşveren Adayları"
+  },
+  "EmployerProspects": {
+    "eyebrow": "İŞVEREN KAZANIMI",
+    "title": "İşveren adayları ve kaynak kayıtları",
+    "description": "Kaynak PDF'den alınan işveren/ilan adayları. Kaynak iletişim bilgileri aynen korunur; bu ekran hiçbir firmaya otomatik mesaj göndermez ve kayıtları herkese açık dizine yayınlamaz.",
+    "updated": "İşveren adayı kaydı güncellendi.",
+    "queueLabel": "İşveren adayları kuyruğu",
+    "totalCount": "Toplam kayıt: {count}",
+    "empty": "Henüz işveren adayı kaydı yok.",
+    "publisher": "Kaynak yayıncı",
+    "confidentialEmployer": "İşveren adı kaynakta belirtilmemiş",
+    "sourcePages": "PDF sayfaları: {pages}",
+    "roles": "Pozisyonlar",
+    "location": "Konum",
+    "phone": "Kaynak telefon",
+    "email": "Kaynak e-posta",
+    "status": "Durum",
+    "notProvided": "Kaynakta belirtilmemiş",
+    "sourceDetails": "Kaynak ayrıntılarını göster",
+    "sourceDocument": "Kaynak belge",
+    "internalNote": "Yönetici notu",
+    "save": "Durumu ve notu kaydet",
+    "statuses": {
+      "new": "Yeni",
+      "researching": "Araştırılıyor",
+      "contacted": "İletişime geçildi",
+      "verified": "Doğrulandı",
+      "converted": "İşverene dönüştürüldü",
+      "closed": "Kapatıldı"
+    }
   }
 }
