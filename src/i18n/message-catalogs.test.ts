@@ -867,7 +867,7 @@ test("Hebrew public pages and account-entry flows use Hebrew copy with intact pl
   const hebrew = flatten(readMessages("he"));
   const english = flatten(readMessages("en"));
   const namespaces = [
-    "PackagesMeta.", "PackagesPage.", "JobsMeta.", "JobsPage.",
+    "PackagesMeta.", "PackagesPage.", "JobsMeta.", "JobsPage.", "InstallMeta.", "Install.",
     "CompaniesMeta.", "CompanyDirectory.", "AboutMeta.", "AboutPage.",
     "ContactMeta.", "ContactPage.", "Footer.", "AccountPages.",
     "AccountAudience.", "CompanyRegistration.", "AuthForms.", "HomeJourney.",
