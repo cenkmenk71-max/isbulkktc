@@ -20,7 +20,7 @@ create table public.employer_prospects (
 create index employer_prospects_status_created_idx on public.employer_prospects(status,created_at desc);
 create index employer_prospects_name_idx on public.employer_prospects(lower(organization_name));
 create table public.employer_prospect_events (
- id bigint generated always as identity primary key,
+ id uuid primary key default gen_random_uuid(),
  source_key text not null references public.employer_prospects(source_key) on delete restrict,
  actor_id uuid references auth.users(id) on delete set null,
  event_type text not null check(event_type in ('status_changed','note_updated')),
