@@ -133,6 +133,12 @@ export default async function AdminOutreachPage({
               confirmed: copy("prospectCrmPermissionConfirmed"),
               withdrawn: copy("prospectCrmPermissionWithdrawn"),
             },
+            channels: {
+              email: copy("prospectCrmChannelEmail"),
+              phone: copy("prospectCrmChannelPhone"),
+              sms: copy("prospectCrmChannelSms"),
+            },
+            noPermissionChannel: copy("prospectCrmNoPermissionChannel"),
             needsStatus: {
               needs_verification: copy("prospectCrmNeedsVerification"),
               open_confirmed: copy("prospectCrmNeedOpen"),

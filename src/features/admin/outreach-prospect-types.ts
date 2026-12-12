@@ -15,7 +15,10 @@ export type OutreachProspectView = {
     role: "employer" | "intermediary" | "source";
     displayName: string | null;
     value: string;
-    permissionStatus: "not_established" | "pending_confirmation" | "confirmed" | "withdrawn";
+    permissions: Array<{
+      channel: "email" | "phone" | "sms";
+      status: "not_established" | "pending_confirmation" | "confirmed" | "withdrawn";
+    }>;
   }>;
   jobNeeds: Array<{
     positionTitle: string;

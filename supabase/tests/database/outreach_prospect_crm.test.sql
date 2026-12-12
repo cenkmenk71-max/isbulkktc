@@ -1,6 +1,6 @@
 begin;
 
-select plan(32);
+select plan(34);
 
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospects'::regclass), 'prospects force RLS');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_sources'::regclass), 'sources force RLS');
@@ -52,6 +52,27 @@ select ok(
 select ok(
   pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%new.withdrawn_at := statement_timestamp()%',
   'newly inserted withdrawn records receive a database timestamp'
+);
+
+select ok(
+  exists(select 1 from pg_constraint
+   where conrelid='public.outreach_contact_permissions'::regclass
+     and conname='outreach_permission_contact_channel_unique'
+     and contype='u')
+  and not exists(select 1 from pg_constraint
+   where conrelid='public.outreach_contact_permissions'::regclass
+     and conname='outreach_contact_permissions_contact_id_key'),
+  'permission records are unique per contact and channel, not per contact'
+);
+
+select ok(
+  pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%contact_kind = ''email''%'
+  and pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%contact_kind = ''phone''%'
+  and pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%new.channel not in%'
+  and pg_get_triggerdef((select oid from pg_trigger
+    where tgrelid='public.outreach_contact_permissions'::regclass
+      and tgname='outreach_contact_permission_requires_manual_evidence')) like '%channel%',
+  'permission channel must match its contact type and is guarded on update'
 );
 
 select ok(not has_column_privilege('authenticated','public.outreach_contact_permissions','withdrawn_at','UPDATE'),

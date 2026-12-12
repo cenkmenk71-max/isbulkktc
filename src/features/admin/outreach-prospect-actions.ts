@@ -29,6 +29,7 @@ const NeedRowsSchema = z.array(z.object({
 }));
 const PermissionRowsSchema = z.array(z.object({
   contact_id: z.string().uuid(),
+  channel: z.enum(["email", "phone", "sms"]),
   permission_status: z.enum(["not_established", "pending_confirmation", "confirmed", "withdrawn"]),
 }));
 type ReadResult = { data: unknown[] | null; error: { message?: string; code?: string } | null };
@@ -96,7 +97,7 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
   const contactIds = contacts.data.map((row) => row.id);
   let permissionRows: z.infer<typeof PermissionRowsSchema> = [];
   if (contactIds.length) {
-    const result = await reader.from("outreach_contact_permissions").select("contact_id,permission_status")
+    const result = await reader.from("outreach_contact_permissions").select("contact_id,channel,permission_status")
       .in("contact_id", contactIds).order("created_at", { ascending: true }).range(0, RELATED_ROW_LIMIT);
     if (result.error) {
       console.error("Outreach CRM permission read failed.", { code: result.error.code ?? "unknown" });
@@ -113,7 +114,13 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
     }
     permissionRows = parsed.data;
   }
-  const permissionByContact = new Map(permissionRows.map((row) => [row.contact_id, row.permission_status]));
+  const permissionByContact = new Map<string, Map<"email" | "phone" | "sms", "not_established" | "pending_confirmation" | "confirmed" | "withdrawn">>();
+  for (const row of permissionRows) {
+    const byChannel = permissionByContact.get(row.contact_id)
+      ?? new Map<"email" | "phone" | "sms", "not_established" | "pending_confirmation" | "confirmed" | "withdrawn">();
+    byChannel.set(row.channel, row.permission_status);
+    permissionByContact.set(row.contact_id, byChannel);
+  }
 
   return {
     available: true, page, hasNextPage,
@@ -123,11 +130,22 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
       sources: sources.data.filter((row) => row.prospect_id === prospect.id).map((row) => ({
         pageNumber: row.page_number, sourceLabel: row.source_label, publisherName: row.publisher_name,
       })),
-      contacts: contacts.data.filter((row) => row.prospect_id === prospect.id).map((row) => ({
-        id: row.id, kind: row.contact_kind, role: row.contact_role,
-        displayName: row.contact_display_name, value: row.value_original,
-        permissionStatus: permissionByContact.get(row.id) ?? "not_established",
-      })),
+      contacts: contacts.data.filter((row) => row.prospect_id === prospect.id).map((row) => {
+        const channels = row.contact_kind === "email"
+          ? (["email"] as const)
+          : row.contact_kind === "phone"
+            ? (["phone", "sms"] as const)
+            : [];
+        const byChannel = permissionByContact.get(row.id);
+        return {
+          id: row.id, kind: row.contact_kind, role: row.contact_role,
+          displayName: row.contact_display_name, value: row.value_original,
+          permissions: channels.map((channel) => ({
+            channel,
+            status: byChannel?.get(channel) ?? "not_established",
+          })),
+        };
+      }),
       jobNeeds: needs.data.filter((row) => row.prospect_id === prospect.id).map((row) => ({
         positionTitle: row.position_title, locationText: row.location_text,
         employmentType: row.employment_type, deadlineLocalText: row.deadline_local_text, status: row.status,

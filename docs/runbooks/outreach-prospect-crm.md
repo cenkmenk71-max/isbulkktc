@@ -13,7 +13,7 @@ This CRM is separate from registered employer accounts and sales-lead records. I
 ## Marketing permission
 
 - New contact permissions default to `not_established`.
-- A contact is not campaign-eligible unless there is verifiable, affirmative, purpose- and channel-specific permission.
+- A contact is not campaign-eligible unless there is verifiable, affirmative, purpose- and channel-specific permission. Email contacts support email permission; phone contacts hold separate phone-call and SMS permissions; website contacts are not eligible messaging channels.
 - Confirmation requires a dedicated `consent_evidence` source with a private artifact filename and SHA-256 digest, plus the exact consent wording/version, capture method, authenticated actor, timestamp, and matching digest reference.
 - The SHA-256 digest proves artifact integrity only; it does not prove the artifact contains valid consent. Review timestamps are database-generated, future-dated consent is rejected, and a rejected evidence snapshot cannot be approved later; a corrected consent requires a new evidence artifact and fresh review. A second platform administrator, different from the capture actor, must inspect the private artifact and append an `approved` review record before setting `confirmed`. The database enforces AAL2, distinct actors, matching source/digest, and append-only review history. A `manual_note`, recruitment PDF, public listing, or free-form reference is never sufficient.
 - The database trigger requires a dedicated, hash-identified consent artifact and an authenticated platform administrator with AAL2; row-level policies independently enforce the same administrator/AAL2 boundary.

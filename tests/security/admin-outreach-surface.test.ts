@@ -73,11 +73,16 @@ test("bulk-send control is visibly disabled and includes a security explanation"
   assert.match(outreachComposer, /disabled=\{true\}/);
 });
 
-test("the CRM table labels intermediary contacts separately and displays permission state", () => {
+test("the CRM table shows independent permission state for each eligible contact channel", () => {
   assert.match(prospectsTable, /intermediaryContact/);
   assert.match(prospectsTable, /sourceContact/);
   assert.match(prospectsTable, /contact\.role === "source"/);
   assert.match(prospectsTable, /permissionStatus/);
+  assert.ok(prospectsTable.includes("permissions.map"));
+  assert.ok(prospectsTable.includes("labels.channels[permission.channel]"));
+  assert.ok(prospectsAction.includes('channel: z.enum(["email", "phone", "sms"])'));
+  assert.ok(prospectsAction.includes('select("contact_id,channel,permission_status")'));
+  assert.ok(prospectsAction.includes('row.contact_kind === "phone"'));
   assert.match(prospectsTable, /contact\.displayName/);
 });
 
@@ -92,6 +97,10 @@ test("all seven supported locales contain the CRM and sending-safety copy", () =
     assert.ok(copy.bulkSendDisabled, locale + " is missing bulk-send safety copy");
     assert.ok(copy.prospectCrmTitle, locale + " is missing CRM title");
     assert.ok(copy.prospectCrmPermissionNotEstablished, locale + " is missing consent status");
+    assert.ok(copy.prospectCrmChannelEmail, locale + " is missing email channel label");
+    assert.ok(copy.prospectCrmChannelPhone, locale + " is missing phone channel label");
+    assert.ok(copy.prospectCrmChannelSms, locale + " is missing SMS channel label");
+    assert.ok(copy.prospectCrmNoPermissionChannel, locale + " is missing no-channel label");
     assert.ok(copy.prospectCrmUnavailable, locale + " is missing migration-state copy");
   }
 });

@@ -121,7 +121,7 @@ comment on table public.outreach_prospect_job_needs is
 create table public.outreach_contact_permissions (
   id uuid primary key default gen_random_uuid(),
   prospect_id uuid not null,
-  contact_id uuid not null unique,
+  contact_id uuid not null,
   channel text not null check (channel in ('email', 'phone', 'sms')),
   purpose text not null default 'marketing' check (purpose = 'marketing'),
   permission_status text not null default 'not_established'
@@ -140,6 +140,7 @@ create table public.outreach_contact_permissions (
   constraint outreach_permission_contact_matches_prospect
     foreign key (prospect_id, contact_id)
     references public.outreach_prospect_contacts(prospect_id, id) on delete cascade,
+  constraint outreach_permission_contact_channel_unique unique (contact_id, channel),
   constraint outreach_permission_evidence_matches_prospect
     foreign key (prospect_id, evidence_source_id)
     references public.outreach_prospect_sources(prospect_id, id) on delete restrict,
@@ -300,7 +301,22 @@ declare
   evidence_source_type text;
   evidence_file_name text;
   evidence_sha256 text;
+  contact_kind text;
 begin
+  select contact_row.contact_kind
+    into contact_kind
+  from public.outreach_prospect_contacts as contact_row
+  where contact_row.id = new.contact_id
+    and contact_row.prospect_id = new.prospect_id;
+
+  if contact_kind is null
+     or (contact_kind = 'email' and new.channel <> 'email')
+     or (contact_kind = 'phone' and new.channel not in ('phone', 'sms'))
+     or contact_kind = 'website' then
+    raise exception 'Marketing permission channel must match an eligible contact type.'
+      using errcode = '23514';
+  end if;
+
   if tg_op = 'INSERT' then
     if new.permission_status = 'withdrawn' then
       new.withdrawn_at := statement_timestamp();
@@ -428,9 +444,9 @@ revoke all on function public.validate_outreach_contact_permission_evidence()
   from public, anon, authenticated;
 
 create trigger outreach_contact_permission_requires_manual_evidence
-before insert or update of permission_status, evidence_source_id, consent_text_version,
-  consent_text, consent_capture_method, consent_actor_id, consent_proof_reference, consented_at,
-  withdrawn_at
+before insert or update of prospect_id, contact_id, channel, permission_status, evidence_source_id,
+  consent_text_version, consent_text, consent_capture_method, consent_actor_id,
+  consent_proof_reference, consented_at, withdrawn_at
 on public.outreach_contact_permissions
 for each row
 execute function public.validate_outreach_contact_permission_evidence();

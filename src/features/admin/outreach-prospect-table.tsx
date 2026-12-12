@@ -22,6 +22,8 @@ type OutreachProspectTableProps = {
       confirmed: string;
       withdrawn: string;
     };
+    channels: { email: string; phone: string; sms: string };
+    noPermissionChannel: string;
     needsStatus: {
       needs_verification: string;
       open_confirmed: string;
@@ -98,7 +100,6 @@ export function OutreachProspectTable({
                 {prospect.contacts.length > 0 ? (
                   <ul>
                     {prospect.contacts.map((contact) => {
-                      const permissionKey = contact.permissionStatus;
                       return (
                         <li key={contact.id}>
                           <strong>{contact.value}</strong>
@@ -109,7 +110,13 @@ export function OutreachProspectTable({
                                 ? labels.sourceContact
                                 : labels.intermediaryContact + (contact.displayName ? " · " + contact.displayName : "")}
                           </small>
-                          <small>{labels.permissionStatus[permissionKey]}</small>
+                          {contact.permissions.length > 0
+                            ? contact.permissions.map((permission) => (
+                                <small key={permission.channel}>
+                                  {labels.channels[permission.channel]} · {labels.permissionStatus[permission.status]}
+                                </small>
+                              ))
+                            : <small>{labels.noPermissionChannel}</small>}
                         </li>
                       );
                     })}
