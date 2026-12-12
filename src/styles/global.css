@@ -17292,3 +17292,63 @@ body:has(.pwa-update-toast) .support-widget {
     padding-inline: 9px;
   }
 }
+
+
+/* Employer prospect CRM: keep the dense four-column evidence table readable
+   on laptop and mobile screens without shrinking phone/email values. */
+.admin-outreach-prospects-table-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  scrollbar-width: thin;
+}
+
+.admin-outreach-prospects-table-wrap .results-table {
+  min-width: 860px;
+  margin: 0;
+}
+
+.admin-outreach-prospects-table-wrap .results-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-raised);
+  white-space: nowrap;
+}
+
+.admin-outreach-prospects-table-wrap .results-table td {
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+.admin-outreach-prospects-table-wrap .results-table td > ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.admin-outreach-prospects-table-wrap .results-table td li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-outreach-prospects-table-wrap .results-table td li strong,
+.admin-outreach-prospects-table-wrap .results-table td li small {
+  display: block;
+}
+
+.admin-outreach-prospects-table-wrap .results-table td li small {
+  margin-top: 3px;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.admin-outreach-prospects-table-wrap:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}

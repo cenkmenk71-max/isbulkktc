@@ -1,0 +1,125 @@
+import type { OutreachProspectView } from "./outreach-prospect-types";
+
+type OutreachProspectTableProps = {
+  available: boolean;
+  prospects: OutreachProspectView[];
+  labels: {
+    anonymous: string;
+    companyContact: string;
+    intermediaryContact: string;
+    noContact: string;
+    noNeeds: string;
+    empty: string;
+    unavailable: string;
+    permissionStatus: {
+      not_established: string;
+      pending_confirmation: string;
+      confirmed: string;
+      withdrawn: string;
+    };
+    needsStatus: {
+      needs_verification: string;
+      open_confirmed: string;
+      closed: string;
+      filled: string;
+      unknown: string;
+    };
+    contactHeading: string;
+    needHeading: string;
+    sourceHeading: string;
+    employerHeading: string;
+    deadlineLabel: string;
+  };
+};
+
+export function OutreachProspectTable({
+  available,
+  prospects,
+  labels,
+}: OutreachProspectTableProps) {
+  if (!available) {
+    return <p role="status">{labels.unavailable}</p>;
+  }
+  if (prospects.length === 0) {
+    return <p role="status">{labels.empty}</p>;
+  }
+
+  return (
+    <div className="admin-outreach-prospects-table-wrap" role="region" aria-label={labels.employerHeading} tabIndex={0}>
+      <table className="results-table">
+        <thead>
+          <tr>
+            <th scope="col">{labels.employerHeading}</th>
+            <th scope="col">{labels.needHeading}</th>
+            <th scope="col">{labels.contactHeading}</th>
+            <th scope="col">{labels.sourceHeading}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {prospects.map((prospect) => (
+            <tr key={prospect.id}>
+              <td>
+                <strong>{prospect.displayName ?? labels.anonymous}</strong>
+              </td>
+              <td>
+                {prospect.jobNeeds.length > 0 ? (
+                  <ul>
+                    {prospect.jobNeeds.map((need, index) => {
+                      const statusKey = need.status as keyof typeof labels.needsStatus;
+                      return (
+                        <li key={need.positionTitle + "-" + index}>
+                          <strong>{need.positionTitle}</strong>
+                          {need.locationText ? <small>{need.locationText}</small> : null}
+                          {need.deadlineLocalText ? (
+                            <small>{labels.deadlineLabel}: {need.deadlineLocalText}</small>
+                          ) : null}
+                          <small>{labels.needsStatus[statusKey] ?? labels.needsStatus.unknown}</small>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  labels.noNeeds
+                )}
+              </td>
+              <td>
+                {prospect.contacts.length > 0 ? (
+                  <ul>
+                    {prospect.contacts.map((contact) => {
+                      const permissionKey = contact.permissionStatus;
+                      return (
+                        <li key={contact.id}>
+                          <strong>{contact.value}</strong>
+                          <small>
+                            {contact.role === "employer"
+                              ? labels.companyContact
+                              : labels.intermediaryContact + (contact.displayName ? " · " + contact.displayName : "")}
+                          </small>
+                          <small>{labels.permissionStatus[permissionKey]}</small>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  labels.noContact
+                )}
+              </td>
+              <td>
+                <ul>
+                  {prospect.sources.map((source, index) => (
+                    <li key={(source.pageNumber ?? "unknown") + "-" + index}>
+                      {source.pageNumber === null
+                        ? source.sourceLabel
+                        : "PDF · " + source.pageNumber}
+                      {source.publisherName ? <small>{source.publisherName}</small> : null}
+                    </li>
+                  ))}
+                </ul>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

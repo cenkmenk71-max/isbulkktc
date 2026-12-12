@@ -1,0 +1,61 @@
+begin;
+
+select plan(17);
+
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospects'::regclass), 'prospects force RLS');
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_sources'::regclass), 'sources force RLS');
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_contacts'::regclass), 'contacts force RLS');
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_job_needs'::regclass), 'job needs force RLS');
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_contact_permissions'::regclass), 'permissions force RLS');
+
+select ok(not has_table_privilege('anon','public.outreach_prospects','SELECT'), 'anon cannot read prospects');
+select ok(not has_table_privilege('anon','public.outreach_prospect_sources','SELECT'), 'anon cannot read sources');
+select ok(not has_table_privilege('anon','public.outreach_prospect_contacts','SELECT'), 'anon cannot read contacts');
+select ok(has_table_privilege('authenticated','public.outreach_prospects','SELECT'), 'authenticated role has table select; RLS gates rows');
+
+select is(
+  (select count(*)::integer from pg_policies
+   where schemaname='public'
+     and tablename in ('outreach_prospects','outreach_prospect_sources','outreach_prospect_contacts','outreach_prospect_job_needs','outreach_contact_permissions')
+     and policyname like '%_platform_admin_all'),
+  5,
+  'all CRM tables have explicit administrator policies'
+);
+
+select is(
+  (select count(*)::integer from pg_policies
+   where schemaname='public'
+     and tablename in ('outreach_prospects','outreach_prospect_sources','outreach_prospect_contacts','outreach_prospect_job_needs','outreach_contact_permissions')
+     and coalesce(qual,'') like '%aal2%'
+     and coalesce(with_check,'') like '%aal2%'),
+  5,
+  'all CRM administrator policies require AAL2 for reads and writes'
+);
+
+select ok(not has_table_privilege('authenticated','public.outreach_prospect_sources','UPDATE'), 'source evidence is append-only');
+select ok(not has_column_privilege('authenticated','public.outreach_prospect_contacts','value_original','UPDATE'), 'original source values cannot be overwritten');
+select ok(has_column_privilege('authenticated','public.outreach_prospect_contacts','verification_status','UPDATE'), 'verification status can be updated separately');
+
+select is(
+  (select count(*)::integer from information_schema.columns
+   where table_schema='public' and table_name='outreach_contact_permissions'
+     and column_name in ('consent_text','consent_capture_method','consent_actor_id','consent_proof_reference','consented_at')),
+  5,
+  'permission records contain verifiable affirmative-consent evidence fields'
+);
+
+select ok(
+  pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%aal2%'
+  and pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%consent_actor_id%',
+  'database trigger validates AAL2 and the consent-capture actor'
+);
+
+select ok(
+  exists(select 1 from pg_constraint
+   where conrelid='public.outreach_contact_permissions'::regclass
+     and conname='outreach_permission_confirmation_evidence'),
+  'confirmed permission requires complete evidence at the table constraint layer'
+);
+
+select * from finish();
+rollback;
