@@ -54,7 +54,7 @@ const DEFAULT_FROM = "İşBul KKTC <bildirim@isbulkktc.com>";
  * The acquisition family uses the same verified sender as transactional mail.
  * Replies are routed separately through the shared Reply-To inbox.
  */
-const MARKETING_FROM = "İşBul KKTC <bildirim@isbulkktc.com>";
+const MARKETING_FROM = DEFAULT_FROM;
 
 function getResend(): Resend | null {
   const status = classifyResendApiKey(process.env.RESEND_API_KEY);
@@ -101,18 +101,11 @@ export function getCompanyReviewInbox(): string | null {
 }
 
 /**
- * The monitored mailbox a reply to an outbound message should reach. The
- * default `from` is `info@…`, so without a `Reply-To` a reply disappears
- * (#196). Falls back to the sales contact, then the feedback inbox, then to
- * the monitored `info@` mailbox itself.
+ * All outbound replies go to the published support inbox. Keeping this
+ * deterministic prevents environment-specific reply routing from drifting.
  */
-function getReplyToInbox(): string | null {
-  const inbox =
-    process.env.SALES_INBOX_EMAIL?.trim() ||
-    process.env.SALES_CONTACT_EMAIL?.trim() ||
-    getFeedbackInbox() ||
-    "info@isbulkktc.com";
-  return inbox && inbox.includes("@") ? inbox : null;
+function getReplyToInbox(): string {
+  return "info@isbulkktc.com";
 }
 
 function localeUrl(locale: AppLocale, path: string): string {
