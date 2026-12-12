@@ -215,7 +215,7 @@ test("the default sender is used and RESEND_FROM_EMAIL overrides it", async () =
   try {
     const { sendWelcomeEmail } = await mailer();
     await sendWelcomeEmail(WELCOME);
-    assert.equal(sent[0].payload.from, "İşBul KKTC <info@isbulkktc.com>");
+    assert.equal(sent[0].payload.from, "İşBul KKTC <bildirim@isbulkktc.com>");
   } finally {
     restoreDefaultFrom();
     restorePlain();
@@ -387,9 +387,9 @@ test("the acquisition email sends from info@ with the one-click unsubscribe pair
 
     assert.equal(sent.length, 1);
     const { payload, options } = sent[0];
-    // The acquisition family is the only one that sends from the monitored
-    // `info@` mailbox, regardless of RESEND_FROM_EMAIL.
-    assert.equal(payload.from, "İşBul KKTC <info@isbulkktc.com>");
+    // Marketing uses the same sender as transactional mail; replies still
+    // reach the configured team inbox through Reply-To.
+    assert.equal(payload.from, "İşBul KKTC <bildirim@isbulkktc.com>");
     assert.equal(options?.idempotencyKey, "marketing/2026-11-12/acme");
     assert.equal(payload.replyTo, TEAM_INBOX);
     assert.equal(
