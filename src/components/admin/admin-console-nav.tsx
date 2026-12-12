@@ -5,7 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
 type AdminConsoleLabelKey =
-  | "companyManagement"
+  | "companyManagement"\n  | "companyProspects"
   | "talentPool"
   | "jobModeration"
   | "jobPackages"
@@ -19,7 +19,7 @@ type AdminConsoleTab = {
 };
 
 const TABS = [
-  { href: "/admin/company-profiles", labelKey: "companyManagement" },
+  { href: "/admin/company-profiles", labelKey: "companyManagement" },\n  { href: "/admin/company-prospects", labelKey: "companyProspects" },
   { href: "/admin/talent-pool", labelKey: "talentPool" },
   { href: "/admin/jobs", labelKey: "jobModeration" },
   { href: "/admin/packages", labelKey: "jobPackages" },
