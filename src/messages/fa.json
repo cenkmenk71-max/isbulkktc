@@ -2068,6 +2068,12 @@
       "converted": "به کارفرما تبدیل شد",
       "not_interested": "علاقه‌مند نیست",
       "archived": "بایگانی‌شده"
+    },
+    "verifiedPhone": "تلفن تأییدشده",
+    "verifiedEmail": "ایمیل تأییدشده",
+    "recordTypes": {
+      "employer": "کارفرمای بالقوه",
+      "recruitmentChannel": "کانال استخدام / انتشار آگهی"
     }
   }
 }
