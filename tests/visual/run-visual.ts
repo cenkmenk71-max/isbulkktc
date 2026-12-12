@@ -70,6 +70,10 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   await context.addCookies([decidedConsentCookie]);
   const page = await context.newPage();
   try {
+    // The visual suite verifies first-party UI, not Cloudflare's third-party
+    // test-key banner. Abort only the provider script in this isolated capture;
+    // production auth and the dedicated captcha E2E checks remain untouched.
+    await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
     await page.goto(`${baseURL}${shot.path}`, { waitUntil: "load" });
     // A short, bounded network-idle wait: analytics beacons keep a connection
     // open indefinitely, so the default 30s timeout would stall every shot.
@@ -113,18 +117,6 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       ".support-widget__launcher",
       ...(shot.maskSelectors ?? []),
     ];
-    // Cloudflare's CI-only test site key paints a provider warning inside a
-    // cross-origin iframe (sometimes positioned outside the form subtree).
-    // Remove only that third-party widget from this deterministic visual
-    // capture; it is not part of the sign-in UI being baselined.
-    await page.evaluate(() => {
-      document
-        .querySelectorAll(
-          '.editorial-turnstile, iframe[src*="challenges.cloudflare.com"]',
-        )
-        .forEach((element) => element.remove());
-    });
-
     const maskStyles = maskSelectors
       .map((selector) => `${selector} { visibility: hidden !important; }`)
       .join("\n");
