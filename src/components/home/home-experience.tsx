@@ -255,10 +255,10 @@ export async function HomeExperience({
                 src={slide.src}
                 alt=""
                 fill
-                loading={slide.district === "girne" || slide.district === "gazimagusa" ? "eager" : "lazy"}
+                loading={slide.district === "girne" ? "eager" : "lazy"}
                 fetchPriority={slide.district === "girne" ? "high" : "low"}
                 sizes="100vw"
-                quality={90}
+                quality={80}
                 className="hero-photo-image home-hero-slide"
                 data-home-hero-photo={slide.district}
                 data-home-hero-source={slide.asset}
