@@ -48,11 +48,10 @@ A failing run writes `test-results/visual/<name>.actual.png` and
 > local build, or the next CI run will be red for a reason that is not a
 > regression.
 
-> **Not yet a required gate.** `package.json` and `.github/workflows/**` belong
-> to the CI/infra layer. The layer is wired into the `E2E (1/4)` job as an **advisory**
-> step (`continue-on-error`), which still runs all 12 shots, prints the table and
-> uploads the diff images. It becomes required once the baselines match the
-> runner — which is what the committed PNGs now do.
+> **Required CI gate.** The visual regression step runs on `E2E (1/4)` against the
+> production standalone build and seeded database. A missing baseline, pixel
+> regression, or screenshot-dimension change fails the workflow. Failure artifacts
+> are uploaded for review; a baseline is never regenerated automatically.
 
 ### Consent-form layout update (2026-11-20)
 
@@ -68,16 +67,16 @@ visual-regression job for PR #696; the other 11 baselines were not changed.
 
 `support/shots.ts` is the shot list: one entry per captured region, with the
 route, the selector, the locale, the allowance and a note. It currently covers
-12 shots:
+14 shots:
 
 | Group | Shots |
 |---|---|
 | Core screens | `home-search`, `jobs-card`, `job-detail-card`, `login-form`, `packages-lead` |
-| Locale matrix | `header-{tr,en,ru,el,fa,de}` |
-| RTL sample | `home-search-fa` |
+| Locale matrix | `header-{tr,en,ru,el,fa,de,he}` |
+| RTL sample | `home-search-fa`, `home-search-he` |
 
 The locale header row is where direction and overflow regressions surface first:
-German is the longest label set and `fa` flips the row to RTL.
+German is the longest label set; `fa` and `he` both exercise RTL layout.
 
 ### Why element crops, not full pages
 
@@ -112,7 +111,9 @@ antialiasing drift, which otherwise flags every glyph edge on some runs. A shot
 can override either on its `VisualShot` entry.
 
 A **dimension change** (the element grew or shrank) is always a hard failure — a
-`2528x1716` vs `2560x134` header is not "1% of pixels", it is a layout break.
+`2528x1716` vs `2560x134` header is not "1% of pixels", it is a layout break. The
+runner does not resize captures to compare them; resampling could conceal clipped
+content or a broken breakpoint.
 
 ## Updating baselines
 
