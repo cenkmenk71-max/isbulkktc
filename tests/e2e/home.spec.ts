@@ -829,7 +829,7 @@ test("sector cards use the matching optimized photos in both locales", async ({
       expect(optimizedUrl.searchParams.get("url")).toMatch(
         originalAssetPattern,
       );
-      expect(optimizedUrl.searchParams.get("q")).toBe("75");
+      expect(optimizedUrl.searchParams.get("q")).toBe("90");
       const response = await page.request.get(currentSrc, {
         headers: { Accept: "image/avif,image/webp,*/*" },
       });
