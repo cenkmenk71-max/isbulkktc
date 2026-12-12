@@ -581,8 +581,7 @@ async function sendAll({ templates, byName, names, sendTo, site }) {
     }
     assertNoPreviewLink(name, email);
 
-    // The acquisition family sends from the monitored `info@` mailbox (mirrors
-    // the mailer); every other template keeps the transactional `no-reply@`.
+    // Every template uses the same verified sender as the production mailer.
     const from = 'İşBul KKTC <bildirim@isbulkktc.com>';
     const extra = buildEmailHeaders({
       replyToInbox,
