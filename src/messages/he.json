@@ -812,7 +812,7 @@
     "sectorTotalLabel": "תחומים",
     "sectorTotalCount": "בסך הכול {count} תחומי תעסוקה",
     "sectorFeaturedLabel": "מומלץ",
-    "sectorResultCountSingular": "מוצג תחום תעסוקה אחד",
+    "sectorResultCountSingular": "תחום תעסוקה: {count}",
     "sectorResultCountPlural": "מוצגים {count} תחומי תעסוקה",
     "sectorClearSearch": "ניקוי החיפוש",
     "sectorEmptyTitle": "לא נמצאו תחומי תעסוקה התואמים לחיפוש",
