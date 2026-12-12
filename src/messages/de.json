@@ -2059,7 +2059,7 @@
     "internalNotes": "Interne Notizen",
     "save": "Änderungen speichern",
     "empty": "Noch keine Arbeitgeberkontakte vorhanden.",
-    "privacyNotice": "Dieser Bereich ist ausschließlich MFA-verifizierten Plattformadministratoren zugänglich. Kontaktdaten aus der Quelle bleiben unverändert; externe Recherche ersetzt keine Quelldaten.",
+    "privacyNotice": "Dieser Bereich ist ausschließlich MFA-verifizierten Plattformadministratoren zugänglich. Die im PDF genannten Kontaktdaten bleiben unverändert; anderweitig gefundene Angaben ersetzen sie nicht.",
     "statuses": {
       "new": "Neu",
       "researching": "In Recherche",
