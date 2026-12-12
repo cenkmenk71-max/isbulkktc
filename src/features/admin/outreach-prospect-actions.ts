@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import type { OutreachProspectView, OutreachProspectsResult } from "./outreach-prospect-types";
+import type { OutreachProspectsResult } from "./outreach-prospect-types";
 import {
   getPlatformAdminMfaStatus,
   requirePlatformRole,
