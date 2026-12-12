@@ -1,54 +1,33 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
-import { createPaymentConfirmationAction } from "@/features/companies/payment-confirmation-actions";
+import { useLocale, useTranslations } from "next-intl";
+import { getSupportMailto } from "@/lib/social-links";
+import { buildPackageInquiryMessage } from "@/components/packages/package-inquiry";
 
 interface EmailButtonProps {
-  _locale: string;
-  packageCode: string;
-  _packageName: string;
+  packageName: string;
   duration?: number;
-  _price?: string;
+  price?: string;
 }
 
-export function EmailButton({
-  _locale,
-  packageCode,
-  _packageName,
-  duration,
-  _price,
-}: EmailButtonProps) {
+export function EmailButton({ packageName, duration, price }: EmailButtonProps) {
   const t = useTranslations("PackagesPage.showcase.pricing");
-  const searchParams = useSearchParams();
-
-  function handleClick(event: React.MouseEvent<HTMLButtonElement>) {
-    event.preventDefault();
-    event.stopPropagation();
-
-    const companyName = searchParams.get("companyName") ?? "";
-    const packageName = _packageName;
-    const userEmail = searchParams.get("email") ?? "";
-
-    const subject = `Paket siparişi: ${companyName} - ${packageName}`;
-    const body = `Merhaba İşBul KKTC ekibi,\n\n${companyName} adına ${packageName} ilan paketini satın almak istiyorum. IBAN ödeme bilgilerini paylaşabilir misiniz?\n\nŞirket: ${companyName}\nPaket: ${packageName}\nSüre: ${duration ?? 30} gün\n${userEmail ? `E-posta: ${userEmail}` : ""}`;
-
-    const emailUrl = `mailto:info@isbulkktc.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = emailUrl;
-
-    const formData = new FormData();
-    formData.append("packageCode", packageCode);
-    formData.append("durationDays", duration?.toString() ?? "30");
-    formData.append("channel", "email");
-
-    void createPaymentConfirmationAction(formData);
-  }
+  const locale = useLocale();
+  const body = buildPackageInquiryMessage({
+    template: t("inquiryBody"),
+    locale,
+    packageName,
+    durationDays: duration,
+    price,
+    customDuration: t("customDuration"),
+    customPrice: t("customPrice"),
+  });
+  const href = getSupportMailto(t("inquirySubject"), body);
 
   return (
-    <button
-      type="button"
+    <a
       className="package-buy-button email-buy-button pulse-buy-button"
-      onClick={handleClick}
+      href={href}
       aria-label={t("emailAction")}
     >
       <svg
@@ -67,6 +46,6 @@ export function EmailButton({
         <polyline points="22,6 12,13 2,6" />
       </svg>
       <span>{t("emailAction")}</span>
-    </button>
+    </a>
   );
 }

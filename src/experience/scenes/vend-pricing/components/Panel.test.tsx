@@ -61,7 +61,7 @@ function render(
         }}
         contactTitle="درباره بسته تماس بگیرید"
         heading={{ current: null }}
-        inquiryBody="%PACKAGE% · %DAYS% · %PRICE%"
+        inquiryBody="%PACKAGE% · %DURATION% · %PRICE%"
         inquirySubject="درخواست بسته"
         locale={locale}
         onClose={() => {}}
@@ -105,17 +105,21 @@ test("the vend panel price and step markers use the page locale's numerals", () 
 
 test("package inquiry drafts include the selected package, duration and locale-formatted price", () => {
   const markup = render("tr");
+  const faMarkup = render("fa");
   const whatsappHref = markup.match(/class="vend-panel-link vend-panel-whatsapp" href="([^"]+)"/)?.[1];
+  const faWhatsappHref = faMarkup.match(/class="vend-panel-link vend-panel-whatsapp" href="([^"]+)"/)?.[1];
   const emailHref = markup.match(/class="vend-panel-link vend-panel-email" href="([^"]+)"/)?.[1];
   const instagramHref = markup.match(/class="vend-panel-link vend-panel-instagram" href="([^"]+)"/)?.[1];
 
   assert.ok(whatsappHref);
+  assert.ok(faWhatsappHref);
   assert.ok(emailHref);
   assert.ok(instagramHref);
 
   const whatsapp = new URL(whatsappHref.replaceAll("&amp;", "&"));
   const email = new URL(emailHref.replaceAll("&amp;", "&"));
   const whatsappMessage = whatsapp.searchParams.get("text");
+  const faWhatsappMessage = new URL(faWhatsappHref).searchParams.get("text");
   const emailMessage = email.searchParams.get("body");
 
   assert.equal(whatsapp.origin, "https://wa.me");
@@ -123,7 +127,8 @@ test("package inquiry drafts include the selected package, duration and locale-f
   assert.equal(email.protocol, "mailto:");
   assert.equal(email.pathname, "info@isbulkktc.com");
   assert.equal(email.searchParams.get("subject"), "درخواست بسته");
-  assert.match(whatsappMessage ?? "", /رشد · 30 · ₺2\.790/);
+  assert.match(whatsappMessage ?? "", /رشد · 30 gün · ₺2\.790/);
+  assert.match(faWhatsappMessage ?? "", /رشد · ۳۰ روز ·/);
   assert.equal(emailMessage, whatsappMessage);
   assert.equal(instagramHref, "https://instagram.com/isbulkktc");
   assert.match(markup, /پیام را دستی ارسال کنید/);

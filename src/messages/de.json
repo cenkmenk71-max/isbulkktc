@@ -497,7 +497,8 @@
         "instagramAction": "Instagram-Profil öffnen",
         "instagramNote": "Instagram unterstützt keine vorausgefüllten Profilnachrichten; senden Sie Ihre Nachricht manuell über das Profil.",
         "inquirySubject": "İşBul KKTC · Anfrage zu Stellenanzeigenpaketen",
-        "inquiryBody": "Guten Tag,\n\nich interessiere mich für das Anzeigenpaket %PACKAGE%.\nGewünschte Laufzeit je Anzeige: %DAYS% Tage.\nAngezeigter Paketpreis / Angebot: %PRICE% (nur zur Information; Zahlungen werden nicht auf der Website angenommen).\n\nUnternehmen:\nKontaktdaten:\n\nBitte informieren Sie mich über die Paketbedingungen und die Zahlungsabwicklung außerhalb der Website."
+        "inquiryBody": "Guten Tag,\n\nich interessiere mich für das Anzeigenpaket %PACKAGE%.\nGewünschte Laufzeit je Anzeige: %DURATION%\nAngezeigter Paketpreis / Angebot: %PRICE% (nur zur Information; Zahlungen werden nicht auf der Website angenommen).\n\nUnternehmen:\nKontaktdaten:\n\nBitte informieren Sie mich über die Paketbedingungen und die Zahlungsabwicklung außerhalb der Website.",
+        "customDuration": "Wird im Angebot vereinbart"
       },
       "sound": {
         "button": "Soundmodus",

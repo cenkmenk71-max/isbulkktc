@@ -186,7 +186,7 @@ test("scanned PDFs use Groq Vision with a valid model", async () => {
     assert.equal(payload.response_format.type, "json_object");
     const userContent = payload.messages[1]?.content;
     const imageItem = userContent?.[1] as { image_url?: { url: string } } | undefined;
-    if (payload.model !== "llama-3.3-70b-versatile") {
+    if (payload.model !== "qwen/qwen3.8-27b") {
       return new Response("{}", { status: 404 });
     }
 
@@ -204,12 +204,12 @@ test("scanned PDFs use Groq Vision with a valid model", async () => {
         geminiModel: "gemini-3.8-flash",
         geminiFallbackModel: "gemini-3.8-flash",
         groqApiKey: "test-groq-key",
-        groqVisionModel: "llama-3.3-70b-versatile",
+        groqVisionModel: "qwen/qwen3.8-27b",
       },
       ["data:image/jpeg;base64,dGVzdA=="],
     );
 
-    assert.deepEqual(models, ["llama-3.3-70b-versatile"]);
+    assert.deepEqual(models, ["qwen/qwen3.8-27b"]);
     assert.equal(draft?.headline, "Инженер-программист");
   } finally {
     globalThis.fetch = originalFetch;
@@ -231,7 +231,7 @@ test("pageImages bypasses Gemini entirely; Groq Vision single-step JSON fills al
       response_format: { type: string };
       messages: { content: unknown[] }[];
     };
-    if (payload.model !== "llama-3.3-70b-versatile") {
+    if (payload.model !== "qwen/qwen3.8-27b") {
       return new Response("{}", { status: 404 });
     }
     assert.equal(payload.response_format.type, "json_object");
@@ -277,7 +277,7 @@ test("pageImages bypasses Gemini entirely; Groq Vision single-step JSON fills al
         geminiApiKey: "test-gemini-key",
         geminiModel: "gemini-3.8-flash",
         groqApiKey: "test-groq-key",
-        groqVisionModel: "llama-3.3-70b-versatile",
+        groqVisionModel: "qwen/qwen3.8-27b",
       },
       ["data:image/jpeg;base64,dGVzdA=="],
     );
@@ -538,4 +538,34 @@ test("normalizeRawAiCvPayload converts alternate AI keys to canonical schema", (
   assert.deepEqual(normalized.certifications, [
     { name: "AWS Sertifikası", issuer: "", issueDate: "", expiryDate: "" },
   ]);
+});
+
+test("scanned PDFs default to the supported Qwen vision model when no override is configured", async () => {
+  const originalFetch = globalThis.fetch;
+  const models: string[] = [];
+  globalThis.fetch = async (input, init) => {
+    assert.match(String(input), /api\.groq\.com/);
+    const payload = JSON.parse(String(init?.body)) as {
+      model: string;
+      response_format: { type: string };
+    };
+    models.push(payload.model);
+    assert.equal(payload.response_format.type, "json_object");
+    return groqResponse(output);
+  };
+
+  try {
+    const { draft, diagnostics } = await parseResumeWithFallback(
+      makeFile("resume.pdf"),
+      "",
+      { groqApiKey: "test-groq-key" },
+      ["data:image/jpeg;base64,dGVzdA=="],
+    );
+
+    assert.deepEqual(models, ["qwen/qwen3.8-27b"]);
+    assert.equal(diagnostics.providerUsed, "groq-vision");
+    assert.equal(draft?.headline, "Инженер-программист");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

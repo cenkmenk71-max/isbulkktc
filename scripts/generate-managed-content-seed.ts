@@ -20,8 +20,11 @@ import {
  * local stack always converges on the bundled content.
  */
 
-const LOCALES = ["tr", "en", "ru", "el", "fa", "de"] as const;
-type Locale = (typeof LOCALES)[number];
+const LEGAL_LOCALES = ["tr", "en", "ru", "el", "fa", "de"] as const;
+type LegalLocale = (typeof LEGAL_LOCALES)[number];
+
+const FAQ_LOCALES = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
+type FaqLocale = (typeof FAQ_LOCALES)[number];
 
 function sqlText(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
@@ -83,7 +86,7 @@ type Messages = {
   };
 };
 
-async function readMessages(locale: Locale): Promise<Messages> {
+async function readMessages(locale: LegalLocale): Promise<Messages> {
   const raw = await readFile(
     fileURLToPath(new URL(`../src/messages/${locale}.json`, import.meta.url)),
     "utf8",
@@ -119,7 +122,7 @@ export async function buildSeedSql(): Promise<SeedBuild> {
   // Legal documents ----------------------------------------------------------
 
   let legalCount = 0;
-  for (const locale of LOCALES) {
+  for (const locale of LEGAL_LOCALES) {
     const messages = await readMessages(locale);
     const legal = messages.Legal;
     for (const page of ["privacy", "cookies", "terms"] as const) {
@@ -142,7 +145,7 @@ export async function buildSeedSql(): Promise<SeedBuild> {
   const faqByLocale = parseFaqSource(faqSource);
 
   let faqCount = 0;
-  for (const locale of LOCALES) {
+  for (const locale of FAQ_LOCALES) {
     faqByLocale[locale].forEach((entry, index) => {
       statements.push(
         `insert into public.faq_entries (locale, question, answer, sort_order, is_published) values (` +
@@ -329,9 +332,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
 // ---------------------------------------------------------------------------
 
 /** Extracts the FAQ catalogue from its TypeScript module. */
-function parseFaqSource(source: string): Record<Locale, { question: string; answer: string }[]> {
-  const result = {} as Record<Locale, { question: string; answer: string }[]>;
-  for (const locale of LOCALES) {
+function parseFaqSource(source: string): Record<FaqLocale, { question: string; answer: string }[]> {
+  const result = {} as Record<FaqLocale, { question: string; answer: string }[]>;
+  for (const locale of FAQ_LOCALES) {
     const block = extractLocaleArray(source, locale);
     result[locale] = block;
   }
@@ -340,7 +343,7 @@ function parseFaqSource(source: string): Record<Locale, { question: string; answ
 
 function extractLocaleArray(
   source: string,
-  locale: Locale,
+  locale: FaqLocale,
 ): { question: string; answer: string }[] {
   const marker = `\n  ${locale}: [`;
   const start = source.indexOf(marker);

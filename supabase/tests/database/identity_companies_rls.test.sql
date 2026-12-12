@@ -1,6 +1,6 @@
 begin;
 
-select plan(57);
+select plan(60);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -48,6 +48,11 @@ values
     '00000000-0000-4000-8000-000000000012',
     'v4-untrusted-locale@example.test',
     '{"display_name":"Invalid Locale","locale":"xx"}'
+  ),
+  (
+    '00000000-0000-4000-8000-000000000013',
+    'v4-signup-locale-he@example.test',
+    '{"display_name":"Locale He","locale":"he"}'
   );
 
 select is(
@@ -92,11 +97,36 @@ select is(
   'an unsupported signup locale falls back to the profile default'
 );
 
+select is(
+  (select locale from public.profiles
+   where id = '00000000-0000-4000-8000-000000000013'),
+  'he',
+  'a Hebrew signup locale is persisted on the new profile'
+);
+
 insert into public.companies (name, slug, verification_status)
 values ('Verified Public Company', 'verified-public-company', 'verified');
 
 insert into public.user_roles (user_id, role)
 values ('00000000-0000-4000-8000-00000000000c', 'platform_admin');
+
+select ok(
+  exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'user_roles'
+      and policyname = 'user_roles_admin_insert'
+      and cmd = 'INSERT'
+  )
+  and has_table_privilege('authenticated', 'public.user_roles', 'INSERT')
+  and has_function_privilege(
+    'authenticated',
+    'public.grant_platform_role(uuid, public.platform_role)',
+    'EXECUTE'
+  ),
+  'platform role assignment policy, table grant and guarded RPC remain installed'
+);
 
 set local role authenticated;
 set local "request.jwt.claims" =
@@ -614,18 +644,22 @@ select throws_ok(
   'anonymous visitors cannot read private company profile submissions'
 );
 
--- The product ships six locales; `'he'` was accepted by the original check even
--- though no catalogue or template covers it, and the owner can write the column.
+-- Hebrew is a supported interface locale and must persist on the
+-- member profile just like the other supported locales.
 set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
 
-select throws_ok(
+select lives_ok(
   $$update public.profiles set locale = 'he'
     where id = (select auth.uid())$$,
-  '23514',
-  null,
-  'a locale outside the six shipped languages is rejected by the check constraint'
+  'the Hebrew locale can be written by the profile owner'
+);
+
+select is(
+  (select locale from public.profiles where id = (select auth.uid())),
+  'he',
+  'the Hebrew locale is persisted on the member profile'
 );
 
 select lives_ok(

@@ -6,7 +6,13 @@ begin;
 -- first and the transaction rolls the deletion back for the E2E run that
 -- follows.
 
-select plan(34);
+select plan(38);
+
+select is(
+  (select count(*)::integer from public.get_public_faq('he')),
+  6,
+  'the six published Hebrew FAQ entries are available after migration and seed'
+);
 
 delete from public.directory_locations;
 delete from public.directory_companies;
@@ -61,10 +67,15 @@ select is(
 );
 
 select throws_ok(
-  $$select * from public.get_public_faq('xx')$$,
+  $query$select * from public.get_public_faq('xx')$query$,
   '22023',
   null,
   'an unsupported locale is rejected'
+);
+
+select lives_ok(
+  $query$select * from public.get_public_faq('he')$query$,
+  'the public FAQ RPC accepts the Hebrew locale'
 );
 
 select throws_ok(
@@ -172,10 +183,19 @@ select lives_ok(
 );
 
 select lives_ok(
-  $$select public.admin_upsert_faq_entry(
+  $query$select public.admin_upsert_faq_entry(
       null, 'tr', 'Taslak soru', 'Taslak cevap', 2, false
-    )$$,
+    )$query$,
   'an aal2 administrator can create a draft FAQ entry'
+);
+
+select lives_ok(
+  $query$select public.admin_upsert_faq_entry(
+      null, 'he', 'אילו שפות הפלטפורמה תומכת?',
+      'הממשק זמין בשבע שפות: טורקית, אנגלית, רוסית, יוונית, פרסית, גרמנית ועברית.',
+      3, true
+    )$query$,
+  'an aal2 administrator can publish a Hebrew FAQ entry'
 );
 
 select lives_ok(
@@ -208,8 +228,8 @@ select throws_ok(
 
 select is(
   (select count(*)::integer from public.admin_list_faq_entries()),
-  2,
-  'the administrator sees published and draft FAQ entries'
+  3,
+  'the administrator sees published and draft FAQ entries in Turkish and Hebrew'
 );
 
 select is(
@@ -254,7 +274,7 @@ select is(
       'content.site.upsert', 'content.faq.upsert',
       'content.plan.upsert', 'content.directory.upsert'
     )),
-  5,
+  6,
   'each administrative write appends an audit row'
 );
 
@@ -272,6 +292,12 @@ select is(
   (select question from public.get_public_faq('tr')),
   'Soru bir',
   'the public FAQ returns the published question text'
+);
+
+select is(
+  (select count(*)::integer from public.get_public_faq('he')),
+  1,
+  'the public Hebrew FAQ entry is visible after publication'
 );
 
 select is(

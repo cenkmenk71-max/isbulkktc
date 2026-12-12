@@ -395,7 +395,8 @@
         "instagramAction": "Instagram profilini aç",
         "instagramNote": "Instagram mesajı otomatik doldurulamaz; profil üzerinden manuel mesaj gönderin.",
         "inquirySubject": "İşBul KKTC · İlan paketi talebi",
-        "inquiryBody": "Merhaba,\n\n%PACKAGE% ilan paketiyle ilgileniyorum.\nTercih edilen ilan süresi: %DAYS% gün.\nGösterilen paket tutarı / teklif: %PRICE% (bilgilendirme amaçlıdır; ödeme web sitesinde alınmaz).\n\nŞirket adı:\nİletişim bilgileri:\n\nLütfen paket koşulları ve site dışı ödeme adımları hakkında bilgi verin."
+        "inquiryBody": "Merhaba,\n\n%PACKAGE% ilan paketiyle ilgileniyorum.\nTercih edilen ilan süresi: %DURATION%\nGösterilen paket tutarı / teklif: %PRICE% (bilgilendirme amaçlıdır; ödeme web sitesinde alınmaz).\n\nŞirket adı:\nİletişim bilgileri:\n\nLütfen paket koşulları ve site dışı ödeme adımları hakkında bilgi verin.",
+        "customDuration": "Teklif aşamasında belirlenecek"
       },
       "sound": {
         "button": "Ses modu",

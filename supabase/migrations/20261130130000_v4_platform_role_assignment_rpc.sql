@@ -6,11 +6,12 @@
 -- can call, inserting a row into `user_roles`.
 --
 -- Version: 20261130130000 (after 20261130120000_v4_p1_storage_and_admin_hardening)
-
-begin;
-
 -- Grant INSERT on user_roles to authenticated (RPC enforces platform_admin guard).
 grant insert on table public.user_roles to authenticated;
+
+-- The policy may already exist on production even when its migration
+-- ledger entry is missing. Remove it before recreating the reviewed definition.
+drop policy if exists user_roles_admin_insert on public.user_roles;
 
 -- Allow inserting rows for any user (the RPC body validates the actor is a
 -- platform admin and the target user exists).
@@ -75,5 +76,3 @@ revoke all on function public.grant_platform_role(uuid, public.platform_role)
   from public, anon, authenticated;
 grant execute on function public.grant_platform_role(uuid, public.platform_role)
   to authenticated;
-
-commit;

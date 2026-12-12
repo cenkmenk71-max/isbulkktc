@@ -8,7 +8,7 @@ import { createLocalizedPageMetadata } from "@/lib/seo";
 
 type PackagesPageProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ companySetup?: string; companyName?: string; email?: string }>;
+  searchParams: Promise<{ companySetup?: string }>;
 };
 
 export async function generateMetadata({
@@ -32,7 +32,7 @@ export async function generateMetadata({
 export default async function PackagesPage({ params, searchParams }: PackagesPageProps) {
   const { locale: requestedLocale } = await params;
   const searchParamsResolved = await searchParams;
-  const { companySetup, companyName, email } = searchParamsResolved;
+  const { companySetup } = searchParamsResolved;
   const locale = routing.locales.find(
     (supportedLocale) => supportedLocale === requestedLocale,
   );
@@ -51,8 +51,6 @@ export default async function PackagesPage({ params, searchParams }: PackagesPag
       locale={locale}
       planPriceOverrides={planPriceOverrides}
       companySetup={companySetup}
-      _companyName={companyName}
-      _userEmail={email}
     />
   );
 }

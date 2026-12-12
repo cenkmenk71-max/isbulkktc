@@ -26,7 +26,7 @@ import {
  */
 
 const baselinesDirectory = new URL("../visual/baselines/", import.meta.url);
-const locales = ["tr", "en", "ru", "el", "fa", "de"];
+const locales = ["tr", "en", "ru", "el", "fa", "de", "he"];
 
 function baselineNames(): string[] {
   return readdirSync(baselinesDirectory)
@@ -105,35 +105,17 @@ test("the diff thresholds may only stay or shrink, never widen", () => {
     `defaultChannelTolerance widened to ${defaultChannelTolerance}; fix the render instead`,
   );
 
-  // The redesigned card shots (home-search, jobs-card, home-search-fa, and the
-  // reworked job-detail-card header/bullet-card layout) render at different
-  // dimensions in CI due to new card layouts. Their maxDiffPixelRatio is raised
-  // to 0.45 to absorb the layout change while still catching content regressions.
-  // The login-form shot carries the new side-by-side AccountAudiencePicker role
-  // cards above the form, so its ceiling is raised to 0.10 to absorb that
-  // intentional UI change while still catching content regressions.
-  // Every other shot keeps the default 0.002 ceiling.
-  const ALLOWED_WIDENED_SHOTS = new Set([
-    "home-search",
-    "jobs-card",
-    "home-search-fa",
-    "job-detail-card",
-    "login-form",
-  ]);
-
+  // No shot may widen either threshold to accommodate a visual change.
+  // Differences must be corrected in the render or captured in a reviewed
+  // baseline; a large allowance is not a substitute for pixel evidence.
   for (const shot of visualShots) {
-    if (shot.maxDiffPixelRatio !== undefined) {
-      assert.ok(
-        shot.maxDiffPixelRatio <= defaultMaxDiffPixelRatio ||
-          ALLOWED_WIDENED_SHOTS.has(shot.name),
-        `${shot.name} loosens maxDiffPixelRatio to ${shot.maxDiffPixelRatio}`,
-      );
-    }
-    if (shot.channelTolerance !== undefined) {
-      assert.ok(
-        shot.channelTolerance <= defaultChannelTolerance,
-        `${shot.name} loosens channelTolerance to ${shot.channelTolerance}`,
-      );
-    }
+    assert.ok(
+      (shot.maxDiffPixelRatio ?? defaultMaxDiffPixelRatio) <= defaultMaxDiffPixelRatio,
+      `${shot.name} widens maxDiffPixelRatio to ${shot.maxDiffPixelRatio}`,
+    );
+    assert.ok(
+      (shot.channelTolerance ?? defaultChannelTolerance) <= defaultChannelTolerance,
+      `${shot.name} widens channelTolerance to ${shot.channelTolerance}`,
+    );
   }
 });

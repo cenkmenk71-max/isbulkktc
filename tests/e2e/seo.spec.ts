@@ -205,6 +205,16 @@ test("all advertised locales render with correct direction and complete SEO alte
       freelanceTitle: "Ordnen Sie Ihre selbstständige Berufserfahrung in Ihrem Bewerberprofil.",
       socialImageAlt: "Der Hafen von Kyrenia und die Küste Nordzyperns",
     },
+    {
+      code: "he",
+      prefix: "/he",
+      title: "משרות בצפון קפריסין (TRNC)",
+      direction: "rtl",
+      directoryTitle: "Find the company you need.",
+      packageTitle: "Choose the right job package for your company.",
+      freelanceTitle: "הציגו את הניסיון העצמאי שלכם בפרופיל המועמד.",
+      socialImageAlt: "נמל כירניה וחוף צפון קפריסין",
+    },
   ];
 
   for (const locale of locales) {
@@ -238,12 +248,43 @@ test("all advertised locales render with correct direction and complete SEO alte
     await expect(
       page.getByRole("heading", { level: 1, name: locale.packageTitle }),
     ).toBeVisible();
-    await page.goto(`${locale.prefix}/freelance`, {
+    const freelanceResponse = await page.goto(`${locale.prefix}/freelance`, {
       waitUntil: "domcontentloaded",
     });
+    const freelanceHeading = page.getByRole("heading", {
+      level: 1,
+      name: locale.freelanceTitle,
+    });
+    const freelanceDiagnostics = {
+      localeCode: locale.code,
+      localePrefix: locale.prefix,
+      expectedHeading: locale.freelanceTitle,
+      status: freelanceResponse?.status() ?? null,
+      url: page.url(),
+      lang: await page.locator("html").getAttribute("lang"),
+      direction: await page.locator("html").getAttribute("dir"),
+      headings: await page.locator("h1").allTextContents(),
+      bodyText: (await page.locator("body").innerText()).slice(0, 900),
+    };
+    expect(freelanceDiagnostics.status, JSON.stringify(freelanceDiagnostics)).toBe(200);
+    expect(
+      freelanceDiagnostics.url,
+      JSON.stringify(freelanceDiagnostics),
+    ).toContain(`${locale.prefix}/freelance`);
+    expect(freelanceDiagnostics.lang, JSON.stringify(freelanceDiagnostics)).toBe(
+      locale.code,
+    );
+    expect(
+      freelanceDiagnostics.direction,
+      JSON.stringify(freelanceDiagnostics),
+    ).toBe(locale.direction);
+    if (locale.freelanceTitle.includes("הציגו את הניסיון העצמאי")) {
+      expect(locale.code, JSON.stringify(freelanceDiagnostics)).toBe("he");
+    }
     await expect(
-      page.getByRole("heading", { level: 1, name: locale.freelanceTitle }),
-    ).toBeVisible();
+      freelanceHeading,
+      `Freelance heading missing: ${JSON.stringify(freelanceDiagnostics)}`,
+    ).toBeVisible({ timeout: 15_000 });
 
     if (locale.code === "fa") {
       await page.goto("/fa/register", { waitUntil: "domcontentloaded" });
@@ -349,10 +390,13 @@ test("account pages are excluded from indexing without blocking crawlers", async
     "/el",
     "/fa",
     "/de",
+    "/he",
     "/freelance",
     "/en/freelance",
+    "/he/freelance",
     "/packages",
     "/en/packages",
+    "/he/packages",
   ]) {
     expect(sitemap).toContain(`<loc>${siteOrigin}${path}</loc>`);
   }
@@ -378,9 +422,9 @@ test("account pages are excluded from indexing without blocking crawlers", async
       expect(sitemap).toContain(`<loc>${siteOrigin}${path}</loc>`);
     }
     expect(sitemap).toMatch(/<lastmod>/);
-    // Six prefixes over one Turkish text is duplicate content, not coverage.
+    // Seven prefixes over one Turkish text is duplicate content, not coverage.
     expect(sitemap).not.toMatch(
-      new RegExp(`<loc>${siteOrigin}/(en|ru|el|fa|de)/jobs/`),
+      new RegExp(`<loc>${siteOrigin}/(en|ru|el|fa|de|he)/jobs/`),
     );
 
     // `<lastmod>` is only useful while it stays verifiable against the page.
@@ -403,7 +447,7 @@ test("account pages are excluded from indexing without blocking crawlers", async
       ...vacancyLocs.map((loc) => Date.parse(lastmodByLoc.get(loc)!)),
     );
 
-    for (const path of ["/", "/en", "/de", "/jobs", "/en/jobs", "/de/jobs"]) {
+    for (const path of ["/", "/en", "/de", "/he", "/jobs", "/en/jobs", "/de/jobs", "/he/jobs"]) {
       const lastmod = lastmodByLoc.get(`${siteOrigin}${path}`);
       expect(lastmod, `${path} renders listings and must carry <lastmod>`).toBeDefined();
       expect(Date.parse(lastmod!)).toBe(newestVacancy);
