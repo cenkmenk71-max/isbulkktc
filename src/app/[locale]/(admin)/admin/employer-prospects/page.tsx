@@ -97,7 +97,7 @@ export default async function EmployerProspectsPage({ params, searchParams }: Pa
                     <div>
                       <p className="admin-job-review-company">{copy("publisher")}: {prospect.publisher_name}</p>
                       <h2>{prospect.employer_name ?? copy("confidentialEmployer")}</h2>
-                      <p>{copy("sourcePages", { pages: prospect.source_pages.join(", ") })}</p>
+                      <p>{copy("sourcePages")}: {prospect.source_pages.map((page) => new Intl.NumberFormat(locale).format(page)).join(", ")}</p>
                     </div>
                     <time dateTime={prospect.created_at}>{dateFormatter.format(new Date(prospect.created_at))}</time>
                   </header>
