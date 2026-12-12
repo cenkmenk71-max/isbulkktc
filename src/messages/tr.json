@@ -2059,7 +2059,7 @@
     "internalNotes": "Dahili notlar",
     "save": "Değişiklikleri kaydet",
     "empty": "Henüz işveren adayı bulunmuyor.",
-    "privacyNotice": "Bu alan yalnızca MFA doğrulamalı platform yöneticilerine açıktır. Kaynak iletişim bilgileri değiştirilmeden saklanır; harici araştırma bilgileri kaynak verisinin yerine geçmez.",
+    "privacyNotice": "Bu alan yalnızca MFA doğrulamalı platform yöneticilerine açıktır. PDF'deki iletişim bilgileri aynen korunur; başka yerlerden bulunan bilgiler PDF'de belirtilen iletişim bilgilerinin yerine kullanılmaz.",
     "statuses": {
       "new": "Yeni",
       "researching": "Araştırılıyor",
