@@ -3876,7 +3876,7 @@ dönüyor**. İki adres bu yüzden ölü:
 
 | Adres | Neden önemli | Ölçüm |
 |---|---|---|
-| `info@isbulkktc.com` | Pazarlama/erişim ailesinin **Reply-To**'su (`MARKETING_FROM`, `mailer.ts`) | `info@`'ya test gönderimi → `last_event: bounced` |
+| `info@isbulkktc.com` | Giden e-postaların **Reply-To** ve destek kutusu | Gelen kutusu yönlendirmesi ayrıca doğrulanır |
 | `dmarc@isbulkktc.com` | DMARC `rua=` rapor kutusu (kök + güncel politika) | kural yok → raporlar kaybolur |
 
 **Etki.** `List-Unsubscribe` başlığı `info@`'ya `mailto:` geri-dönüşü de veriyor
