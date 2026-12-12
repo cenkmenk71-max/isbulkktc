@@ -13,7 +13,7 @@ import { PNG } from "pngjs";
  * instead of a dead end on every platform.
  */
 
-const locales = ["tr", "en", "ru", "el", "fa", "de"] as const;
+const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 
 test("the manifest is served, parses, and points at in-scope resources", async ({
   page,
@@ -87,7 +87,7 @@ test("the manifest is linked from every public page", async ({ page }) => {
 test("the install page renders in every locale without a device-specific claim", async ({
   page,
 }) => {
-  // Six locale navigations with several assertions each. Budgeted for the same
+  // Seven locale navigations with several assertions each. Budgeted for the same
   // reason as the other multi-navigation sweeps in this suite.
   test.setTimeout(120_000);
   for (const locale of locales) {
