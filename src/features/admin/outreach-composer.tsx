@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { Mail, Plus, Trash2, Eye, Send, Loader2, AlertTriangle, CheckCircle, Users, FileText } from "lucide-react";
+import { Mail, Plus, Trash2, Eye, Send, Loader2, AlertTriangle, CheckCircle, FileText } from "lucide-react";
 import { sendOutreachEmails } from "./outreach-actions";
 
 type Recipient = {
