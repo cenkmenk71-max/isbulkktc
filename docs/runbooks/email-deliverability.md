@@ -29,6 +29,15 @@ Marka logosu:
 - E-posta şablonu testine, logo URL'sinin repodaki gerçek public dosyayla eşleştiği
   kontrolü eklendi.
 
+**Gönderim akışlarını ayırma notu:** Supabase ve Resend, kimlik doğrulama/işlemsel
+e-postalar ile pazarlama e-postalarının ayrı gönderim alt alanlarında tutulmasını
+önerir. `marketing.isbulkktc.com` şu an SPF, DKIM ve DMARC bakımından doğrulanmamış
+olduğu için pazarlama göndericisi olarak kullanılmamalıdır. Pazarlama gönderimi
+başlatılmadan önce Resend'de bu alt alan adı eklenmeli, Resend'in verdiği DNS
+kayıtları Cloudflare'e aynen girilmeli, domain verified olmalı ve ayrı gönderici
+adresine kod geçişi kontrollü yapılmalıdır. O zamana kadar kampanya gönderimleri
+mevcut consent/izin kapıları arkasında kalmalıdır.
+
 Bu kontroller DNS ve statik dosya erişimini doğrular; Resend API anahtarının
 çalıştığını veya Outlook/Gmail gelen kutusu yerleşimini tek başına kanıtlamaz.
 Bunlar ayrı kontrollü gönderim ve alıcı kutusu incelemesiyle doğrulanır.
