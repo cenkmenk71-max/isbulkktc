@@ -68,6 +68,7 @@ create policy company_prospects_admin_select
   on public.company_prospects for select to authenticated
   using (
     public.has_platform_role('platform_admin')
+    and (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (select 1 from public.profiles actor
       where actor.id = (select auth.uid()) and actor.status = 'active')
   );
@@ -75,6 +76,7 @@ create policy company_prospects_admin_insert
   on public.company_prospects for insert to authenticated
   with check (
     public.has_platform_role('platform_admin')
+    and (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (select 1 from public.profiles actor
       where actor.id = (select auth.uid()) and actor.status = 'active')
   );
@@ -82,11 +84,13 @@ create policy company_prospects_admin_update
   on public.company_prospects for update to authenticated
   using (
     public.has_platform_role('platform_admin')
+    and (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (select 1 from public.profiles actor
       where actor.id = (select auth.uid()) and actor.status = 'active')
   )
   with check (
     public.has_platform_role('platform_admin')
+    and (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (select 1 from public.profiles actor
       where actor.id = (select auth.uid()) and actor.status = 'active')
   );
@@ -94,6 +98,7 @@ create policy company_prospects_admin_delete
   on public.company_prospects for delete to authenticated
   using (
     public.has_platform_role('platform_admin')
+    and (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (select 1 from public.profiles actor
       where actor.id = (select auth.uid()) and actor.status = 'active')
   );
@@ -197,6 +202,7 @@ create policy company_prospects_admin_select
   on public.company_prospects for select to authenticated
   using (
     public.has_platform_role('platform_admin')
+    and (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (
       select 1 from public.profiles actor
       where actor.id = (select auth.uid()) and actor.status = 'active'
@@ -207,6 +213,7 @@ create policy company_prospects_admin_insert
   on public.company_prospects for insert to authenticated
   with check (
     public.has_platform_role('platform_admin')
+    and (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (
       select 1 from public.profiles actor
       where actor.id = (select auth.uid()) and actor.status = 'active'
@@ -217,6 +224,7 @@ create policy company_prospects_admin_update
   on public.company_prospects for update to authenticated
   using (
     public.has_platform_role('platform_admin')
+    and (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (
       select 1 from public.profiles actor
       where actor.id = (select auth.uid()) and actor.status = 'active'
@@ -224,6 +232,7 @@ create policy company_prospects_admin_update
   )
   with check (
     public.has_platform_role('platform_admin')
+    and (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (
       select 1 from public.profiles actor
       where actor.id = (select auth.uid()) and actor.status = 'active'
@@ -234,6 +243,7 @@ create policy company_prospects_admin_delete
   on public.company_prospects for delete to authenticated
   using (
     public.has_platform_role('platform_admin')
+    and (select auth.jwt() ->> 'aal') = 'aal2'
     and exists (
       select 1 from public.profiles actor
       where actor.id = (select auth.uid()) and actor.status = 'active'
