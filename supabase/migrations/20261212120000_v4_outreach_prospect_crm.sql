@@ -370,6 +370,8 @@ create index outreach_consent_reviews_permission_idx
   on public.outreach_consent_reviews(permission_id, reviewed_at desc);
 create index outreach_consent_reviews_prospect_idx
   on public.outreach_consent_reviews(prospect_id, evidence_source_id);
+create index outreach_consent_reviews_reviewer_fk_idx
+  on public.outreach_consent_reviews(reviewer_id);
 
 create or replace function public.validate_outreach_consent_review()
 returns trigger

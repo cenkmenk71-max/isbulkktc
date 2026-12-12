@@ -73,8 +73,7 @@ select ok(not has_table_privilege('authenticated','public.outreach_consent_revie
 select is(
   (select count(*)::integer from pg_policies
    where schemaname='public' and tablename='outreach_consent_reviews'
-     and coalesce(qual,'') like '%aal2%'
-     and coalesce(with_check,'') like '%aal2%'),
+     and (coalesce(qual,'') || coalesce(with_check,'')) like '%aal2%'),
   2,
   'consent review read and insert policies both require AAL2'
 );
