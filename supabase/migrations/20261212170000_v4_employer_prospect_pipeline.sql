@@ -31,7 +31,7 @@ create table public.employer_prospect_events (
 create index employer_prospect_events_key_created_idx on public.employer_prospect_events(source_key,created_at desc);
 alter table public.employer_prospects enable row level security;
 alter table public.employer_prospect_events enable row level security;
-revoke all on public.employer_prospects,public.employer_prospect_events from public,anon,authenticated;
+revoke all on table public.employer_prospects, public.employer_prospect_events from public, anon, authenticated;
 
 insert into public.employer_prospects(source_key,organization_name,record_kind,location,role_title,role_details,phone,email,source_pages,source_excerpt) values
 ('narin-eatery-lefkosa','Narin Eatery','direct_employer','Lefkoşa','Kasiyer / Ön Satış Sorumlusu','PDF sayfa 1-2 ve 9: vardiyalı çalışma; asgari ücret + yasal haklar, günde 1 öğün yemek, düzenli çalışma ortamı, eğitim ve gelişim fırsatları. Lojman ve ulaşım desteği yok; ulaşım adayın kendi imkânlarıyla. Ekip üyeleri kasa, satış, servis ve operasyon süreçlerinde birbirine destek oluyor.','0548 895 30 33',null,array[1,2,9],'Sayfa 1-2 aynı paylaşımın tekrarı; sayfa 9 aynı Lefkoşa şubesi için ikinci paylaşım. Tek firma kaydı olarak birleştirildi.'),
