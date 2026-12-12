@@ -13,8 +13,8 @@ import {
 import { oauthSignupIntentMaxAgeSeconds } from "@/features/identity/oauth-signup-intent";
 import type { AppLocale } from "@/i18n/routing";
 
-const locales = ["tr", "en", "ru", "el", "fa", "de"] as const;
-const translatedLocales = ["en", "ru", "el", "fa", "de"] as const;
+const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
+const translatedLocales = ["en", "ru", "el", "fa", "de", "he"] as const;
 
 const readMessages = (locale: string) =>
   JSON.parse(
