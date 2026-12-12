@@ -114,7 +114,12 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       ...(shot.maskSelectors ?? []),
     ];
     return await target.screenshot({
-      mask: maskSelectors.map((selector) => page.locator(selector)),
+      // Do not paint Playwright's default magenta mask over the UI. These are
+      // external widgets / fixed launchers, not part of the component under
+      // test; hide them for the capture so the screenshot remains reviewable.
+      style: maskSelectors
+        .map((selector) => `${selector} { visibility: hidden !important; }`)
+        .join("\n"),
     });
   } finally {
     await context.close();
