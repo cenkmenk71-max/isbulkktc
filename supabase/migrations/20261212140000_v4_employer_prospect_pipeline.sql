@@ -18,9 +18,7 @@ create table if not exists public.employer_prospects (
   reviewed_by uuid references auth.users(id) on delete set null,
   reviewed_at timestamptz,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  constraint employer_prospects_contact_present
-    check (source_contact_phone is not null or source_contact_email is not null or status = 'new')
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists employer_prospects_status_created_idx
