@@ -6,6 +6,33 @@ Bu runbook, `bildirim@isbulkktc.com` üzerinden giden pazarlama/edinim e-postala
 spam'e değil gelen kutusuna düşmesi için gereken DNS durumunu ve bozulduğunda
 nasıl teşhis edileceğini tanımlar. Ölçüm tek komuttur; token gerekmez.
 
+## Güncel doğrulama — 12 Aralık 2026
+
+Giden e-postalar için tek kimlik standardı:
+
+- **From:** `İşBul KKTC <bildirim@isbulkktc.com>`
+- **Reply-To:** `info@isbulkktc.com`
+- Pazarlama e-postalarında ayrıca RFC 8058 `List-Unsubscribe` ve
+  `List-Unsubscribe-Post` başlıkları zorunludur. İzin/consent kontrolü olmadan
+  pazarlama gönderimi yapılmaz.
+
+Canlı DNS denetimi (Resend DKIM selector açıkça `resend` verilerek):
+- SPF mevcut; 2 DNS lookup kullanıyor.
+- DKIM selector `resend` bulundu.
+- DMARC `p=reject`.
+- MX `receive-euw1.forge.rmta.net`.
+- Denetim sonucu: **0 kritik, 0 uyarı**.
+
+Marka logosu:
+- Kullanılan beyaz logo `/images/isbul-logo-mark-white.png` canlıda HTTP 200.
+- Kullanılmayan koyu logo yolu HTTP 404 veriyordu; koddan kaldırıldı.
+- E-posta şablonu testine, logo URL'sinin repodaki gerçek public dosyayla eşleştiği
+  kontrolü eklendi.
+
+Bu kontroller DNS ve statik dosya erişimini doğrular; Resend API anahtarının
+çalıştığını veya Outlook/Gmail gelen kutusu yerleşimini tek başına kanıtlamaz.
+Bunlar ayrı kontrollü gönderim ve alıcı kutusu incelemesiyle doğrulanır.
+
 ## Tek komut
 
 ```
