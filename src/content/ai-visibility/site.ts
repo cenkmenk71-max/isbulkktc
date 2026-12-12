@@ -90,7 +90,7 @@ export const servedDistricts: ReadonlyArray<{
       ru: "Кирения",
       el: "Κερύνεια",
       fa: "گیرنه",
-      he: "גירניה",
+      he: "קירניה",
     },
     alternates: ["Kyrenia", "Keryneia"],
   },
