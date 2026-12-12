@@ -267,13 +267,11 @@ export function OutreachComposer() {
   }, []);
 
   const handleSendTest = useCallback(async () => {
-    const adminEmail = prompt(t("testEmailPrompt"));
-    if (!adminEmail || !EMAIL_REGEX.test(adminEmail)) return;
     setTestSending(true);
     setTestResult(null);
     setToast(null);
     try {
-      const res = await sendOutreachEmails({ recipients: [], testMode: true, testEmail: adminEmail });
+      const res = await sendOutreachEmails({ recipients: [], testMode: true });
       setTestResult({ success: res.success, message: res.results[0]?.message ?? (res.success ? t("testSent") : t("testFailed")) });
       if (res.success) {
         setToast({ kind: "success", message: t("testSent") });
@@ -519,6 +517,10 @@ export function OutreachComposer() {
 
       <section className="actions-section" aria-labelledby="actions-title">
         <h2 id="actions-title" className="visually-hidden">{t("actionsTitle")}</h2>
+        <div className="validation-warning" role="status" aria-live="polite">
+          <AlertTriangle size={16} aria-hidden="true" />
+          {t("bulkSendDisabled")}
+        </div>
         <div className="action-buttons">
           <button
             className="button button-secondary"
@@ -531,7 +533,8 @@ export function OutreachComposer() {
           <button
             className="button button-primary"
             onClick={handleSendAll}
-            disabled={sending || validRecipients.length === 0}
+            disabled={true}
+            title={t("bulkSendDisabled")}
           >
             {sending ? <Loader2 size={16} className="spinning" /> : <Send size={16} aria-hidden="true" />}
             {t("sendToAll", { count: validRecipients.length })}
