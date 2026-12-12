@@ -196,10 +196,18 @@ create index outreach_sources_prospect_idx
   on public.outreach_prospect_sources(prospect_id, page_number);
 create index outreach_contacts_prospect_idx
   on public.outreach_prospect_contacts(prospect_id);
+create index outreach_contacts_source_fk_idx
+  on public.outreach_prospect_contacts(prospect_id, source_id);
 create index outreach_job_needs_prospect_idx
   on public.outreach_prospect_job_needs(prospect_id, status);
+create index outreach_job_needs_source_fk_idx
+  on public.outreach_prospect_job_needs(prospect_id, source_id);
 create index outreach_contact_permissions_status_idx
   on public.outreach_contact_permissions(permission_status, channel);
+create index outreach_contact_permissions_contact_fk_idx
+  on public.outreach_contact_permissions(prospect_id, contact_id);
+create index outreach_contact_permissions_source_fk_idx
+  on public.outreach_contact_permissions(prospect_id, evidence_source_id);
 
 -- All CRM tables are private. Keep the security posture explicit in SQL
 -- so both PostgreSQL and the repository's static hardening gate can verify it.
