@@ -176,7 +176,113 @@ create table public.outreach_consent_reviews (
   prospect_id uuid not null references public.outreach_prospects(id) on delete restrict,
   evidence_source_id uuid not null,
   evidence_sha256 text not null
-    check (char_length(evidence_sha256) = 64 and evidence_sha256 ~ '^[0-9a-f]{64}
+    check (char_length(evidence_sha256) = 64 and evidence_sha256 ~ '^[0-9a-f]{64}$'),
+  channel text not null check (channel in ('email', 'phone', 'sms')),
+  purpose text not null check (purpose = 'marketing'),
+  consent_text_version text not null
+    check (char_length(btrim(consent_text_version)) between 1 and 64),
+  consent_text text not null
+    check (char_length(btrim(consent_text)) between 10 and 4000),
+  consent_capture_method text not null
+    check (consent_capture_method in ('signed_form', 'email_reply', 'recorded_verbal', 'web_form')),
+  consented_at timestamptz not null,
+  reviewer_id uuid not null references auth.users(id) on delete restrict,
+  decision text not null check (decision in ('approved', 'rejected')),
+  reviewed_at timestamptz not null default now(),
+  review_notes text not null default ''
+    check (char_length(review_notes) <= 1000),
+  constraint outreach_review_evidence_matches_prospect
+    foreign key (prospect_id, evidence_source_id)
+    references public.outreach_prospect_sources(prospect_id, id) on delete restrict
+);
+
+comment on table public.outreach_consent_reviews is
+  'Append-only independent reviewer attestations. Reviewer must differ from the consent-capture actor; the private artifact is inspected outside this database until a separately approved storage workflow exists.';
+
+create index outreach_consent_reviews_permission_idx
+  on public.outreach_consent_reviews(permission_id, reviewed_at desc);
+create index outreach_consent_reviews_prospect_idx
+  on public.outreach_consent_reviews(prospect_id, evidence_source_id);
+create index outreach_consent_reviews_reviewer_fk_idx
+  on public.outreach_consent_reviews(reviewer_id);
+
+create or replace function public.validate_outreach_consent_review()
+returns trigger
+language plpgsql
+set search_path = ''
+as $outreach_review_guard$
+declare
+  permission_actor uuid;
+  permission_status text;
+  permission_source uuid;
+  permission_digest text;
+  permission_channel text;
+  permission_purpose text;
+  permission_text_version text;
+  permission_text text;
+  permission_capture_method text;
+  permission_consented_at timestamptz;
+  source_type text;
+  source_digest text;
+begin
+  if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
+    raise exception 'AAL2 is required to review marketing permission evidence.'
+      using errcode = '42501';
+  end if;
+
+  if auth.uid() is null or new.reviewer_id is distinct from auth.uid() then
+    raise exception 'The review actor must match the authenticated administrator.'
+      using errcode = '42501';
+  end if;
+
+  select p.consent_actor_id, p.permission_status, p.evidence_source_id,
+         p.consent_proof_reference, p.channel, p.purpose, p.consent_text_version,
+         p.consent_text, p.consent_capture_method, p.consented_at,
+         s.source_type, s.source_file_sha256
+    into permission_actor, permission_status, permission_source,
+         permission_digest, permission_channel, permission_purpose, permission_text_version,
+         permission_text, permission_capture_method, permission_consented_at,
+         source_type, source_digest
+  from public.outreach_contact_permissions as p
+  join public.outreach_prospect_sources as s
+    on s.id = new.evidence_source_id and s.prospect_id = p.prospect_id
+  where p.id = new.permission_id
+    and p.prospect_id = new.prospect_id;
+
+  if permission_status is distinct from 'pending_confirmation'
+     or permission_source is distinct from new.evidence_source_id
+     or source_type is distinct from 'consent_evidence'
+     or source_digest is distinct from new.evidence_sha256
+     or permission_digest is distinct from new.evidence_sha256
+     or permission_channel is distinct from new.channel
+     or permission_purpose is distinct from new.purpose
+     or permission_text_version is distinct from new.consent_text_version
+     or permission_text is distinct from new.consent_text
+     or permission_capture_method is distinct from new.consent_capture_method
+     or permission_consented_at is distinct from new.consented_at then
+    raise exception 'Review must reference the pending permission and its matching consent evidence artifact.'
+      using errcode = '23514';
+  end if;
+
+  if new.reviewer_id = permission_actor then
+    raise exception 'Consent capture and independent review must be performed by different administrators.'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$outreach_review_guard$;
+
+revoke all on function public.validate_outreach_consent_review()
+  from public, anon, authenticated;
+
+create trigger outreach_consent_reviews_validate
+before insert on public.outreach_consent_reviews
+for each row
+execute function public.validate_outreach_consent_review();
+
+
+
 create or replace function public.validate_outreach_contact_permission_evidence()
 returns trigger
 language plpgsql
@@ -356,265 +462,5 @@ create policy outreach_consent_reviews_platform_admin_read
   using (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2');
 create policy outreach_consent_reviews_platform_admin_insert
   on public.outreach_consent_reviews for insert to authenticated
-  with check (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2');
-commit;
-),
-  reviewer_id uuid not null references auth.users(id) on delete restrict,
-  decision text not null check (decision in ('approved', 'rejected')),
-  reviewed_at timestamptz not null default now(),
-  review_notes text not null default ''
-    check (char_length(review_notes) <= 1000),
-  constraint outreach_review_evidence_matches_prospect
-    foreign key (prospect_id, evidence_source_id)
-    references public.outreach_prospect_sources(prospect_id, id) on delete restrict
-);
-
-comment on table public.outreach_consent_reviews is
-  'Append-only independent reviewer attestations. Reviewer must differ from the consent-capture actor; the private artifact is inspected outside this database until a separately approved storage workflow exists.';
-
-create index outreach_consent_reviews_permission_idx
-  on public.outreach_consent_reviews(permission_id, reviewed_at desc);
-create index outreach_consent_reviews_prospect_idx
-  on public.outreach_consent_reviews(prospect_id, evidence_source_id);
-create index outreach_consent_reviews_reviewer_fk_idx
-  on public.outreach_consent_reviews(reviewer_id);
-
-create or replace function public.validate_outreach_consent_review()
-returns trigger
-language plpgsql
-set search_path = ''
-as $outreach_review_guard$
-declare
-  permission_actor uuid;
-  permission_status text;
-  permission_source uuid;
-  permission_digest text;
-  permission_channel text;
-  permission_purpose text;
-  permission_text_version text;
-  permission_text text;
-  permission_capture_method text;
-  permission_consented_at timestamptz;
-  source_type text;
-  source_digest text;
-begin
-  if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
-    raise exception 'AAL2 is required to review marketing permission evidence.'
-      using errcode = '42501';
-  end if;
-
-  if auth.uid() is null or new.reviewer_id is distinct from auth.uid() then
-    raise exception 'The review actor must match the authenticated administrator.'
-      using errcode = '42501';
-  end if;
-
-  select p.consent_actor_id, p.permission_status, p.evidence_source_id,
-         p.consent_proof_reference, p.channel, p.purpose, p.consent_text_version,
-         p.consent_text, p.consent_capture_method, p.consented_at,
-         s.source_type, s.source_file_sha256
-    into permission_actor, permission_status, permission_source,
-         permission_digest, permission_channel, permission_purpose, permission_text_version,
-         permission_text, permission_capture_method, permission_consented_at,
-         source_type, source_digest
-  from public.outreach_contact_permissions as p
-  join public.outreach_prospect_sources as s
-    on s.id = new.evidence_source_id and s.prospect_id = p.prospect_id
-  where p.id = new.permission_id
-    and p.prospect_id = new.prospect_id;
-
-  if permission_status is distinct from 'pending_confirmation'
-     or permission_source is distinct from new.evidence_source_id
-     or source_type is distinct from 'consent_evidence'
-     or source_digest is distinct from new.evidence_sha256
-     or permission_digest is distinct from new.evidence_sha256
-     or permission_channel is distinct from new.channel
-     or permission_purpose is distinct from new.purpose
-     or permission_text_version is distinct from new.consent_text_version
-     or permission_text is distinct from new.consent_text
-     or permission_capture_method is distinct from new.consent_capture_method
-     or permission_consented_at is distinct from new.consented_at then
-    raise exception 'Review must reference the pending permission and its matching consent evidence artifact.'
-      using errcode = '23514';
-  end if;
-
-  if new.reviewer_id = permission_actor then
-    raise exception 'Consent capture and independent review must be performed by different administrators.'
-      using errcode = '42501';
-  end if;
-
-  return new;
-end;
-$outreach_review_guard$;
-
-revoke all on function public.validate_outreach_consent_review()
-  from public, anon, authenticated;
-
-create trigger outreach_consent_reviews_validate
-before insert on public.outreach_consent_reviews
-for each row
-execute function public.validate_outreach_consent_review();
-
-
-create or replace function public.validate_outreach_contact_permission_evidence()
-returns trigger
-language plpgsql
-set search_path = ''
-as $outreach_permission_guard$
-declare
-  evidence_source_type text;
-  evidence_file_name text;
-  evidence_sha256 text;
-begin
-  if new.permission_status = 'confirmed' then
-    if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
-      raise exception 'AAL2 is required to confirm marketing permission.'
-        using errcode = '42501';
-    end if;
-
-    if auth.uid() is null or new.consent_actor_id is distinct from auth.uid() then
-      raise exception 'The authenticated consent-capture actor must match the current user.'
-        using errcode = '42501';
-    end if;
-
-    select source_row.source_type, source_row.source_file_name, source_row.source_file_sha256
-      into evidence_source_type, evidence_file_name, evidence_sha256
-    from public.outreach_prospect_sources as source_row
-    where source_row.id = new.evidence_source_id
-      and source_row.prospect_id = new.prospect_id;
-
-    if evidence_source_type is distinct from 'consent_evidence'
-       or nullif(btrim(evidence_file_name), '') is null
-       or evidence_sha256 is null
-       or char_length(evidence_sha256) <> 64
-       or translate(evidence_sha256, '0123456789abcdef', '') <> ''
-       or new.consent_proof_reference is distinct from evidence_sha256 then
-      raise exception 'Confirmed marketing permission requires a separately stored, hash-identified consent evidence artifact.'
-        using errcode = '23514';
-    end if;
-
-    if not exists (
-      select 1
-      from public.outreach_consent_reviews as review_row
-      where review_row.permission_id = new.id
-        and review_row.prospect_id = new.prospect_id
-        and review_row.evidence_source_id = new.evidence_source_id
-        and review_row.evidence_sha256 = new.consent_proof_reference
-        and review_row.decision = 'approved'
-        and review_row.reviewer_id <> new.consent_actor_id
-    ) then
-      raise exception 'An independent administrator must approve the matching consent artifact before permission can be confirmed.'
-        using errcode = '23514';
-    end if;
-
-    if new.consent_text is null
-       or char_length(btrim(new.consent_text)) < 10
-       or new.consent_capture_method is null
-       or new.consent_proof_reference is null
-       or char_length(new.consent_proof_reference) <> 64
-       or translate(new.consent_proof_reference, '0123456789abcdef', '') <> ''
-       or new.consented_at is null then
-      raise exception 'Complete affirmative consent evidence is required.'
-        using errcode = '23514';
-    end if;
-  end if;
-
-  return new;
-end;
-$outreach_permission_guard$;
-
-revoke all on function public.validate_outreach_contact_permission_evidence()
-  from public, anon, authenticated;
-
-create trigger outreach_contact_permission_requires_manual_evidence
-before insert or update of permission_status, evidence_source_id, consent_text_version,
-  consent_text, consent_capture_method, consent_actor_id, consent_proof_reference, consented_at
-on public.outreach_contact_permissions
-for each row
-execute function public.validate_outreach_contact_permission_evidence();
-
-create index outreach_prospects_status_idx
-  on public.outreach_prospects(status, created_at desc);
-create index outreach_prospects_created_by_idx
-  on public.outreach_prospects(created_by);
-create index outreach_sources_prospect_idx
-  on public.outreach_prospect_sources(prospect_id, page_number);
-create index outreach_contacts_prospect_idx
-  on public.outreach_prospect_contacts(prospect_id);
-create index outreach_contacts_source_fk_idx
-  on public.outreach_prospect_contacts(prospect_id, source_id);
-create index outreach_job_needs_prospect_idx
-  on public.outreach_prospect_job_needs(prospect_id, status);
-create index outreach_job_needs_source_fk_idx
-  on public.outreach_prospect_job_needs(prospect_id, source_id);
-create index outreach_contact_permissions_actor_fk_idx
-  on public.outreach_contact_permissions (consent_actor_id);
-create index outreach_contact_permissions_status_idx
-  on public.outreach_contact_permissions(permission_status, channel);
-create index outreach_contact_permissions_contact_fk_idx
-  on public.outreach_contact_permissions(prospect_id, contact_id);
-create index outreach_contact_permissions_source_fk_idx
-  on public.outreach_contact_permissions(prospect_id, evidence_source_id);
-
--- All CRM tables are private. Keep the security posture explicit in SQL
--- so both PostgreSQL and the repository's static hardening gate can verify it.
-alter table public.outreach_prospects enable row level security;
-alter table public.outreach_prospects force row level security;
-alter table public.outreach_prospect_sources enable row level security;
-alter table public.outreach_prospect_sources force row level security;
-alter table public.outreach_prospect_contacts enable row level security;
-alter table public.outreach_prospect_contacts force row level security;
-alter table public.outreach_prospect_job_needs enable row level security;
-alter table public.outreach_prospect_job_needs force row level security;
-alter table public.outreach_contact_permissions enable row level security;
-alter table public.outreach_contact_permissions force row level security;
-
-revoke all on table
-  public.outreach_prospects,
-  public.outreach_prospect_sources,
-  public.outreach_prospect_contacts,
-  public.outreach_prospect_job_needs,
-  public.outreach_contact_permissions
-from public, anon, authenticated;
-
-grant select, insert on table public.outreach_prospects to authenticated;
-grant update (status, description, updated_at) on table public.outreach_prospects to authenticated;
-grant all on table public.outreach_prospects to service_role;
-create policy outreach_prospects_platform_admin_all
-  on public.outreach_prospects for all to authenticated
-  using (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2')
-  with check (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2');
-
-grant select, insert on table public.outreach_prospect_sources to authenticated;
-grant all on table public.outreach_prospect_sources to service_role;
-create policy outreach_prospect_sources_platform_admin_all
-  on public.outreach_prospect_sources for all to authenticated
-  using (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2')
-  with check (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2');
-
-grant select, insert on table public.outreach_prospect_contacts to authenticated;
-grant update (normalized_value, verification_status, updated_at)
-  on public.outreach_prospect_contacts to authenticated;
-grant all on table public.outreach_prospect_contacts to service_role;
-create policy outreach_prospect_contacts_platform_admin_all
-  on public.outreach_prospect_contacts for all to authenticated
-  using (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2')
-  with check (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2');
-
-grant select, insert on table public.outreach_prospect_job_needs to authenticated;
-grant update (location_text, employment_type, description, deadline_local_text, status, updated_at)
-  on public.outreach_prospect_job_needs to authenticated;
-grant all on table public.outreach_prospect_job_needs to service_role;
-create policy outreach_prospect_job_needs_platform_admin_all
-  on public.outreach_prospect_job_needs for all to authenticated
-  using (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2')
-  with check (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2');
-
-grant select, insert on table public.outreach_contact_permissions to authenticated;
-grant update (permission_status, evidence_source_id, consent_text_version, consent_text, consent_capture_method, consent_actor_id, consent_proof_reference, consented_at, withdrawn_at, notes, updated_at)
-  on public.outreach_contact_permissions to authenticated;
-grant all on table public.outreach_contact_permissions to service_role;
-create policy outreach_contact_permissions_platform_admin_all
-  on public.outreach_contact_permissions for all to authenticated
-  using (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2')
   with check (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2');
 commit;

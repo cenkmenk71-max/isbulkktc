@@ -161,7 +161,7 @@ test("CRM migration defines schema only and does not embed prospect imports", ()
 });
 
 test("CRM database policies require AAL2 for both visibility and writes", () => {
-  assert.equal((outreachMigration.match(/auth\.jwt\(\) ->> 'aal'\) = 'aal2'/g) ?? []).length, 10);
+  assert.equal((outreachMigration.match(/auth\.jwt\(\) ->> 'aal'\) = 'aal2'/g) ?? []).length, 12);
 });
 
 test("marketing permission confirmation requires explicit, attributable evidence", () => {
