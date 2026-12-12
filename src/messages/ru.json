@@ -2068,6 +2068,12 @@
       "converted": "Стал работодателем",
       "not_interested": "Не заинтересован",
       "archived": "В архиве"
+    },
+    "verifiedPhone": "Проверенный телефон",
+    "verifiedEmail": "Проверенная эл. почта",
+    "recordTypes": {
+      "employer": "Потенциальный работодатель",
+      "recruitmentChannel": "Канал подбора / публикации вакансий"
     }
   }
 }
