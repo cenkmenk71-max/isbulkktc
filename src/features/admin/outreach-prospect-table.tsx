@@ -91,9 +91,9 @@ export function OutreachProspectTable({
                         <li key={contact.id}>
                           <strong>{contact.value}</strong>
                           <small>
-                            {contact.role === "intermediary"
-                              ? labels.intermediaryContact + (contact.displayName ? " · " + contact.displayName : "")
-                              : labels.companyContact}
+                            {contact.role === "employer"
+                              ? labels.companyContact
+                              : labels.intermediaryContact + (contact.displayName ? " · " + contact.displayName : "")}
                           </small>
                           <small>{labels.permissionStatus[permissionKey]}</small>
                         </li>
@@ -110,7 +110,7 @@ export function OutreachProspectTable({
                     <li key={(source.pageNumber ?? "unknown") + "-" + index}>
                       {source.pageNumber === null
                         ? source.sourceLabel
-                        : "PDF · s. " + source.pageNumber}
+                        : "PDF · " + source.pageNumber}
                       {source.publisherName ? <small>{source.publisherName}</small> : null}
                     </li>
                   ))}
