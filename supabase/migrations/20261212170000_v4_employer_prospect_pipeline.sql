@@ -7,7 +7,7 @@ create table public.employer_prospects (
  role_title text check (role_title is null or char_length(role_title)<=160),
  role_details text check (role_details is null or char_length(role_details)<=2000),
  phone text check (phone is null or char_length(phone) between 4 and 40),
- email text check (email is null or (char_length(email) between 3 and 254 and email ~* '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$')),
+ email text check (email is null or (char_length(email) between 3 and 254 and email ~* '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$')),
  source_document text not null default 'güncel aday arayan firmalar.pdf',
  source_pages integer[] not null check (cardinality(source_pages) between 1 and 9 and source_pages <@ array[1,2,3,4,5,6,7,8,9]::integer[]),
  source_excerpt text not null check (char_length(source_excerpt) between 1 and 2000),
