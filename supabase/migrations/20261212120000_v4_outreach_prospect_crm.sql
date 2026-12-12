@@ -49,6 +49,8 @@ create table public.outreach_prospect_sources (
       and source_file_sha256 ~ '^[0-9a-f]+$'
       and page_number is not null
       and page_number between 1 and 1000
+    )
+  ),
   constraint outreach_source_page_positive check (page_number is null or page_number > 0),
   unique (prospect_id, source_type, source_file_sha256, page_number),
   unique (prospect_id, id)
