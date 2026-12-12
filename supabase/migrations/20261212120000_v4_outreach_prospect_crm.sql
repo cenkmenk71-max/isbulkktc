@@ -160,7 +160,7 @@ create or replace function public.validate_outreach_contact_permission_evidence(
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $outreach_permission_guard$
 declare
   evidence_source_type text;
 begin
@@ -179,7 +179,7 @@ begin
 
   return new;
 end;
-$;
+$outreach_permission_guard$;
 
 revoke all on function public.validate_outreach_contact_permission_evidence()
   from public, anon, authenticated;
