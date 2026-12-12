@@ -340,8 +340,6 @@ create policy outreach_contact_permissions_platform_admin_all
   using (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2')
   with check (public.has_platform_role('platform_admin'::public.platform_role) and (auth.jwt() ->> 'aal') = 'aal2');
 
-grant select, insert on table public.outreach_consent_reviews to authenticated;
-grant all on table public.outreach_consent_reviews to service_role;
 alter table public.outreach_consent_reviews enable row level security;
 alter table public.outreach_consent_reviews force row level security;
 revoke all on table public.outreach_consent_reviews from public, anon, authenticated;
