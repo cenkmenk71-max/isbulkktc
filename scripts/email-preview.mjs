@@ -583,10 +583,7 @@ async function sendAll({ templates, byName, names, sendTo, site }) {
 
     // The acquisition family sends from the monitored `info@` mailbox (mirrors
     // the mailer); every other template keeps the transactional `no-reply@`.
-    const from =
-      name === 'marketing'
-        ? 'İşBul KKTC <info@isbulkktc.com>'
-        : 'İşBul KKTC <no-reply@isbulkktc.com>';
+    const from = 'İşBul KKTC <bildirim@isbulkktc.com>';
     const extra = buildEmailHeaders({
       replyToInbox,
       unsubscribeUrl: plan.unsubscribeUrl,
