@@ -85,7 +85,8 @@ create table public.outreach_prospect_contacts (
     contact_kind <> 'phone'
     or char_length(regexp_replace(value_original, '[^0-9]', '', 'g')) between 7 and 15
   ),
-  unique (prospect_id, contact_kind, contact_role, normalized_value)
+  unique (prospect_id, contact_kind, contact_role, normalized_value),
+  unique (prospect_id, id)
 );
 
 comment on column public.outreach_prospect_contacts.value_original is
@@ -119,18 +120,25 @@ comment on table public.outreach_prospect_job_needs is
 
 create table public.outreach_contact_permissions (
   id uuid primary key default gen_random_uuid(),
-  contact_id uuid not null unique references public.outreach_prospect_contacts(id) on delete cascade,
+  prospect_id uuid not null,
+  contact_id uuid not null unique,
   channel text not null check (channel in ('email', 'phone', 'sms')),
   purpose text not null default 'marketing' check (purpose = 'marketing'),
   permission_status text not null default 'not_established'
     check (permission_status in ('not_established', 'pending_confirmation', 'confirmed', 'withdrawn')),
-  evidence_source_id uuid references public.outreach_prospect_sources(id) on delete restrict,
+  evidence_source_id uuid,
   consent_text_version text,
   consented_at timestamptz,
   withdrawn_at timestamptz,
   notes text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  constraint outreach_permission_contact_matches_prospect
+    foreign key (prospect_id, contact_id)
+    references public.outreach_prospect_contacts(prospect_id, id) on delete cascade,
+  constraint outreach_permission_evidence_matches_prospect
+    foreign key (prospect_id, evidence_source_id)
+    references public.outreach_prospect_sources(prospect_id, id) on delete restrict,
   constraint outreach_permission_confirmation_evidence check (
     permission_status <> 'confirmed'
     or (
@@ -300,9 +308,9 @@ on conflict (prospect_id, source_id, position_title) do nothing;
 
 -- All imported contacts begin without promotional permission evidence.
 insert into public.outreach_contact_permissions (
-  contact_id, channel, purpose, permission_status, notes
+  prospect_id, contact_id, channel, purpose, permission_status, notes
 )
-select c.id,
+select c.prospect_id, c.id,
        case c.contact_kind when 'email' then 'email' when 'phone' then 'phone' else 'email' end,
        'marketing',
        'not_established',
