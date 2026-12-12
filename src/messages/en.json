@@ -2038,6 +2038,36 @@
     "pendingPayments": "Pending Payments",
     "contentManagement": "Content Management",
     "outreachEmails": "Promotional Emails",
-    "returnToSite": "Return to Site"
+    "returnToSite": "Return to Site",
+    "companyProspects": "Employer Prospects"
+  },
+  "AdminCompanyProspects": {
+    "eyebrow": "EMPLOYER DEVELOPMENT",
+    "title": "Employer Prospects",
+    "description": "Privately track employer and hiring opportunities found in source material. These records are not verified companies or published job listings.",
+    "loadErrorTitle": "Prospects could not be loaded",
+    "loadErrorDescription": "The database migration may not have been applied yet. Notify an administrator; existing records remain protected.",
+    "summary": "Prospect summary",
+    "total": "total records",
+    "positions": "Hiring positions",
+    "sourcePhone": "Source phone",
+    "sourceEmail": "Source email",
+    "source": "Source",
+    "pages": "Pages",
+    "notProvided": "Not provided in source",
+    "status": "Status",
+    "internalNotes": "Internal notes",
+    "save": "Save changes",
+    "empty": "There are no employer prospects yet.",
+    "privacyNotice": "This area is restricted to MFA-verified platform administrators. Source contact details are preserved verbatim; external research does not replace source data.",
+    "statuses": {
+      "new": "New",
+      "researching": "Researching",
+      "contacted": "Contacted",
+      "qualified": "Qualified",
+      "converted": "Converted",
+      "not_interested": "Not interested",
+      "archived": "Archived"
+    }
   }
 }
