@@ -147,7 +147,7 @@ test("CRM queries are paginated, bounded, and scoped to visible prospects", () =
   assert.match(prospectsAction, /const PAGE_SIZE = 25/);
   assert.match(prospectsAction, /\.range\(start, start \+ PAGE_SIZE\)/);
   assert.match(prospectsAction, /RELATED_ROW_LIMIT = 1000/);
-  assert.match(prospectsAction, /more than the supported row limit/);
+  assert.match(prospectsAction, /exceeded the supported row limit/);
   assert.match(prospectsAction, /\.in\("prospect_id", prospectIds\)/);
   assert.match(prospectsAction, /\.in\("contact_id", contactIds\)/);
   assert.match(outreachPage, /searchParams: Promise/);
