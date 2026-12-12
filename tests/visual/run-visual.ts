@@ -69,6 +69,22 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   });
   await context.addCookies([decidedConsentCookie]);
   const page = await context.newPage();
+
+  // The CI Turnstile test key deliberately renders a provider-owned
+  // "For testing only" warning outside the widget's DOM subtree. That banner
+  // is neither application UI nor a stable visual surface. Stub only the
+  // third-party API inside screenshot contexts; auth E2E tests run in separate
+  // browser contexts and still exercise the real Turnstile integration.
+  await context.addInitScript(() => {
+    Object.defineProperty(window, "turnstile", {
+      configurable: true,
+      value: {
+        render: () => "visual-snapshot",
+        reset: () => undefined,
+      },
+    });
+  });
+
   try {
     await page.goto(`${baseURL}${shot.path}`, { waitUntil: "load" });
     // A short, bounded network-idle wait: analytics beacons keep a connection
