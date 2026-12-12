@@ -113,14 +113,21 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       ".support-widget__launcher",
       ...(shot.maskSelectors ?? []),
     ];
-    // Apply the mask to the whole document as well as the locator capture.
-    // Turnstile's CI test-key warning can be rendered in a provider iframe
-    // outside the form wrapper; a locator-scoped mask alone does not reliably
-    // suppress that third-party overlay.
+    // Cloudflare's CI-only test site key paints a provider warning inside a
+    // cross-origin iframe (sometimes positioned outside the form subtree).
+    // Remove only that third-party widget from this deterministic visual
+    // capture; it is not part of the sign-in UI being baselined.
+    await page.evaluate(() => {
+      document
+        .querySelectorAll(
+          '.editorial-turnstile, iframe[src*="challenges.cloudflare.com"]',
+        )
+        .forEach((element) => element.remove());
+    });
+
     const maskStyles = maskSelectors
-      .map((selector) => `${selector} { display: none !important; }`)
+      .map((selector) => `${selector} { visibility: hidden !important; }`)
       .join("\n");
-    await page.addStyleTag({ content: maskStyles });
 
     return await target.screenshot({
       // Do not paint Playwright's default magenta mask over the UI. These are
