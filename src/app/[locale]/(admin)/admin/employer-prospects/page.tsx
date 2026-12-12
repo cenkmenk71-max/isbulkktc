@@ -1,6 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { BriefcaseBusiness } from "lucide-react";
 import { AdminMfaGate } from "@/features/identity/admin-mfa-gate";
 import { updateEmployerProspect } from "@/features/companies/employer-prospect-actions";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
