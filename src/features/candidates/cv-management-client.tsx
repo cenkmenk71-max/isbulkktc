@@ -26,6 +26,9 @@ export default function CVManagementClient({
   const router = useRouter();
   const [reordering, startReordering] = useTransition();
   const [reorderFailed, setReorderFailed] = useState(false);
+  const defaultResumeId = resumes.find(
+    (resume) => resume.status === "uploaded" || resume.status === "parsed",
+  )?.id;
 
   function moveResume(index: number, direction: "up" | "down" | "default") {
     if (reordering || index < 0 || index >= resumes.length) return;
@@ -104,7 +107,7 @@ export default function CVManagementClient({
                     resume={resume}
                     index={index}
                     total={resumes.length}
-                    isDefault={index === 0}
+                    isDefault={resume.id === defaultResumeId}
                     onMove={moveResume}
                     reordering={reordering}
                     copy={copy}
@@ -274,7 +277,7 @@ function CVListItem({
         </div>
       </div>
       <div className="candidate-cv-item-actions">
-        {!isDefault ? (
+        {!isDefault && (resume.status === "uploaded" || resume.status === "parsed") ? (
           <button
             type="button"
             onClick={() => onMove(index, "default")}

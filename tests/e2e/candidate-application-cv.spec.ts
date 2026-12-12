@@ -277,10 +277,10 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     );
     const resumeItem = page.locator(".candidate-cv-list-item").filter({ hasText: resumeFilename });
     await expect(resumeItem).toBeVisible({ timeout: 20_000 });
-    await expect(resumeItem.locator(".candidate-cv-status")).toHaveClass(
+    await expect(resumeItem.locator(".candidate-cv-status--uploaded")).toHaveClass(
       /candidate-cv-status--uploaded/,
     );
-    await expect(resumeItem.locator(".candidate-cv-status")).toHaveText("Uploaded");
+    await expect(resumeItem.locator(".candidate-cv-status--uploaded")).toHaveText("Uploaded");
 
     const uploadedResumes = await readRows<IdRow>(request, "resumes", {
       candidate_id: `eq.${candidateId}`,
