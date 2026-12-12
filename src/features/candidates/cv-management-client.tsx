@@ -240,14 +240,16 @@ function CVListItem({
             className="candidate-cv-edit-input"
           />
         ) : (
-          <span className="candidate-cv-title">
-            {resume.title || resume.original_filename}
-          </span>
-          {isDefault ? (
-            <span className="candidate-cv-status candidate-cv-status--default">
-              {copy("defaultLabel")}
+          <>
+            <span className="candidate-cv-title">
+              {resume.title || resume.original_filename}
             </span>
-          ) : null}
+            {isDefault ? (
+              <span className="candidate-cv-status candidate-cv-status--default">
+                {copy("defaultLabel")}
+              </span>
+            ) : null}
+          </>
         )}
         <div className="candidate-cv-item-meta">
           <span>{resume.original_filename ?? "-"}</span>

@@ -127,9 +127,11 @@ export function PackagesInteractiveShowcase({
     const stage = stageRef.current;
     if (!stage) return;
     if (!("IntersectionObserver" in window)) {
-      setSceneVisible(true);
-      setSceneStarted(true);
-      return;
+      const frame = requestAnimationFrame(() => {
+        setSceneVisible(true);
+        setSceneStarted(true);
+      });
+      return () => cancelAnimationFrame(frame);
     }
 
     const observer = new IntersectionObserver(
