@@ -106,6 +106,19 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
 
+    // Cloudflare's CI test-key warning is rendered inside Turnstile's nested
+    // browsing context. Screenshot-level CSS cannot reliably reach that frame
+    // (or its shadow boundary), so hide the integration's own wrapper directly
+    // for this component-only visual capture. Turnstile behavior is covered by
+    // the auth integration/E2E tests; the provider banner is not part of the UI.
+    if (shot.name === "login-form") {
+      await page.locator(".editorial-turnstile").evaluateAll((elements) => {
+        for (const element of elements) {
+          (element as HTMLElement).style.setProperty("display", "none", "important");
+        }
+      });
+    }
+
     // Fixed bottom-corner widgets are present on every page, so they are masked
     // like the consent trigger rather than baked into the region baselines.
     const maskSelectors = [
