@@ -817,3 +817,23 @@ test("the privacy policy describes the real account-deletion path", () => {
     );
   }
 });
+
+test("package inquiry messages expose the same placeholders and quote fallbacks in every locale", () => {
+  const expectedPlaceholders = ["DURATION", "PACKAGE", "PRICE"];
+  for (const locale of locales) {
+    const messages = flatten(readMessages(locale));
+    const body = messages["PackagesPage.showcase.pricing.inquiryBody"];
+    const customDuration = messages["PackagesPage.showcase.pricing.customDuration"];
+    const customPrice = messages["PackagesPage.showcase.pricing.customPrice"];
+
+    assert.ok(body, `${locale} is missing the package inquiry body`);
+    assert.ok(customDuration, `${locale} is missing the custom duration fallback`);
+    assert.ok(customPrice, `${locale} is missing the custom price fallback`);
+    assert.deepEqual(
+      Array.from(body.matchAll(/%([A-Z]+)%/g), (match) => match[1]).sort(),
+      expectedPlaceholders,
+      `${locale} package inquiry placeholders must match the message builder`,
+    );
+  }
+});
+

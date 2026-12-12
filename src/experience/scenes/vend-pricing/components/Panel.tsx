@@ -72,9 +72,14 @@ export function Panel({
           currency: "TRY",
           maximumFractionDigits: 0,
         }).format(selectedPrice);
+  const formattedDuration = new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: "day",
+    unitDisplay: "long",
+  }).format(selectedDuration);
   const messageBody = inquiryBody
     .replaceAll("%PACKAGE%", plan.name)
-    .replaceAll("%DAYS%", new Intl.NumberFormat(locale).format(selectedDuration))
+    .replaceAll("%DURATION%", formattedDuration)
     .replaceAll("%PRICE%", formattedPrice);
   const whatsappHref = `${whatsappUrl}?text=${encodeURIComponent(messageBody)}`;
   const emailHref = `mailto:${supportEmail}?subject=${encodeURIComponent(inquirySubject)}&body=${encodeURIComponent(messageBody)}`;

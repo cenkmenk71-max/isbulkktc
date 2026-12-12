@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { getWhatsAppUrl } from "@/lib/social-links";
 import { buildPackageInquiryMessage } from "@/components/packages/package-inquiry";
 
@@ -12,8 +12,10 @@ interface WhatsAppButtonProps {
 
 export function WhatsAppButton({ packageName, duration, price }: WhatsAppButtonProps) {
   const t = useTranslations("PackagesPage.showcase.pricing");
+  const locale = useLocale();
   const body = buildPackageInquiryMessage({
     template: t("inquiryBody"),
+    locale,
     packageName,
     durationDays: duration,
     price,

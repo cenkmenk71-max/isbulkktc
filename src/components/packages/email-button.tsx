@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { getSupportMailto } from "@/lib/social-links";
 import { buildPackageInquiryMessage } from "@/components/packages/package-inquiry";
 
@@ -12,8 +12,10 @@ interface EmailButtonProps {
 
 export function EmailButton({ packageName, duration, price }: EmailButtonProps) {
   const t = useTranslations("PackagesPage.showcase.pricing");
+  const locale = useLocale();
   const body = buildPackageInquiryMessage({
     template: t("inquiryBody"),
+    locale,
     packageName,
     durationDays: duration,
     price,
