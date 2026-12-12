@@ -870,7 +870,7 @@ test("Hebrew public pages and account-entry flows use Hebrew copy, not English f
     "PackagesMeta.", "PackagesPage.", "JobsMeta.", "JobsPage.",
     "CompaniesMeta.", "CompanyDirectory.", "AboutMeta.", "AboutPage.",
     "ContactMeta.", "ContactPage.", "Footer.", "AccountPages.",
-    "AccountAudience.", "CompanyRegistration.", "HomeJourney.",
+    "AccountAudience.", "CompanyRegistration.", "AuthForms.", "HomeJourney.",
     "NotFound.", "AppError.",
   ];
   const intentionalLatinOnly = new Set(["Footer.supportWhatsAppLabel", "Footer.information"]);
