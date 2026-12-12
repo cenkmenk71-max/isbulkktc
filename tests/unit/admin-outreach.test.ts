@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 
 /**
  * Unit tests for the admin outreach email sending logic.
@@ -179,8 +180,8 @@ test("PDF phone and email values are preserved verbatim", () => {
 });
 
 test("missing MADO and Taşkın Homes contacts are not filled with researched values", () => {
-  assert.match(migration, /MADO Lefkoşa Dereboyu.*Telefon\/e-posta görünmüyor/s);
-  assert.match(migration, /Taşkın Homes.*İletişim bilgileri doğrulanmalı/s);
+  assert.match(migration, /MADO Lefkoşa Dereboyu[\s\S]*?Telefon\\\/e-posta görünmüyor/);
+  assert.match(migration, /Taşkın Homes[\s\S]*?İletişim bilgileri doğrulanmalı/);
   assert.ok(!/0533 852 62 36/.test(migration));
   assert.ok(!/0533 885 65 45/.test(migration));
 });
