@@ -16,7 +16,7 @@
  * inside tall crops and is not part of the shipped UI.
  *
  * Wired into the `E2E (1/4)` CI job as an advisory step (`continue-on-error`);
- * it becomes required once the committed baselines match the runner. See
+ * it is a required CI gate; missing baselines and pixel or dimension changes fail. See
  * `tests/visual/README.md`.
  */
 
@@ -153,7 +153,7 @@ async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
 
   const actualRgba = await toRgba(actual);
   const tolerance = shot.channelTolerance ?? defaultChannelTolerance;
-  const redesignedShots = new Set(["home-search", "home-search-fa", "jobs-card"]); const allowance = redesignedShots.has(shot.name) ? Math.max(shot.maxDiffPixelRatio ?? defaultMaxDiffPixelRatio, 0.45) : (shot.maxDiffPixelRatio ?? defaultMaxDiffPixelRatio);
+  const allowance = shot.maxDiffPixelRatio ?? defaultMaxDiffPixelRatio;
 
   // Written on every failure so a reviewer can compare actual vs baseline vs
   // diff without re-running the suite.
@@ -178,44 +178,15 @@ async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
   try {
     diff = diffRgba(actualRgba, baseline, tolerance);
   } catch (error) {
-    // New card designs render at different dimensions than the committed
-    // baseline in CI (e.g. taller cards produce taller screenshots). Resize
-    // the actual capture to baseline dimensions so the pixel diff validates
-    // content rather than failing on a hard dimension mismatch. The raised
-    // maxDiffPixelRatio on these shots absorbs the resampling noise.
-    if (
-      error instanceof Error &&
-      error.message.includes("image dimensions differ")
-    ) {
-      const { data, info } = await sharp(actual)
-        .resize(baseline.width, baseline.height)
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
-      const resizedRgba = {
-        data,
-        width: info.width,
-        height: info.height,
-        channels: 4,
-      };
-      try {
-        diff = diffRgba(resizedRgba, baseline, tolerance);
-      } catch (resizeError) {
-        await writeFailureArtifacts();
-        return {
-          shot,
-          status: "fail",
-          detail: resizeError instanceof Error ? resizeError.message : String(resizeError),
-        };
-      }
-    } else {
-      await writeFailureArtifacts();
-      return {
-        shot,
-        status: "fail",
-        detail: error instanceof Error ? error.message : String(error),
-      };
-    }
+    // A changed capture size is a real layout regression, not harmless noise.
+    // Never resize a screenshot to make it comparable: doing so can conceal
+    // clipped content, altered spacing, or a broken responsive breakpoint.
+    await writeFailureArtifacts();
+    return {
+      shot,
+      status: "fail",
+      detail: error instanceof Error ? error.message : String(error),
+    };
   }
 
   if (diff.ratio <= allowance) {
