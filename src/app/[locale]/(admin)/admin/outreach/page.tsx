@@ -7,6 +7,8 @@ import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
 import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
+import { getOutreachProspects } from "@/features/admin/outreach-prospect-actions";
+import { OutreachProspectTable } from "@/features/admin/outreach-prospect-table";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -26,8 +28,6 @@ export default async function AdminOutreachPage({
 
   setRequestLocale(locale);
   const mfa = await getPlatformAdminMfaStatus();
-  const [copy] = await Promise.all([getTranslations("AdminOutreach")]);
-
   if (!mfa.aal2) {
     return (
       <main className="admin-outreach-page page-container">
@@ -36,6 +36,11 @@ export default async function AdminOutreachPage({
       </main>
     );
   }
+
+  const [copy, crm] = await Promise.all([
+    getTranslations("AdminOutreach"),
+    getOutreachProspects(),
+  ]);
 
   const hasResendKey = Boolean(process.env.RESEND_API_KEY);
   const hasFromEmail = Boolean(process.env.EMAIL_FROM || process.env.RESEND_FROM_EMAIL);
@@ -91,6 +96,50 @@ export default async function AdminOutreachPage({
             </div>
           )}
         </div>
+      </section>
+
+      <section className="admin-outreach-composer-section" aria-labelledby="prospect-crm-title">
+        <header className="admin-packages-section-heading">
+          <div>
+            <p className="eyebrow">
+              <span className="eyebrow-rule" />
+              {copy("prospectCrmEyebrow")}
+            </p>
+            <h2 id="prospect-crm-title">{copy("prospectCrmTitle")}</h2>
+            <p>{copy("prospectCrmDescription")}</p>
+          </div>
+        </header>
+        <OutreachProspectTable
+          available={crm.available}
+          prospects={crm.prospects}
+          labels={{
+            anonymous: copy("prospectCrmAnonymous"),
+            companyContact: copy("prospectCrmEmployerContact"),
+            intermediaryContact: copy("prospectCrmIntermediary"),
+            noContact: copy("prospectCrmNoContact"),
+            noNeeds: copy("prospectCrmNoNeeds"),
+            permissionStatus: {
+              not_established: copy("prospectCrmPermissionNotEstablished"),
+              pending_confirmation: copy("prospectCrmPermissionPending"),
+              confirmed: copy("prospectCrmPermissionConfirmed"),
+              withdrawn: copy("prospectCrmPermissionWithdrawn"),
+            },
+            needsStatus: {
+              needs_verification: copy("prospectCrmNeedsVerification"),
+              open_confirmed: copy("prospectCrmNeedOpen"),
+              closed: copy("prospectCrmNeedClosed"),
+              filled: copy("prospectCrmNeedFilled"),
+              unknown: copy("prospectCrmNeedUnknown"),
+            },
+            contactHeading: copy("prospectCrmContacts"),
+            needHeading: copy("prospectCrmNeeds"),
+            sourceHeading: copy("prospectCrmSources"),
+            employerHeading: copy("prospectCrmCompany"),
+            empty: copy("prospectCrmEmpty"),
+            unavailable: copy("prospectCrmUnavailable"),
+            deadlineLabel: copy("prospectCrmDeadline"),
+          }}
+        />
       </section>
 
       <section className="admin-outreach-composer-section" aria-labelledby="composer-title">
