@@ -102,16 +102,9 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       ]);
     });
 
-    // Cloudflare's test-site-key warning is painted by its cross-origin widget
-    // and can escape iframe CSS masks in a locator screenshot. Remove only the
-    // app-owned wrapper from this visual-only capture; auth/E2E tests cover the
-    // actual Turnstile behavior separately.
-    if (shot.maskSelectors?.includes(".editorial-turnstile")) {
-      await page.locator(".editorial-turnstile").evaluateAll((elements) => {
-        for (const element of elements) element.remove();
-      });
-    }
-
+    // Keep the app-owned Turnstile slot in layout so the login form retains
+    // its reserved vertical space. The wrapper and provider iframe are hidden
+    // by the screenshot CSS below; auth/E2E tests cover widget behavior.
     const target = page.locator(shot.selector).first();
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
@@ -121,7 +114,7 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     const maskSelectors = [
       ".consent-settings-trigger",
       ".support-widget__launcher",
-      ...(shot.maskSelectors ?? []).filter((selector) => selector !== ".editorial-turnstile"),
+      ...(shot.maskSelectors ?? []),
     ];
     return await target.screenshot({
       // Do not paint Playwright's default magenta mask over the UI. These are
