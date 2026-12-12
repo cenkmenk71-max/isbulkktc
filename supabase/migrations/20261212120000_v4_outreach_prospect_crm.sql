@@ -192,6 +192,8 @@ execute function public.validate_outreach_contact_permission_evidence();
 
 create index outreach_prospects_status_idx
   on public.outreach_prospects(status, created_at desc);
+create index outreach_prospects_created_by_idx
+  on public.outreach_prospects(created_by);
 create index outreach_sources_prospect_idx
   on public.outreach_prospect_sources(prospect_id, page_number);
 create index outreach_contacts_prospect_idx
