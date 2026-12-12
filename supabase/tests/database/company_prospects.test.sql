@@ -1,5 +1,5 @@
 begin;
-select plan(16);
+select plan(17);
 
 select has_table('public', 'company_prospects', 'private employer prospect table exists');
 select ok(
@@ -24,6 +24,15 @@ select ok(
   ),
   'read policy requires platform administrator role'
 );
+select ok(
+  (select count(*) = 4 from pg_policies
+   where schemaname = 'public'
+     and tablename = 'company_prospects'
+     and qual ilike '%aal2%'
+     and coalesce(with_check, '') ilike '%aal2%'),
+  'all read and write policies require aal2 MFA assurance'
+);
+
 select is(
   (select count(*)::integer from public.company_prospects),
   7,
