@@ -57,8 +57,8 @@
     "pushSaveFailed": "The subscription could not be saved. Please try again."
   },
   "HomeMeta": {
-    "title": "Jobs in Northern Cyprus (TRNC) and Job Search Platform",
-    "description": "Current jobs, vacancies and career opportunities in Northern Cyprus (TRNC). Search listings by district, employment type and workplace, and find work with İşBul KKTC."
+    "title": "משרות בצפון קפריסין (TRNC) | İşBul KKTC",
+    "description": "חיפוש משרות בצפון קפריסין לפי מחוז, סוג משרה ואופן עבודה. מצאו הזדמנויות תעסוקה והגישו מועמדות דרך İşBul KKTC."
   },
   "FreelanceMeta": {
     "title": "עבודה עצמאית בצפון קפריסין",
@@ -966,9 +966,9 @@
     "nextPage": "Next",
     "pageCount": "Page {page} of {pages}",
     "districts": {
-      "lefkosia": "לפקושה",
+      "lefkosia": "ניקוסיה",
       "magusa": "פמגוסטה",
-      "girne": "גירניה",
+      "girne": "קירניה",
       "guzelyurt": "מורפו",
       "iskele": "טריקומו",
       "lefke": "לפקה"
@@ -1119,12 +1119,12 @@
     "locationLabel": "District",
     "locationAll": "All districts",
     "districts": {
-      "lefkosia": "Nicosia",
-      "magusa": "Famagusta",
-      "girne": "Kyrenia",
-      "guzelyurt": "Morphou",
-      "iskele": "Trikomo",
-      "lefke": "Lefka"
+      "lefkosia": "ניקוסיה",
+      "magusa": "פמגוסטה",
+      "girne": "קירניה",
+      "guzelyurt": "מורפו",
+      "iskele": "טריקומו",
+      "lefke": "לפקה"
     },
     "locationPlaceholder": "Select a district",
     "sortLabel": "Sort companies",
@@ -1215,12 +1215,12 @@
     "linksDescription": "Add LinkedIn, GitHub and other professional links",
     "linksAdd": "Add link",
     "districts": {
-      "lefkosia": "Nicosia",
-      "magusa": "Famagusta",
-      "girne": "Kyrenia",
-      "guzelyurt": "Morphou",
-      "iskele": "Trikomo",
-      "lefke": "Lefka"
+      "lefkosia": "ניקוסיה",
+      "magusa": "פמגוסטה",
+      "girne": "קירניה",
+      "guzelyurt": "מורפו",
+      "iskele": "טריקומו",
+      "lefke": "לפקה"
     },
     "skillsLabel": "Skills",
     "skillsPlaceholder": "Separate skills with commas or new lines",
@@ -1510,12 +1510,12 @@
     "municipality": "District",
     "districtPlaceholder": "Select a district",
     "districts": {
-      "lefkosia": "Nicosia",
-      "magusa": "Famagusta",
-      "girne": "Kyrenia",
-      "guzelyurt": "Morphou",
-      "iskele": "Trikomo",
-      "lefke": "Lefka"
+      "lefkosia": "ניקוסיה",
+      "magusa": "פמגוסטה",
+      "girne": "קירניה",
+      "guzelyurt": "מורפו",
+      "iskele": "טריקומו",
+      "lefke": "לפקה"
     },
     "directoryTarget": "Existing directory company and branch",
     "directorySearchLabel": "Find your company in the directory",
@@ -1772,7 +1772,7 @@
   },
   "DistrictPage": {
     "eyebrow": "JOBS IN NORTHERN CYPRUS",
-    "title": "Jobs in {district}",
+    "title": "משרות ב{district}",
     "metaTitle": "Jobs and Vacancies in {district} | Northern Cyprus",
     "metaDescription": "Current jobs, vacancies and career opportunities in {district}, Northern Cyprus. Browse {district} listings and apply with İşBul KKTC.",
     "intro": "Browse current jobs and vacancies published in {district}, Northern Cyprus. Filter by position, employment type and workplace, then apply to the role that fits you.",
@@ -1783,7 +1783,7 @@
   },
   "JobTypePage": {
     "eyebrow": "JOBS IN NORTHERN CYPRUS",
-    "title": "{type} Jobs",
+    "title": "משרות בתחום {type}",
     "metaTitle": "{type} Jobs | Northern Cyprus (TRNC)",
     "metaDescription": "{type} jobs and vacancies in Northern Cyprus (TRNC). Browse {type} positions and apply with İşBul KKTC.",
     "intro": "Browse {type} jobs and vacancies across Northern Cyprus (TRNC). Filter by district and position, then apply to the role that fits you.",
