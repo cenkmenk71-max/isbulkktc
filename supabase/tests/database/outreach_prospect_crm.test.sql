@@ -1,6 +1,6 @@
 begin;
 
-select plan(28);
+select plan(32);
 
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospects'::regclass), 'prospects force RLS');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_sources'::regclass), 'sources force RLS');
@@ -32,6 +32,27 @@ select is(
   'all CRM administrator policies require AAL2 for reads and writes'
 );
 
+
+
+select ok(
+  pg_get_functiondef('public.validate_outreach_consent_review()'::regprocedure) like '%new.reviewed_at := statement_timestamp()%',
+  'review timestamps are assigned by the database'
+);
+
+select ok(
+  pg_get_functiondef('public.validate_outreach_consent_review()'::regprocedure) like '%new.consented_at > statement_timestamp()%',
+  'a reviewer cannot attest to a future consent timestamp'
+);
+
+select ok(
+  pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%decision = ''rejected''%',
+  'a rejected evidence snapshot cannot later be approved'
+);
+
+select ok(
+  pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%new.withdrawn_at := statement_timestamp()%',
+  'newly inserted withdrawn records receive a database timestamp'
+);
 
 select ok(not has_column_privilege('authenticated','public.outreach_contact_permissions','withdrawn_at','UPDATE'),
   'clients cannot forge or rewrite the withdrawal timestamp');

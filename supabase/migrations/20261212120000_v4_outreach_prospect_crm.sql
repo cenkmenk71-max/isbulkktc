@@ -225,6 +225,14 @@ declare
   source_type text;
   source_digest text;
 begin
+  -- The timestamp is an audit field, not user input.
+  new.reviewed_at := statement_timestamp();
+
+  if new.consented_at > statement_timestamp() then
+    raise exception 'The consent timestamp cannot be in the future.'
+      using errcode = '23514';
+  end if;
+
   if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
     raise exception 'AAL2 is required to review marketing permission evidence.'
       using errcode = '42501';
@@ -293,7 +301,14 @@ declare
   evidence_file_name text;
   evidence_sha256 text;
 begin
-  if tg_op = 'UPDATE' then
+  if tg_op = 'INSERT' then
+    if new.permission_status = 'withdrawn' then
+      new.withdrawn_at := statement_timestamp();
+    elsif new.withdrawn_at is not null then
+      raise exception 'The withdrawal timestamp is managed by the database.'
+        using errcode = '23514';
+    end if;
+  elsif tg_op = 'UPDATE' then
     if old.permission_status = 'withdrawn' then
       if new.permission_status <> 'withdrawn' then
         -- A withdrawal is sticky. Re-consent must be captured as a new, later
@@ -307,7 +322,8 @@ begin
            or new.consent_proof_reference is not distinct from old.consent_proof_reference
            or new.consent_actor_id is null
            or new.consented_at is null
-           or new.consented_at <= old.withdrawn_at then
+           or new.consented_at <= old.withdrawn_at
+           or new.consented_at > statement_timestamp() then
           raise exception 'A withdrawn permission can only restart with new consent evidence captured after withdrawal.'
             using errcode = '23514';
         end if;
@@ -352,6 +368,25 @@ begin
         using errcode = '23514';
     end if;
 
+    if exists (
+      select 1
+      from public.outreach_consent_reviews as review_row
+      where review_row.permission_id = new.id
+        and review_row.prospect_id = new.prospect_id
+        and review_row.evidence_source_id = new.evidence_source_id
+        and review_row.evidence_sha256 = new.consent_proof_reference
+        and review_row.channel = new.channel
+        and review_row.purpose = new.purpose
+        and review_row.consent_text_version = new.consent_text_version
+        and review_row.consent_text = new.consent_text
+        and review_row.consent_capture_method = new.consent_capture_method
+        and review_row.consented_at = new.consented_at
+        and review_row.decision = 'rejected'
+    ) then
+      raise exception 'Rejected consent evidence cannot be confirmed; capture new evidence and obtain a fresh review.'
+        using errcode = '23514';
+    end if;
+
     if not exists (
       select 1
       from public.outreach_consent_reviews as review_row
@@ -378,7 +413,8 @@ begin
        or new.consent_proof_reference is null
        or char_length(new.consent_proof_reference) <> 64
        or translate(new.consent_proof_reference, '0123456789abcdef', '') <> ''
-       or new.consented_at is null then
+       or new.consented_at is null
+       or new.consented_at > statement_timestamp() then
       raise exception 'Complete affirmative consent evidence is required.'
         using errcode = '23514';
     end if;
