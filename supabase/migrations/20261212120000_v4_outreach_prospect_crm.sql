@@ -214,7 +214,8 @@ revoke all on function public.validate_outreach_contact_permission_evidence()
   from public, anon, authenticated;
 
 create trigger outreach_contact_permission_requires_manual_evidence
-before insert or update of permission_status, evidence_source_id, consent_text_version, consented_at
+before insert or update of permission_status, evidence_source_id, consent_text_version,
+  consent_text, consent_capture_method, consent_actor_id, consent_proof_reference, consented_at
 on public.outreach_contact_permissions
 for each row
 execute function public.validate_outreach_contact_permission_evidence();
@@ -234,8 +235,7 @@ create index outreach_job_needs_prospect_idx
 create index outreach_job_needs_source_fk_idx
   on public.outreach_prospect_job_needs(prospect_id, source_id);
 create index outreach_contact_permissions_actor_fk_idx
-  on public.outreach_contact_permissions (consent_actor_id)
-  where consent_actor_id is not null;
+  on public.outreach_contact_permissions (consent_actor_id);
 create index outreach_contact_permissions_status_idx
   on public.outreach_contact_permissions(permission_status, channel);
 create index outreach_contact_permissions_contact_fk_idx
