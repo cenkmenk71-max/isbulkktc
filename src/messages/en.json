@@ -2068,6 +2068,12 @@
       "converted": "Converted",
       "not_interested": "Not interested",
       "archived": "Archived"
+    },
+    "verifiedPhone": "Verified phone",
+    "verifiedEmail": "Verified email",
+    "recordTypes": {
+      "employer": "Employer prospect",
+      "recruitmentChannel": "Recruitment / job-posting channel"
     }
   }
 }
