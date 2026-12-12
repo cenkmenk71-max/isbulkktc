@@ -96,7 +96,12 @@ export type OutreachProspectView = {
  * The authenticated session client is used deliberately: table RLS must
  * authorize this read, and service-role access is not exposed to the UI.
  */
-export async function getOutreachProspects(): Promise<OutreachProspectView[]> {
+export type OutreachProspectsResult = {
+  available: boolean;
+  prospects: OutreachProspectView[];
+};
+
+export async function getOutreachProspects(): Promise<OutreachProspectsResult> {
   await requirePlatformRole("platform_admin");
   const mfa = await getPlatformAdminMfaStatus();
   if (!mfa.aal2) {
@@ -137,7 +142,7 @@ export async function getOutreachProspects(): Promise<OutreachProspectView[]> {
     console.error("Outreach CRM read failed.", {
       codes: failures.map((failure) => failure?.code ?? "unknown"),
     });
-    throw new Error("The employer prospect CRM could not be loaded.");
+    return { available: false, prospects: [] };
   }
 
   const prospects = ProspectRowsSchema.safeParse(prospectResult.data ?? []);
@@ -147,14 +152,15 @@ export async function getOutreachProspects(): Promise<OutreachProspectView[]> {
   const permissions = PermissionRowsSchema.safeParse(permissionResult.data ?? []);
 
   if (!prospects.success || !sources.success || !contacts.success || !needs.success || !permissions.success) {
-    throw new Error("The employer prospect CRM returned an unexpected data shape.");
+    console.error("Outreach CRM returned an unexpected data shape.");
+    return { available: false, prospects: [] };
   }
 
   const permissionByContact = new Map(
     permissions.data.map((permission) => [permission.contact_id, permission.permission_status]),
   );
 
-  return prospects.data.map((prospect) => ({
+  return { available: true, prospects: prospects.data.map((prospect) => ({
     id: prospect.id,
     identityKey: prospect.identity_key,
     displayName: prospect.display_name,
@@ -186,5 +192,5 @@ export async function getOutreachProspects(): Promise<OutreachProspectView[]> {
         deadlineLocalText: need.deadline_local_text,
         status: need.status,
       })),
-  }));
+  })) };
 }
