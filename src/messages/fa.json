@@ -330,7 +330,10 @@
     "prospectCrmNeeds": "نیازهای استخدامی",
     "prospectCrmSources": "صفحات منبع",
     "prospectCrmCompany": "کارفرمای بالقوه",
-    "prospectCrmDeadline": "مهلت درخواست"
+    "prospectCrmDeadline": "مهلت درخواست",
+    "prospectCrmSourceContact": "راه ارتباط با منبع (نه کارفرما)",
+    "prospectCrmPreviousPage": "صفحه قبل",
+    "prospectCrmNextPage": "صفحه بعد"
   },
   "AdminTalentPool": {
     "eyebrow": "حوزه استعدادها",

@@ -330,7 +330,10 @@
     "prospectCrmNeeds": "Потребности в персонале",
     "prospectCrmSources": "Страницы источника",
     "prospectCrmCompany": "Потенциальный работодатель",
-    "prospectCrmDeadline": "Срок подачи заявки"
+    "prospectCrmDeadline": "Срок подачи заявки",
+    "prospectCrmSourceContact": "Контакт источника (не работодатель)",
+    "prospectCrmPreviousPage": "Предыдущая страница",
+    "prospectCrmNextPage": "Следующая страница"
   },
   "AdminTalentPool": {
     "eyebrow": "БАЗА ТАЛАНТОВ",

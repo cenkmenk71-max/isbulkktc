@@ -330,7 +330,10 @@
     "prospectCrmNeeds": "Hiring needs",
     "prospectCrmSources": "Source pages",
     "prospectCrmCompany": "Employer prospect",
-    "prospectCrmDeadline": "Application deadline"
+    "prospectCrmDeadline": "Application deadline",
+    "prospectCrmSourceContact": "Source contact (not the employer)",
+    "prospectCrmPreviousPage": "Previous page",
+    "prospectCrmNextPage": "Next page"
   },
   "AdminTalentPool": {
     "eyebrow": "TALENT POOL",

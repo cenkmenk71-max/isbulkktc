@@ -75,6 +75,8 @@ test("bulk-send control is visibly disabled and includes a security explanation"
 
 test("the CRM table labels intermediary contacts separately and displays permission state", () => {
   assert.match(prospectsTable, /intermediaryContact/);
+  assert.match(prospectsTable, /sourceContact/);
+  assert.match(prospectsTable, /contact\.role === "source"/);
   assert.match(prospectsTable, /permissionStatus/);
   assert.match(prospectsTable, /contact\.displayName/);
 });
@@ -139,4 +141,14 @@ test("legacy direct selection from registered companies and unqualified sales le
   assert.ok(!/getSalesLeadsWithEmail/.test(outreachActions));
   assert.ok(!/from\("companies"\)/.test(outreachActions));
   assert.ok(!/from\("sales_leads"\)/.test(outreachActions));
+});
+
+test("CRM queries are paginated, bounded, and scoped to visible prospects", () => {
+  assert.match(prospectsAction, /const PAGE_SIZE = 25/);
+  assert.match(prospectsAction, /\.range\(start, start \+ PAGE_SIZE\)/);
+  assert.match(prospectsAction, /RELATED_ROW_LIMIT = 1000/);
+  assert.match(prospectsAction, /\.in\("prospect_id", prospectIds\)/);
+  assert.match(prospectsAction, /\.in\("contact_id", contactIds\)/);
+  assert.match(outreachPage, /searchParams: Promise/);
+  assert.match(prospectsTable, /hasNextPage/);
 });

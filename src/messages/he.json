@@ -330,7 +330,10 @@
     "prospectCrmNeeds": "צרכי גיוס",
     "prospectCrmSources": "עמודי מקור",
     "prospectCrmCompany": "מעסיק פוטנציאלי",
-    "prospectCrmDeadline": "מועד אחרון להגשה"
+    "prospectCrmDeadline": "מועד אחרון להגשה",
+    "prospectCrmSourceContact": "איש קשר של המקור (לא המעסיק)",
+    "prospectCrmPreviousPage": "העמוד הקודם",
+    "prospectCrmNextPage": "העמוד הבא"
   },
   "AdminTalentPool": {
     "eyebrow": "TALENT POOL",

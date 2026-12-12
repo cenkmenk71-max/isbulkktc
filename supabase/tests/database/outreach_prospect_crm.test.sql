@@ -1,6 +1,6 @@
 begin;
 
-select plan(17);
+select plan(19);
 
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospects'::regclass), 'prospects force RLS');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_sources'::regclass), 'sources force RLS');
@@ -56,6 +56,10 @@ select ok(
      and conname='outreach_permission_confirmation_evidence'),
   'confirmed permission requires complete evidence at the table constraint layer'
 );
+
+select ok((select pg_get_constraintdef(oid) like '%consent_evidence%' from pg_constraint where conrelid='public.outreach_prospect_sources'::regclass and conname='outreach_prospect_sources_source_type_check'), 'consent evidence has a dedicated source type');
+
+select ok(pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%consent_evidence%' and pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%source_file_sha256%' and pg_get_functiondef('public.validate_outreach_contact_permission_evidence()'::regprocedure) like '%consent_proof_reference%', 'permission confirmation requires a hash-matched evidence artifact, not a manual note');
 
 select * from finish();
 rollback;

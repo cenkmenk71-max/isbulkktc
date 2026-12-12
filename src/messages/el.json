@@ -330,7 +330,10 @@
     "prospectCrmNeeds": "Ανάγκες πρόσληψης",
     "prospectCrmSources": "Σελίδες πηγής",
     "prospectCrmCompany": "Υποψήφιος εργοδότης",
-    "prospectCrmDeadline": "Προθεσμία αίτησης"
+    "prospectCrmDeadline": "Προθεσμία αίτησης",
+    "prospectCrmSourceContact": "Επικοινωνία πηγής (όχι εργοδότης)",
+    "prospectCrmPreviousPage": "Προηγούμενη σελίδα",
+    "prospectCrmNextPage": "Επόμενη σελίδα"
   },
   "AdminTalentPool": {
     "eyebrow": "ΤΑΛΕΝΤΟΠΟΙΟ",

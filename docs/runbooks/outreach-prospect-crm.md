@@ -14,8 +14,9 @@ This CRM is separate from registered employer accounts and sales-lead records. I
 
 - New contact permissions default to `not_established`.
 - A contact is not campaign-eligible unless there is verifiable, affirmative, purpose- and channel-specific permission.
-- Confirmation requires the exact consent wording/version, capture method, authenticated actor, timestamp, evidence reference, and a source record.
-- The database trigger and row-level policies require an authenticated platform administrator with AAL2 to confirm permission.
+- Confirmation requires a dedicated `consent_evidence` source with a private artifact filename and SHA-256 digest, plus the exact consent wording/version, capture method, authenticated actor, timestamp, and matching digest reference.
+- The SHA-256 digest proves artifact integrity only; it does not prove the artifact contains valid consent. An authorized reviewer must inspect the private artifact and record the result before setting `confirmed`. A `manual_note`, recruitment PDF, public listing, or free-form reference is never sufficient.
+- The database trigger requires a dedicated, hash-identified consent artifact and an authenticated platform administrator with AAL2; row-level policies independently enforce the same administrator/AAL2 boundary.
 - A withdrawal blocks future sends. Suppression checks must fail closed on errors.
 
 ## Access and rollout

@@ -330,7 +330,10 @@
     "prospectCrmNeeds": "İşe alım ihtiyacı",
     "prospectCrmSources": "Kaynak sayfalar",
     "prospectCrmCompany": "İşveren adayı",
-    "prospectCrmDeadline": "Son başvuru"
+    "prospectCrmDeadline": "Son başvuru",
+    "prospectCrmSourceContact": "Kaynak iletişimi (işveren değil)",
+    "prospectCrmPreviousPage": "Önceki sayfa",
+    "prospectCrmNextPage": "Sonraki sayfa"
   },
   "AdminTalentPool": {
     "eyebrow": "ADAY HAVUZU",

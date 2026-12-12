@@ -29,4 +29,6 @@ export type OutreachProspectView = {
 export type OutreachProspectsResult = {
   available: boolean;
   prospects: OutreachProspectView[];
+  page: number;
+  hasNextPage: boolean;
 };

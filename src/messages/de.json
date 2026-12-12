@@ -330,7 +330,10 @@
     "prospectCrmNeeds": "Personalbedarf",
     "prospectCrmSources": "Quellseiten",
     "prospectCrmCompany": "Arbeitgeber-Kandidat",
-    "prospectCrmDeadline": "Bewerbungsfrist"
+    "prospectCrmDeadline": "Bewerbungsfrist",
+    "prospectCrmSourceContact": "Quellenkontakt (nicht der Arbeitgeber)",
+    "prospectCrmPreviousPage": "Vorherige Seite",
+    "prospectCrmNextPage": "Nächste Seite"
   },
   "AdminTalentPool": {
     "eyebrow": "TALENT-POOL",

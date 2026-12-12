@@ -3,10 +3,15 @@ import type { OutreachProspectView } from "./outreach-prospect-types";
 type OutreachProspectTableProps = {
   available: boolean;
   prospects: OutreachProspectView[];
+  page: number;
+  hasNextPage: boolean;
   labels: {
     anonymous: string;
     companyContact: string;
     intermediaryContact: string;
+    sourceContact: string;
+    previousPage: string;
+    nextPage: string;
     noContact: string;
     noNeeds: string;
     empty: string;
@@ -35,6 +40,8 @@ type OutreachProspectTableProps = {
 export function OutreachProspectTable({
   available,
   prospects,
+  page,
+  hasNextPage,
   labels,
 }: OutreachProspectTableProps) {
   if (!available) {
@@ -93,7 +100,9 @@ export function OutreachProspectTable({
                           <small>
                             {contact.role === "employer"
                               ? labels.companyContact
-                              : labels.intermediaryContact + (contact.displayName ? " · " + contact.displayName : "")}
+                              : contact.role === "source"
+                                ? labels.sourceContact
+                                : labels.intermediaryContact + (contact.displayName ? " · " + contact.displayName : "")}
                           </small>
                           <small>{labels.permissionStatus[permissionKey]}</small>
                         </li>
@@ -120,6 +129,11 @@ export function OutreachProspectTable({
           ))}
         </tbody>
       </table>
+      <nav aria-label={labels.employerHeading + " pagination"} className="admin-outreach-prospects-pagination">
+        {page > 1 ? <a href={"?crmPage=" + (page - 1)}>{labels.previousPage}</a> : <span aria-disabled="true">{labels.previousPage}</span>}
+        <span aria-current="page">{page}</span>
+        {hasNextPage ? <a href={"?crmPage=" + (page + 1)}>{labels.nextPage}</a> : <span aria-disabled="true">{labels.nextPage}</span>}
+      </nav>
     </div>
   );
 }

@@ -15,12 +15,16 @@ export const metadata = noIndexMetadata;
 
 type AdminOutreachPageProps = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ crmPage?: string | string[] }>;
 };
 
 export default async function AdminOutreachPage({
   params,
+  searchParams,
 }: AdminOutreachPageProps) {
-  const { locale: requestedLocale } = await params;
+  const [{ locale: requestedLocale }, query] = await Promise.all([params, searchParams]);
+  const rawPage = Array.isArray(query.crmPage) ? query.crmPage[0] : query.crmPage;
+  const requestedPage = rawPage && /^[1-9][0-9]{0,5}$/.test(rawPage) ? Number(rawPage) : 1;
   const locale = routing.locales.find(
     (supportedLocale) => supportedLocale === requestedLocale,
   );
@@ -39,7 +43,7 @@ export default async function AdminOutreachPage({
 
   const [copy, crm] = await Promise.all([
     getTranslations("AdminOutreach"),
-    getOutreachProspects(),
+    getOutreachProspects(requestedPage),
   ]);
 
   const hasResendKey = Boolean(process.env.RESEND_API_KEY);
@@ -112,10 +116,15 @@ export default async function AdminOutreachPage({
         <OutreachProspectTable
           available={crm.available}
           prospects={crm.prospects}
+          page={crm.page}
+          hasNextPage={crm.hasNextPage}
           labels={{
             anonymous: copy("prospectCrmAnonymous"),
             companyContact: copy("prospectCrmEmployerContact"),
             intermediaryContact: copy("prospectCrmIntermediary"),
+            sourceContact: copy("prospectCrmSourceContact"),
+            previousPage: copy("prospectCrmPreviousPage"),
+            nextPage: copy("prospectCrmNextPage"),
             noContact: copy("prospectCrmNoContact"),
             noNeeds: copy("prospectCrmNoNeeds"),
             permissionStatus: {
