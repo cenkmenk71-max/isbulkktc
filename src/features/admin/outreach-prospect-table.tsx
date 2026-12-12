@@ -1,6 +1,7 @@
 import type { OutreachProspectView } from "./outreach-prospect-actions";
 
 type OutreachProspectTableProps = {
+  available: boolean;
   prospects: OutreachProspectView[];
   labels: {
     anonymous: string;
@@ -8,8 +9,21 @@ type OutreachProspectTableProps = {
     intermediaryContact: string;
     noContact: string;
     noNeeds: string;
-    permissionNotEstablished: string;
-    needsVerification: string;
+    empty: string;
+    unavailable: string;
+    permissionStatus: {
+      not_established: string;
+      pending_confirmation: string;
+      confirmed: string;
+      withdrawn: string;
+    };
+    needsStatus: {
+      needs_verification: string;
+      open_confirmed: string;
+      closed: string;
+      filled: string;
+      unknown: string;
+    };
     contactHeading: string;
     needHeading: string;
     sourceHeading: string;
@@ -19,11 +33,15 @@ type OutreachProspectTableProps = {
 };
 
 export function OutreachProspectTable({
+  available,
   prospects,
   labels,
 }: OutreachProspectTableProps) {
+  if (!available) {
+    return <p role="status">{labels.unavailable}</p>;
+  }
   if (prospects.length === 0) {
-    return <p role="status">{labels.noNeeds}</p>;
+    return <p role="status">{labels.empty}</p>;
   }
 
   return (
@@ -42,23 +60,23 @@ export function OutreachProspectTable({
             <tr key={prospect.id}>
               <td>
                 <strong>{prospect.displayName ?? labels.anonymous}</strong>
-                <small className="outreach-prospect-status">
-                  {labels.needsVerification}
-                </small>
               </td>
               <td>
                 {prospect.jobNeeds.length > 0 ? (
                   <ul>
-                    {prospect.jobNeeds.map((need, index) => (
-                      <li key={need.positionTitle + "-" + index}>
-                        <strong>{need.positionTitle}</strong>
-                        {need.locationText ? <small>{need.locationText}</small> : null}
-                        {need.deadlineLocalText ? (
-                          <small>{labels.deadlineLabel}: {need.deadlineLocalText}</small>
-                        ) : null}
-                        <small>{labels.needsVerification}</small>
-                      </li>
-                    ))}
+                    {prospect.jobNeeds.map((need, index) => {
+                      const statusKey = need.status as keyof typeof labels.needsStatus;
+                      return (
+                        <li key={need.positionTitle + "-" + index}>
+                          <strong>{need.positionTitle}</strong>
+                          {need.locationText ? <small>{need.locationText}</small> : null}
+                          {need.deadlineLocalText ? (
+                            <small>{labels.deadlineLabel}: {need.deadlineLocalText}</small>
+                          ) : null}
+                          <small>{labels.needsStatus[statusKey] ?? labels.needsStatus.unknown}</small>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
                   labels.noNeeds
@@ -67,17 +85,20 @@ export function OutreachProspectTable({
               <td>
                 {prospect.contacts.length > 0 ? (
                   <ul>
-                    {prospect.contacts.map((contact) => (
-                      <li key={contact.id}>
-                        <strong>{contact.value}</strong>
-                        <small>
-                          {contact.role === "intermediary"
-                            ? labels.intermediaryContact + (contact.displayName ? " · " + contact.displayName : "")
-                            : labels.companyContact}
-                        </small>
-                        <small>{labels.permissionNotEstablished}</small>
-                      </li>
-                    ))}
+                    {prospect.contacts.map((contact) => {
+                      const permissionKey = contact.permissionStatus;
+                      return (
+                        <li key={contact.id}>
+                          <strong>{contact.value}</strong>
+                          <small>
+                            {contact.role === "intermediary"
+                              ? labels.intermediaryContact + (contact.displayName ? " · " + contact.displayName : "")
+                              : labels.companyContact}
+                          </small>
+                          <small>{labels.permissionStatus[permissionKey]}</small>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
                   labels.noContact
