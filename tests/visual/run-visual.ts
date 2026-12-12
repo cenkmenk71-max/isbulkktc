@@ -70,6 +70,15 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   await context.addCookies([decidedConsentCookie]);
   const page = await context.newPage();
   try {
+    // Cloudflare displays a provider-only warning for the CI test site key.
+    // This component-only screenshot excludes that third-party integration;
+    // auth/Turnstile behavior is exercised by the separate E2E suite.
+    if (shot.name === "login-form") {
+      await context.route("https://challenges.cloudflare.com/turnstile/**", (route) =>
+        route.abort(),
+      );
+    }
+
     await page.goto(`${baseURL}${shot.path}`, { waitUntil: "load" });
     // A short, bounded network-idle wait: analytics beacons keep a connection
     // open indefinitely, so the default 30s timeout would stall every shot.
