@@ -1,4 +1,4 @@
-import type { OutreachProspectView } from "./outreach-prospect-actions";
+import type { OutreachProspectView } from "./outreach-prospect-types";
 
 type OutreachProspectTableProps = {
   available: boolean;
