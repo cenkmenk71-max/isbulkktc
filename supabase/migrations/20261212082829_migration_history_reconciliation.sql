@@ -2,8 +2,6 @@
 -- were already present before their ledger entries were reconciled.
 -- This is equivalent to `supabase migration repair --status applied` for the
 -- listed versions; it intentionally changes migration history only.
-begin;
-
 insert into supabase_migrations.schema_migrations (version, name)
 values
   ('20261129100000', 'v4_resume_title_and_order'),
@@ -14,5 +12,3 @@ values
   ('20261208111353', 'v4_resume_management_rpc_server_only'),
   ('20261211213000', 'v4_align_seven_locale_persistence')
 on conflict (version) do nothing;
-
-commit;

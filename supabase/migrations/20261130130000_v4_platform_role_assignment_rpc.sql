@@ -6,9 +6,6 @@
 -- can call, inserting a row into `user_roles`.
 --
 -- Version: 20261130130000 (after 20261130120000_v4_p1_storage_and_admin_hardening)
-
-begin;
-
 -- Grant INSERT on user_roles to authenticated (RPC enforces platform_admin guard).
 grant insert on table public.user_roles to authenticated;
 
@@ -79,5 +76,3 @@ revoke all on function public.grant_platform_role(uuid, public.platform_role)
   from public, anon, authenticated;
 grant execute on function public.grant_platform_role(uuid, public.platform_role)
   to authenticated;
-
-commit;

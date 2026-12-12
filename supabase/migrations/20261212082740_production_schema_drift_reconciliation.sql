@@ -3,8 +3,6 @@
 -- This migration is safe after the numbered migrations in this repository have
 -- already been applied: policy recreation, metadata backfill and FAQ inserts
 -- converge without deleting candidate files, applications, or company data.
-begin;
-
 -- Allow candidates to give each CV a user-visible title and a display order
 -- so they can manage multiple CVs in their Hesabim section.
 alter table public.resumes
@@ -161,9 +159,6 @@ grant execute on function public.reorder_candidate_resumes(uuid[]) to authentica
 -- can call, inserting a row into `user_roles`.
 --
 -- Version: 20261130130000 (after 20261130120000_v4_p1_storage_and_admin_hardening)
-
-begin;
-
 -- Grant INSERT on user_roles to authenticated (RPC enforces platform_admin guard).
 grant insert on table public.user_roles to authenticated;
 
@@ -389,8 +384,6 @@ revoke all on function public.reorder_candidate_resumes(uuid[])
 -- Keep every persisted/user-facing locale field aligned with the seven
 -- supported interface locales. Legal managed content deliberately remains
 -- six-locale until the Hebrew legal documents have been genuinely translated.
-begin;
-
 alter table public.profiles
   drop constraint if exists profiles_locale_check;
 alter table public.profiles
@@ -501,5 +494,3 @@ begin
   end loop;
 end;
 $migration$;
-
-commit;

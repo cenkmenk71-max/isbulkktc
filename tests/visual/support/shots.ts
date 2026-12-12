@@ -46,7 +46,7 @@ const coreShots: VisualShot[] = [
     path: "/",
     selector: ".home-job-search",
     locale: "tr",
-    note: "Homepage job-search band: heading, fields, submit control.",
+    note: "Homepage job search with filters, live result cards and pagination.",
   },
   {
     name: "jobs-card",

@@ -1,8 +1,6 @@
 -- Keep every persisted/user-facing locale field aligned with the seven
 -- supported interface locales. Legal managed content deliberately remains
 -- six-locale until the Hebrew legal documents have been genuinely translated.
-begin;
-
 alter table public.profiles
   drop constraint if exists profiles_locale_check;
 alter table public.profiles
@@ -110,5 +108,3 @@ begin
   end loop;
 end;
 $migration$;
-
-commit;
