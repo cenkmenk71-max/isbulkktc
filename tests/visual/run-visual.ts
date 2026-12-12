@@ -114,7 +114,7 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     if (shot.name === "login-form") {
       await page.locator(".editorial-turnstile").evaluateAll((elements) => {
         for (const element of elements) {
-          (element as HTMLElement).style.setProperty("display", "none", "important");
+          (element as HTMLElement).style.setProperty("visibility", "hidden", "important");
         }
       });
     }
