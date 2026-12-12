@@ -311,26 +311,36 @@ export async function reorderCandidateResumes(resumeIds: string[]) {
     throw new Error("Invalid CV order");
   }
 
-  // Use the service client only to verify the complete submitted list belongs
-  // to this user. The actual mutation runs through the authenticated client so
-  // the SECURITY DEFINER RPC receives auth.uid() and enforces ownership.
+  // This management RPC is intentionally server-only in production
+  // (EXECUTE is revoked from anon/authenticated). Verify the submitted order
+  // against the complete owned list, then perform one atomic upsert through the
+  // server-only service client. Never call the revoked RPC from a user session.
   const serviceClient = createSupabaseServiceClient();
   const { data: ownedResumes, error: lookupError } = await serviceClient
     .from("resumes")
     .select("id")
-    .eq("candidate_id", user.id)
-    .in("id", resumeIds);
+    .eq("candidate_id", user.id);
 
-  if (lookupError || !ownedResumes || ownedResumes.length !== resumeIds.length) {
+  const submittedIds = new Set(parsed.data.resumeIds);
+  const ownedIds = new Set((ownedResumes ?? []).map((resume) => resume.id));
+  if (
+    lookupError ||
+    !ownedResumes ||
+    ownedIds.size !== submittedIds.size ||
+    [...ownedIds].some((id) => !submittedIds.has(id))
+  ) {
     throw new Error("One or more CVs could not be found");
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("reorder_candidate_resumes", {
-    _resume_ids: resumeIds,
-  });
+  const updates = parsed.data.resumeIds.map((id, index) => ({
+    id,
+    display_order: index + 1,
+  }));
+  const { error: reorderError } = await serviceClient
+    .from("resumes")
+    .upsert(updates, { onConflict: "id", ignoreDuplicates: false });
 
-  if (error) {
+  if (reorderError) {
     throw new Error("Could not reorder CVs");
   }
 
