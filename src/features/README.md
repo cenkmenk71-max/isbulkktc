@@ -11,10 +11,11 @@ never the final authorization decision.
   account-deletion attempt.
 - **companies** — company creation, membership-scoped workspace, company profile
   submission/review and public employer directory.
-- **candidates** — private candidate profile editing, application history and
-  status tracking. CVs are processed transiently on the server, may be sent to
-  configured Gemini or Groq providers, and produce an editable draft; the
-  original file is not stored.
+- **candidates** — private candidate profile editing, application history,
+  status tracking, and private CV upload/registration, listing, rename, deletion,
+  ordering, application attachment and authorized download. The separate
+  profile-import parser is a transient, review-before-save draft flow; it does
+  not silently overwrite candidate-entered profile data.
 - **jobs / applications** — public job search/detail, imported source listings,
   candidate application submission and status transitions, employer application
   review/detail, plus server/database operations for job drafts, moderation,
@@ -39,12 +40,14 @@ assignment snapshots one configured `job_duration_days` value.
 
 ## Not implemented / placeholder modules
 
-- `billing`, `credit-ledger`, `ministry`, and `resumes` currently contain
+- `billing`, `credit-ledger`, and `ministry` currently contain
   placeholders rather than complete domain workflows. The `applications/`
   directory is also a placeholder; application domain code currently lives in
   `jobs/`.
-- CV file upload/storage, public candidate discovery, external CV-AI processing,
-  online checkout and payment reconciliation are not active product flows.
+- Public candidate discovery, external CV-AI processing, online checkout and
+  payment reconciliation are not active product flows. Private CV storage and
+  candidate management are implemented, but remain subject to production
+  authorization and end-to-end verification before being called production-ready.
 - `chat` is a separately gated support integration; its presence does not
   mean candidate/employer AI chat is enabled.
 
