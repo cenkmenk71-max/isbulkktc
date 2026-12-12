@@ -2038,6 +2038,36 @@
     "pendingPayments": "Ausstehende Zahlungen",
     "contentManagement": "Inhaltsverwaltung",
     "outreachEmails": "Marketing-E-Mails",
-    "returnToSite": "Zur Website"
+    "returnToSite": "Zur Website",
+    "companyProspects": "Arbeitgeberkontakte"
+  },
+  "AdminCompanyProspects": {
+    "eyebrow": "ARBEITGEBERENTWICKLUNG",
+    "title": "Arbeitgeberkontakte",
+    "description": "Private Nachverfolgung von Arbeitgebern und Stellenchancen aus Quellen. Diese Einträge sind weder verifizierte Unternehmen noch veröffentlichte Stellenanzeigen.",
+    "loadErrorTitle": "Kontakte konnten nicht geladen werden",
+    "loadErrorDescription": "Die Datenbankmigration wurde möglicherweise noch nicht angewendet. Bitte den Administrator informieren; vorhandene Daten bleiben geschützt.",
+    "summary": "Übersicht",
+    "total": "Einträge insgesamt",
+    "positions": "Gesuchte Positionen",
+    "sourcePhone": "Telefon laut Quelle",
+    "sourceEmail": "E-Mail laut Quelle",
+    "source": "Quelle",
+    "pages": "Seiten",
+    "notProvided": "In der Quelle nicht angegeben",
+    "status": "Status",
+    "internalNotes": "Interne Notizen",
+    "save": "Änderungen speichern",
+    "empty": "Noch keine Arbeitgeberkontakte vorhanden.",
+    "privacyNotice": "Dieser Bereich ist ausschließlich MFA-verifizierten Plattformadministratoren zugänglich. Kontaktdaten aus der Quelle bleiben unverändert; externe Recherche ersetzt keine Quelldaten.",
+    "statuses": {
+      "new": "Neu",
+      "researching": "In Recherche",
+      "contacted": "Kontaktiert",
+      "qualified": "Qualifiziert",
+      "converted": "Als Arbeitgeber gewonnen",
+      "not_interested": "Kein Interesse",
+      "archived": "Archiviert"
+    }
   }
 }
