@@ -99,7 +99,7 @@ comment on column public.outreach_prospect_contacts.contact_purpose is
 create table public.outreach_prospect_job_needs (
   id uuid primary key default gen_random_uuid(),
   prospect_id uuid not null references public.outreach_prospects(id) on delete cascade,
-  source_id uuid not null references public.outreach_prospect_sources(id) on delete restrict,
+  source_id uuid not null,
   position_title text not null check (char_length(btrim(position_title)) between 1 and 160),
   location_text text,
   employment_type text check (employment_type in ('full_time', 'part_time', 'temporary', 'unknown')),
@@ -183,7 +183,18 @@ begin
     execute format('alter table public.%I enable row level security', table_name);
     execute format('alter table public.%I force row level security', table_name);
     execute format('revoke all on table public.%I from public, anon', table_name);
-    execute format('grant select, insert, update, delete on table public.%I to authenticated', table_name);
+    execute format('grant select, insert on table public.%I to authenticated', table_name);
+    if table_name = 'outreach_prospects' then
+      execute 'grant update (status, description, updated_at) on table public.outreach_prospects to authenticated';
+    elsif table_name = 'outreach_prospect_contacts' then
+      execute 'grant update (normalized_value, verification_status, updated_at) on table public.outreach_prospect_contacts to authenticated';
+    elsif table_name = 'outreach_prospect_job_needs' then
+      execute 'grant update (location_text, employment_type, description, deadline_local_text, status, updated_at) on table public.outreach_prospect_job_needs to authenticated';
+    elsif table_name = 'outreach_contact_permissions' then
+      execute 'grant update (permission_status, evidence_source_id, consent_text_version, consented_at, withdrawn_at, notes, updated_at) on table public.outreach_contact_permissions to authenticated';
+    end if;
+    -- Source evidence is append-only. Original contact values and identifiers
+    -- are also protected by column-level UPDATE grants.
     execute format('grant all on table public.%I to service_role', table_name);
     execute format(
       'create policy %I on public.%I for all to authenticated using (public.has_platform_role(''platform_admin''::public.platform_role)) with check (public.has_platform_role(''platform_admin''::public.platform_role))',
