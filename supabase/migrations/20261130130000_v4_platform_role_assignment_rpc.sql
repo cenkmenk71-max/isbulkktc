@@ -12,6 +12,10 @@ begin;
 -- Grant INSERT on user_roles to authenticated (RPC enforces platform_admin guard).
 grant insert on table public.user_roles to authenticated;
 
+-- The policy may already exist on production even when its migration
+-- ledger entry is missing. Remove it before recreating the reviewed definition.
+drop policy if exists user_roles_admin_insert on public.user_roles;
+
 -- Allow inserting rows for any user (the RPC body validates the actor is a
 -- platform admin and the target user exists).
 create policy user_roles_admin_insert
@@ -23,11 +27,6 @@ create policy user_roles_admin_insert
     )
     and public.has_platform_role('platform_admin')
   );
-
--- This migration may be replayed against production projects where the
--- policy was installed manually before the migration ledger was repaired.
--- Recreate the policy transactionally so the definition converges safely.
-drop policy if exists user_roles_admin_insert on public.user_roles;
 
 -- grant_platform_role — assigns a platform role to a user.
 create or replace function public.grant_platform_role(
