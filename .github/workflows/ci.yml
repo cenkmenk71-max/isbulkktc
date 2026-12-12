@@ -29,84 +29,136 @@ env:
   VAPID_SUBJECT: "mailto:ci@example.com"
 
 jobs:
+  # Fast feedback: everything that needs neither Supabase nor a browser. Finishes
+  # in well under a minute, so a lint or type error surfaces without waiting for
+  # the end-to-end suite.
   static:
     name: Static checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4
+
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+
       - name: Audit production dependencies
         run: $HOME/.bun/bin/bun audit --prod --audit-level=moderate --ignore=GHSA-fc5q-39xc-vjpf
+
       - name: Lint
         run: bun run lint
+
       - name: Type check
         run: bun run typecheck
+
       - name: Frontend source and design-token gate
         run: bun run check:frontend-source
+
       - name: Unit tests
         run: bun run test:unit
+
+      # The security layer is source-level (it reads migrations and modules and
+      # attacks sanitise/redirect boundaries), so it needs neither Supabase nor a
+      # browser and belongs in the fast job. It is a separate step from the unit
+      # tests so a boundary regression is attributable at a glance.
       - name: Security boundary tests
         run: bun run test:security
+
+      # The integration layer drives the real server actions, data-access paths
+      # and authorization guards, replacing only the process edges (the Supabase
+      # client, the mailer, `next/*`), so like the security layer it needs
+      # neither Supabase nor a browser. `node:test` exposes module mocking only
+      # behind `--experimental-test-module-mocks`, which `test:integration`
+      # passes; without it every test dies on `mock.module is not a function`.
+      # Its own step so a boundary regression is attributable at a glance.
       - name: Integration tests
         run: bun run test:integration
 
+  # The database suite runs once, on its own: every E2E shard would otherwise
+  # repeat the ~80s local Supabase boot just to assert the same pgTAP contracts.
   database:
     name: Database
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
       - name: Keep Supabase ports out of the ephemeral port range
         run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54327
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4
+
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+
+      # Docker Hub's anonymous pull limit (100 per 6h) is easily exhausted when
+      # the database job and four E2E shards each pull the Supabase images. With
+      # credentials the limit is per account and far higher.
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
+
       - name: Set up Supabase CLI
         id: supabase_cli
         uses: supabase/setup-cli@v3
         with:
           version: 2.120.0
+
+      # A previous CI run or another process may still hold the Supabase ports
+      # (54321 API, 54322 DB, 54323 Studio). Kill them so `supabase start` can
+      # bind cleanly instead of failing with "address already in use".
       - name: Free Supabase ports from previous runs
         run: |
+          # Remove any leftover Supabase containers from a previous run.
           docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
+          # Kill any process still holding the Supabase ports.
           sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 2>/dev/null || true
+
+      # Studio (web UI) and imgproxy (image resizing) are used by no test, but
+      # every job pulls them — the largest images and the fastest way to hit the
+      # pull limit.
       - name: Start the seeded local Supabase stack
         id: supabase_start
         run: bun run db:start -- -x studio,imgproxy
+
       - name: Apply migrations and run pgTAP tests
         run: bun run test:db
+
       - name: Stop local Supabase stack
         if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
         run: bun run db:stop -- --no-backup
 
+  # The end-to-end suite is the long pole (about 8 minutes serially). Split across
+  # four shards so it lands in about two. Playwright's --shard is deterministic:
+  # every spec runs in exactly one shard, so coverage is unchanged.
   e2e:
     name: E2E (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     env:
+      # Cloudflare's always-pass public test site key. The local Supabase/CI
+      # Turnstile secret recognizes this key; production secrets are never set here.
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA"
     strategy:
       fail-fast: false
@@ -115,56 +167,82 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4
+
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+
+      # Docker Hub's anonymous pull limit (100 per 6h) is easily exhausted when
+      # the database job and four E2E shards each pull the Supabase images. With
+      # credentials the limit is per account and far higher.
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
+
       - name: Keep Supabase ports out of the ephemeral port range
         run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54327
+
+      # Both the apt-based system dependency install and browser download can
+      # fail transiently. Keep each command in the foreground so retries never
+      # have to kill Playwright's sudo child (the failure mode from #192).
       - name: Install Playwright system dependencies
         run: |
           set -uo pipefail
           for attempt in 1 2 3; do
-            if bunx playwright install-deps chrome; then exit 0; fi
+            if bunx playwright install-deps chrome; then
+              exit 0
+            fi
             echo "::warning::Playwright system dependency install failed (attempt $attempt), retrying"
             sleep 15
           done
           echo "::error::Playwright system dependency install failed after 3 attempts"
           exit 1
+
       - name: Install Playwright browser
         run: |
           set -uo pipefail
           for attempt in 1 2 3; do
-            if bunx playwright install chrome; then exit 0; fi
+            if bunx playwright install chrome; then
+              exit 0
+            fi
             echo "::warning::playwright install failed (attempt $attempt), retrying"
             sleep 15
           done
           echo "::error::playwright install failed after 3 attempts"
           exit 1
+
       - name: Set up Supabase CLI
         id: supabase_cli
         uses: supabase/setup-cli@v3
         with:
           version: 2.120.0
+
+      # A previous CI run or another process may still hold the Supabase ports
+      # (54321 API, 54322 DB, 54323 Studio). Kill them so `supabase start` can
+      # bind cleanly instead of failing with "address already in use".
       - name: Free Supabase ports from previous runs
         run: |
+          # Remove any leftover Supabase containers from a previous run.
           docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
+          # Kill any process still holding the Supabase ports.
           sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 2>/dev/null || true
+
       - name: Start the seeded local Supabase stack
         id: supabase_start
         run: bun run db:start -- -x studio,imgproxy
+
       - name: Configure local Supabase credentials for E2E
         shell: bash
         run: |
@@ -173,6 +251,10 @@ jobs:
           source /tmp/supabase.env
           set +a
           test -n "${API_URL:-}"
+          # The server-rendered Supabase SSR client still requires the legacy
+          # JWT anon key for its Authorization bearer token. A publishable
+          # sb_publishable_* key is not a JWT and causes PostgREST PGRST301
+          # ("Expected 3 parts in JWT; got 1") on public pages and E2E tests.
           anon_key="${ANON_KEY:-}"
           test -n "$anon_key"
           publishable_key="${PUBLISHABLE_KEY:-$anon_key}"
@@ -182,6 +264,7 @@ jobs:
             printf 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$publishable_key"
             printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SERVICE_ROLE_KEY"
           } >> "$GITHUB_ENV"
+
       - name: Build production standalone server
         run: |
           bun run build
@@ -190,6 +273,20 @@ jobs:
           cp -a public/. .next/standalone/public/
         env:
           NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+
+      # Visual regression runs against the production standalone build assembled
+      # above, with the seeded Supabase stack still up — the only place in CI
+      # where a real render is available. It is gated to a single shard: the
+      # baselines are byte-identical on every shard, so running it four times
+      # would quadruple the cost for no coverage. The server is started and torn
+      # down within the step so the Playwright webServer that `test:e2e` starts
+      # next can bind port 3000.
+      #
+      # This is a real gate. It ran advisory only while the committed baselines
+      # were captured on a developer sandbox (Debian 13) and the runner
+      # (ubuntu-24.04) rasterised text differently; the baselines were repinned
+      # to the runner's render (#228), and the step now passes 12/12
+      # here, so `continue-on-error` is gone.
       - name: Visual regression against the production build
         if: matrix.shard == 1
         env:
@@ -198,8 +295,12 @@ jobs:
         run: |
           node .next/standalone/server.js > /tmp/visual-server.log 2>&1 &
           server_pid=$!
+          # Tear the server down on every exit path and wait for the port to be
+          # released, so the Playwright webServer in the next step can bind it.
           stop_server() {
             kill "$server_pid" 2>/dev/null || true
+            # No `-f`: any HTTP response (including the `/` → locale 308) means
+            # the port is still bound; only a connection failure means it is free.
             for _ in $(seq 1 20); do
               if ! curl -s -o /dev/null --max-time 2 http://localhost:3000/; then break; fi
               sleep 1
@@ -207,6 +308,8 @@ jobs:
           }
           trap stop_server EXIT
           ready=""
+          # `/` answers 308 to the default locale, so follow redirects (`-L`) to
+          # treat "the app is serving" as ready rather than "it returned 200".
           for _ in $(seq 1 60); do
             if curl -sfL -o /dev/null http://localhost:3000/; then ready=1; break; fi
             sleep 2
@@ -216,6 +319,9 @@ jobs:
             cat /tmp/visual-server.log
             exit 1
           fi
+          # Diagnostic: are the self-hosted webfonts reachable? A 404 here means
+          # text falls back to a system font and every text-heavy shot drifts,
+          # which would be a wiring bug rather than a baseline mismatch.
           html="$(curl -sfL http://localhost:3000/)"
           fonts="$(printf '%s' "$html" | grep -oE '/_next/static/media/[^"]+\.woff2' | sort -u)"
           echo "webfont references on the homepage: $(printf '%s\n' "$fonts" | grep -c .)"
@@ -229,6 +335,9 @@ jobs:
             tail -40 /tmp/visual-server.log
           fi
           exit "$status"
+
+      # The diff images are the evidence for a failure: without them a reviewer
+      # can only see the percentage.
       - name: Upload visual regression artifacts
         if: failure() && matrix.shard == 1
         uses: actions/upload-artifact@v4
@@ -236,6 +345,7 @@ jobs:
           name: visual-regression-artifacts
           path: test-results/visual/
           if-no-files-found: ignore
+
       - name: Resolve installed Chrome for Lighthouse CI
         if: matrix.shard == 1
         shell: bash
@@ -252,10 +362,12 @@ jobs:
             exit 1
           fi
           echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
+
       - name: Lighthouse CI on the production build
         id: lighthouse
         if: matrix.shard == 1
         run: bun run test:lighthouse
+
       - name: Upload Lighthouse reports
         if: always() && matrix.shard == 1 && steps.lighthouse.outcome != 'skipped'
         uses: actions/upload-artifact@v4
@@ -265,12 +377,17 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 7
+
       - name: End-to-end tests against seeded Supabase
         run: bun run test:e2e -- --shard=${{ matrix.shard }}/4
+
       - name: Stop local Supabase stack
         if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
         run: bun run db:stop -- --no-backup
 
+  # Single required check. Branch protection on `main` requires the name
+  # "Quality, database and E2E", so it keeps pointing here while the work is
+  # split across the jobs above. This job passes only when every one did.
   required:
     name: Quality, database and E2E
     if: always()
