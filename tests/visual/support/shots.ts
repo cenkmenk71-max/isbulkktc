@@ -69,9 +69,9 @@ const coreShots: VisualShot[] = [
     locale: "tr",
     maskSelectors: [
       ".editorial-turnstile",
-      // Cloudflare's test-key warning is rendered in a provider iframe that
-      // may be portalled outside the local wrapper; mask the iframe itself too.
-      'iframe[src*="challenges.cloudflare.com"]',
+      // Cloudflare can render its CI test-key warning in a provider iframe
+      // whose final src varies; no iframe is part of this login-form contract.
+      "iframe",
     ],
     note: "Sign-in form: fields, submit, OAuth block, footnote. The third-party Turnstile widget is masked because its test site key renders a provider-only warning in CI.",
   },
