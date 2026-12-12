@@ -1,6 +1,6 @@
 begin;
 
-select plan(59);
+select plan(60);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -109,6 +109,24 @@ values ('Verified Public Company', 'verified-public-company', 'verified');
 
 insert into public.user_roles (user_id, role)
 values ('00000000-0000-4000-8000-00000000000c', 'platform_admin');
+
+select ok(
+  exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'user_roles'
+      and policyname = 'user_roles_admin_insert'
+      and cmd = 'INSERT'
+  )
+  and has_table_privilege('authenticated', 'public.user_roles', 'INSERT')
+  and has_function_privilege(
+    'authenticated',
+    'public.grant_platform_role(uuid, public.platform_role)',
+    'EXECUTE'
+  ),
+  'platform role assignment policy, table grant and guarded RPC remain installed'
+);
 
 set local role authenticated;
 set local "request.jwt.claims" =
