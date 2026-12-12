@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(31);
+select plan(32);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -153,6 +153,25 @@ select ok(
   not has_function_privilege('anon', 'public.reorder_candidate_resumes(uuid[])', 'EXECUTE')
   and not has_function_privilege('authenticated', 'public.reorder_candidate_resumes(uuid[])', 'EXECUTE'),
   'resume ordering remains behind the server action until a database RPC is needed'
+);
+
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.reorder_candidate_resumes_for_candidate(uuid, uuid[])',
+    'EXECUTE'
+  )
+  and not has_function_privilege(
+    'authenticated',
+    'public.reorder_candidate_resumes_for_candidate(uuid, uuid[])',
+    'EXECUTE'
+  )
+  and has_function_privilege(
+    'service_role',
+    'public.reorder_candidate_resumes_for_candidate(uuid, uuid[])',
+    'EXECUTE'
+  ),
+  'atomic CV ordering is restricted to the trusted server role'
 );
 
 -- ---------------------------------------------------------------------------
