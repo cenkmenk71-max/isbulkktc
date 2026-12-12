@@ -2068,6 +2068,12 @@
       "converted": "Als Arbeitgeber gewonnen",
       "not_interested": "Kein Interesse",
       "archived": "Archiviert"
+    },
+    "verifiedPhone": "Verifizierte Telefonnummer",
+    "verifiedEmail": "Verifizierte E-Mail",
+    "recordTypes": {
+      "employer": "Potenzieller Arbeitgeber",
+      "recruitmentChannel": "Recruiting- / Stellenanzeigenkanal"
     }
   }
 }
