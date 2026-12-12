@@ -209,3 +209,10 @@ test("the KTI-KOOP deadline is stored as local source text without inventing a t
   assert.match(migration, /'22 Aralık 2026, 17:00'/);
   assert.match(docs, /does not state a timezone/i);
 });
+
+
+test("a PDF job advertisement cannot be used as affirmative marketing-consent evidence", () => {
+  assert.match(migration, /validate_outreach_contact_permission_evidence/);
+  assert.match(migration, /evidence_source_type is distinct from 'manual_note'/);
+  assert.match(migration, /Confirmed marketing permission requires explicit manual consent evidence/);
+});
