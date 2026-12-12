@@ -1,6 +1,6 @@
 begin;
 
-select plan(19);
+select plan(22);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.outreach_prospects'::regclass),
@@ -60,6 +60,18 @@ select is(
      and policyname like '%_platform_admin_all'),
   5,
   'all five CRM tables have an explicit platform-admin RLS policy'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.outreach_prospect_sources', 'UPDATE'),
+  'source evidence is append-only for authenticated administrators'
+);
+select ok(
+  not has_column_privilege('authenticated', 'public.outreach_prospect_contacts', 'value_original', 'UPDATE'),
+  'original PDF contact values cannot be overwritten'
+);
+select ok(
+  has_column_privilege('authenticated', 'public.outreach_prospect_contacts', 'verification_status', 'UPDATE'),
+  'contact verification status can be updated without changing its source value'
 );
 
 select is(
