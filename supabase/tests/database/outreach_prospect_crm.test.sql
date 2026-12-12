@@ -1,6 +1,6 @@
 begin;
 
-select plan(18);
+select plan(19);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.outreach_prospects'::regclass),
@@ -46,6 +46,20 @@ select ok(
 select ok(
   has_table_privilege('authenticated', 'public.outreach_prospects', 'INSERT'),
   'authenticated has table-level INSERT but the platform_admin RLS policy controls row access'
+);
+select is(
+  (select count(*)::integer from pg_policies
+   where schemaname = 'public'
+     and tablename in (
+       'outreach_prospects',
+       'outreach_prospect_sources',
+       'outreach_prospect_contacts',
+       'outreach_prospect_job_needs',
+       'outreach_contact_permissions'
+     )
+     and policyname like '%_platform_admin_all'),
+  5,
+  'all five CRM tables have an explicit platform-admin RLS policy'
 );
 
 select is(
