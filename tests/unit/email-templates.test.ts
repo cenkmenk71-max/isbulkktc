@@ -361,19 +361,19 @@ test("every transactional renderer emits the recipient's lang and dir", () => {
   }
 });
 
-test("all auth templates render in all six locales", () => {
+test("all auth templates render in all six locales without promotional tagline", () => {
   for (const locale of EMAIL_LOCALES) {
     const ctx = { locale, siteUrl: SITE };
-    assertWellFormed(
-      renderAuthConfirmation({ ...ctx, email: "a@b.com", confirmationUrl: "https://isbulkktc.com/auth/callback?token=x" }),
-      `${locale}/confirmation`,
-    );
-    assertWellFormed(
-      renderAuthRecovery({ ...ctx, email: "a@b.com", confirmationUrl: "https://isbulkktc.com/auth/callback?token=x" }),
-      `${locale}/recovery`,
-    );
-    assertWellFormed(renderAuthReauthentication({ ...ctx, token: "123456" }), `${locale}/reauth`);
-    assertWellFormed(renderAuthPasswordChanged({ ...ctx, email: "a@b.com" }), `${locale}/password-changed`);
+    const emails = [
+      ["confirmation", renderAuthConfirmation({ ...ctx, email: "a@b.com", confirmationUrl: "https://isbulkktc.com/auth/callback?token=x" })],
+      ["recovery", renderAuthRecovery({ ...ctx, email: "a@b.com", confirmationUrl: "https://isbulkktc.com/auth/callback?token=x" })],
+      ["reauth", renderAuthReauthentication({ ...ctx, token: "123456" })],
+      ["password-changed", renderAuthPasswordChanged({ ...ctx, email: "a@b.com" })],
+    ] as const;
+    for (const [name, email] of emails) {
+      assertWellFormed(email, `${locale}/${name}`);
+      assert.ok(!email.html.includes(BRAND.tagline), `${locale}/${name}: auth email must not include promotional tagline`);
+    }
   }
 });
 
