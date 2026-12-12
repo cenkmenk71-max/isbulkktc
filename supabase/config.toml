@@ -173,7 +173,7 @@ otp_expiry = 600
 # port = 465
 # user = "resend"
 # pass = "env(RESEND_API_KEY)"
-# admin_email = "no-reply@isbulkktc.com"
+# admin_email = "bildirim@isbulkktc.com"
 # sender_name = "İşBul KKTC"
 
 [auth.email.template.confirmation]
