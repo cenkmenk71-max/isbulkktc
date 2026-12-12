@@ -69,11 +69,6 @@ type OutreachCrmReader = {
  * The authenticated session client is used deliberately: table RLS must
  * authorize this read, and service-role access is not exposed to the UI.
  */
-export type OutreachProspectsResult = {
-  available: boolean;
-  prospects: OutreachProspectView[];
-};
-
 export async function getOutreachProspects(): Promise<OutreachProspectsResult> {
   await requirePlatformRole("platform_admin");
   const mfa = await getPlatformAdminMfaStatus();
