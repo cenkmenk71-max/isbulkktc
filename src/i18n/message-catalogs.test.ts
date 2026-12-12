@@ -115,7 +115,7 @@ test("Hebrew remains available as an RTL locale with translated core landing-pag
   ];
   for (const key of requiredHebrewKeys) {
     assert.ok(hebrew[key], `he is missing ${key}`);
-    assert.match(hebrew[key], /\\p{Script=Hebrew}/u, `he.${key} must contain Hebrew copy`);
+    assert.match(hebrew[key], /[֐-׿]/u, `he.${key} must contain Hebrew copy`);
   }
 });
 
