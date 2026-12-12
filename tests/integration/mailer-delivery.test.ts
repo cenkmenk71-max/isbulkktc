@@ -157,6 +157,7 @@ test("a welcome email reaches Resend with the recipient, body and idempotency ke
     // The candidate's call to action is their dashboard, on the configured
     // origin and under the locale prefix.
     assert.match(payload.html ?? "", /http:\/\/localhost:3000\/profile\/dashboard/);
+    assert.equal(payload.replyTo, REPLY_TO_INBOX);
   } finally {
     restore();
   }
@@ -342,7 +343,7 @@ test("a thrown transport error is reported under the same signal, with the netwo
 test("a promotional digest carries the RFC 8058 one-click pair and a Reply-To", async () => {
   reset();
   const restore = deliverableEnv();
-  const restoreInbox = withEnv({ SALES_INBOX_EMAIL: REPLY_TO_INBOX });
+  const restoreInbox = withEnv({ SALES_INBOX_EMAIL: "team@isbulkktc.com" });
   try {
     const { sendEngagementEmail } = await mailer();
     const unsubscribeUrl = "https://isbulkktc.com/api/email/unsubscribe?token=abc";
@@ -374,7 +375,7 @@ test("a promotional digest carries the RFC 8058 one-click pair and a Reply-To", 
 test("the acquisition email uses the canonical sender and one-click unsubscribe pair", async () => {
   reset();
   const restore = deliverableEnv();
-  const restoreInbox = withEnv({ SALES_INBOX_EMAIL: REPLY_TO_INBOX });
+  const restoreInbox = withEnv({ SALES_INBOX_EMAIL: "team@isbulkktc.com" });
   try {
     const { sendMarketingEmail } = await mailer();
     const unsubscribeUrl = "https://isbulkktc.com/api/email/unsubscribe?e=x&s=y";
@@ -467,7 +468,7 @@ test("sendMarketingEmail reports a missing key as `false`, so a lead is not drop
 test("sendMarketingEmail reports an accepted send as `true`", async () => {
   reset();
   const restore = deliverableEnv();
-  const restoreInbox = withEnv({ SALES_INBOX_EMAIL: REPLY_TO_INBOX });
+  const restoreInbox = withEnv({ SALES_INBOX_EMAIL: "team@isbulkktc.com" });
   try {
     const { sendMarketingEmail } = await mailer();
     const accepted = await sendMarketingEmail({
@@ -512,7 +513,7 @@ test("sendEngagementEmail reports a rejection as `false` too", async () => {
 test("a transactional welcome keeps Reply-To but never an unsubscribe header", async () => {
   reset();
   const restore = deliverableEnv();
-  const restoreInbox = withEnv({ SALES_INBOX_EMAIL: REPLY_TO_INBOX });
+  const restoreInbox = withEnv({ SALES_INBOX_EMAIL: "team@isbulkktc.com" });
   try {
     const { sendWelcomeEmail } = await mailer();
     await sendWelcomeEmail(WELCOME);
@@ -582,7 +583,7 @@ test("getFeedbackInbox prefers the dedicated inbox, falls back to sales, then nu
 test("a checked marketing preference sends a separate double-opt-in email before the transactional receipt", async () => {
   reset();
   const restore = deliverableEnv();
-  const restoreInbox = withEnv({ SALES_INBOX_EMAIL: REPLY_TO_INBOX });
+  const restoreInbox = withEnv({ SALES_INBOX_EMAIL: "team@isbulkktc.com" });
   try {
     const { sendSalesLeadEmails } = await mailer();
     const confirmationUrl = "https://isbulkktc.com/api/email/confirm-marketing?token=payload.signature";
