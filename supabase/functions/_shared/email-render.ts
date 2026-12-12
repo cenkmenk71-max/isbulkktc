@@ -60,6 +60,7 @@ export function renderAuthConfirmation(input: SiteContext & {
       button: { label: copy.auth.confirmationCta, url: input.confirmationUrl },
       linkFallback: copy.auth.confirmationFallback,
       note: copy.auth.confirmationIgnore,
+      showBrandTagline: false,
       footerNote: copy.footer.legal,
       siteUrl: input.siteUrl,
     };
@@ -84,6 +85,7 @@ export function renderAuthRecovery(input: SiteContext & {
       button: { label: copy.auth.recoveryCta, url: input.confirmationUrl },
       linkFallback: copy.auth.confirmationFallback,
       note: copy.auth.recoveryIgnore,
+      showBrandTagline: false,
       footerNote: copy.footer.legal,
       siteUrl: input.siteUrl,
     };
@@ -106,6 +108,7 @@ export function renderAuthReauthentication(input: SiteContext & {
       introHtml: paragraph(copy.auth.reauthenticationLead),
       code: input.token,
       note: copy.auth.reauthenticationIgnore,
+      showBrandTagline: false,
       footerNote: copy.footer.legal,
       siteUrl: input.siteUrl,
     };
@@ -131,6 +134,7 @@ export function renderAuthPasswordChanged(input: SiteContext & {
         label: locale === "tr" ? "Giriş ekranını aç" : locale === "de" ? "Anmeldeseite öffnen" : locale === "ru" ? "Открыть вход" : locale === "el" ? "Άνοιγμα σύνδεσης" : locale === "fa" ? "رفتن به صفحه ورود" : "Open sign in",
         url: new URL("login", input.siteUrl.endsWith("/") ? input.siteUrl : `${input.siteUrl}/`).toString(),
       },
+      showBrandTagline: false,
       footerNote: copy.footer.legal,
       siteUrl: input.siteUrl,
     };
