@@ -2068,6 +2068,12 @@
       "converted": "הפך למעסיק",
       "not_interested": "לא מעוניין",
       "archived": "בארכיון"
+    },
+    "verifiedPhone": "טלפון מאומת",
+    "verifiedEmail": "דוא״ל מאומת",
+    "recordTypes": {
+      "employer": "מעסיק פוטנציאלי",
+      "recruitmentChannel": "ערוץ גיוס / פרסום משרות"
     }
   }
 }
