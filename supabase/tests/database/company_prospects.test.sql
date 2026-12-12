@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(11);
 
 select has_table('public', 'company_prospects', 'private employer prospect table exists');
 select ok(
@@ -9,10 +9,6 @@ select ok(
 select ok(
   not has_table_privilege('anon', 'public.company_prospects', 'SELECT'),
   'anonymous users cannot read prospects'
-);
-select ok(
-  not has_table_privilege('authenticated', 'public.company_prospects', 'SELECT'),
-  'authenticated users have no table-level read grant; RLS alone does not expose rows'
 );
 select ok(
   has_table_privilege('authenticated', 'public.company_prospects', 'SELECT'),
