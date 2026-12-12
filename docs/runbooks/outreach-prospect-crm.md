@@ -6,7 +6,7 @@ This CRM is separate from registered employer accounts (\`companies\`) and from 
 
 The first import is based only on the user's current PDF, \`güncel aday arayan firmalar.pdf\`, SHA-256:
 
-\`475a11add78ae1466c0e6c4cfb53a629468446a38903e827abfd925058bb1f8f\`
+\`475a11add78ae1466c0c6e4cfb53a629468446a38903e827abfd925058bb1f8f\`
 
 Every imported fact links to the PDF page number. \`value_original\` preserves the exact phone/email text shown in the PDF; \`normalized_value\` is for matching only. External research must be stored as a separate source and must never overwrite the PDF-sourced value.
 
