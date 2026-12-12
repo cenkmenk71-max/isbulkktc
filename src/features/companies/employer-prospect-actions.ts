@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getPlatformAdminMfaStatus, hasAssignedPlatformRole } from "@/server/dal/user";
+import { getLocalePrefix } from "@/i18n/routing";
 
 type AdminProspectRpc = {
   rpc: (
@@ -57,5 +58,5 @@ export async function updateEmployerProspect(formData: FormData): Promise<void> 
   }
 
   revalidatePath("/[locale]/admin/employer-prospects", "page");
-  redirect(`/admin/employer-prospects?updated=1`);
+  redirect(`${getLocalePrefix(mfa.user.locale)}/admin/employer-prospects?updated=1`);
 }
