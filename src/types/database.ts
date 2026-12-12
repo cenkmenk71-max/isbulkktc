@@ -360,6 +360,65 @@ export type Database = {
           updated_at?: never;
         }
       >;
+      company_prospects: Table<
+        {
+          id: string;
+          company_name: string;
+          record_type: "employer" | "recruitment_channel";
+          branch_name: string | null;
+          location: string | null;
+          positions: string[];
+          contact_phone_source: string | null;
+          contact_email_source: string | null;
+          contact_phone_verified: string | null;
+          contact_email_verified: string | null;
+          source_document: string;
+          source_pages: number[];
+          source_notes: string | null;
+          status: "new" | "researching" | "contacted" | "qualified" | "converted" | "not_interested" | "archived";
+          internal_notes: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          company_name: string;
+          record_type?: "employer" | "recruitment_channel";
+          branch_name?: string | null;
+          location?: string | null;
+          positions?: string[];
+          contact_phone_source?: string | null;
+          contact_email_source?: string | null;
+          contact_phone_verified?: string | null;
+          contact_email_verified?: string | null;
+          source_document: string;
+          source_pages: number[];
+          source_notes?: string | null;
+          status?: "new" | "researching" | "contacted" | "qualified" | "converted" | "not_interested" | "archived";
+          internal_notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        },
+        {
+          company_name?: string;
+          record_type?: "employer" | "recruitment_channel";
+          branch_name?: string | null;
+          location?: string | null;
+          positions?: string[];
+          contact_phone_source?: string | null;
+          contact_email_source?: string | null;
+          contact_phone_verified?: string | null;
+          contact_email_verified?: string | null;
+          source_notes?: string | null;
+          status?: "new" | "researching" | "contacted" | "qualified" | "converted" | "not_interested" | "archived";
+          internal_notes?: string | null;
+          updated_at?: string;
+          id?: never;
+          source_document?: never;
+          source_pages?: never;
+          created_at?: never;
+        }
+      >;
       company_directory_overrides: Table<
         {
           directory_entry_id: string;
