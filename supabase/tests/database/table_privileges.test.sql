@@ -11,7 +11,7 @@ begin;
 -- only closed when a migration explicitly revokes it. This ratchet makes that
 -- requirement enforceable.
 --
--- The reachable set is computed from `has_table_privilege` OR
+-- `company_prospects` is intentionally in this reviewed set: authenticated has a\n-- table-level grant, but every policy additionally requires an active platform\n-- administrator and an `aal2` JWT. Its dedicated pgTAP file checks the row boundary.\n--\n-- The reachable set is computed from `has_table_privilege` OR
 -- `has_any_column_privilege`, so a column-scoped grant counts too (the
 -- `job_packages` read is column-level). Any table a client role can touch must
 -- be on the reviewed list below; a new table is closed by default, and a new
