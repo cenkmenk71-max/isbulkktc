@@ -6,7 +6,7 @@ import {
   getCandidateWorkspace,
   requireAuthenticatedUser,
 } from "@/server/dal/user";
-import { BriefcaseBusiness, CalendarDays, Eye, LogOut } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, Eye, FileText, LogOut } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { noIndexMetadata } from "@/lib/seo";
 import { getMyApplications } from "@/server/dal/jobs";
@@ -32,8 +32,9 @@ type MyApplication = {
 export default async function CandidateDashboardPage() {
   await requireAuthenticatedUser();
   const { user, profile } = await getCandidateWorkspace();
-  const [copy, applicationData] = await Promise.all([
+  const [copy, cvCopy, applicationData] = await Promise.all([
     getTranslations("CandidateDashboard"),
+    getTranslations("CVManagement"),
     getMyApplications(),
   ]);
 
@@ -57,6 +58,10 @@ export default async function CandidateDashboardPage() {
             <p>{copy("description")}</p>
           </div>
           <div className="candidate-dashboard-heading-actions">
+            <Link className="button button-outline" href="/profile/cvs">
+              <FileText size={16} aria-hidden="true" />
+              {cvCopy("title")}
+            </Link>
             <Link className="button button-outline" href="/company/dashboard">
               <BriefcaseBusiness size={16} aria-hidden="true" />
               {copy("employerWorkspaceLink")}
