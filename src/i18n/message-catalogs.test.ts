@@ -861,3 +861,23 @@ test("Hebrew homepage, navigation and job search use localized interface copy", 
   }
 });
 
+
+
+test("Hebrew public pages and account-entry flows use Hebrew copy, not English fallback", () => {
+  const hebrew = flatten(readMessages("he"));
+  const english = flatten(readMessages("en"));
+  const namespaces = [
+    "PackagesMeta.", "PackagesPage.", "JobsMeta.", "JobsPage.",
+    "CompaniesMeta.", "CompanyDirectory.", "AboutMeta.", "AboutPage.",
+    "ContactMeta.", "ContactPage.", "Footer.", "AccountPages.",
+    "AccountAudience.", "CompanyRegistration.", "HomeJourney.",
+    "NotFound.", "AppError.",
+  ];
+  const intentionalLatinOnly = new Set(["Footer.supportWhatsAppLabel"]);
+  for (const [key, source] of Object.entries(english)) {
+    if (!namespaces.some((prefix) => key.startsWith(prefix))) continue;
+    if (intentionalLatinOnly.has(key)) continue;
+    assert.notEqual(hebrew[key], source, `he.${key} must not fall back to English`);
+    assert.match(hebrew[key], /[֐-׿]/u, `he.${key} must contain Hebrew copy`);
+  }
+});
