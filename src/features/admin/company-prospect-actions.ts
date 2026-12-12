@@ -10,6 +10,8 @@ const ProspectUpdateSchema = z.object({
   id: z.string().uuid(),
   status: z.enum(["new", "researching", "contacted", "qualified", "converted", "not_interested", "archived"]),
   internalNotes: z.string().trim().max(2000),
+  verifiedPhone: z.string().trim().max(80),
+  verifiedEmail: z.union([z.literal(""), z.string().trim().email().max(254)]),
 });
 
 export async function updateCompanyProspect(formData: FormData): Promise<void> {
@@ -22,6 +24,8 @@ export async function updateCompanyProspect(formData: FormData): Promise<void> {
     id: formData.get("id"),
     status: formData.get("status"),
     internalNotes: formData.get("internalNotes") ?? "",
+    verifiedPhone: formData.get("verifiedPhone") ?? "",
+    verifiedEmail: formData.get("verifiedEmail") ?? "",
   });
   if (!parsed.success) throw new Error("The prospect update is invalid.");
 
@@ -31,6 +35,8 @@ export async function updateCompanyProspect(formData: FormData): Promise<void> {
     .update({
       status: parsed.data.status,
       internal_notes: parsed.data.internalNotes || null,
+      contact_phone_verified: parsed.data.verifiedPhone || null,
+      contact_email_verified: parsed.data.verifiedEmail || null,
     })
     .eq("id", parsed.data.id)
     .select("id")
