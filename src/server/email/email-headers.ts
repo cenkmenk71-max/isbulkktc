@@ -8,9 +8,8 @@
  *    one-click unsubscribe on promotional mail. Without them a digest is
  *    throttled or filed as spam, and the recipient's "unsubscribe" affordance
  *    only appears as a link the client has to parse out of the body.
- *  - `Reply-To`: the default `from` is `info@…`, so without a `Reply-To` a
- *    reply disappears. Pointing it at a monitored inbox is what makes replies
- *    reachable.
+ *  - `Reply-To`: routes responses to the monitored support inbox, rather than
+ *    relying on the sender mailbox to accept incoming mail.
  *
  * Pure (no `server-only`, no env, no I/O) so the rules are unit-testable and
  * the caller decides where the addresses come from.
