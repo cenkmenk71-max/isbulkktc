@@ -1726,6 +1726,32 @@ export type Database = {
         Args: { _event_type: string; _aggregate_id: string; _payload_minimal: Json };
         Returns: string;
       };
+      admin_list_employer_prospects: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          source_key: string;
+          organization_name: string;
+          record_kind: string;
+          location: string | null;
+          role_title: string | null;
+          role_details: string | null;
+          phone: string | null;
+          email: string | null;
+          source_document: string;
+          source_pages: number[];
+          source_excerpt: string;
+          status: string;
+          review_note: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          updated_by: string | null;
+        }[];
+      };
+      admin_update_employer_prospect: {
+        Args: { _source_key: string; _status: string; _review_note?: string | null };
+        Returns: boolean;
+      };
     };
     Enums: {
       platform_role: PlatformRole;
