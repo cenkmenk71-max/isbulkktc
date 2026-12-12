@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import sharp from "sharp";
 import { diffRgba, renderDiff, type RawImage } from "../visual/support/image-diff";
 import { visualShots } from "../visual/support/shots";
+const visualRunner = readFileSync(new URL("../visual/run-visual.ts", import.meta.url), "utf8");
 
 /**
  * The visual layer's diff engine is the one part that decides pass/fail, so it
@@ -125,4 +127,10 @@ test("login visual shot masks the provider-owned Turnstile test iframe", () => {
   assert.ok(loginShot, "login-form shot must exist");
   assert.ok(loginShot.maskSelectors?.includes(".editorial-turnstile"));
   assert.ok(loginShot.maskSelectors?.includes('iframe[src*="challenges.cloudflare.com"]'));
+});
+
+
+test("visual capture blocks only Turnstile provider resources while E2E retains challenge coverage", () => {
+  assert.match(visualRunner, /context\\.route\\("https:\\/\\/challenges\\.cloudflare\\.com\\/\\*\\*"/);
+  assert.match(visualRunner, /route\\.abort\\("blockedbyclient"\\)/);
 });

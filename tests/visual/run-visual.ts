@@ -67,6 +67,13 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // captured frame is the static one the accessibility suite also asserts.
     reducedMotion: "reduce",
   });
+  // This CI site key intentionally renders a provider-owned test warning. The visual
+  // suite covers first-party UI only, so block Turnstile's third-party resources
+  // in this capture context. Authentication and challenge behaviour remain live
+  // in the separate Playwright E2E shards.
+  await context.route("https://challenges.cloudflare.com/**", (route) =>
+    route.abort("blockedbyclient"),
+  );
   await context.addCookies([decidedConsentCookie]);
   const page = await context.newPage();
   try {
