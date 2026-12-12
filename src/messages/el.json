@@ -2068,6 +2068,12 @@
       "converted": "Έγινε εργοδότης",
       "not_interested": "Δεν ενδιαφέρεται",
       "archived": "Αρχειοθετήθηκε"
+    },
+    "verifiedPhone": "Επαληθευμένο τηλέφωνο",
+    "verifiedEmail": "Επαληθευμένο email",
+    "recordTypes": {
+      "employer": "Υποψήφιος εργοδότης",
+      "recruitmentChannel": "Κανάλι προσλήψεων / αγγελιών"
     }
   }
 }
