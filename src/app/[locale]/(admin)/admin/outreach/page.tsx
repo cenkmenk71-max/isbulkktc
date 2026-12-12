@@ -28,11 +28,6 @@ export default async function AdminOutreachPage({
 
   setRequestLocale(locale);
   const mfa = await getPlatformAdminMfaStatus();
-  const [copy, crm] = await Promise.all([
-    getTranslations("AdminOutreach"),
-    getOutreachProspects(),
-  ]);
-
   if (!mfa.aal2) {
     return (
       <main className="admin-outreach-page page-container">
@@ -41,6 +36,11 @@ export default async function AdminOutreachPage({
       </main>
     );
   }
+
+  const [copy, crm] = await Promise.all([
+    getTranslations("AdminOutreach"),
+    getOutreachProspects(),
+  ]);
 
   const hasResendKey = Boolean(process.env.RESEND_API_KEY);
   const hasFromEmail = Boolean(process.env.EMAIL_FROM || process.env.RESEND_FROM_EMAIL);
