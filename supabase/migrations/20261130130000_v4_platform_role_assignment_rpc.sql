@@ -24,6 +24,11 @@ create policy user_roles_admin_insert
     and public.has_platform_role('platform_admin')
   );
 
+-- This migration may be replayed against production projects where the
+-- policy was installed manually before the migration ledger was repaired.
+-- Recreate the policy transactionally so the definition converges safely.
+drop policy if exists user_roles_admin_insert on public.user_roles;
+
 -- grant_platform_role — assigns a platform role to a user.
 create or replace function public.grant_platform_role(
   _user_id uuid,
