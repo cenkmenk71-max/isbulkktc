@@ -67,7 +67,8 @@ const coreShots: VisualShot[] = [
     path: "/login",
     selector: ".editorial-form",
     locale: "tr",
-    note: "Sign-in form: fields, submit, OAuth block, footnote.",
+    maskSelectors: [".editorial-turnstile"],
+    note: "Sign-in form: fields, submit, OAuth block, footnote. The third-party Turnstile widget is masked because its test site key renders a provider-only warning in CI.",
   },
   {
     name: "packages-lead",
