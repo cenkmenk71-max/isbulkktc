@@ -156,6 +156,40 @@ create table public.outreach_contact_permissions (
 comment on table public.outreach_contact_permissions is
   'Channel-specific permission ledger. An imported recruitment contact starts not_established and is never campaign-eligible by itself.';
 
+create or replace function public.validate_outreach_contact_permission_evidence()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+declare
+  evidence_source_type text;
+begin
+  if new.permission_status = 'confirmed' then
+    select source_row.source_type
+      into evidence_source_type
+    from public.outreach_prospect_sources as source_row
+    where source_row.id = new.evidence_source_id
+      and source_row.prospect_id = new.prospect_id;
+
+    if evidence_source_type is distinct from 'manual_note' then
+      raise exception 'Confirmed marketing permission requires explicit manual consent evidence.'
+        using errcode = '23514';
+    end if;
+  end if;
+
+  return new;
+end;
+$;
+
+revoke all on function public.validate_outreach_contact_permission_evidence()
+  from public, anon, authenticated;
+
+create trigger outreach_contact_permission_requires_manual_evidence
+before insert or update of permission_status, evidence_source_id, consent_text_version, consented_at
+on public.outreach_contact_permissions
+for each row
+execute function public.validate_outreach_contact_permission_evidence();
+
 create index outreach_prospects_status_idx
   on public.outreach_prospects(status, created_at desc);
 create index outreach_sources_prospect_idx
