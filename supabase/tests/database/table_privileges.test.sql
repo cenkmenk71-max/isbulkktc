@@ -61,6 +61,7 @@ select is(
     'messages',
     'notifications',
     'orders',
+    'outreach_consent_reviews',
     'outreach_contact_permissions',
     'outreach_prospect_contacts',
     'outreach_prospect_job_needs',
