@@ -11,10 +11,6 @@
  * The transport is gated on the same `consent.analytics` flag that gates Google
  * Analytics: an unconsented call is a silent no-op. That keeps the privacy
  * promise intact — nothing leaves the browser until the visitor has agreed.
- *
- * These names match GA4's recommended event names where one exists (`sign_up`)
- * so the default reports pick them up; the rest are custom and have to be
- * marked as conversions explicitly (see docs/seo/MANUAL_TASKS.md).
  */
 
 export type ConversionEventName =
@@ -28,17 +24,23 @@ export type ConversionEventParams = Record<
   string | number | boolean | undefined
 >;
 
+type PendingConversion = {
+  event: ConversionEventName;
+  params: ConversionEventParams;
+};
+
 let consentGranted = false;
+const pendingConversions: PendingConversion[] = [];
 
 /**
- * Wired once, from the consent context. Holding the flag here rather than
- * reading storage on every call means a consent withdrawal takes effect
- * immediately and cannot be raced by an in-flight submit.
+ * Wired from the consent context. Holding the flag here rather than reading
+ * storage on every call means a consent withdrawal takes effect immediately.
  */
 export function configureConversionTracking(options: {
   analyticsConsent: boolean;
 }): void {
   consentGranted = options.analyticsConsent;
+  if (!consentGranted) pendingConversions.length = 0;
 }
 
 export function isConversionTrackingEnabled(): boolean {
@@ -46,27 +48,44 @@ export function isConversionTrackingEnabled(): boolean {
 }
 
 /**
- * Sends one conversion. A no-op without consent or outside a browser, so it is
- * safe to call from any client component's effect without a guard.
+ * Sends one conversion. If consent is present but the GA script has not
+ * initialized yet, keep the event in memory until GoogleAnalytics flushes it.
+ * Nothing is persisted, and withdrawing consent clears the queue immediately.
+ *
+ * Returns true when the event was sent or safely queued.
  */
 export function trackConversion(
   event: ConversionEventName,
   params: ConversionEventParams = {},
-): void {
-  if (!consentGranted) return;
-  if (typeof window === "undefined") return;
+): boolean {
+  if (!consentGranted) return false;
+  if (typeof window === "undefined") return false;
 
-  // `gtag` is injected by the Google Analytics component and is only a function
-  // once that component has run. Reading it through a local cast keeps this
-  // module from re-declaring `Window.gtag` and colliding with the declaration
-  // the analytics and install-tracking modules already own.
   const gtag = (window as { gtag?: (...args: unknown[]) => void }).gtag;
-  if (typeof gtag !== "function") return;
+  if (typeof gtag !== "function") {
+    pendingConversions.push({ event, params });
+    return true;
+  }
 
   gtag("event", event, params);
+  return true;
 }
 
-/** Clears consent; used when the visitor withdraws it. */
+/** Flushes in-memory conversions after the GA bootstrap has defined gtag. */
+export function flushPendingConversions(): void {
+  if (!consentGranted || typeof window === "undefined") return;
+
+  const gtag = (window as { gtag?: (...args: unknown[]) => void }).gtag;
+  if (typeof gtag !== "function" || pendingConversions.length === 0) return;
+
+  const queued = pendingConversions.splice(0, pendingConversions.length);
+  for (const { event, params } of queued) {
+    gtag("event", event, params);
+  }
+}
+
+/** Clears consent and any event that has not yet been sent. */
 export function resetConversionTracking(): void {
   consentGranted = false;
+  pendingConversions.length = 0;
 }
