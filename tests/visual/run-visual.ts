@@ -71,6 +71,18 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   const page = await context.newPage();
   try {
     await page.goto(`${baseURL}${shot.path}`, { waitUntil: "load" });
+    // Cloudflare's test widget renders a provider-owned warning inside a
+    // cross-origin iframe. Hide that iframe globally (it may be portalled
+    // outside the form subtree) without changing the reserved layout space.
+    await page.addStyleTag({
+      content: `
+        .editorial-turnstile,
+        iframe[src*="challenges.cloudflare.com"],
+        iframe[title*="Cloudflare"] {
+          visibility: hidden !important;
+        }
+      `,
+    });
     // A short, bounded network-idle wait: analytics beacons keep a connection
     // open indefinitely, so the default 30s timeout would stall every shot.
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
@@ -114,6 +126,8 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       // Third-party Turnstile test banners vary across runs; preserve layout but
       // exclude external iframe pixels from application-owned visual snapshots.
       ".editorial-turnstile",
+      'iframe[src*="challenges.cloudflare.com"]',
+      'iframe[title*="Cloudflare"]',
       ...(shot.maskSelectors ?? []),
     ];
     return await target.screenshot({
