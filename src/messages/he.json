@@ -2038,6 +2038,35 @@
     "pendingPayments": "תשלומים ממתינים",
     "contentManagement": "ניהול תוכן",
     "outreachEmails": "הודעות דוא״ל שיווקיות",
-    "returnToSite": "חזרה לאתר"
+    "returnToSite": "חזרה לאתר",
+    "employerProspects": "מעסיקים פוטנציאליים"
+  },
+  "EmployerProspects": {
+    "nav": "מעסיקים פוטנציאליים",
+    "title": "מעסיקים פוטנציאליים",
+    "eyebrow": "אזור ניהול מאובטח",
+    "description": "בדקו פרטי מעסיקים וגיוס מתוך קובץ המקור ועקבו אחר מצבם. הרשומות אינן ציבוריות.",
+    "privateNotice": "תור ניהול פרטי. הרשומות אינן מתווספות אוטומטית למדריך החברות או למודעות דרושים.",
+    "listLabel": "רשומות מעסיקים פוטנציאליים",
+    "recruitmentChannel": "ערוץ גיוס / מתווך",
+    "directEmployer": "מעסיק ישיר פוטנציאלי",
+    "role": "תפקיד",
+    "location": "מיקום",
+    "phone": "טלפון",
+    "email": "דוא״ל",
+    "sourceDetails": "מקור ופרטי אימות",
+    "sourcePages": "עמודי PDF: {pages}",
+    "statusLabel": "סטטוס מעקב",
+    "reviewNote": "הערת מנהל",
+    "save": "שמירה",
+    "empty": "אין עדיין רשומות.",
+    "statuses": {
+      "new": "חדש",
+      "contacted": "נוצר קשר",
+      "qualified": "אומת",
+      "converted": "הפך למעסיק",
+      "notInterested": "לא מעוניין",
+      "closed": "נסגר"
+    }
   }
 }

@@ -2038,6 +2038,35 @@
     "pendingPayments": "Ausstehende Zahlungen",
     "contentManagement": "Inhaltsverwaltung",
     "outreachEmails": "Marketing-E-Mails",
-    "returnToSite": "Zur Website"
+    "returnToSite": "Zur Website",
+    "employerProspects": "Arbeitgeberkontakte"
+  },
+  "EmployerProspects": {
+    "nav": "Arbeitgeberkontakte",
+    "title": "Potenzielle Arbeitgeber",
+    "eyebrow": "SICHERER ADMIN-BEREICH",
+    "description": "Prüfen Sie die aus dem Quelldokument übernommenen Arbeitgeber- und Vermittlungsdaten und verfolgen Sie deren Status. Die Einträge sind nicht öffentlich.",
+    "privateNotice": "Private Admin-Warteschlange. Einträge werden nicht automatisch in das Firmenverzeichnis oder als Stellenanzeigen übernommen.",
+    "listLabel": "Potenzielle Arbeitgeber",
+    "recruitmentChannel": "Personalvermittlung / Vermittlungskanal",
+    "directEmployer": "Potenzieller direkter Arbeitgeber",
+    "role": "Position",
+    "location": "Standort",
+    "phone": "Telefon",
+    "email": "E-Mail",
+    "sourceDetails": "Quelle und Prüfdetails",
+    "sourcePages": "PDF-Seiten: {pages}",
+    "statusLabel": "Kontaktstatus",
+    "reviewNote": "Admin-Notiz",
+    "save": "Speichern",
+    "empty": "Noch keine Einträge vorhanden.",
+    "statuses": {
+      "new": "Neu",
+      "contacted": "Kontaktiert",
+      "qualified": "Qualifiziert",
+      "converted": "Als Arbeitgeber gewonnen",
+      "notInterested": "Kein Interesse",
+      "closed": "Geschlossen"
+    }
   }
 }

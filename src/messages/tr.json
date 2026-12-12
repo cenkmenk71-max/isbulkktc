@@ -2038,6 +2038,35 @@
     "pendingPayments": "Bekleyen Ödemeler",
     "contentManagement": "İçerik Yönetimi",
     "outreachEmails": "Tanıtım E-Postaları",
-    "returnToSite": "Siteye Dön"
+    "returnToSite": "Siteye Dön",
+    "employerProspects": "İşveren Adayları"
+  },
+  "EmployerProspects": {
+    "nav": "İşveren Adayları",
+    "title": "İşveren adayları",
+    "eyebrow": "GÜVENLİ YÖNETİCİ ALANI",
+    "description": "Kaynak PDF'den aktarılan işveren ve işe alım kayıtlarını doğrulayın, durumlarını takip edin. Kayıtlar herkese açık değildir.",
+    "privateNotice": "Özel yönetici kuyruğu. Kayıtlar şirket dizinine veya canlı iş ilanlarına otomatik aktarılmaz.",
+    "listLabel": "İşveren aday kayıtları",
+    "recruitmentChannel": "İşe alım kaynağı / aracı",
+    "directEmployer": "Doğrudan işveren adayı",
+    "role": "Pozisyon",
+    "location": "Konum",
+    "phone": "Telefon",
+    "email": "E-posta",
+    "sourceDetails": "Kaynak ve doğrulama ayrıntıları",
+    "sourcePages": "PDF sayfaları: {pages}",
+    "statusLabel": "Takip durumu",
+    "reviewNote": "Yönetici notu",
+    "save": "Kaydet",
+    "empty": "Henüz aday kaydı yok.",
+    "statuses": {
+      "new": "Yeni",
+      "contacted": "İletişim kuruldu",
+      "qualified": "Nitelikli",
+      "converted": "İşverene dönüştü",
+      "notInterested": "İlgilenmiyor",
+      "closed": "Kapandı"
+    }
   }
 }

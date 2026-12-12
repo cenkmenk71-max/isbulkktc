@@ -2038,6 +2038,35 @@
     "pendingPayments": "Pending Payments",
     "contentManagement": "Content Management",
     "outreachEmails": "Promotional Emails",
-    "returnToSite": "Return to Site"
+    "returnToSite": "Return to Site",
+    "employerProspects": "Employer Prospects"
+  },
+  "EmployerProspects": {
+    "nav": "Employer Prospects",
+    "title": "Employer prospects",
+    "eyebrow": "SECURE ADMIN AREA",
+    "description": "Review employer and recruitment records transcribed from the source PDF and track their status. Records are private.",
+    "privateNotice": "Private admin queue. Records are not automatically added to the company directory or published as job listings.",
+    "listLabel": "Employer prospect records",
+    "recruitmentChannel": "Recruitment channel / intermediary",
+    "directEmployer": "Direct employer prospect",
+    "role": "Role",
+    "location": "Location",
+    "phone": "Phone",
+    "email": "Email",
+    "sourceDetails": "Source and verification details",
+    "sourcePages": "PDF pages: {pages}",
+    "statusLabel": "Follow-up status",
+    "reviewNote": "Admin note",
+    "save": "Save",
+    "empty": "No prospect records yet.",
+    "statuses": {
+      "new": "New",
+      "contacted": "Contacted",
+      "qualified": "Qualified",
+      "converted": "Converted to employer",
+      "notInterested": "Not interested",
+      "closed": "Closed"
+    }
   }
 }

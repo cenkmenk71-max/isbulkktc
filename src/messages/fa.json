@@ -2038,6 +2038,35 @@
     "pendingPayments": "پرداخت‌های در انتظار",
     "contentManagement": "مدیریت محتوا",
     "outreachEmails": "ایمیل‌های تبلیغاتی",
-    "returnToSite": "بازگشت به سایت"
+    "returnToSite": "بازگشت به سایت",
+    "employerProspects": "کارفرمایان بالقوه"
+  },
+  "EmployerProspects": {
+    "nav": "کارفرمایان بالقوه",
+    "title": "کارفرمایان بالقوه",
+    "eyebrow": "بخش امن مدیریت",
+    "description": "اطلاعات کارفرمایان و استخدام را از فایل PDF منبع بررسی و وضعیت آن‌ها را پیگیری کنید. این اطلاعات عمومی نیستند.",
+    "privateNotice": "صف خصوصی مدیریت. این موارد به‌طور خودکار به فهرست شرکت‌ها یا آگهی‌های شغلی منتشرشده اضافه نمی‌شوند.",
+    "listLabel": "سوابق کارفرمایان بالقوه",
+    "recruitmentChannel": "کانال استخدام / واسطه",
+    "directEmployer": "کارفرمای مستقیم بالقوه",
+    "role": "موقعیت شغلی",
+    "location": "مکان",
+    "phone": "تلفن",
+    "email": "ایمیل",
+    "sourceDetails": "منبع و جزئیات بررسی",
+    "sourcePages": "صفحات PDF: {pages}",
+    "statusLabel": "وضعیت پیگیری",
+    "reviewNote": "یادداشت مدیر",
+    "save": "ذخیره",
+    "empty": "هنوز موردی ثبت نشده است.",
+    "statuses": {
+      "new": "جدید",
+      "contacted": "تماس گرفته شد",
+      "qualified": "تأیید اولیه",
+      "converted": "تبدیل به کارفرما",
+      "notInterested": "علاقه‌مند نیست",
+      "closed": "بسته شد"
+    }
   }
 }
