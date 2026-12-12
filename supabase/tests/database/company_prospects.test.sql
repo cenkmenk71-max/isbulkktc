@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(14);
 
 select has_table('public', 'company_prospects', 'private employer prospect table exists');
 select ok(
@@ -29,6 +29,27 @@ select is(
   7,
   'the seven distinct PDF prospects are seeded once'
 );
+
+set local role authenticated;
+set local "request.jwt.claims" = '{"sub":"00000000-0000-4000-8000-000000000099","role":"authenticated","iss":"supabase"}';
+select is(
+  (select count(*)::integer from public.company_prospects),
+  0,
+  'an ordinary authenticated user cannot read the admin-only prospect queue'
+);
+reset role;
+
+select is(
+  (select record_type from public.company_prospects where company_name = 'Münhal Kıbrıs'),
+  'recruitment_channel',
+  'Münhal Kıbrıs is classified as a recruitment channel, not a verified employer'
+);
+select ok(
+  (select contact_phone_verified is null and contact_phone_source = '0548 895 30 33'
+   from public.company_prospects where company_name = 'Narin Eatery'),
+  'verified contact fields start empty and do not overwrite the source phone'
+);
+
 select is(
   (select contact_phone_source from public.company_prospects where company_name = 'Narin Eatery'),
   '0548 895 30 33',
