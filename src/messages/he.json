@@ -2055,7 +2055,7 @@
     "phone": "טלפון",
     "email": "דוא״ל",
     "sourceDetails": "מקור ופרטי אימות",
-    "sourcePages": "עמודי PDF: {pages}",
+    "sourcePages": "עמודי PDF",
     "statusLabel": "סטטוס מעקב",
     "reviewNote": "הערת מנהל",
     "save": "שמירה",
