@@ -552,16 +552,23 @@ Supabase data and privilege rules:
   do not add `skip_elicitations` for `run_notebook`, `delete_notebook`,
   `execute_sql`, or `apply_migration`.
 
-Known database drift at the inspected main revision (2026-11-30):
-- Repository main contains
-  `supabase/migrations/20261129100000_v4_resume_title_and_order.sql`, but the
-  live project's migration list did not yet contain version `20261129100000`.
-  The migration adds resume title/order fields and RPCs used by the latest CV
-  management code. Treat rename/reorder behavior as not production-verified
-  until the live migration and columns/functions are confirmed. Do not apply this
-  migration automatically; review the SQL, live deployment target, backup and
-  production rollout approval first. Remove/update this note when the observed
-  drift is resolved and reverified.
+Production CV schema verification (read-only, 2026-12-12):
+- The production migration ledger now contains `20261129100000`,
+  `20261208101910`, and `20261208111353`; `public.resumes.title` and
+  `public.resumes.display_order` are present. The earlier 2026-11-30 missing-ledger
+  observation is historical and must not be repeated as current state.
+- The `20261208111353` migration deliberately revokes
+  `EXECUTE` on `delete_candidate_resume`, `update_resume_title`, and
+  `reorder_candidate_resumes` from `public`, `anon`, and `authenticated`.
+  Do not restore client-role RPC execution as a shortcut. Candidate mutations
+  must remain behind authenticated server actions, active-account checks,
+  ownership checks, private Storage access, and a narrowly scoped server-only
+  service-role operation.
+- Schema presence is not proof of a complete live user journey. Until a
+  synthetic authenticated production-safe test path is explicitly approved,
+  report CV upload, rename, deletion, ordering and employer download as
+  source/CI-verified where applicable, not live-user-verified. Never use real
+  candidate CVs for tests or run production mutations without explicit approval.
 
 ### Point-in-time advisor and implementation/documentation drift
 
