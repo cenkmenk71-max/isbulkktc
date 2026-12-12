@@ -361,11 +361,12 @@ jobs:
           echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
 
       - name: Lighthouse CI on the production build
+        id: lighthouse
         if: matrix.shard == 1
         run: bun run test:lighthouse
 
       - name: Upload Lighthouse reports
-        if: always() && matrix.shard == 1
+        if: always() && matrix.shard == 1 && steps.lighthouse.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-ci-reports
