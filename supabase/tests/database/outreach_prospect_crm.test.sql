@@ -1,6 +1,6 @@
 begin;
 
-select plan(24);
+select plan(25);
 
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospects'::regclass), 'prospects force RLS');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_sources'::regclass), 'sources force RLS');
@@ -83,6 +83,14 @@ select ok(
   and pg_get_functiondef('public.validate_outreach_consent_review()'::regprocedure) like '%reviewer_id%'
   and pg_get_functiondef('public.validate_outreach_consent_review()'::regprocedure) like '%aal2%',
   'permission confirmation requires a separate AAL2 reviewer attestation'
+);
+
+select is(
+  (select count(*)::integer from information_schema.columns
+   where table_schema='public' and table_name='outreach_consent_reviews'
+     and column_name in ('channel','purpose','consent_text_version','consent_text','consent_capture_method','consented_at')),
+  6,
+  'review snapshots bind approval to the exact consent scope, wording, method and timestamp'
 );
 
 select * from finish();
