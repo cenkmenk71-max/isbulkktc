@@ -378,7 +378,7 @@ test("a full page returns a cursor and the next HTTP request resumes without rep
     const calls = rpcCalls("list_engagement_recipients");
     assert.equal(calls.length, 2, "each HTTP request must fetch exactly one page");
     assert.equal(calls[0].args._after, null);
-    assert.equal(calls[1].args._after, firstPage[49].user_id);
+    assert.equal(calls[1].args._after, firstPage[19].user_id);
     assert.equal(recorded.engagementMail.length, 21);
     const links = new Set(recorded.engagementMail.map((mail) => mail.unsubscribeUrl));
     assert.equal(links.size, 21);
