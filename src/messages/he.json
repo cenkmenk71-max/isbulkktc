@@ -443,26 +443,26 @@
     }
   },
   "Nav": {
-    "login": "Sign in",
-    "openMenu": "Open menu",
-    "closeMenu": "Close menu",
-    "skipToContent": "Skip to content",
-    "primaryNavigation": "Primary navigation",
-    "jobs": "Jobs",
-    "freelance": "Freelance",
-    "candidate": "Candidates",
-    "employer": "Companies",
-    "packages": "Packages",
-    "about": "About",
-    "blog": "Business News",
-    "contact": "Contact",
-    "account": "My account",
-    "signOut": "Sign out securely",
-    "register": "Create a free account",
-    "adminPanel": "Admin Panel",
-    "talentPool": "Talent Pool",
-    "homeLabel": "İşBul KKTC home",
-    "currentLanguage": "Current language"
+    "login": "התחברות",
+    "openMenu": "פתיחת תפריט",
+    "closeMenu": "סגירת תפריט",
+    "skipToContent": "דילוג לתוכן",
+    "primaryNavigation": "ניווט ראשי",
+    "jobs": "משרות",
+    "freelance": "פרילנס",
+    "candidate": "מועמדים",
+    "employer": "חברות",
+    "packages": "חבילות",
+    "about": "אודות",
+    "blog": "חדשות עסקיות",
+    "contact": "יצירת קשר",
+    "account": "החשבון שלי",
+    "signOut": "התנתקות מאובטחת",
+    "register": "יצירת חשבון בחינם",
+    "adminPanel": "לוח ניהול",
+    "talentPool": "מאגר מועמדים",
+    "homeLabel": "דף הבית של İşBul KKTC",
+    "currentLanguage": "השפה הנוכחית"
   },
   "Footer": {
     "tagline": "Candidate and company registration for Northern Cyprus.",
@@ -768,8 +768,8 @@
     "applyBody": "Update your information in your account whenever needed."
   },
   "LanguageMenu": {
-    "title": "Interface language",
-    "notice": "Turkish, English, Russian, Greek, Persian and German interface translations are available."
+    "title": "שפת הממשק",
+    "notice": "התרגום לעברית נמצא בתהליך השלמה. חלקים נוספים באתר עשויים להופיע באנגלית."
   },
   "Analytics": {
     "description": "We use cookies to improve your experience and keep the site secure. You can change your choices at any time.",
@@ -796,102 +796,102 @@
     "managePreferences": "Manage cookie preferences"
   },
   "HomePage": {
-    "eyebrow": "JOBS AND EMPLOYMENT NETWORK IN NORTHERN CYPRUS",
-    "title": "<line>Jobs in Northern Cyprus,</line> <line>vacancies and career</line> <accent>opportunities in one place.</accent>",
-    "sectorEyebrow": "REGIONAL FOCUS",
-    "sectorTitle": "Career areas across Northern Cyprus",
-    "sectorRegion": "Northern Cyprus",
-    "sectorMoreLabel": "Explore career areas",
-    "sectorLessLabel": "Close directory",
-    "sectorExplorerTitle": "Explore career fields across Northern Cyprus",
-    "sectorExplorerDescription": "Explore all 16 career areas, then narrow the list by topic.",
-    "sectorSearchLabel": "Search career areas",
-    "sectorSearchPlaceholder": "Job or career area",
-    "sectorFilterLabel": "Career field groups",
-    "sectorAllLabel": "All",
-    "sectorTotalLabel": "areas",
-    "sectorTotalCount": "{count} career areas in total",
-    "sectorFeaturedLabel": "Featured",
-    "sectorResultCountSingular": "Showing {count} career area",
-    "sectorResultCountPlural": "Showing {count} career areas",
-    "sectorClearSearch": "Clear search",
-    "sectorEmptyTitle": "No career areas match this search",
-    "sectorEmptyDescription": "Try another career area or remove the selected filters.",
-    "sectorClearFilters": "Clear all filters",
+    "eyebrow": "רשת התעסוקה והדרושים בצפון קפריסין",
+    "title": "<line>משרות בצפון קפריסין,</line> <line>הזדמנויות תעסוקה וקריירה</line> <accent>במקום אחד.</accent>",
+    "sectorEyebrow": "מיקוד אזורי",
+    "sectorTitle": "תחומי תעסוקה ברחבי צפון קפריסין",
+    "sectorRegion": "צפון קפריסין",
+    "sectorMoreLabel": "לגלות תחומי תעסוקה",
+    "sectorLessLabel": "סגירת הרשימה",
+    "sectorExplorerTitle": "גלו תחומי תעסוקה בצפון קפריסין",
+    "sectorExplorerDescription": "עיינו בכל 16 תחומי התעסוקה וסננו לפי תחום עניין.",
+    "sectorSearchLabel": "חיפוש תחומי תעסוקה",
+    "sectorSearchPlaceholder": "תפקיד או תחום עיסוק",
+    "sectorFilterLabel": "קבוצות תחומי תעסוקה",
+    "sectorAllLabel": "הכול",
+    "sectorTotalLabel": "תחומים",
+    "sectorTotalCount": "בסך הכול {count} תחומי תעסוקה",
+    "sectorFeaturedLabel": "מומלץ",
+    "sectorResultCountSingular": "מוצג תחום תעסוקה אחד",
+    "sectorResultCountPlural": "מוצגים {count} תחומי תעסוקה",
+    "sectorClearSearch": "ניקוי החיפוש",
+    "sectorEmptyTitle": "לא נמצאו תחומי תעסוקה התואמים לחיפוש",
+    "sectorEmptyDescription": "נסו תחום אחר או הסירו את המסננים שנבחרו.",
+    "sectorClearFilters": "ניקוי כל המסננים",
     "sectorCategories": {
-      "digital": "Digital, creative & flexible work",
-      "services": "People & services",
-      "industry": "Industry & infrastructure"
+      "digital": "דיגיטל, יצירה ועבודה גמישה",
+      "services": "אנשים ושירותים",
+      "industry": "תעשייה ותשתיות"
     },
     "sectorCategoryBadges": {
-      "digital": "Digital & creative",
-      "services": "People & services",
-      "industry": "Industry & infrastructure"
+      "digital": "דיגיטל ויצירה",
+      "services": "אנשים ושירותים",
+      "industry": "תעשייה ותשתיות"
     },
     "sectors": {
       "technology": {
-        "title": "Technology & Software",
-        "description": "Shape the future with digital solutions."
+        "title": "טכנולוגיה ותוכנה",
+        "description": "עצבו את העתיד באמצעות פתרונות דיגיטליים."
       },
       "education": {
-        "title": "Education",
-        "description": "Open doors to opportunity through learning."
+        "title": "חינוך והוראה",
+        "description": "פתחו דלתות להזדמנויות באמצעות למידה."
       },
       "health": {
-        "title": "Healthcare",
-        "description": "Bring expertise that supports community health."
+        "title": "בריאות ורפואה",
+        "description": "הביאו מומחיות התומכת בבריאות הקהילה."
       },
       "tourism": {
-        "title": "Tourism & Travel",
-        "description": "Help create memorable experiences across the island."
+        "title": "תיירות ונסיעות",
+        "description": "סייעו ביצירת חוויות בלתי נשכחות ברחבי האי."
       },
       "architecture": {
-        "title": "Architecture & Interior Design",
-        "description": "Shape the spaces where people live and work."
+        "title": "אדריכלות ועיצוב פנים",
+        "description": "עצבו את המרחבים שבהם אנשים חיים ועובדים."
       },
       "construction": {
-        "title": "Construction & Engineering",
-        "description": "Build safer structures and stronger infrastructure."
+        "title": "בנייה והנדסה",
+        "description": "בנו מבנים בטוחים יותר ותשתיות חזקות יותר."
       },
       "businessServices": {
-        "title": "Business & Professional Services",
-        "description": "Help organisations grow with your expertise."
+        "title": "שירותים עסקיים ומקצועיים",
+        "description": "סייעו לארגונים לצמוח בעזרת המומחיות שלכם."
       },
       "gastronomy": {
-        "title": "Food & Beverage",
-        "description": "Bring together thoughtful service and great food."
+        "title": "מזון ומשקאות",
+        "description": "שלבו שירות מוקפד עם אוכל איכותי."
       },
       "manufacturing": {
-        "title": "Manufacturing & Industry",
-        "description": "Create value through skilled production."
+        "title": "ייצור ותעשייה",
+        "description": "צרו ערך באמצעות ייצור מקצועי ומיומן."
       },
       "creativeMedia": {
-        "title": "Digital Design & Media",
-        "description": "Turn creative ideas into compelling experiences."
+        "title": "עיצוב דיגיטלי ומדיה",
+        "description": "הפכו רעיונות יצירתיים לחוויות מעוררות עניין."
       },
       "remoteWork": {
-        "title": "Remote & Freelance Work",
-        "description": "Bring your expertise to flexible ways of working."
+        "title": "עבודה מרחוק ופרילנס",
+        "description": "הביאו את המומחיות שלכם למסגרות עבודה גמישות."
       },
       "renewableEnergy": {
-        "title": "Renewable Energy",
-        "description": "Help power a more sustainable future."
+        "title": "אנרגיה מתחדשת",
+        "description": "קחו חלק בבניית עתיד אנרגטי בר־קיימא."
       },
       "agriculture": {
-        "title": "Agriculture & Greenhouses",
-        "description": "Contribute to the people and work growing our food."
+        "title": "חקלאות וחממות",
+        "description": "תרמו לעבודה ולגידול המזון שלנו."
       },
       "foodProduction": {
-        "title": "Food Production & Supply",
-        "description": "Support trusted production from farm to table."
+        "title": "ייצור ואספקת מזון",
+        "description": "תמכו בייצור אמין מן החווה ועד לשולחן."
       },
       "hospitality": {
-        "title": "Hotels & Accommodation",
-        "description": "Create thoughtful, welcoming guest experiences."
+        "title": "מלונאות ואירוח",
+        "description": "צרו חוויות אירוח נעימות ומסבירות פנים."
       },
       "logistics": {
-        "title": "Logistics & Transport",
-        "description": "Connect products, businesses and communities."
+        "title": "לוגיסטיקה ותחבורה",
+        "description": "חברו בין מוצרים, עסקים וקהילות."
       }
     }
   },
@@ -943,29 +943,29 @@
     }
   },
   "HomeJobSearch": {
-    "eyebrow": "OPEN ROLES FOR YOUR NEXT STEP",
-    "title": "Explore opportunities without signing up.",
-    "description": "Privacy-minded previews show only the job title and verified company name.",
-    "keywordLabel": "Role or company",
-    "keywordPlaceholder": "Job title, company name or keyword",
-    "districtLabel": "Location",
-    "allDistricts": "All districts",
-    "jobTypeLabel": "Employment type",
-    "allJobTypes": "All types",
-    "workplaceLabel": "Work arrangement",
-    "allWorkplaces": "All arrangements",
-    "searchAction": "Search jobs",
-    "clearFilters": "Clear filters",
-    "resultsTitle": "Current openings",
-    "resultCountSingular": "1 job found",
-    "resultCountPlural": "{count} jobs found",
-    "emptyTitle": "No live jobs match your search",
-    "emptyDescription": "Adjust your filters or check back when new opportunities are posted.",
-    "invalidFilters": "These search filters are invalid. Review your selections and try again.",
-    "paginationLabel": "Job search results pages",
-    "previousPage": "Previous",
-    "nextPage": "Next",
-    "pageCount": "Page {page} of {pages}",
+    "eyebrow": "משרות פתוחות לצעד הבא בקריירה",
+    "title": "גלו הזדמנויות תעסוקה ללא הרשמה.",
+    "description": "התצוגה המקדימה שומרת על פרטיות ומציגה רק את שם המשרה ואת שם החברה המאומתת.",
+    "keywordLabel": "תפקיד או חברה",
+    "keywordPlaceholder": "שם משרה, שם חברה או מילת חיפוש",
+    "districtLabel": "מיקום",
+    "allDistricts": "כל האזורים",
+    "jobTypeLabel": "סוג העסקה",
+    "allJobTypes": "כל סוגי ההעסקה",
+    "workplaceLabel": "מתכונת העבודה",
+    "allWorkplaces": "כל המתכונות",
+    "searchAction": "חיפוש משרות",
+    "clearFilters": "ניקוי מסננים",
+    "resultsTitle": "משרות פתוחות כעת",
+    "resultCountSingular": "נמצאה משרה אחת",
+    "resultCountPlural": "נמצאו {count} משרות",
+    "emptyTitle": "לא נמצאו משרות פעילות התואמות לחיפוש",
+    "emptyDescription": "עדכנו את המסננים או חזרו לבדוק כשיתפרסמו הזדמנויות חדשות.",
+    "invalidFilters": "מסנני החיפוש אינם תקינים. בדקו את הבחירות ונסו שוב.",
+    "paginationLabel": "עמודי תוצאות חיפוש המשרות",
+    "previousPage": "הקודם",
+    "nextPage": "הבא",
+    "pageCount": "עמוד {page} מתוך {pages}",
     "districts": {
       "lefkosia": "ניקוסיה",
       "magusa": "פמגוסטה",
@@ -975,19 +975,19 @@
       "lefke": "לפקה"
     },
     "jobTypes": {
-      "full_time": "Full-time",
-      "part_time": "Part-time",
-      "contract": "Contract",
-      "temporary": "Temporary",
-      "internship": "Internship",
-      "freelance": "Freelance"
+      "full_time": "משרה מלאה",
+      "part_time": "משרה חלקית",
+      "contract": "חוזה",
+      "temporary": "משרה זמנית",
+      "internship": "התמחות",
+      "freelance": "פרילנס"
     },
     "workplaceModes": {
-      "on_site": "On-site",
-      "hybrid": "Hybrid",
-      "remote": "Remote"
+      "on_site": "במקום העבודה",
+      "hybrid": "במתכונת היברידית",
+      "remote": "מרחוק"
     },
-    "unavailable": "Job listings are temporarily unavailable. Please try again shortly."
+    "unavailable": "רשימות המשרות אינן זמינות כרגע. נסו שוב בעוד זמן קצר."
   },
   "JobsPage": {
     "eyebrow": "İŞBUL KKTC · CAREER OPPORTUNITIES",

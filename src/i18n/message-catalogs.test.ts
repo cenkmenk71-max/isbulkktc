@@ -837,3 +837,27 @@ test("package inquiry messages expose the same placeholders and quote fallbacks 
   }
 });
 
+test("Hebrew homepage, navigation and job search use localized interface copy", () => {
+  const hebrew = flatten(readMessages("he"));
+  const english = flatten(readMessages("en"));
+  for (const key of [
+    "Nav.jobs",
+    "Nav.register",
+    "Nav.primaryNavigation",
+    "LanguageMenu.title",
+    "HomePage.title",
+    "HomePage.sectorTitle",
+    "HomeJobSearch.title",
+    "HomeJobSearch.searchAction",
+    "HomeJobSearch.jobTypes.full_time",
+    "HomeJobSearch.workplaceModes.remote",
+  ]) {
+    assert.ok(hebrew[key], `he.${key} is missing`);
+    assert.notEqual(
+      hebrew[key],
+      english[key],
+      `he.${key} must not silently reuse the English interface copy`,
+    );
+  }
+});
+
