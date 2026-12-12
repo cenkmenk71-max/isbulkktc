@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useState, useTransition, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, Edit2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Edit2, Star, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
   deleteCandidateResume,
@@ -27,11 +27,18 @@ export default function CVManagementClient({
   const [reordering, startReordering] = useTransition();
   const [reorderFailed, setReorderFailed] = useState(false);
 
-  function moveResume(index: number, direction: "up" | "down") {
-    const nextIndex = direction === "up" ? index - 1 : index + 1;
-    if (nextIndex < 0 || nextIndex >= resumes.length || reordering) return;
+  function moveResume(index: number, direction: "up" | "down" | "default") {
+    if (reordering || index < 0 || index >= resumes.length) return;
     const resumeIds = resumes.map((resume) => resume.id);
-    [resumeIds[index], resumeIds[nextIndex]] = [resumeIds[nextIndex], resumeIds[index]];
+    if (direction === "default") {
+      if (index === 0) return;
+      const [selected] = resumeIds.splice(index, 1);
+      resumeIds.unshift(selected);
+    } else {
+      const nextIndex = direction === "up" ? index - 1 : index + 1;
+      if (nextIndex < 0 || nextIndex >= resumes.length) return;
+      [resumeIds[index], resumeIds[nextIndex]] = [resumeIds[nextIndex], resumeIds[index]];
+    }
     setReorderFailed(false);
     startReordering(async () => {
       try {
@@ -58,7 +65,7 @@ export default function CVManagementClient({
           <div className="candidate-cv-heading-actions">
             <Link className="button button-outline" href="/profile/dashboard">
               <ArrowLeft size={16} aria-hidden="true" />
-              {copy("title")}
+              {copy("backToProfile")}
             </Link>
           </div>
         </div>
@@ -97,6 +104,7 @@ export default function CVManagementClient({
                     resume={resume}
                     index={index}
                     total={resumes.length}
+                    isDefault={index === 0}
                     onMove={moveResume}
                     reordering={reordering}
                     copy={copy}
@@ -143,7 +151,7 @@ function CVUploadForm({
       )}
       {state.status === "success" && (
         <p className="candidate-cv-success" role="status">
-          CV uploaded
+          {copy("messages.uploaded")}
         </p>
       )}
       <button
@@ -161,6 +169,7 @@ function CVListItem({
   resume,
   index,
   total,
+  isDefault,
   onMove,
   reordering,
   copy,
@@ -169,7 +178,8 @@ function CVListItem({
   resume: ResumeRow;
   index: number;
   total: number;
-  onMove: (index: number, direction: "up" | "down") => void;
+  isDefault: boolean;
+  onMove: (index: number, direction: "up" | "down" | "default") => void;
   reordering: boolean;
   copy: ReturnType<typeof useTranslations<"CVManagement">>;
   locale: string;
@@ -190,10 +200,13 @@ function CVListItem({
   );
 
   useEffect(() => {
-    if (state.status === "success" || updateState.status === "success") {
+    if (state.status === "success") router.refresh();
+    if (updateState.status === "success") {
+      setEditing(false);
+      setEditTitle(resume.title || resume.original_filename || "");
       router.refresh();
     }
-  }, [router, state.status, updateState.status]);
+  }, [router, state.status, updateState.status, resume.title, resume.original_filename]);
 
   const handleDelete = (e: SubmitEvent) => {
     e.preventDefault();
@@ -227,6 +240,11 @@ function CVListItem({
           <span className="candidate-cv-title">
             {resume.title || resume.original_filename}
           </span>
+          {isDefault ? (
+            <span className="candidate-cv-status candidate-cv-status--default">
+              {copy("defaultLabel")}
+            </span>
+          ) : null}
         )}
         <div className="candidate-cv-item-meta">
           <span>{resume.original_filename ?? "-"}</span>
@@ -256,6 +274,18 @@ function CVListItem({
         </div>
       </div>
       <div className="candidate-cv-item-actions">
+        {!isDefault ? (
+          <button
+            type="button"
+            onClick={() => onMove(index, "default")}
+            disabled={reordering}
+            className="button button-outline candidate-cv-btn-move"
+            aria-label={copy("makeDefault")}
+            title={copy("makeDefault")}
+          >
+            <Star size={14} aria-hidden="true" />
+          </button>
+        ) : null}
         <button type="button" onClick={() => onMove(index, "up")} disabled={reordering || index === 0} className="button button-outline candidate-cv-btn-move" aria-label={copy("moveUp")} title={copy("moveUp")}>
           <ArrowUp size={14} aria-hidden="true" />
         </button>
@@ -272,7 +302,7 @@ function CVListItem({
               }}
               className="button button-outline candidate-cv-btn-cancel"
             >
-              {copy("title")}
+              {copy("cancelButton")}
             </button>
             <form action={updateAction} onSubmit={handleRename} className="candidate-cv-rename-form">
               <button type="submit" disabled={updatePending} className="button button-primary candidate-cv-btn-save">
@@ -308,12 +338,12 @@ function CVListItem({
         )}
         {deleteConfirm ? (
           <form action={deleteAction} onSubmit={handleDelete} className="candidate-cv-delete-confirm">
-            <p>{copy("deleteButton")}</p>
+            <p>{copy("deleteConfirmPrompt")}</p>
             <button type="submit" disabled={deletePending || state.status === "success"} className="button button-danger candidate-cv-btn-confirm-delete">
               {deletePending ? copy("deleting") : copy("deleteButton")}
             </button>
             <button type="button" onClick={() => setDeleteConfirm(false)} className="button button-outline candidate-cv-btn-cancel-delete">
-              {copy("title")}
+              {copy("cancelButton")}
             </button>
             {state.status === "error" && (
               <span className="candidate-cv-error">{copy("messages.deleteFailed")}</span>

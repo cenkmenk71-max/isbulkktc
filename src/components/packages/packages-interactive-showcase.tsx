@@ -88,8 +88,8 @@ export function PackagesInteractiveShowcase({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectedDuration, setSelectedDuration] = useState<ListingDuration>(30);
   const [panelOpen, setPanelOpen] = useState(false);
-  const sceneStarted = true;
-  const [sceneVisible, setSceneVisible] = useState(true);
+  const [sceneStarted, setSceneStarted] = useState(false);
+  const [sceneVisible, setSceneVisible] = useState(false);
   const [sceneUnavailable, setSceneUnavailable] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -127,17 +127,17 @@ export function PackagesInteractiveShowcase({
     const stage = stageRef.current;
     if (!stage) return;
     if (!("IntersectionObserver" in window)) {
-      const frame = requestAnimationFrame(() => {
-        setSceneVisible(true);
-      });
-      return () => cancelAnimationFrame(frame);
+      setSceneVisible(true);
+      setSceneStarted(true);
+      return;
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         setSceneVisible(entry.isIntersecting);
+        if (entry.isIntersecting) setSceneStarted(true);
       },
-      { rootMargin: "600px 0px" },
+      { rootMargin: "150px 0px" },
     );
     observer.observe(stage);
     return () => observer.disconnect();

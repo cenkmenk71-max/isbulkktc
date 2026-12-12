@@ -282,8 +282,16 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     );
     await expect(resumeItem.locator(".candidate-cv-status")).toHaveText("Uploaded");
 
+    const uploadedResumes = await readRows<IdRow>(request, "resumes", {
+      candidate_id: `eq.${candidateId}`,
+      original_filename: `eq.${resumeFilename}`,
+      select: "id",
+    });
+    expect(uploadedResumes).toHaveLength(1);
+
     await page.goto(`/en/jobs/${jobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
+    await expect(page.locator("#job-resume")).toHaveValue(uploadedResumes[0].id);
     await page.getByLabel("Cover letter (ön yazı)").fill("I am applying with my selected CV.");
     await page.getByLabel("CV / résumé (optional)").selectOption({ label: resumeFilename });
     await page.getByRole("button", { name: "Submit application" }).click();
@@ -313,13 +321,7 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       candidate_id: candidateId,
       cover_letter: "I am applying with my selected CV.",
     });
-    const savedResumes = await readRows<IdRow>(request, "resumes", {
-      candidate_id: `eq.${candidateId}`,
-      original_filename: `eq.${resumeFilename}`,
-      select: "id",
-    });
-    expect(savedResumes).toHaveLength(1);
-    expect(savedApplications[0].resume_id).toBe(savedResumes[0].id);
+    expect(savedApplications[0].resume_id).toBe(uploadedResumes[0].id);
 
     const submittedEvents = await readRows<IdRow>(request, "application_events", {
       application_id: `eq.${applicationId}`,

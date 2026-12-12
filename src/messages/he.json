@@ -1096,8 +1096,14 @@
       "updated": "CV renamed.",
       "reordered": "CV order updated.",
       "uploadFailed": "Could not upload the CV. Try again.",
-      "registerFailed": "Could not register the CV. Try again."
-    }
+      "registerFailed": "Could not register the CV. Try again.",
+      "uploaded": "קורות החיים הועלו ונשמרו."
+    },
+    "backToProfile": "חזרה לפרופיל",
+    "cancelButton": "ביטול",
+    "deleteConfirmPrompt": "למחוק את קורות החיים האלה?",
+    "makeDefault": "הגדרה כברירת מחדל",
+    "defaultLabel": "קורות חיים כברירת מחדל"
   },
   "CompanyDirectory": {
     "eyebrow": "NORTHERN CYPRUS BUSINESS DIRECTORY",

@@ -1096,8 +1096,14 @@
       "updated": "CV renamed.",
       "reordered": "CV order updated.",
       "uploadFailed": "Could not upload the CV. Try again.",
-      "registerFailed": "Could not register the CV. Try again."
-    }
+      "registerFailed": "Could not register the CV. Try again.",
+      "uploaded": "CV uploaded and saved."
+    },
+    "backToProfile": "Back to profile",
+    "cancelButton": "Cancel",
+    "deleteConfirmPrompt": "Are you sure you want to delete this CV?",
+    "makeDefault": "Make default CV",
+    "defaultLabel": "Default CV"
   },
   "CompanyDirectory": {
     "eyebrow": "NORTHERN CYPRUS BUSINESS DIRECTORY",

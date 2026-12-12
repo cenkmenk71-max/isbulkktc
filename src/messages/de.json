@@ -1096,8 +1096,14 @@
       "updated": "CV umbenannt.",
       "reordered": "CV-Reihenfolge aktualisiert.",
       "uploadFailed": "CV konnte nicht hochgeladen werden. Versuch es erneut.",
-      "registerFailed": "CV konnte nicht registriert werden. Versuch es erneut."
-    }
+      "registerFailed": "CV konnte nicht registriert werden. Versuch es erneut.",
+      "uploaded": "CV hochgeladen und gespeichert."
+    },
+    "backToProfile": "Zurück zum Profil",
+    "cancelButton": "Abbrechen",
+    "deleteConfirmPrompt": "Möchten Sie diesen CV wirklich löschen?",
+    "makeDefault": "Als Standard-CV festlegen",
+    "defaultLabel": "Standard-CV"
   },
   "CompanyDirectory": {
     "eyebrow": "UNTERNEHMENSVERZEICHNIS NORDZYPERN",

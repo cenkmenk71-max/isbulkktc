@@ -1096,8 +1096,14 @@
       "updated": "CV yeniden adlandırıldı.",
       "reordered": "CV sırası güncellendi.",
       "uploadFailed": "CV yüklenemedi. Lütfen tekrar deneyin.",
-      "registerFailed": "CV kaydedilemedi. Lütfen tekrar deneyin."
-    }
+      "registerFailed": "CV kaydedilemedi. Lütfen tekrar deneyin.",
+      "uploaded": "CV yüklendi ve kaydedildi."
+    },
+    "backToProfile": "Profile dön",
+    "cancelButton": "İptal",
+    "deleteConfirmPrompt": "Bu CV'yi silmek istediğinizden emin misiniz?",
+    "makeDefault": "Varsayılan CV yap",
+    "defaultLabel": "Varsayılan CV"
   },
   "CompanyDirectory": {
     "eyebrow": "KUZEY KIBRIS İŞLETME REHBERİ",

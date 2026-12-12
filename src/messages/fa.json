@@ -1096,8 +1096,14 @@
       "updated": "CV تغییر نام یافت.",
       "reordered": "ترتیب CVها به‌روزرسانی شد.",
       "uploadFailed": "بارگذاری CV ممکن نشد. دوباره تلاش کنید.",
-      "registerFailed": "ثبت CV ممکن نشد. دوباره تلاش کنید."
-    }
+      "registerFailed": "ثبت CV ممکن نشد. دوباره تلاش کنید.",
+      "uploaded": "CV بارگذاری و ذخیره شد."
+    },
+    "backToProfile": "بازگشت به پروفایل",
+    "cancelButton": "لغو",
+    "deleteConfirmPrompt": "آیا مطمئن هستید که می‌خواهید این CV را حذف کنید؟",
+    "makeDefault": "تنظیم به‌عنوان CV پیش‌فرض",
+    "defaultLabel": "CV پیش‌فرض"
   },
   "CompanyDirectory": {
     "eyebrow": "فهرست کسب‌وکارهای قبرس شمالی",

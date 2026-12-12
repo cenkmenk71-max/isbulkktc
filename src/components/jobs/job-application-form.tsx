@@ -174,6 +174,7 @@ export function JobApplicationForm({
               id="job-resume"
               name="resumeId"
               className="job-application-resume-select"
+              defaultValue={attachableResumes[0]?.id ?? ""}
             >
               <option value="">{t("resumePlaceholder")}</option>
               {attachableResumes.map((resume) => (

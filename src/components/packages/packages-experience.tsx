@@ -122,6 +122,7 @@ export async function PackagesExperience({
           alt=""
           fill
           preload
+          fetchPriority="high"
           sizes="100vw"
           quality={85}
           className="packages-hero-image"

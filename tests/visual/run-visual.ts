@@ -111,6 +111,9 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     const maskSelectors = [
       ".consent-settings-trigger",
       ".support-widget__launcher",
+      // Third-party Turnstile test banners vary across runs; preserve layout but
+      // exclude external iframe pixels from application-owned visual snapshots.
+      ".editorial-turnstile",
       ...(shot.maskSelectors ?? []),
     ];
     return await target.screenshot({
