@@ -14,7 +14,9 @@ import { oauthSignupIntentMaxAgeSeconds } from "@/features/identity/oauth-signup
 import type { AppLocale } from "@/i18n/routing";
 
 const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
-// Hebrew is routed and RTL-enabled, but its full catalogue and legal content are not yet translated.\n// Keep it in structural/core-surface checks below, not in the completed-translation ratchet.\nconst translatedLocales = ["en", "ru", "el", "fa", "de"] as const;
+// Hebrew is routed and RTL-enabled, but its full catalogue and legal content are not yet translated.
+// Keep it in structural/core-surface checks below, not in the completed-translation ratchet.
+const translatedLocales = ["en", "ru", "el", "fa", "de"] as const;
 
 const readMessages = (locale: string) =>
   JSON.parse(
