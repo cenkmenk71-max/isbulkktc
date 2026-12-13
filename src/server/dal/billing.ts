@@ -222,6 +222,7 @@ export async function getCompanyBillingDashboard(companyId: string) {
     { data: orders, error: ordersError },
     { data: account, error: accountError },
     { data: planRows, error: plansError },
+    { data: checkoutAvailable, error: checkoutAvailabilityError },
   ] = await Promise.all([
     supabase
       .from("orders")
@@ -235,11 +236,13 @@ export async function getCompanyBillingDashboard(companyId: string) {
       .eq("company_id", parsedCompanyId)
       .maybeSingle(),
     supabase.rpc("get_public_listing_plans"),
+    supabase.rpc("is_bank_transfer_checkout_available"),
   ]);
 
   if (ordersError) throw new Error("Company billing orders could not be loaded.", { cause: ordersError });
   if (accountError) throw new Error("Company credit balance could not be loaded.", { cause: accountError });
   if (plansError) throw new Error("Active listing plans could not be loaded.", { cause: plansError });
+  if (checkoutAvailabilityError) throw new Error("Bank-transfer checkout availability could not be checked.", { cause: checkoutAvailabilityError });
 
   const ledger = await getCompanyCreditLedger({
     companyId: parsedCompanyId,
@@ -250,6 +253,7 @@ export async function getCompanyBillingDashboard(companyId: string) {
   return {
     orders: orders ?? [],
     availableBalance: account?.available_balance ?? 0,
+    checkoutAvailable: checkoutAvailable === true,
     plans: (planRows ?? []).filter((plan) => plan.audience === "employer" && plan.listing_count !== null),
     ledger,
   };
