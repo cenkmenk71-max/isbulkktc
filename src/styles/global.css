@@ -2109,6 +2109,27 @@ a {
 .sector-directory-trigger[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
+.sector-explorer-loading {
+  min-height: 22rem;
+  margin-top: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background:
+    linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.42) 48%, transparent 66%),
+    var(--surface);
+  background-size: 220% 100%;
+  animation: sector-explorer-loading 1.8s ease-in-out infinite;
+}
+@keyframes sector-explorer-loading {
+  to {
+    background-position: -220% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sector-explorer-loading {
+    animation: none;
+  }
+}
 .sector-explorer {
   margin-top: 14px;
   padding: clamp(20px, 2.4vw, 32px);
