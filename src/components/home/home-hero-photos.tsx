@@ -15,7 +15,7 @@ export function HomeHeroPhotos({ slides }: { slides: readonly HeroSlide[] }) {
   const nextIndex = (activeIndex + 1) % slides.length;
 
   useEffect(() => {
-    if (paused || slides.length < 2) return;
+    if (paused || slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % slides.length);
     }, 8_000);
