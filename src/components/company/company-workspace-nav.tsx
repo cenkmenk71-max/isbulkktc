@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 
 type CompanyWorkspaceNavProps = {
   companyId: string;
-  activeSection: "dashboard" | "jobs";
+  activeSection: "dashboard" | "jobs" | "billing";
   canReviewApplications: boolean;
 };
 
@@ -54,6 +54,12 @@ export function CompanyWorkspaceNav({
         aria-current={activeSection === "jobs" ? "page" : undefined}
       >
         {jobCopy("title")}
+      </Link>
+      <Link
+        href={{ pathname: "/company/billing", query: { company: companyId } }}
+        aria-current={activeSection === "billing" ? "page" : undefined}
+      >
+        {copy("workspace.billing")}
       </Link>
     </nav>
   );
