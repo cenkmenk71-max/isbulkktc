@@ -35,7 +35,6 @@ import {
   type SectorIconName,
 } from "@/components/home/sector-card";
 import { SectorDirectory } from "@/components/home/sector-directory";
-import { SectorExplorer } from "@/components/home/sector-explorer";
 import { HomeHeroPhotos } from "@/components/home/home-hero-photos";
 import type { AppLocale } from "@/i18n/routing";
 
@@ -319,16 +318,15 @@ export async function HomeExperience({
                 ))}
               </div>
             }
-          >
-            <SectorExplorer
-              sectors={allSectorData}
-              categories={(["digital", "services", "industry"] as const).map(
+            explorer={{
+              sectors: allSectorData,
+              categories: (["digital", "services", "industry"] as const).map(
                 (key) => ({
                   key,
                   label: copy(`sectorCategories.${key}`),
                 }),
-              )}
-              labels={{
+              ),
+              labels: {
                 title: copy("sectorExplorerTitle"),
                 description: copy("sectorExplorerDescription"),
                 searchLabel: copy("sectorSearchLabel"),
@@ -340,9 +338,9 @@ export async function HomeExperience({
                 emptyTitle: copy("sectorEmptyTitle"),
                 emptyDescription: copy("sectorEmptyDescription"),
                 clearFilters: copy("sectorClearFilters"),
-              }}
-            />
-          </SectorDirectory>
+              },
+            }}
+          />
         </div>
       </section>
 
