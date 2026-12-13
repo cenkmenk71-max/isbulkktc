@@ -68,7 +68,7 @@ const coreShots: VisualShot[] = [
     selector: ".editorial-form",
     locale: "tr",
     maskSelectors: [".editorial-turnstile", 'iframe[src*="challenges.cloudflare.com"]'],
-    note: "Sign-in form: fields, submit, OAuth block, footnote. Turnstile's test-key warning is provider-owned, so its network is blocked only during screenshot capture; real challenge behaviour remains covered by E2E.",
+    note: "Sign-in form: fields, submit, OAuth block, footnote. The provider-owned Turnstile UI is hidden for the crop while its widget remains loaded so the real layout height is preserved; challenge behaviour is covered by E2E.",
   },
   {
     name: "packages-lead",

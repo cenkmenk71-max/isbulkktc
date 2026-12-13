@@ -9,7 +9,7 @@ const visualRunner = readFileSync(new URL("../visual/run-visual.ts", import.meta
 /**
  * The visual layer's diff engine is the one part that decides pass/fail, so it
  * is exercised here in the fast unit gate. The browser-driven runner in
- * `tests/visual/**` runs as an advisory CI step; this file protects the
+ * `tests/visual/**` is a required CI gate; this file protects the
  * threshold arithmetic in the fast gate, independent of that run.
  */
 
@@ -145,4 +145,7 @@ test("visual capture preserves Turnstile resources while masking provider-owned 
   const loginShot = visualShots.find((shot) => shot.name === "login-form");
   assert.ok(loginShot?.maskSelectors?.includes(".editorial-turnstile"));
   assert.ok(loginShot?.maskSelectors?.includes('iframe[src*="challenges.cloudflare.com"]'));
+
+  const authE2E = readFileSync(new URL("../e2e/auth-flows.spec.ts", import.meta.url), "utf8");
+  assert.ok(authE2E.includes("setLocalTurnstileToken"));
 });
