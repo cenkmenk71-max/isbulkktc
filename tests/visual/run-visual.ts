@@ -86,31 +86,32 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // A short, bounded network-idle wait: analytics beacons keep a connection
     // open indefinitely, so the default 30s timeout would stall every shot.
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
-    // Fonts and images settle after `load`; without this the first capture of a
-    // run can differ from the second by a glyph width. The image wait is bounded:
-    // below-the-fold lazy images never fire `load`, so awaiting them all would
-    // hang. The regions captured here are above or near the fold, so a short cap
-    // is enough for their images to decode.
+    // Fonts and the active hero bitmap settle after `load`. Do not wait for
+    // every image on the page: lazy images below the fold may never load, and
+    // the hidden next hero slide is irrelevant to the header backdrop.
     //
-    // `img.decode()` matters as much as `load`: the header uses `backdrop-filter`
-    // over the hero photo, so a photo that has loaded but not decoded paints a
-    // flat backdrop and moves ~2% of the header's pixels. Awaiting decode pins
-    // the bitmap before the screenshot.
+    // The header uses `backdrop-filter` over the active hero photo. A loaded but
+    // undecoded bitmap paints a flat backdrop and shifts ~2% of header pixels,
+    // so decode only the image that is actually visible before taking the shot.
     await page.evaluate(async () => {
-      const ready = Array.from(document.images).map(async (image) => {
-        if (!image.complete) {
+      const activeHero = document.querySelector<HTMLImageElement>(
+        ".home-hero-slide.is-active",
+      );
+      const heroReady = async () => {
+        if (!activeHero) return;
+        if (!activeHero.complete) {
           await new Promise<void>((resolve) => {
-            image.addEventListener("load", () => resolve(), { once: true });
-            image.addEventListener("error", () => resolve(), { once: true });
+            activeHero.addEventListener("load", () => resolve(), { once: true });
+            activeHero.addEventListener("error", () => resolve(), { once: true });
           });
         }
-        if (image.complete && image.naturalWidth > 0) {
-          await image.decode().catch(() => {});
+        if (activeHero.complete && activeHero.naturalWidth > 0) {
+          await activeHero.decode().catch(() => {});
         }
-      });
+      };
       await Promise.race([
-        Promise.all([document.fonts.ready, ...ready]),
-        new Promise<void>((resolve) => setTimeout(resolve, 3_000)),
+        Promise.all([document.fonts.ready, heroReady()]),
+        new Promise<void>((resolve) => setTimeout(resolve, 5_000)),
       ]);
     });
 
