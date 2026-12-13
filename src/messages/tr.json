@@ -2097,7 +2097,8 @@
       "manual_adjustment": "Yönetici düzeltmesi",
       "expiry": "Kredi süresi doldu",
       "reversal": "İşlem geri alındı"
-    }
+    },
+    "statusLabel": "Sipariş durumu"
   },
   "AdminBilling": {
     "transfersTitle": "Banka havalesi inceleme kuyruğu",
@@ -2137,6 +2138,21 @@
       "save": "Talimat kaydedilemedi. Bilgileri ve IBAN kontrol basamağını doğrulayın.",
       "review": "Ödeme incelemeye alınamadı.",
       "reconcile": "Mutabakat tamamlanamadı. Tutar, para birimi ve banka referansını kontrol edin."
+    },
+    "statusLabel": "Sipariş durumu",
+    "actions": "İşlemler",
+    "amountMismatch": "Gönderilen tutar veya para birimi siparişle eşleşmiyor.",
+    "reconciled": "Banka mutabakatı kaydedildi.",
+    "orderStatus": {
+      "awaiting_transfer": "Havale bekleniyor",
+      "payment_submitted": "Ödeme bildirildi",
+      "payment_under_review": "Ödeme inceleniyor",
+      "paid": "Ödendi",
+      "rejected": "Reddedildi",
+      "expired": "Süresi doldu",
+      "cancelled": "İptal edildi",
+      "refund_pending": "İade bekliyor",
+      "refunded": "İade edildi"
     }
   }
 }
