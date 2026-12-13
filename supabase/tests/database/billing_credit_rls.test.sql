@@ -1,6 +1,6 @@
 begin;
 
-select plan(34);
+select plan(40);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -73,7 +73,7 @@ insert into public.payment_instruction_versions (
   active_from, created_by
 )
 values (
-  'Synthetic Beneficiary', 'Synthetic Bank', 'TR000000000000000000000000',
+  'Synthetic Beneficiary', 'Synthetic Bank', 'TR330006100519786457841326',
   'TRY', now() - interval '1 day', 'b1000000-0000-4000-8000-000000000003'
 );
 
@@ -89,6 +89,56 @@ select ok(
 select ok(
   not public.is_valid_iban('TR000000000000000000000000'),
   'an IBAN with an invalid checksum is rejected'
+);
+
+select ok(
+  public.is_bank_transfer_checkout_available(),
+  'checkout is available when active TRY instructions contain a checksum-valid IBAN'
+);
+
+reset role;
+update public.payment_instruction_versions
+set iban_restricted_value = 'TR000000000000000000000000'
+where created_by = 'b1000000-0000-4000-8000-000000000003';
+set local role authenticated;
+
+select ok(
+  not public.is_bank_transfer_checkout_available(),
+  'checkout is blocked when the configured IBAN checksum is invalid'
+);
+
+reset role;
+update public.payment_instruction_versions
+set iban_restricted_value = 'TR330006100519786457841326',
+    currency = 'USD'
+where created_by = 'b1000000-0000-4000-8000-000000000003';
+set local role authenticated;
+
+select ok(
+  not public.is_bank_transfer_checkout_available(),
+  'checkout is blocked when active payment instructions use a non-TRY currency'
+);
+
+reset role;
+update public.payment_instruction_versions
+set currency = 'TRY'
+where created_by = 'b1000000-0000-4000-8000-000000000003';
+set local role authenticated;
+
+select ok(
+  public.is_bank_transfer_checkout_available(),
+  'checkout becomes available again after both IBAN and currency are corrected'
+);
+
+select throws_ok(
+  $select public.create_order(
+      'b2000000-0000-4000-8000-000000000001',
+      'billing-test',
+      null
+    )$,
+  '42501',
+  null,
+  'a null listing duration cannot default to the 30-day price'
 );
 
 select set_config(
@@ -267,7 +317,18 @@ set local "request.jwt.claims" =
   '{"sub":"b1000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}';
 
 select lives_ok(
-  $$select public.review_payment_submission(
+  $select public.admin_save_payment_instructions(
+      'Synthetic Beneficiary Updated',
+      'Synthetic Bank Updated',
+      'TR330006100519786457841326',
+      'TRY',
+      'Synthetic test payment instructions'
+    )$,
+  'an MFA-verified platform administrator can append a valid TRY instruction version'
+);
+
+select lives_ok(
+  $select public.review_payment_submission(
       current_setting('test.billing_order_id')::uuid,
       current_setting('test.billing_submission_id')::uuid
     )$$,
