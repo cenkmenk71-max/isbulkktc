@@ -36,33 +36,36 @@ const LATIN_DIGITS = /[0-9]/;
 
 function render(locale: AppLocale) {
   const catalog = messages(locale);
+  const explorer = {
+    sectors: [],
+    categories: [{ key: "digital" as const, label: "Dijital" }],
+    labels: {
+      title: "Başlık",
+      description: "Açıklama",
+      searchLabel: "Ara",
+      searchPlaceholder: "Ara",
+      filterLabel: "Filtre",
+      allLabel: "Tümü",
+      totalLabel: "alan",
+      clearSearch: "Temizle",
+      emptyTitle: "Boş",
+      emptyDescription: "Boş açıklama",
+      clearFilters: "Filtreleri temizle",
+    },
+  };
 
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} messages={catalog}>
-      <SectorDirectory
-        itemCount={16}
-        openLabel="Keşfet"
-        closeLabel="Kapat"
-        featured={<div />}
-      >
-        <SectorExplorer
-          sectors={[]}
-          categories={[{ key: "digital", label: "Dijital" }]}
-          labels={{
-            title: "Başlık",
-            description: "Açıklama",
-            searchLabel: "Ara",
-            searchPlaceholder: "Ara",
-            filterLabel: "Filtre",
-            allLabel: "Tümü",
-            totalLabel: "alan",
-            clearSearch: "Temizle",
-            emptyTitle: "Boş",
-            emptyDescription: "Boş açıklama",
-            clearFilters: "Filtreleri temizle",
-          }}
+      <div>
+        <SectorDirectory
+          itemCount={16}
+          openLabel="Keşfet"
+          closeLabel="Kapat"
+          featured={<div />}
+          explorer={explorer}
         />
-      </SectorDirectory>
+        <SectorExplorer {...explorer} />
+      </div>
     </NextIntlClientProvider>,
   );
 }
