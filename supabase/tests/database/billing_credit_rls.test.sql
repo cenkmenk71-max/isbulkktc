@@ -1,6 +1,6 @@
 begin;
 
-select plan(17);
+select plan(33);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -20,6 +20,44 @@ insert into public.company_members (company_id, user_id, membership_role, status
 values
   ('b2000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000001', 'owner', 'active'),
   ('b2000000-0000-4000-8000-000000000002', 'b1000000-0000-4000-8000-000000000002', 'owner', 'active');
+
+insert into public.jobs (
+  id, company_id, created_by, title, slug, summary, description,
+  job_type, workplace_mode, status, reviewed_by, reviewed_at
+)
+values
+  ('b3000000-0000-4000-8000-000000000001',
+   'b2000000-0000-4000-8000-000000000001',
+   'b1000000-0000-4000-8000-000000000001',
+   'Billing Credit Job One', 'billing-credit-job-one',
+   'An approved job for testing paid credit consumption.',
+   'A sufficiently long description for the first paid-credit publication regression test.',
+   'full_time', 'on_site', 'approved',
+   'b1000000-0000-4000-8000-000000000003', now()),
+  ('b3000000-0000-4000-8000-000000000002',
+   'b2000000-0000-4000-8000-000000000001',
+   'b1000000-0000-4000-8000-000000000001',
+   'Billing Credit Job Two', 'billing-credit-job-two',
+   'A second approved job for testing paid credit consumption.',
+   'A sufficiently long description for the second paid-credit publication regression test.',
+   'full_time', 'on_site', 'approved',
+   'b1000000-0000-4000-8000-000000000003', now()),
+  ('b3000000-0000-4000-8000-000000000003',
+   'b2000000-0000-4000-8000-000000000001',
+   'b1000000-0000-4000-8000-000000000001',
+   'Billing Credit Job Three', 'billing-credit-job-three',
+   'A third approved job for testing paid credit consumption.',
+   'A sufficiently long description for the third paid-credit publication regression test.',
+   'full_time', 'on_site', 'approved',
+   'b1000000-0000-4000-8000-000000000003', now()),
+  ('b3000000-0000-4000-8000-000000000004',
+   'b2000000-0000-4000-8000-000000000001',
+   'b1000000-0000-4000-8000-000000000001',
+   'Billing Credit Job Four', 'billing-credit-job-four',
+   'A fourth approved job for testing insufficient paid credits.',
+   'A sufficiently long description for the fourth paid-credit publication regression test.',
+   'full_time', 'on_site', 'approved',
+   'b1000000-0000-4000-8000-000000000003', now());
 
 insert into public.listing_plans (
   code, audience, name, listing_count, price_1, price_7, price_30,
@@ -42,6 +80,16 @@ values (
 set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"b1000000-0000-4000-8000-000000000001","role":"authenticated"}';
+
+select ok(
+  public.is_valid_iban('TR330006100519786457841326'),
+  'a checksum-valid Turkish IBAN passes validation'
+);
+
+select ok(
+  not public.is_valid_iban('TR000000000000000000000000'),
+  'an IBAN with an invalid checksum is rejected'
+);
 
 select set_config(
   'test.billing_order_id',
@@ -151,6 +199,56 @@ select throws_ok(
 );
 
 set local "request.jwt.claims" =
+  '{"sub":"b1000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+
+select throws_ok(
+  $select public.review_payment_submission(
+      current_setting('test.billing_order_id')::uuid,
+      current_setting('test.billing_submission_id')::uuid
+    )$,
+  '42501',
+  null,
+  'an AAL1 platform administrator cannot begin payment review'
+);
+
+select throws_ok(
+  $select public.admin_reconcile_payment(
+      current_setting('test.billing_order_id')::uuid,
+      current_setting('test.billing_submission_id')::uuid,
+      'accepted',
+      'BANK-REFERENCE-AAL1',
+      null
+    )$,
+  '42501',
+  null,
+  'an AAL1 platform administrator cannot reconcile a payment'
+);
+
+select throws_ok(
+  $select public.admin_save_payment_instructions(
+      'Synthetic Beneficiary',
+      'Synthetic Bank',
+      'TR330006100519786457841326'
+    )$,
+  '42501',
+  null,
+  'an AAL1 platform administrator cannot change IBAN instructions'
+);
+
+select throws_ok(
+  $select public.adjust_credit_balance(
+      'b2000000-0000-4000-8000-000000000001',
+      1,
+      'manual_adjustment',
+      'aal1-adjustment-test',
+      'AAL1 must not adjust credits'
+    )$,
+  '42501',
+  null,
+  'an AAL1 platform administrator cannot change company credits'
+);
+
+set local "request.jwt.claims" =
   '{"sub":"b1000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}';
 
 select lives_ok(
@@ -195,6 +293,83 @@ select is(
    where order_id = current_setting('test.billing_order_id')::uuid),
   'purchase_grant:3',
   'the credit grant is recorded in the ledger'
+);
+
+select lives_ok(
+  $select public.publish_approved_job(
+      'b3000000-0000-4000-8000-000000000001'
+    )$,
+  'a paid order credit can publish an approved job without a legacy package assignment'
+);
+
+select is(
+  (select status::text from public.jobs
+   where id = 'b3000000-0000-4000-8000-000000000001'),
+  'published',
+  'credit-based publication moves the approved job to published'
+);
+
+select is(
+  (select pg_catalog.floor(
+      extract(epoch from expires_at - published_at) / 86400
+    )::integer
+   from public.jobs
+   where id = 'b3000000-0000-4000-8000-000000000001'),
+  1,
+  'credit-based publication uses the duration snapshotted on the paid order'
+);
+
+select is(
+  (select available_balance from public.credit_accounts
+   where company_id = 'b2000000-0000-4000-8000-000000000001'),
+  2,
+  'publishing a job atomically consumes one available credit'
+);
+
+select is(
+  (select entry_type::text || ':' || quantity_delta::text
+   from public.credit_ledger_entries
+   where order_id = current_setting('test.billing_order_id')::uuid
+     and job_id = 'b3000000-0000-4000-8000-000000000001'),
+  'job_consume:-1',
+  'credit consumption is recorded as an immutable order-linked ledger entry'
+);
+
+select lives_ok(
+  $select public.publish_approved_job(
+      'b3000000-0000-4000-8000-000000000002'
+    )$,
+  'a second approved job consumes a second credit from the same paid order'
+);
+
+select is(
+  (select available_balance from public.credit_accounts
+   where company_id = 'b2000000-0000-4000-8000-000000000001'),
+  1,
+  'the credit account balance tracks the second publication'
+);
+
+select lives_ok(
+  $select public.publish_approved_job(
+      'b3000000-0000-4000-8000-000000000003'
+    )$,
+  'the final snapshotted credit can be consumed'
+);
+
+select is(
+  (select available_balance from public.credit_accounts
+   where company_id = 'b2000000-0000-4000-8000-000000000001'),
+  0,
+  'all three paid-order credits are consumed exactly once'
+);
+
+select throws_ok(
+  $select public.publish_approved_job(
+      'b3000000-0000-4000-8000-000000000004'
+    )$,
+  'P0001',
+  null,
+  'a company with no remaining paid credits cannot publish another job'
 );
 
 set local "request.jwt.claims" =
