@@ -1,0 +1,590 @@
+/* Company billing / bank-transfer administration surfaces */
+.company-billing-page,
+.admin-payments-page {
+  display: grid;
+  gap: clamp(1.25rem, 2.6vw, 2rem);
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.company-billing-page > .page-heading,
+.admin-payments-heading {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 56rem;
+}
+
+.company-billing-page > .page-heading h1,
+.admin-payments-heading h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3.7vw, 3.2rem);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.05;
+}
+
+.company-billing-page > .page-heading > p:last-child,
+.admin-payments-heading > p:last-child {
+  max-width: 54rem;
+  color: var(--ink-3);
+  line-height: 1.7;
+}
+
+.company-billing-balance {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--green) 22%, var(--line));
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(112, 155, 130, 0.17), transparent 52%),
+    linear-gradient(135deg, var(--surface-raised), color-mix(in srgb, var(--green-soft) 58%, var(--surface)));
+  box-shadow: var(--shadow-sm);
+}
+
+.company-billing-credit-count {
+  margin: 0.35rem 0 0;
+  color: var(--green-deep);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.company-billing-credit-unit {
+  max-width: 15rem;
+  color: var(--ink-3);
+  font-size: var(--type-supporting);
+  text-align: end;
+}
+
+.company-billing-plans,
+.company-billing-selected-order,
+.company-billing-orders,
+.company-billing-ledger,
+.admin-payment-instruction-history,
+.admin-payment-instructions-form-section {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.company-billing-plans .section-heading,
+.company-billing-orders .section-heading,
+.company-billing-ledger .section-heading {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.company-billing-plans .section-heading h2,
+.company-billing-orders .section-heading h2,
+.company-billing-ledger .section-heading h2,
+.company-billing-selected-order h2,
+.admin-payment-instruction-history h2,
+.admin-payment-instructions-form-section h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  letter-spacing: -0.025em;
+}
+
+.company-billing-plans .section-heading p {
+  margin: 0;
+  color: var(--ink-4);
+}
+
+.company-billing-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 1rem;
+}
+
+.company-billing-plan-card {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.company-billing-plan-card > header {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.company-billing-plan-card h3,
+.company-billing-transfer-form h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.company-billing-plan-card > header p {
+  margin: 0;
+  color: var(--ink-4);
+  font-size: var(--type-supporting);
+  line-height: 1.65;
+}
+
+.company-billing-plan-credits {
+  width: fit-content;
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border-green);
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-deep);
+  font-size: var(--type-caption);
+  font-weight: 700;
+}
+
+.company-billing-plan-prices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.company-billing-plan-prices > div {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.7rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+
+.company-billing-plan-prices dt {
+  color: var(--ink-4);
+  font-size: var(--type-caption);
+}
+
+.company-billing-plan-prices dd {
+  margin: 0;
+  font-size: 0.93rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.company-billing-order-form,
+.company-billing-transfer-form,
+.admin-payment-instructions-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.company-billing-order-form label,
+.company-billing-transfer-form label,
+.admin-payment-instructions-form label,
+.admin-bank-transfer-decision label {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--ink-3);
+  font-size: var(--type-caption);
+  font-weight: 700;
+}
+
+.company-billing-order-form select,
+.company-billing-transfer-form input,
+.admin-payment-instructions-form input,
+.admin-payment-instructions-form textarea,
+.admin-bank-transfer-decision input,
+.admin-bank-transfer-decision textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--type-supporting);
+}
+
+.company-billing-transfer-form textarea,
+.admin-payment-instructions-form textarea,
+.admin-bank-transfer-decision textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.company-billing-order-form select:focus-visible,
+.company-billing-transfer-form input:focus-visible,
+.admin-payment-instructions-form input:focus-visible,
+.admin-payment-instructions-form textarea:focus-visible,
+.admin-bank-transfer-decision input:focus-visible,
+.admin-bank-transfer-decision textarea:focus-visible {
+  border-color: var(--green);
+  outline: 3px solid color-mix(in srgb, var(--green) 18%, transparent);
+  outline-offset: 1px;
+}
+
+.company-billing-order-form .button,
+.company-billing-transfer-form .button,
+.admin-payment-instructions-form .button {
+  width: 100%;
+  justify-content: center;
+}
+
+.company-billing-order-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+
+.company-billing-selected-order,
+.company-billing-orders,
+.company-billing-ledger,
+.admin-payment-instruction-history,
+.admin-payment-instructions-form-section {
+  padding: clamp(1.1rem, 2.3vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.company-billing-instruction-grid,
+.company-billing-bank-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.company-billing-instruction-grid > div,
+.company-billing-bank-details > div {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+
+.company-billing-instruction-grid dt,
+.company-billing-bank-details dt {
+  color: var(--ink-4);
+  font-size: var(--type-caption);
+  font-weight: 700;
+}
+
+.company-billing-instruction-grid dd,
+.company-billing-bank-details dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--type-supporting);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.company-billing-bank-details code,
+.admin-payment-instruction-card code {
+  color: var(--green-deep);
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  overflow-wrap: anywhere;
+}
+
+.company-billing-transfer-help {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border-inline-start: 3px solid var(--green);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--green-soft);
+  color: var(--green-deep);
+  font-size: var(--type-supporting);
+  line-height: 1.7;
+}
+
+.company-billing-transfer-form {
+  max-width: 42rem;
+  padding-top: 0.5rem;
+}
+
+.company-billing-order-list,
+.company-billing-ledger-list,
+.admin-payment-instruction-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.company-billing-order-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+
+.company-billing-order-card h3 {
+  margin: 0;
+  font-size: 0.97rem;
+}
+
+.company-billing-order-card p,
+.company-billing-order-card span,
+.company-billing-order-card > div:last-of-type span {
+  display: block;
+  margin: 0.25rem 0 0;
+  color: var(--ink-4);
+  font-size: var(--type-caption);
+  overflow-wrap: anywhere;
+}
+
+.company-billing-order-card > div:nth-child(2) {
+  display: grid;
+  gap: 0.2rem;
+  text-align: end;
+}
+
+.company-billing-order-card > div:nth-child(2) strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.company-billing-ledger-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--type-supporting);
+}
+
+.company-billing-ledger-list li:last-child {
+  border-bottom: 0;
+}
+
+.company-billing-ledger-list strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.company-billing-ledger-list strong[data-direction="positive"] {
+  color: var(--green-deep);
+}
+
+.company-billing-ledger-list strong[data-direction="negative"] {
+  color: var(--color-status-error);
+}
+
+.company-billing-ledger-list time {
+  color: var(--ink-4);
+  font-size: var(--type-caption);
+  white-space: nowrap;
+}
+
+.company-billing-empty,
+.admin-payments-empty {
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink-4);
+  text-align: center;
+}
+
+/* The queue is intentionally scrollable rather than compressing bank references. */
+.admin-payments-table-container {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.admin-payments-table {
+  width: 100%;
+  min-width: 1080px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--type-supporting);
+}
+
+.admin-payments-table th,
+.admin-payments-table td {
+  padding: 0.85rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.admin-payments-table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--canvas);
+  color: var(--ink-3);
+  font-size: var(--type-caption);
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.admin-payments-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-payments-table td small,
+.payment-slug {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ink-4);
+  font-size: var(--type-caption);
+}
+
+.payment-company {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.payment-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.payment-amount > span,
+.payment-amount > small {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: var(--type-caption);
+}
+
+.payment-amount > span[data-status="error"],
+.payment-amount > small[role="alert"] {
+  color: var(--color-status-error);
+}
+
+.payment-amount > span[data-status="success"] {
+  color: var(--green-deep);
+}
+
+.admin-bank-transfer-actions {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 16rem;
+}
+
+.admin-bank-transfer-decision {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+
+.admin-payment-instruction-history h2,
+.admin-payment-instructions-form-section h2 {
+  margin-bottom: 0.1rem;
+}
+
+.admin-payment-instruction-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+
+.admin-payment-instruction-card > div {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.admin-payment-instruction-card > div:last-child {
+  justify-items: end;
+  text-align: end;
+  color: var(--ink-4);
+  font-size: var(--type-caption);
+}
+
+.admin-payment-instructions-form {
+  max-width: 44rem;
+}
+
+.admin-payment-instructions-form .button {
+  width: fit-content;
+  min-width: 14rem;
+  justify-self: start;
+}
+
+@media (max-width: 760px) {
+  .company-billing-balance {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .company-billing-credit-unit {
+    max-width: none;
+    text-align: start;
+  }
+
+  .company-billing-order-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .company-billing-order-card > a {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .admin-payment-instruction-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-payment-instruction-card > div:last-child {
+    justify-items: start;
+    text-align: start;
+  }
+}
+
+@media (max-width: 520px) {
+  .company-billing-plan-prices {
+    gap: 0.35rem;
+  }
+
+  .company-billing-plan-prices > div {
+    padding: 0.6rem 0.4rem;
+  }
+
+  .company-billing-plan-prices dd {
+    font-size: 0.82rem;
+  }
+
+  .company-billing-ledger-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .company-billing-ledger-list time {
+    grid-column: 1 / -1;
+  }
+
+  .admin-payment-instructions-form .button {
+    width: 100%;
+    justify-self: stretch;
+  }
+}
