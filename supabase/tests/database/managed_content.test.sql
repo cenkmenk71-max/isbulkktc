@@ -6,7 +6,7 @@ begin;
 -- first and the transaction rolls the deletion back for the E2E run that
 -- follows.
 
-select plan(38);
+select plan(44);
 
 select is(
   (select count(*)::integer from public.get_public_faq('he')),
@@ -60,6 +60,12 @@ select is(
   'the public site-content RPC is readable by anon and starts empty'
 );
 
+select lives_ok(
+  $select * from public.get_public_site_content('he')$,
+  'the public site-content RPC accepts Hebrew'
+);
+
+
 select is(
   (select count(*)::integer from public.get_public_directory()),
   0,
@@ -71,6 +77,13 @@ select throws_ok(
   '22023',
   null,
   'an unsupported locale is rejected'
+);
+
+select throws_ok(
+  $select * from public.get_public_site_content('xx')$,
+  '22023',
+  null,
+  'the public site-content RPC rejects unsupported locales'
 );
 
 select lives_ok(
@@ -108,10 +121,20 @@ set local "request.jwt.claims" =
   '{"sub":"81000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 
 select throws_ok(
-  $$select public.admin_upsert_faq_entry(null, 'tr', 'Soru', 'Cevap', 0, true)$$,
+  $select public.admin_upsert_faq_entry(null, 'tr', 'Soru', 'Cevap', 0, true)$,
   '42501',
   null,
   'an administrator without aal2 cannot write FAQ content'
+);
+
+select throws_ok(
+  $select public.admin_upsert_site_content(
+      'legal.privacy', 'he',
+      '{"title":"מדיניות פרטיות","intro":"מדיניות פרטיות","updated":"היום","sections":[{"title":"מידע","paragraphs":["תוכן בדיקה"]}]}'::jsonb
+    )$,
+  '42501',
+  null,
+  'an administrator without aal2 cannot write Hebrew managed content'
 );
 
 select throws_ok(
@@ -139,10 +162,20 @@ set local "request.jwt.claims" =
   '{"sub":"81000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}';
 
 select throws_ok(
-  $$select public.admin_upsert_faq_entry(null, 'tr', 'Soru', 'Cevap', 0, true)$$,
+  $select public.admin_upsert_faq_entry(null, 'tr', 'Soru', 'Cevap', 0, true)$,
   '42501',
   null,
   'a non-admin with aal2 cannot write FAQ content'
+);
+
+select throws_ok(
+  $select public.admin_upsert_site_content(
+      'legal.privacy', 'he',
+      '{"title":"מדיניות פרטיות","intro":"מדיניות פרטיות","updated":"היום","sections":[{"title":"מידע","paragraphs":["תוכן בדיקה"]}]}'::jsonb
+    )$,
+  '42501',
+  null,
+  'a non-admin with aal2 cannot write Hebrew managed content'
 );
 
 select throws_ok(
@@ -158,12 +191,20 @@ set local "request.jwt.claims" =
   '{"sub":"81000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 
 select lives_ok(
-  $$select public.admin_upsert_site_content(
+  $select public.admin_upsert_site_content(
       'legal.privacy', 'tr',
       '{"title":"Gizlilik","intro":"Giris","updated":"Bugun",
         "sections":[{"title":"Bolum","paragraphs":["Paragraf"]}]}'::jsonb
-    )$$,
+    )$,
   'an aal2 administrator can publish a legal document'
+);
+
+select lives_ok(
+  $select public.admin_upsert_site_content(
+      'legal.privacy', 'he',
+      '{"title":"מדיניות פרטיות","intro":"מדיניות פרטיות","updated":"היום","sections":[{"title":"מידע","paragraphs":["תוכן בדיקה"]}]}'::jsonb
+    )$,
+  'an aal2 administrator can publish a Hebrew legal document'
 );
 
 select throws_ok(
@@ -234,8 +275,8 @@ select is(
 
 select is(
   (select count(*)::integer from public.admin_list_site_content()),
-  1,
-  'the administrator sees the managed legal document, drafts included'
+  2,
+  'the administrator sees the Turkish and Hebrew managed legal documents, drafts included'
 );
 
 select is(
@@ -274,7 +315,7 @@ select is(
       'content.site.upsert', 'content.faq.upsert',
       'content.plan.upsert', 'content.directory.upsert'
     )),
-  6,
+  7,
   'each administrative write appends an audit row'
 );
 
@@ -316,6 +357,12 @@ select is(
   (select (document ->> 'title') from public.get_public_site_content('tr', array['legal.privacy'])),
   'Gizlilik',
   'the public site-content RPC returns the managed document'
+);
+
+select is(
+  (select (document ->> 'title') from public.get_public_site_content('he', array['legal.privacy'])),
+  'מדיניות פרטיות',
+  'the public site-content RPC returns the published Hebrew managed document'
 );
 
 select is(
