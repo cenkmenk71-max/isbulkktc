@@ -258,18 +258,22 @@ test("deleteCandidateResume preserves the row when Storage removal fails", async
 
 const SECOND_RESUME_ID = "00000000-0000-4000-8000-0000000000e2";
 
-test("reorderCandidateResumes atomically updates only the complete owned CV list", async () => {
+test("reorderCandidateResumes delegates the complete ordered list to the privileged atomic RPC", async () => {
   resetBoundary(
     {
       user: fakeAuthUser({ id: USER }),
       tables: { profiles: { data: fakeProfileRow({ id: USER }), error: null } },
     },
     {
-      tables: {
-        resumes: {
-          data: [{ id: RESUME_ID }, { id: SECOND_RESUME_ID }],
-          error: null,
-        },
+      rpcs: {
+        reorder_candidate_resumes_for_candidate: (args) => ({
+          data: null,
+          error:
+            args._candidate_id === USER &&
+            JSON.stringify(args._resume_ids) === JSON.stringify([SECOND_RESUME_ID, RESUME_ID])
+              ? null
+              : { message: "Unexpected candidate or CV order" },
+        }),
       },
     },
   );
@@ -278,30 +282,29 @@ test("reorderCandidateResumes atomically updates only the complete owned CV list
   const result = await reorderCandidateResumes([SECOND_RESUME_ID, RESUME_ID]);
 
   assert.deepEqual(result, { success: true });
-  const resumeCalls = recorded.supabase.filter(
-    (call): call is Extract<SupabaseCall, { kind: "from" }> =>
-      call.kind === "from" && call.table === "resumes",
+  const calls = rpcCalls("reorder_candidate_resumes_for_candidate");
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].args, {
+    _candidate_id: USER,
+    _resume_ids: [SECOND_RESUME_ID, RESUME_ID],
+  });
+  assert.equal(
+    recorded.supabase.some((call) => call.kind === "from" && call.table === "resumes"),
+    false,
   );
-  assert.equal(resumeCalls.length, 2);
-  assert.ok(resumeCalls[0].ops.includes(`eq:candidate_id="${USER}"`));
-  const upsert = resumeCalls[1].ops.find((op) => op.startsWith("upsert:"));
-  assert.ok(upsert);
-  assert.ok(upsert!.includes(`"id":"${SECOND_RESUME_ID}","display_order":1`));
-  assert.ok(upsert!.includes(`"id":"${RESUME_ID}","display_order":2`));
-  assert.equal(rpcCalls("reorder_candidate_resumes").length, 0);
 });
 
-test("reorderCandidateResumes rejects partial or foreign CV lists before writing", async () => {
+test("reorderCandidateResumes surfaces an atomic RPC rejection without reporting success", async () => {
   resetBoundary(
     {
       user: fakeAuthUser({ id: USER }),
       tables: { profiles: { data: fakeProfileRow({ id: USER }), error: null } },
     },
     {
-      tables: {
-        resumes: {
-          data: [{ id: RESUME_ID }, { id: SECOND_RESUME_ID }],
-          error: null,
+      rpcs: {
+        reorder_candidate_resumes_for_candidate: {
+          data: null,
+          error: { code: "22023", message: "The submitted CV list is incomplete." },
         },
       },
     },
@@ -310,17 +313,9 @@ test("reorderCandidateResumes rejects partial or foreign CV lists before writing
   const { reorderCandidateResumes } = await actions();
   await assert.rejects(
     () => reorderCandidateResumes([RESUME_ID]),
-    /One or more CVs could not be found/,
+    /Could not reorder CVs/,
   );
-  assert.equal(
-    recorded.supabase.some(
-      (call) =>
-        call.kind === "from" &&
-        call.table === "resumes" &&
-        call.ops.some((op) => op.startsWith("upsert:")),
-    ),
-    false,
-  );
+  assert.equal(rpcCalls("reorder_candidate_resumes_for_candidate").length, 1);
 });
 
 test("reorderCandidateResumes rejects duplicate IDs before querying or writing", async () => {
