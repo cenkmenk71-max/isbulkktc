@@ -213,8 +213,11 @@ begin
   limit 1
   for share;
 
-  if not found or instruction_row.currency is distinct from 'TRY' then
-    raise exception 'Valid TRY payment instructions are not configured.'
+  if not found
+     or instruction_row.currency is distinct from 'TRY'
+     or not public.is_valid_iban(instruction_row.iban_restricted_value)
+  then
+    raise exception 'Valid TRY bank instructions with a valid IBAN are not configured.'
       using errcode = '55000';
   end if;
 
@@ -833,6 +836,8 @@ as $
     from public.payment_instruction_versions
     where active_from <= pg_catalog.now()
       and (active_to is null or active_to > pg_catalog.now())
+      and currency = 'TRY'
+      and public.is_valid_iban(iban_restricted_value)
   );
 $;
 
