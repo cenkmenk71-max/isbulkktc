@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -170,4 +170,15 @@ test("confirmed marketing permission requires a dedicated hash-identified consen
   assert.match(migration, /new\.consent_proof_reference is distinct from evidence_sha256/);
   assert.doesNotMatch(migration, /evidence_source_type is distinct from 'manual_note'/);
   assert.match(migration, /translate\(consent_proof_reference, '0123456789abcdef', ''\) = ''/);
+});
+
+
+test("legacy direct batch sender and private recipient artifacts are absent from the repository tree", () => {
+  for (const path of [
+    "../../scripts/send-outreach-batch.ts",
+    "../../firmalar.txt",
+    "../../outreach-sent.log",
+  ]) {
+    assert.equal(existsSync(new URL(path, import.meta.url)), false, path + " must not be tracked");
+  }
 });
