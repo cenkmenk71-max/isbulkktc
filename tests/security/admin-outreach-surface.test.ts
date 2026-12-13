@@ -81,7 +81,7 @@ test("the CRM table shows independent permission state for each eligible contact
   assert.ok(prospectsTable.includes("permissions.map"));
   assert.ok(prospectsTable.includes("labels.channels[permission.channel]"));
   assert.ok(prospectsAction.includes('channel: z.enum(["email", "phone", "sms"])'));
-  assert.ok(prospectsAction.includes('select("contact_id,channel,permission_status")'));
+  assert.ok(prospectsAction.includes('select("contact_id,channel,permission_status", { count: "exact" })'));
   assert.ok(prospectsAction.includes('row.contact_kind === "phone"'));
   assert.match(prospectsTable, /contact\.displayName/);
 });
