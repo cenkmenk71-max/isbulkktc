@@ -245,8 +245,7 @@ export async function HomeExperience({
 
   return (
     <div className="home-page">
-      <HeroCycleControl>
-        <section id="top" className="hero-section" aria-labelledby="home-title">
+      <section id="top" className="hero-section" aria-labelledby="home-title">
           <HomeHeroPhotos slides={homeHeroSlides} />
           <div className="hero-light-layer hero-light-layer--readability" aria-hidden="true" />
           <div className="hero-light-layer hero-light-layer--warmth" aria-hidden="true" />
@@ -266,8 +265,7 @@ export async function HomeExperience({
               </h1>
             </div>
           </div>
-        </section>
-      </HeroCycleControl>
+      </section>
 
       <HomeJobSearch locale={locale} {...jobSearch} />
 
