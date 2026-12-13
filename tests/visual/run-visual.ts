@@ -94,14 +94,17 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // undecoded bitmap paints a flat backdrop and shifts ~2% of header pixels,
     // so decode only the image that is actually visible before taking the shot.
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForFunction(
-      '(() => { const image = document.querySelector(".home-hero-slide.is-active"); return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0; })()',
-      null,
-      { timeout: 5_000 },
-    ).catch(() => {});
-    await page.locator(".home-hero-slide.is-active").evaluate((image) =>
-      (image as HTMLImageElement).decode().catch(() => {}),
-    );
+    const activeHero = page.locator(".home-hero-slide.is-active");
+    if (await activeHero.count()) {
+      await page.waitForFunction(
+        '(() => { const image = document.querySelector(".home-hero-slide.is-active"); return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0; })()',
+        null,
+        { timeout: 5_000 },
+      ).catch(() => {});
+      await activeHero.evaluate((image) =>
+        (image as HTMLImageElement).decode().catch(() => {}),
+      );
+    }
 
     const target = page.locator(shot.selector).first();
     await target.waitFor({ state: "visible", timeout: 30_000 });
