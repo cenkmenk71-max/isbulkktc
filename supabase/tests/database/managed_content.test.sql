@@ -61,7 +61,7 @@ select is(
 );
 
 select lives_ok(
-  $select * from public.get_public_site_content('he')$,
+  $query$select * from public.get_public_site_content('he')$query$,
   'the public site-content RPC accepts Hebrew'
 );
 
@@ -80,7 +80,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $select * from public.get_public_site_content('xx')$,
+  $query$select * from public.get_public_site_content('xx')$query$,
   '22023',
   null,
   'the public site-content RPC rejects unsupported locales'
@@ -121,17 +121,17 @@ set local "request.jwt.claims" =
   '{"sub":"81000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 
 select throws_ok(
-  $select public.admin_upsert_faq_entry(null, 'tr', 'Soru', 'Cevap', 0, true)$,
+  $query$select public.admin_upsert_faq_entry(null, 'tr', 'Soru', 'Cevap', 0, true)$query$,
   '42501',
   null,
   'an administrator without aal2 cannot write FAQ content'
 );
 
 select throws_ok(
-  $select public.admin_upsert_site_content(
+  $query$select public.admin_upsert_site_content(
       'legal.privacy', 'he',
       '{"title":"מדיניות פרטיות","intro":"מדיניות פרטיות","updated":"היום","sections":[{"title":"מידע","paragraphs":["תוכן בדיקה"]}]}'::jsonb
-    )$,
+    )$query$,
   '42501',
   null,
   'an administrator without aal2 cannot write Hebrew managed content'
@@ -162,17 +162,17 @@ set local "request.jwt.claims" =
   '{"sub":"81000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}';
 
 select throws_ok(
-  $select public.admin_upsert_faq_entry(null, 'tr', 'Soru', 'Cevap', 0, true)$,
+  $query$select public.admin_upsert_faq_entry(null, 'tr', 'Soru', 'Cevap', 0, true)$query$,
   '42501',
   null,
   'a non-admin with aal2 cannot write FAQ content'
 );
 
 select throws_ok(
-  $select public.admin_upsert_site_content(
+  $query$select public.admin_upsert_site_content(
       'legal.privacy', 'he',
       '{"title":"מדיניות פרטיות","intro":"מדיניות פרטיות","updated":"היום","sections":[{"title":"מידע","paragraphs":["תוכן בדיקה"]}]}'::jsonb
-    )$,
+    )$query$,
   '42501',
   null,
   'a non-admin with aal2 cannot write Hebrew managed content'
@@ -191,19 +191,19 @@ set local "request.jwt.claims" =
   '{"sub":"81000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 
 select lives_ok(
-  $select public.admin_upsert_site_content(
+  $query$select public.admin_upsert_site_content(
       'legal.privacy', 'tr',
       '{"title":"Gizlilik","intro":"Giris","updated":"Bugun",
         "sections":[{"title":"Bolum","paragraphs":["Paragraf"]}]}'::jsonb
-    )$,
+    )$query$,
   'an aal2 administrator can publish a legal document'
 );
 
 select lives_ok(
-  $select public.admin_upsert_site_content(
+  $query$select public.admin_upsert_site_content(
       'legal.privacy', 'he',
       '{"title":"מדיניות פרטיות","intro":"מדיניות פרטיות","updated":"היום","sections":[{"title":"מידע","paragraphs":["תוכן בדיקה"]}]}'::jsonb
-    )$,
+    )$query$,
   'an aal2 administrator can publish a Hebrew legal document'
 );
 
