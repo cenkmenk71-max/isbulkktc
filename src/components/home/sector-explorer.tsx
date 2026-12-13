@@ -2,14 +2,14 @@
 
 import { Search, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   SectorCard,
   type SectorCardData,
   type SectorCategory,
 } from "@/components/home/sector-card";
 
-type SectorExplorerProps = {
+export type SectorExplorerProps = {
   sectors: SectorCardData[];
   categories: { key: SectorCategory; label: string }[];
   labels: {
@@ -77,6 +77,13 @@ export function SectorExplorer({
       : "sectorResultCountPlural",
     { count: visibleSectors.length },
   );
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("isbulkktc:motion-refresh"));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
   const hasActiveFilters = query.length > 0 || selectedCategory !== "all";
 
   const clearFilters = () => {
