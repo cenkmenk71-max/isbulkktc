@@ -24,6 +24,7 @@ const homeHeroImageQuality = 75;
 
 const css = await read("src/styles/global.css");
 const home = await read("src/components/home/home-experience.tsx");
+const homeHeroPhotos = await read("src/components/home/home-hero-photos.tsx");
 const homeJourneys = await read("src/components/home/home-journeys.tsx");
 const sectorCard = await read("src/components/home/sector-card.tsx");
 const sectorExplorer = await read("src/components/home/sector-explorer.tsx");
