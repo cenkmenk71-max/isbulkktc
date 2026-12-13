@@ -217,6 +217,7 @@ test("an anonymous visitor gets no dead push permission button on desktop", asyn
   // The sign-in guidance is intentional: it explains why push is unavailable
   // until the visitor authenticates, without requesting browser permission.
   await expect(page.locator(".pwa-push-signin-row")).toBeVisible();
+  await expect(page.locator(".pwa-push-signin")).toHaveCount(1);
   await expect(page.locator(".pwa-push-signin")).toHaveAttribute("href", "/login");
 });
 
