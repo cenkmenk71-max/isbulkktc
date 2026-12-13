@@ -106,20 +106,20 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
 
-    // Fixed bottom-corner widgets are present on every page, so they are masked
-    // like the consent trigger rather than baked into the region baselines.
+    // Fixed launchers and third-party widgets are excluded from pixel comparison
+    // with Playwright's screenshot mask. CSS visibility alone does not reliably
+    // hide provider-rendered challenge UI inside cross-origin iframe documents;
+    // locator masks cover the iframe's rendered box without blocking the request,
+    // changing layout, or altering the widget lifecycle.
     const maskSelectors = [
       ".consent-settings-trigger",
       ".support-widget__launcher",
       ...(shot.maskSelectors ?? []),
     ];
+    const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
-      // Do not paint Playwright's default magenta mask over the UI. These are
-      // external widgets / fixed launchers, not part of the component under
-      // test; hide them for the capture so the screenshot remains reviewable.
-      style: maskSelectors
-        .map((selector) => `${selector} { visibility: hidden !important; }`)
-        .join("\n"),
+      mask: masks,
+      maskColor: "#fbf8f3",
     });
   } finally {
     await context.close();

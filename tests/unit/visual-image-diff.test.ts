@@ -141,6 +141,18 @@ test("visual capture preserves Turnstile resources while masking provider-owned 
     false,
     "visual capture must preserve the real provider widget lifecycle",
   );
+  assert.ok(
+    visualRunner.includes("mask: masks"),
+    "provider-rendered UI must use Playwright's screenshot mask API",
+  );
+  assert.ok(
+    visualRunner.includes('maskColor: "#fbf8f3"'),
+    "masked provider UI must blend with the page surface",
+  );
+  assert.ok(
+    visualRunner.includes("page.locator(selector)"),
+    "masks must target rendered provider elements and iframes",
+  );
 
   const loginShot = visualShots.find((shot) => shot.name === "login-form");
   assert.ok(loginShot?.maskSelectors?.includes(".editorial-turnstile"));
