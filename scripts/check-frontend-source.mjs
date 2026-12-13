@@ -285,8 +285,8 @@ assert.match(
   home,
   /const homeHeroSlides = \[[\s\S]*district: "girne", asset: "\/images\/Girne\.webp", src: girnePhoto/,
 );
-assert.match(home, /data-home-hero-photo=\{slide\.district\}/);
-assert.match(home, /data-home-hero-source=\{slide\.asset\}/);
+assert.match(homeHeroPhotos, /data-home-hero-photo=\{slide\.district\}/);
+assert.match(homeHeroPhotos, /data-home-hero-source=\{slide\.asset\}/);
 assert.match(home, /className="home-hero-rays"/);
 assert.doesNotMatch(home, /hero-description|copy\("subtitle"\)/);
 assert.match(
@@ -316,12 +316,13 @@ assert.match(
 );
 assert.match(css, /font-family:\s*var\(--font-display\)/);
 assert.doesNotMatch(css, /-webkit-font-smoothing:\s*antialiased/);
-assert.match(
-  home,
-  /loading=\{slide\.district === "girne" \? "eager" : "lazy"\}/,
-);
-assert.match(home, /sizes="100vw"/);
-assert.match(home, new RegExp(`quality=\\{${homeHeroImageQuality}\\}`));
+assert.match(home, /<HomeHeroPhotos slides=\{homeHeroSlides\} \/>/);
+assert.match(homeHeroPhotos, /visibleSlides = \[/);
+assert.match(homeHeroPhotos, /priority=\{active\}/);
+assert.match(homeHeroPhotos, /fetchPriority=\{active \? "high" : "low"\}/);
+assert.match(homeHeroPhotos, /loading=\{active \? "eager" : "eager"\}/);
+assert.match(homeHeroPhotos, /sizes="100vw"/);
+assert.match(homeHeroPhotos, new RegExp(`quality=\\{\u0024{homeHeroImageQuality}\\}`));
 assert.match(home, /hero-light-layer--readability/);
 assert.match(home, /hero-light-layer--warmth/);
 assert.match(home, /hero-light-layer--vignette/);
