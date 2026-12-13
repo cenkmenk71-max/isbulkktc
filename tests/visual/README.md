@@ -90,7 +90,11 @@ keeps a fixed overlay (the cookie notice) out of most crops — the remaining
 - `reducedMotion: "reduce"` is set on every context, so the reveal/tilt layer,
   the hero photo cycle and the vend scene's tour all take their static branch.
 - Fonts are self-hosted through `next/font/google`, so glyph metrics do not
-  depend on a network fetch at capture time.
+  depend on a network fetch at capture time. The runner also awaits
+  `document.fonts.ready` before each crop.
+- The homepage header uses `backdrop-filter` over the hero photo. Before capture,
+  the runner decodes only `.home-hero-slide.is-active`; it does not wait for the
+  hidden next slide or off-screen lazy images.
 - The consent notice is pre-answered with the `ib_consent=0:0` cookie; the small
   settings trigger that remains is masked.
 - The 3D vend canvas is **not** captured: its frame timing is load-dependent
