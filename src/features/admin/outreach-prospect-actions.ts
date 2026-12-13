@@ -35,6 +35,16 @@ const PermissionRowsSchema = z.array(z.object({
   permission_status: z.enum(["not_established", "pending_confirmation", "confirmed", "withdrawn"]),
 }));
 type ReadResult = { data: unknown[] | null; error: { message?: string; code?: string } | null; count?: number | null };
+
+function hasCompleteBoundedRows(result: ReadResult): boolean {
+  if (result.count === null || result.count === undefined) return false;
+  const returnedRows = result.data?.length ?? 0;
+  return Number.isSafeInteger(result.count)
+    && result.count >= 0
+    && result.count <= RELATED_ROW_LIMIT
+    && returnedRows === result.count;
+}
+
 type ReadBuilder = {
   in(column: string, values: string[]): ReadBuilder;
   order(column: string, options?: { ascending?: boolean }): ReadBuilder;
@@ -84,10 +94,8 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
     console.error("Outreach CRM related-row read failed.", { codes: errors.map((e) => e?.code ?? "unknown") });
     return { available: false, prospects: [], page, hasNextPage: false };
   }
-  if ([sourceResult, contactResult, needResult].some((result) =>
-    result.count == null ||
-    result.count > RELATED_ROW_LIMIT ||
-    (result.data?.length ?? 0) > RELATED_ROW_LIMIT
+  if ([sourceResult, contactResult, needResult].some(
+    (result) => !hasCompleteBoundedRows(result),
   )) {
     // PostgREST may cap the returned array at max_rows (commonly 1,000).
     // Exact count is required so a larger relation cannot be silently truncated.
@@ -120,11 +128,7 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
       console.error("Outreach CRM permission read failed.", { code: result.error.code ?? "unknown" });
       return { available: false, prospects: [], page, hasNextPage: false };
     }
-    if (
-      result.count == null ||
-      result.count > RELATED_ROW_LIMIT ||
-      (result.data?.length ?? 0) > RELATED_ROW_LIMIT
-    ) {
+    if (!hasCompleteBoundedRows(result)) {
       console.error("Outreach CRM permission count is missing or exceeds the supported row limit.");
       return { available: false, prospects: [], page, hasNextPage: false };
     }
