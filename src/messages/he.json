@@ -2097,7 +2097,8 @@
       "manual_adjustment": "תיקון מנהל",
       "expiry": "תוקף הקרדיטים פג",
       "reversal": "הפעולה בוטלה"
-    }
+    },
+    "statusLabel": "סטטוס ההזמנה"
   },
   "AdminBilling": {
     "transfersTitle": "תור בדיקת העברות בנקאיות",
@@ -2137,6 +2138,21 @@
       "save": "לא ניתן לשמור את הפרטים. בדקו את המידע ואת ספרת הביקורת של ה־IBAN.",
       "review": "לא ניתן להתחיל בבדיקת התשלום.",
       "reconcile": "התאמת התשלום נכשלה. בדקו סכום, מטבע ואסמכתה בנקאית."
+    },
+    "statusLabel": "סטטוס ההזמנה",
+    "actions": "פעולות",
+    "amountMismatch": "סכום ההעברה או המטבע אינם תואמים להזמנה.",
+    "reconciled": "התאמת התשלום נשמרה.",
+    "orderStatus": {
+      "awaiting_transfer": "ממתינה להעברה",
+      "payment_submitted": "התשלום דווח",
+      "payment_under_review": "בבדיקה",
+      "paid": "שולמה",
+      "rejected": "נדחתה",
+      "expired": "פג תוקפה",
+      "cancelled": "בוטלה",
+      "refund_pending": "החזר ממתין",
+      "refunded": "הוחזרה"
     }
   }
 }
