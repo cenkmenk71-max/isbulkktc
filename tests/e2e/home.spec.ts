@@ -197,11 +197,12 @@ test("home keeps candidate and company actions in the journey section", async ({
       name: "Kuzey Kıbrıs’ta öne çıkan çalışma alanları",
     }),
   ).toBeVisible();
-  await expect(page.locator(".sector-card")).toHaveCount(20);
+  await expect(page.locator(".sector-card")).toHaveCount(4);
   await expect(page.locator(".sector-featured-grid .sector-card")).toHaveCount(
     4,
   );
-  await expect(page.locator(".sector-directory-trigger")).toHaveAttribute(
+  const sectorDirectoryToggle = page.locator(".sector-directory-trigger");
+  await expect(sectorDirectoryToggle).toHaveAttribute(
     "aria-expanded",
     "false",
   );
@@ -213,6 +214,12 @@ test("home keeps candidate and company actions in the journey section", async ({
   await expect(
     page.locator(".sector-explorer .sector-card[data-sector='architecture']"),
   ).not.toBeVisible();
+  await sectorDirectoryToggle.click();
+  await expect(sectorDirectoryToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".sector-explorer")).toBeVisible();
+  await expect(page.locator(".sector-card")).toHaveCount(20);
+  await sectorDirectoryToggle.click();
+  await expect(sectorDirectoryToggle).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".sector-card a")).toHaveCount(0);
   for (const card of await page.locator(".sector-card").all()) {
     await expect(card.locator(".sector-icon")).toHaveCount(1);
@@ -462,15 +469,16 @@ test("sector cards use the matching optimized photos in both locales", async ({
 
   for (const locale of ["tr", "en"]) {
     await page.goto(`/${locale}`);
-    await expect(page.locator(".sector-card")).toHaveCount(
-      sectorPhotos.length + 4,
-    );
+    await expect(page.locator(".sector-card")).toHaveCount(4);
     await page.locator(".sector-directory-trigger").click();
     await expect(page.locator(".sector-directory-trigger")).toHaveAttribute(
       "aria-expanded",
       "true",
     );
     await expect(page.locator(".sector-explorer")).toBeVisible();
+    await expect(page.locator(".sector-card")).toHaveCount(
+      sectorPhotos.length + 4,
+    );
     await expect(
       page.getByRole("heading", {
         name:
