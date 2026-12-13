@@ -5,7 +5,7 @@ const uuidSchema = z.string().uuid();
 const currencySchema = z.literal("TRY");
 
 export function isValidIban(value: string): boolean {
-  const normalized = value.replace(/\\s/g, "").toUpperCase();
+  const normalized = value.replace(/\s/g, "").toUpperCase();
   if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(normalized)) return false;
 
   const rearranged = normalized.slice(4) + normalized.slice(0, 4);
