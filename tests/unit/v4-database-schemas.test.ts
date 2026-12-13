@@ -5,6 +5,8 @@ import {
   submitPaymentSchema,
   reconciliationSchema,
   creditAdjustmentSchema,
+  isValidIban,
+  paymentInstructionsUpdateSchema,
 } from "../../src/features/billing/schemas";
 import {
   sendMessageSchema,
@@ -43,13 +45,11 @@ test("order input selects only a server-priced plan and an allowed duration", ()
   );
 });
 
-test("payment submissions require positive bounded amounts and normalized currency", () => {
+test("payment submissions never accept a client-controlled amount or currency", () => {
   const payment = {
     orderId: firstId,
     senderName: "Synthetic Sender",
     transferReference: "transfer-reference-1",
-    amountMinor: 100,
-    currency: "TRY",
     transferredAt: "2026-11-25T10:00:00.000Z",
   };
   assert.equal(submitPaymentSchema.safeParse(payment).success, true);
@@ -58,7 +58,67 @@ test("payment submissions require positive bounded amounts and normalized curren
     false,
   );
   assert.equal(
-    submitPaymentSchema.safeParse({ ...payment, currency: "try" }).success,
+    submitPaymentSchema.safeParse({ ...payment, currency: "TRY" }).success,
+    false,
+  );
+});
+
+test("IBAN input must pass MOD-97 checksum validation", () => {
+  assert.equal(isValidIban("TR330006100519786457841326"), true);
+  assert.equal(isValidIban("TR33 0006 1005 1978 6457 8413 26"), true);
+  assert.equal(isValidIban("TR000000000000000000000000"), false);
+  assert.equal(isValidIban("not-an-iban"), false);
+  assert.equal(
+    paymentInstructionsUpdateSchema.safeParse({
+      beneficiaryName: "Synthetic Beneficiary",
+      bankName: "Synthetic Bank",
+      ibanRestrictedValue: "TR330006100519786457841326",
+    }).success,
+    true,
+  );
+  assert.equal(
+    paymentInstructionsUpdateSchema.safeParse({
+      beneficiaryName: "Synthetic Beneficiary",
+      bankName: "Synthetic Bank",
+      ibanRestrictedValue: "TR000000000000000000000000",
+    }).success,
+    false,
+  );
+});
+
+test("payment reconciliation requires decision-specific evidence", () => {
+  assert.equal(
+    reconciliationSchema.safeParse({
+      orderId: firstId,
+      submissionId: secondId,
+      decision: "accepted",
+      bankReferenceNormalized: "BANK-001",
+    }).success,
+    true,
+  );
+  assert.equal(
+    reconciliationSchema.safeParse({
+      orderId: firstId,
+      submissionId: secondId,
+      decision: "accepted",
+    }).success,
+    false,
+  );
+  assert.equal(
+    reconciliationSchema.safeParse({
+      orderId: firstId,
+      submissionId: secondId,
+      decision: "rejected",
+      notes: "The transfer could not be matched to the bank statement.",
+    }).success,
+    true,
+  );
+  assert.equal(
+    reconciliationSchema.safeParse({
+      orderId: firstId,
+      submissionId: secondId,
+      decision: "rejected",
+    }).success,
     false,
   );
 });
