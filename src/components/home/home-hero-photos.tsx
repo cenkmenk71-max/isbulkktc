@@ -3,7 +3,6 @@
 import Image, { type StaticImageData } from "next/image";
 import { useEffect, useState } from "react";
 
-const homeHeroImageQuality = 75;
 
 type HeroSlide = {
   district: string;
@@ -54,7 +53,7 @@ export function HomeHeroPhotos({ slides }: { slides: readonly HeroSlide[] }) {
           loading="eager"
           fetchPriority={active ? "high" : "low"}
           sizes="100vw"
-          quality={homeHeroImageQuality}
+          quality={75}
           className={`hero-photo-image home-hero-slide${active ? " is-active" : " is-next"}`}
           data-home-hero-photo={slide.district}
           data-home-hero-source={slide.asset}
