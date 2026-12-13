@@ -179,10 +179,13 @@ export default async function CompanyBillingPage({
           </header>
           <dl className="company-billing-instruction-grid">
             <div><dt>{copy("amount")}</dt><dd>{currency(selectedOrder.total_minor)}</dd></div>
-            <div><dt>{copy("status.awaiting_transfer")}</dt><dd>{copy(`status.${selectedOrder.status}` as never)}</dd></div>
+            <div><dt>{copy("statusLabel")}</dt><dd>{copy(`status.${selectedOrder.status}` as never)}</dd></div>
             <div><dt>{copy("expires")}</dt><dd>{formatter.format(new Date(selectedOrder.expires_at))}</dd></div>
           </dl>
 
+          {selectedOrder.status === "awaiting_transfer" && !paymentInstructions ? (
+            <p className="form-message" data-status="error" role="alert">{copy("paymentError")}</p>
+          ) : null}
           {selectedOrder.status === "awaiting_transfer" && paymentInstructions ? (
             <>
               <dl className="company-billing-bank-details">
