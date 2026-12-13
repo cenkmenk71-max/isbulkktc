@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { ChevronDown } from "lucide-react";
 import { useFormatter } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { SectorExplorerProps } from "@/components/home/sector-explorer";
 
 const LazySectorExplorer = dynamic(
@@ -30,9 +30,17 @@ export function SectorDirectory({
   closeLabel,
 }: SectorDirectoryProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
   const format = useFormatter();
 
   // Load the searchable directory only after the visitor requests it.
+  useEffect(() => {
+    if (!isOpen) return;
+    const frame = requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("isbulkktc:motion-refresh"));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen]);
 
   return (
     <div className="sector-directory">
@@ -41,7 +49,10 @@ export function SectorDirectory({
         type="button"
         aria-expanded={isOpen}
         aria-controls="sector-directory-panel"
-        onClick={() => setIsOpen((current) => !current)}
+        onClick={() => {
+          if (!isOpen) setHasOpened(true);
+          setIsOpen((current) => !current);
+        }}
       >
         <span>{isOpen ? closeLabel : openLabel}</span>
         <span className="sector-directory-count">
@@ -57,7 +68,7 @@ export function SectorDirectory({
         id="sector-directory-panel"
         hidden={!isOpen}
       >
-        {isOpen ? <LazySectorExplorer {...explorer} /> : null}
+        {hasOpened ? <LazySectorExplorer {...explorer} /> : null}
       </div>
     </div>
   );
