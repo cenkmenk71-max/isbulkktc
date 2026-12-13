@@ -1,6 +1,6 @@
 begin;
 
-select plan(40);
+select plan(42);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -149,6 +149,22 @@ select set_config(
     1
   )::text,
   true
+);
+
+select is(
+  public.create_order(
+    'b2000000-0000-4000-8000-000000000001',
+    'billing-test',
+    1
+  )::text,
+  current_setting('test.billing_order_id'),
+  'a retry for the same active package and duration returns the existing order'
+);
+
+select is(
+  (select count(*)::integer from public.orders),
+  1,
+  'an order retry does not create duplicate payment obligations'
 );
 
 select is(
