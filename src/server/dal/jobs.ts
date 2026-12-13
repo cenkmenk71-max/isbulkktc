@@ -619,6 +619,26 @@ export async function getCompanyJobEntitlements(companyId: string) {
   return data;
 }
 
+export async function getCompanyAvailableJobCredits(companyId: string): Promise<number> {
+  if (!z.string().uuid().safeParse(companyId).success) {
+    throw new Error("A valid company identifier is required.");
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("credit_accounts")
+    .select("available_balance")
+    .eq("company_id", companyId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Company listing-credit balance could not be loaded.", {
+      cause: error,
+    });
+  }
+
+  return data?.available_balance ?? 0;
+}
+
 const moderationCursorSchema = z.object({
   createdAt: z.string().datetime({ offset: true }),
   id: z.string().uuid(),
