@@ -146,6 +146,126 @@ grant execute on function public.admin_save_payment_instructions(text, text, tex
 -- A submitted transfer must match the server-calculated order total and currency.
 -- Client-provided amounts remain in the transport signature for compatibility,
 -- but cannot be used to underpay or overpay an order unnoticed.
+create or replace function public.create_order(
+  _company_id uuid,
+  _listing_plan_code text,
+  _duration_days integer
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  actor_id uuid := auth.uid();
+  plan_row record;
+  instruction_row public.payment_instruction_versions%rowtype;
+  price_minor integer;
+  created_id uuid;
+begin
+  if auth.role() <> 'authenticated'
+     or actor_id is null
+     or not public.is_active_company_member(
+       _company_id,
+       array['owner', 'recruiter', 'billing']::public.company_role[]
+     )
+     or not exists (
+       select 1
+       from public.companies as company_row
+       where company_row.id = _company_id
+         and company_row.verification_status = 'verified'
+     )
+     or _duration_days is null
+     or _duration_days not in (1, 7, 30)
+  then
+    raise exception 'An authorized active company member and a supported duration are required.'
+      using errcode = '42501';
+  end if;
+
+  select code, name, listing_count, price_1, price_7, price_30
+  into plan_row
+  from public.listing_plans
+  where code = _listing_plan_code
+    and audience = 'employer'
+    and is_active;
+
+  if not found or plan_row.listing_count is null then
+    raise exception 'The selected listing plan is unavailable.'
+      using errcode = '22023';
+  end if;
+
+  price_minor := case _duration_days
+    when 1 then plan_row.price_1
+    when 7 then plan_row.price_7
+    else plan_row.price_30
+  end;
+  if price_minor is null or price_minor <= 0 then
+    raise exception 'The selected listing plan has no payable price.'
+      using errcode = '22023';
+  end if;
+
+  select *
+  into instruction_row
+  from public.payment_instruction_versions
+  where active_from <= now()
+    and (active_to is null or active_to > now())
+  order by active_from desc, created_at desc
+  limit 1
+  for share;
+
+  if not found or instruction_row.currency is distinct from 'TRY' then
+    raise exception 'Valid TRY payment instructions are not configured.'
+      using errcode = '55000';
+  end if;
+
+  insert into public.orders (
+    company_id, total_minor, currency, reference_code, package_snapshot,
+    payment_instructions_version_id, expires_at
+  )
+  values (
+    _company_id,
+    price_minor,
+    instruction_row.currency,
+    'ORD-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16)),
+    jsonb_build_object(
+      'plan_code', plan_row.code,
+      'name', plan_row.name,
+      'job_credits', plan_row.listing_count,
+      'duration_days', _duration_days,
+      'total_minor', price_minor,
+      'currency', instruction_row.currency
+    ),
+    instruction_row.id,
+    now() + interval '48 hours'
+  )
+  returning id into created_id;
+
+  insert into public.credit_accounts (company_id)
+  values (_company_id)
+  on conflict (company_id) do nothing;
+
+  insert into public.outbox_events (event_type, aggregate_id, payload_minimal)
+  values (
+    'billing.order_created',
+    created_id,
+    jsonb_build_object('company_id', _company_id, 'status', 'awaiting_transfer')
+  );
+
+  insert into public.audit_logs (
+    actor_id, action, resource_type, resource_id, metadata_redacted
+  )
+  values (
+    actor_id,
+    'billing.order_created',
+    'order',
+    created_id,
+    jsonb_build_object('company_id', _company_id, 'plan_code', plan_row.code)
+  );
+
+  return created_id;
+end;
+$$;
+
 create or replace function public.submit_payment(
   _order_id uuid,
   _sender_name text,
