@@ -1,5 +1,6 @@
 import { MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import type { StaticImageData } from "next/image";
 import girnePhoto from "../../../public/images/Girne.webp";
 import gazimagusaPhoto from "../../../public/images/Gazimağusa.webp";
 import guzelyurtPhoto from "../../../public/images/güzelyurt.jpg";
