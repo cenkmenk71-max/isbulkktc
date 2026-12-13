@@ -176,6 +176,7 @@ test("confirmed marketing permission requires a dedicated hash-identified consen
 test("legacy direct batch sender and private recipient artifacts are absent from the repository tree", () => {
   for (const path of [
     "../../scripts/send-outreach-batch.ts",
+    "../../send-test-emails.ts",
     "../../firmalar.txt",
     "../../outreach-sent.log",
   ]) {
