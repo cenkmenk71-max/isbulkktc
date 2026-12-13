@@ -1,6 +1,6 @@
 begin;
 
-select plan(33);
+select plan(34);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -134,8 +134,23 @@ select is(
   'payment instructions are returned only for the authorized order snapshot'
 );
 
+select throws_ok(
+  $select public.submit_payment(
+      current_setting('test.billing_order_id')::uuid,
+      'Synthetic Sender',
+      'transfer-underpaid',
+      99,
+      'TRY',
+      now() - interval '1 hour',
+      null
+    )$,
+  '42501',
+  null,
+  'a payment submission cannot declare an amount below the server-calculated order total'
+);
+
 select lives_ok(
-  $$select set_config(
+  $select set_config(
       'test.billing_submission_id',
       public.submit_payment(
         current_setting('test.billing_order_id')::uuid,
