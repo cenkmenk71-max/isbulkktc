@@ -85,7 +85,7 @@ begin
      or char_length(btrim(_beneficiary_name)) > 120
      or nullif(btrim(_bank_name), '') is null
      or char_length(btrim(_bank_name)) > 120
-     or coalesce(_currency, 'TRY') <> 'TRY'
+     or _currency is distinct from 'TRY'
      or char_length(coalesce(_instructions, '')) > 5000
      or not public.is_valid_iban(normalized_iban)
      or _active_from is null
@@ -617,7 +617,7 @@ begin
     end if;
 
     v_duration_days := nullif(v_credit_order.package_snapshot ->> 'duration_days', '')::integer;
-    if v_duration_days not in (1, 7, 30) then
+    if v_duration_days is null or v_duration_days not in (1, 7, 30) then
       raise exception 'The paid order has an invalid listing duration snapshot.'
         using errcode = '23514';
     end if;
