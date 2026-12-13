@@ -60,6 +60,20 @@ test("shot names are unique, because the name is the baseline file name", () => 
   assert.deepEqual(duplicates, [], `duplicate shot names: ${duplicates.join(", ")}`);
 });
 
+test("the login shot masks the Turnstile widget and its provider-owned iframe", () => {
+  const loginShot = visualShots.find((shot) => shot.name === "login-form");
+
+  assert.ok(loginShot, "the login form must remain in the visual matrix");
+  assert.ok(
+    loginShot.maskSelectors?.includes(".editorial-turnstile"),
+    "the app-owned Turnstile wrapper must be hidden for component-only capture",
+  );
+  assert.ok(
+    loginShot.maskSelectors?.includes('iframe[src*="challenges.cloudflare.com"]'),
+    "the provider-owned iframe must also be hidden when it escapes the wrapper",
+  );
+});
+
 test("every shot is complete and its locale is one the site ships", () => {
   for (const shot of visualShots) {
     assert.ok(shot.name.trim(), "a shot needs a name");
