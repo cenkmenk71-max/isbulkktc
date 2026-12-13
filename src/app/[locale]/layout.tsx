@@ -1,4 +1,3 @@
-import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { IBM_Plex_Sans_Arabic, Literata } from "next/font/google";
 import type { Metadata, Viewport } from "next";
@@ -168,7 +167,7 @@ export default async function LocaleLayout({
       lang={locale}
       dir={isRightToLeftLocale(locale) ? "rtl" : "ltr"}
       data-scroll-behavior="smooth"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${LiterataFont.variable} ${ArabicFont.variable}`}
+      className={`${GeistSans.variable} ${LiterataFont.variable} ${ArabicFont.variable}`}
     >
       <body className="flex min-h-svh flex-col">
         <NextIntlClientProvider locale={locale} messages={messages}>
