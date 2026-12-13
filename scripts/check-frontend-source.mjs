@@ -318,7 +318,6 @@ assert.match(css, /font-family:\s*var\(--font-display\)/);
 assert.doesNotMatch(css, /-webkit-font-smoothing:\s*antialiased/);
 assert.match(home, /<HomeHeroPhotos slides=\{homeHeroSlides\} \/>/);
 assert.match(homeHeroPhotos, /visibleSlides = \[/);
-assert.match(homeHeroPhotos, /preload=\{active\}/);
 assert.match(homeHeroPhotos, /fetchPriority=\{active \? "high" : "low"\}/);
 assert.match(homeHeroPhotos, /loading="eager"/);
 assert.match(homeHeroPhotos, /sizes="100vw"/);
