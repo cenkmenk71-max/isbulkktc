@@ -698,4 +698,25 @@ grant execute on function public.publish_approved_job(uuid)
 
 -- Restrict the new credit path to paid orders, and enforce that company-visible
 -- balance and per-order ledger remain consistent on each publication.
+
+-- Expose only whether checkout is configured; never expose the IBAN itself to
+-- unauthenticated or company users before an order has been created.
+create or replace function public.is_bank_transfer_checkout_available()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.payment_instruction_versions
+    where active_from <= pg_catalog.now()
+      and (active_to is null or active_to > pg_catalog.now())
+  );
+$;
+
+revoke all on function public.is_bank_transfer_checkout_available() from public;
+grant execute on function public.is_bank_transfer_checkout_available() to anon, authenticated;
+
 commit;
