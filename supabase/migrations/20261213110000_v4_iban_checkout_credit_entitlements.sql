@@ -288,6 +288,9 @@ revoke all on function public.review_payment_submission(uuid, uuid)
 grant execute on function public.review_payment_submission(uuid, uuid)
   to authenticated;
 
+alter table public.payment_reconciliations
+  alter column bank_reference_normalized drop not null;
+
 create or replace function public.admin_reconcile_payment(
   _order_id uuid,
   _submission_id uuid,
@@ -345,11 +348,11 @@ begin
       using errcode = '22023';
   end if;
 
-  if nullif(upper(btrim(_bank_reference_normalized)), '') is null
-     or char_length(btrim(_bank_reference_normalized)) > 128
+  if (_decision = 'accepted' and nullif(upper(btrim(_bank_reference_normalized)), '') is null)
+     or (_bank_reference_normalized is not null and char_length(btrim(_bank_reference_normalized)) > 128)
      or (_decision = 'rejected' and nullif(btrim(_notes), '') is null)
   then
-    raise exception 'A bank reference and a rejection reason are required.'
+    raise exception 'An accepted payment requires a bank reference; rejected payments require a reason.'
       using errcode = '22023';
   end if;
 
@@ -369,7 +372,7 @@ begin
   )
   values (
     _order_id, _submission_id, effective_actor, _decision,
-    upper(btrim(_bank_reference_normalized)), nullif(btrim(_notes), '')
+    nullif(upper(btrim(_bank_reference_normalized)), ''), nullif(btrim(_notes), '')
   );
 
   if _decision = 'accepted' then
