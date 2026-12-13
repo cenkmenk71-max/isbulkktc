@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getLocalePrefix } from "@/i18n/routing";
+import { getLocalePrefix, type AppLocale } from "@/i18n/routing";
 import { requireAuthenticatedUser } from "@/server/dal/user";
 import {
   createCompanyOrder,
@@ -17,11 +17,11 @@ function value(formData: FormData, key: string): string {
   return typeof item === "string" ? item.trim() : "";
 }
 
-function companyBillingPath(locale: string, companyId: string): string {
+function companyBillingPath(locale: AppLocale, companyId: string): string {
   return `${getLocalePrefix(locale)}/company/billing?company=${encodeURIComponent(companyId)}`;
 }
 
-function adminPaymentPath(locale: string, route: "bank-transfers" | "instructions"): string {
+function adminPaymentPath(locale: AppLocale, route: "bank-transfers" | "instructions"): string {
   return `${getLocalePrefix(locale)}/admin/payments/${route}`;
 }
 
@@ -90,6 +90,7 @@ export async function savePaymentInstructionsAction(formData: FormData): Promise
       ibanRestrictedValue: value(formData, "ibanRestrictedValue"),
       currency: "TRY",
       instructions: value(formData, "instructions") || null,
+      activeTo: null,
     });
   } catch (error) {
     console.error("Bank transfer instructions could not be saved.", {
