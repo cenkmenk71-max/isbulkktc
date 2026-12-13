@@ -49,8 +49,8 @@ export function HomeHeroPhotos({ slides }: { slides: readonly HeroSlide[] }) {
           src={slide.src}
           alt=""
           fill
-          priority={active}
-          loading={active ? "eager" : "eager"}
+          preload={active}
+          loading="eager"
           fetchPriority={active ? "high" : "low"}
           sizes="100vw"
           quality={75}
