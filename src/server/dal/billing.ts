@@ -331,5 +331,15 @@ export async function getPaymentInstructionVersions() {
   if (error) {
     throw new Error("Payment instruction history could not be loaded.", { cause: error });
   }
-  return data ?? [];
+  const now = Date.now();
+  return (data ?? []).map((version) => {
+    const activeFrom = new Date(version.active_from).getTime();
+    const activeTo = version.active_to ? new Date(version.active_to).getTime() : null;
+    const status = activeFrom > now
+      ? "scheduled" as const
+      : activeTo === null || activeTo > now
+        ? "active" as const
+        : "ended" as const;
+    return { ...version, status };
+  });
 }
