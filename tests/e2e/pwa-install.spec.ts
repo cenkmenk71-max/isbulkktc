@@ -214,8 +214,10 @@ test("an anonymous visitor gets no dead push permission button on desktop", asyn
   // grant that can never be stored — and on iOS that prompt is offered once.
   await page.goto("/tr/install");
   await expect(page.locator(".pwa-push-button")).toHaveCount(0);
-  await expect(page.locator(".pwa-push-signin-row")).toHaveCount(0);
-  await expect(page.locator(".pwa-push-signin")).toHaveCount(0);
+  // The sign-in guidance is intentional: it explains why push is unavailable
+  // until the visitor authenticates, without requesting browser permission.
+  await expect(page.locator(".pwa-push-signin-row")).toBeVisible();
+  await expect(page.locator(".pwa-push-signin")).toHaveAttribute("href", "/login");
 });
 
 /**
