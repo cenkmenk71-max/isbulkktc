@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { CompanyWorkspaceNav } from "@/components/company/company-workspace-nav";
 import { getEmployerWorkspace } from "@/server/dal/companies";
 import { requireAuthenticatedUser } from "@/server/dal/user";
-import { getCompanyJobsPage, getCompanyJobEntitlements } from "@/server/dal/jobs";
+import { getCompanyJobsPage, getCompanyJobEntitlements, getCompanyAvailableJobCredits } from "@/server/dal/jobs";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
 
@@ -35,12 +35,13 @@ export default async function EmployerJobsPage({
     getTranslations("JobManagement.employer"),
   ]);
   if (query.company && company.id !== query.company) notFound();
-  const [jobPage, entitlements] = await Promise.all([
+  const [jobPage, entitlements, availableCredits] = await Promise.all([
     getCompanyJobsPage(company.id, {
       afterCreatedAt: query.afterCreatedAt,
       afterId: query.afterId,
     }),
     getCompanyJobEntitlements(company.id),
+    getCompanyAvailableJobCredits(company.id),
   ]);
   const { jobs, nextCursor } = jobPage;
   const entitlement = entitlements[0] ?? null;
@@ -76,6 +77,10 @@ export default async function EmployerJobsPage({
             {copy("activeJobs")}: {copy("activeJobCount", { count: entitlement.active_jobs })} / {entitlement.max_active_jobs}
           </p>
         ) : null}
+        <p className="employer-jobs-capacity" data-credit-balance={availableCredits}>
+          {copy("availableCredits")}: {copy("availableCreditCount", { count: availableCredits })}
+        </p>
+
       </header>
 
       {jobs.length > 0 ? (
