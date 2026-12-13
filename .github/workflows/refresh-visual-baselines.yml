@@ -1,6 +1,7 @@
 name: Refresh visual baselines
 # Source CI artifact reviewed: run 49114153433; only the seven locale header crops are refreshed.
 # Baseline files were committed from the CI runner; the following QA push re-verifies them.
+# This no-op workflow comment ensures the bot-created baseline commit receives full CI coverage.
 
 on:
   push:
