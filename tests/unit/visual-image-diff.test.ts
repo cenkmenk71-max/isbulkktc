@@ -130,7 +130,19 @@ test("login visual shot masks the provider-owned Turnstile test iframe", () => {
 });
 
 
-test("visual capture blocks only Turnstile provider resources while E2E retains challenge coverage", () => {
-  assert.ok(visualRunner.includes('context.route("https://challenges.cloudflare.com/**"'));
-  assert.ok(visualRunner.includes('route.abort("blockedbyclient")'));
+test("visual capture preserves Turnstile resources while masking provider-owned UI", () => {
+  assert.equal(
+    visualRunner.includes('context.route("https://challenges.cloudflare.com/**"'),
+    false,
+    "visual capture must not block Turnstile resources or change the page layout",
+  );
+  assert.equal(
+    visualRunner.includes('route.abort("blockedbyclient")'),
+    false,
+    "visual capture must preserve the real provider widget lifecycle",
+  );
+
+  const loginShot = visualShots.find((shot) => shot.name === "login-form");
+  assert.ok(loginShot?.maskSelectors?.includes(".editorial-turnstile"));
+  assert.ok(loginShot?.maskSelectors?.includes('iframe[src*="challenges.cloudflare.com"]'));
 });
