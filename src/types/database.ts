@@ -1484,6 +1484,10 @@ export type Database = {
           sort_order: number;
         }[];
       };
+      is_bank_transfer_checkout_available: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       get_public_directory: {
         Args: Record<PropertyKey, never>;
         Returns: {
