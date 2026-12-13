@@ -153,6 +153,14 @@ test("visual capture preserves Turnstile resources while masking provider-owned 
     visualRunner.includes("page.locator(selector)"),
     "masks must target rendered provider elements and iframes",
   );
+  assert.ok(
+    visualRunner.includes('.support-widget { visibility: hidden !important; }'),
+    "the fixed support widget must be hidden before capture so it cannot obscure target content",
+  );
+
+  const jobDetailShot = visualShots.find((shot) => shot.name === "job-detail-card");
+  assert.ok(jobDetailShot?.maskSelectors?.includes(".job-detail-facts > span:last-child"),
+    "the now()-relative seeded publication date must be masked without hiding other job facts");
 
   const loginShot = visualShots.find((shot) => shot.name === "login-form");
   assert.ok(loginShot?.maskSelectors?.includes(".editorial-turnstile"));

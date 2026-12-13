@@ -60,7 +60,8 @@ const coreShots: VisualShot[] = [
     path: "/jobs/source-iskibris-garson-pol-ay-investment-ltd",
     selector: ".job-detail-card",
     locale: "tr",
-    note: "Job-detail header, facts and body column.",
+    maskSelectors: [".job-detail-facts > span:last-child"],
+    note: "Job-detail header, facts and body column. The relative publication date is masked because the seeded fixture intentionally uses now()-relative dates; layout and all other job facts remain pixel-checked.",
   },
   {
     name: "login-form",

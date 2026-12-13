@@ -113,13 +113,16 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // changing layout, or altering the widget lifecycle.
     const maskSelectors = [
       ".consent-settings-trigger",
-      ".support-widget__launcher",
       ...(shot.maskSelectors ?? []),
     ];
     const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
       mask: masks,
       maskColor: "#fbf8f3",
+      // The support chat is a fixed, unrelated page-level overlay. Hide its
+      // wrapper before capture so it cannot cover text inside the target crop.
+      // It is position:fixed, so this does not alter document or target layout.
+      style: ".support-widget { visibility: hidden !important; }",
     });
   } finally {
     await context.close();
