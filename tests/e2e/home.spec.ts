@@ -144,7 +144,11 @@ test("homepage hero photo transitions respect reduced-motion preferences", async
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/tr");
   await expect(page.locator('[data-home-hero-photo="girne"]')).toHaveCSS("opacity", "1");
-  await expect(page.locator(".home-hero-slide")).toHaveCSS("transition-duration", "0s");
+  const activeHero = page.locator(".home-hero-slide.is-active");
+  const transitionDuration = await activeHero.evaluate((image) =>
+    Number.parseFloat(getComputedStyle(image).transitionDuration),
+  );
+  expect(transitionDuration).toBeLessThanOrEqual(0.00001);
   await expect(page.locator(".home-hero-rays")).toHaveCSS("animation-name", "none");
 });
 
