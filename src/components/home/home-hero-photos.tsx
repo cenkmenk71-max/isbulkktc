@@ -15,6 +15,7 @@ type HeroSlide = {
 export function HomeHeroPhotos({ slides }: { slides: readonly HeroSlide[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [nextSlideReady, setNextSlideReady] = useState(false);
   const nextIndex = (activeIndex + 1) % slides.length;
 
   useEffect(() => {
@@ -26,6 +27,13 @@ export function HomeHeroPhotos({ slides }: { slides: readonly HeroSlide[] }) {
   }, [paused, slides.length]);
 
   useEffect(() => {
+    // Let the first hero image establish LCP before requesting the upcoming
+    // slide. The next image is still ready well before the first 8s transition.
+    const timer = window.setTimeout(() => setNextSlideReady(true), 2_000);
+    return () => window.clearTimeout(timer);
+  }, [slides.length]);
+
+  useEffect(() => {
     const onVisibility = () => setPaused(document.visibilityState !== "visible");
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
@@ -33,7 +41,9 @@ export function HomeHeroPhotos({ slides }: { slides: readonly HeroSlide[] }) {
 
   const visibleSlides = [
     { slide: slides[activeIndex], active: true, key: slides[activeIndex].district },
-    { slide: slides[nextIndex], active: false, key: slides[nextIndex].district },
+    ...(nextSlideReady
+      ? [{ slide: slides[nextIndex], active: false, key: slides[nextIndex].district }]
+      : []),
   ];
 
   return (
@@ -52,7 +62,7 @@ export function HomeHeroPhotos({ slides }: { slides: readonly HeroSlide[] }) {
           src={slide.src}
           alt=""
           fill
-          loading="eager"
+          loading={active ? "eager" : "lazy"}
           fetchPriority={active ? "high" : "low"}
           sizes="100vw"
           quality={homeHeroImageQuality}
