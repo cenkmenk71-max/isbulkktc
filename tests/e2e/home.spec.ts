@@ -69,8 +69,11 @@ test("homepage loads only the active and upcoming district photos", async ({ pag
   await expect(page).toHaveTitle(/KKTC İş İlanları ve İş Bulma Platformu/);
   await expect(page.locator("#home-title")).toBeVisible();
   const slides = page.locator(".home-hero-slide");
-  await expect(slides).toHaveCount(2);
+  // The first paint must request only the active hero; the upcoming slide is
+  // mounted after the LCP image has had a short head start.
+  await expect(slides).toHaveCount(1);
   await expect(page.locator('[data-home-hero-photo="girne"]')).toHaveAttribute("loading", "eager");
+  await expect.poll(() => slides.count(), { timeout: 5_000 }).toBe(2);
   await expect.poll(() => page.locator('[data-home-hero-photo="girne"]').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await expect.poll(() => page.locator(".home-hero-slide.is-active").evaluate((image) => Number(getComputedStyle(image).opacity))).toBeGreaterThan(0.9);
   await expect(page.locator(".hero-light-layer--readability")).toHaveCount(1);
@@ -87,7 +90,7 @@ test("homepage loads only the active and upcoming district photos", async ({ pag
   })));
   expect(initial.map((slide) => slide.district)).toEqual(["girne", "gazimagusa"]);
   expect(initial[0]).toMatchObject({ loaded: true, quality: "75", loading: "eager", fetchPriority: "high" });
-  expect(initial[1]).toMatchObject({ quality: "75", loading: "eager", fetchPriority: "low" });
+  expect(initial[1]).toMatchObject({ quality: "75", loading: "lazy", fetchPriority: "low" });
 
   await expect.poll(() => page.locator(".home-hero-slide.is-active").getAttribute("data-home-hero-photo"), { timeout: 12_000 }).toBe("gazimagusa");
   await expect(slides).toHaveCount(2);
@@ -97,7 +100,8 @@ test("mobile homepage keeps the hero image transfer limited to two slides", asyn
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/tr");
   const slides = page.locator(".home-hero-slide");
-  await expect(slides).toHaveCount(2);
+  await expect(slides).toHaveCount(1);
+  await expect.poll(() => slides.count(), { timeout: 5_000 }).toBe(2);
   await expect.poll(() => slides.evaluateAll((images: HTMLImageElement[]) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
   const transfers = await slides.evaluateAll((images: HTMLImageElement[]) => {
     const entries = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
@@ -124,7 +128,8 @@ test("homepage requests correctly sized hero variants on high-density screens", 
     const page = await context.newPage();
     await page.goto("/tr");
     const photos = page.locator(".home-hero-slide");
-    await expect(photos).toHaveCount(2);
+    await expect(photos).toHaveCount(1);
+    await expect.poll(() => photos.count(), { timeout: 5_000 }).toBe(2);
     await expect.poll(() => photos.evaluateAll((images: HTMLImageElement[]) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
     const variants = await photos.evaluateAll((images: HTMLImageElement[]) => images.map((image) => ({
       quality: new URL(image.currentSrc).searchParams.get("q"),
