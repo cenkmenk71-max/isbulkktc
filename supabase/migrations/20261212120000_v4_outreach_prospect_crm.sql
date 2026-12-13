@@ -33,6 +33,7 @@ create table public.outreach_prospect_sources (
   prospect_id uuid not null references public.outreach_prospects(id) on delete cascade,
   source_type text not null check (source_type in ('uploaded_pdf', 'public_post', 'official_site', 'manual_note', 'consent_evidence')),
   source_label text not null check (char_length(btrim(source_label)) between 1 and 200),
+  source_url text,
   source_file_name text,
   source_file_sha256 text,
   page_number integer,
@@ -40,6 +41,19 @@ create table public.outreach_prospect_sources (
   source_excerpt text not null default '',
   captured_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
+  constraint outreach_source_url_https check (
+    source_url is null or (
+      char_length(source_url) between 9 and 2048
+      and source_url = btrim(source_url)
+      and source_url ~ '^https://[^/@[:space:]]+([/?#][^[:space:]]*)?$'
+    )
+  ),
+  constraint outreach_public_source_url_required check (
+    source_type not in ('public_post', 'official_site') or source_url is not null
+  ),
+  constraint outreach_consent_evidence_private_url check (
+    source_type <> 'consent_evidence' or source_url is null
+  ),
   constraint outreach_source_pdf_provenance check (
     (source_type <> 'uploaded_pdf')
     or (

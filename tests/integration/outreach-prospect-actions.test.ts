@@ -15,6 +15,7 @@ installBoundaryMocks();
 
 const ADMIN_ID = "00000000-0000-4000-8000-000000000001";
 const PROSPECT_ID = "00000000-0000-4000-8000-000000000101";
+const SOURCE_ID = "00000000-0000-4000-8000-000000000201";
 const CONTACT_ID = "00000000-0000-4000-8000-000000000301";
 
 type Tables = Record<string, { data: unknown; error: unknown; count?: number | null }>;
@@ -66,7 +67,9 @@ test("AAL2 administrator can read a source-backed prospect with channel-specific
     outreach_prospects: { data: [prospect], error: null, count: 1 },
     outreach_prospect_sources: {
       data: [{
+        id: SOURCE_ID,
         prospect_id: PROSPECT_ID,
+        source_url: "https://north-star.example.invalid/careers",
         page_number: 1,
         source_label: "Official careers page",
         publisher_name: "North Star Hotel",
@@ -78,6 +81,7 @@ test("AAL2 administrator can read a source-backed prospect with channel-specific
       data: [{
         id: CONTACT_ID,
         prospect_id: PROSPECT_ID,
+        source_id: SOURCE_ID,
         contact_kind: "email",
         contact_role: "employer",
         contact_display_name: "Human Resources",
@@ -89,6 +93,7 @@ test("AAL2 administrator can read a source-backed prospect with channel-specific
     outreach_prospect_job_needs: {
       data: [{
         prospect_id: PROSPECT_ID,
+        source_id: SOURCE_ID,
         position_title: "Front Desk Agent",
         location_text: "Kyrenia",
         employment_type: "full_time",
@@ -121,9 +126,11 @@ test("AAL2 administrator can read a source-backed prospect with channel-specific
     prospectType: "company",
     status: "needs_review",
     sources: [{
+      id: SOURCE_ID,
       pageNumber: 1,
       sourceLabel: "Official careers page",
       publisherName: "North Star Hotel",
+      sourceUrl: "https://north-star.example.invalid/careers",
     }],
     contacts: [{
       id: CONTACT_ID,
@@ -131,6 +138,8 @@ test("AAL2 administrator can read a source-backed prospect with channel-specific
       role: "employer",
       displayName: "Human Resources",
       value: "hr@example.invalid",
+      sourceLabel: "Official careers page",
+      sourceUrl: "https://north-star.example.invalid/careers",
       permissions: [{ channel: "email", status: "not_established" }],
     }],
     jobNeeds: [{
@@ -139,6 +148,8 @@ test("AAL2 administrator can read a source-backed prospect with channel-specific
       employmentType: "full_time",
       deadlineLocalText: null,
       status: "needs_verification",
+      sourceLabel: "Official careers page",
+      sourceUrl: "https://north-star.example.invalid/careers",
     }],
   });
 

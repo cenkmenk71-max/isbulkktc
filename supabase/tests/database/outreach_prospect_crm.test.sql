@@ -1,9 +1,30 @@
 begin;
 
-select plan(34);
+select plan(38);
 
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospects'::regclass), 'prospects force RLS');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_sources'::regclass), 'sources force RLS');
+
+select ok(
+  exists(select 1 from information_schema.columns
+   where table_schema='public' and table_name='outreach_prospect_sources' and column_name='source_url'),
+  'source URLs are stored separately from human-readable labels'
+);
+select ok(
+  exists(select 1 from pg_constraint
+   where conrelid='public.outreach_prospect_sources'::regclass and conname='outreach_source_url_https'),
+  'source URLs are bounded HTTPS URLs without credentials or whitespace'
+);
+select ok(
+  exists(select 1 from pg_constraint
+   where conrelid='public.outreach_prospect_sources'::regclass and conname='outreach_public_source_url_required'),
+  'public posts and official sites require a canonical source URL'
+);
+select ok(
+  exists(select 1 from pg_constraint
+   where conrelid='public.outreach_prospect_sources'::regclass and conname='outreach_consent_evidence_private_url'),
+  'private consent evidence cannot expose a public source URL'
+);
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_contacts'::regclass), 'contacts force RLS');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_prospect_job_needs'::regclass), 'job needs force RLS');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.outreach_contact_permissions'::regclass), 'permissions force RLS');

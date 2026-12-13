@@ -88,6 +88,11 @@ export function OutreachProspectTable({
                             <small>{labels.deadlineLabel}: {need.deadlineLocalText}</small>
                           ) : null}
                           <small>{labels.needsStatus[statusKey] ?? labels.needsStatus.unknown}</small>
+                          <small>
+                            {need.sourceUrl
+                              ? <a href={need.sourceUrl} target="_blank" rel="noopener noreferrer">{need.sourceLabel}</a>
+                              : need.sourceLabel}
+                          </small>
                         </li>
                       );
                     })}
@@ -110,6 +115,11 @@ export function OutreachProspectTable({
                                 ? labels.sourceContact
                                 : labels.intermediaryContact + (contact.displayName ? " · " + contact.displayName : "")}
                           </small>
+                          <small>
+                            {contact.sourceUrl
+                              ? <a href={contact.sourceUrl} target="_blank" rel="noopener noreferrer">{contact.sourceLabel}</a>
+                              : contact.sourceLabel}
+                          </small>
                           {contact.permissions.length > 0
                             ? contact.permissions.map((permission) => (
                                 <small key={permission.channel}>
@@ -129,9 +139,10 @@ export function OutreachProspectTable({
                 <ul>
                   {prospect.sources.map((source, index) => (
                     <li key={(source.pageNumber ?? "unknown") + "-" + index}>
-                      {source.pageNumber === null
-                        ? source.sourceLabel
-                        : "PDF · " + source.pageNumber}
+                      {source.sourceUrl
+                        ? <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer">{source.sourceLabel}</a>
+                        : source.sourceLabel}
+                      {source.pageNumber !== null ? <small>PDF · {source.pageNumber}</small> : null}
                       {source.publisherName ? <small>{source.publisherName}</small> : null}
                     </li>
                   ))}

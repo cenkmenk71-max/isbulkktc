@@ -13,17 +13,19 @@ const ProspectRowsSchema = z.array(z.object({
   display_name: z.string().nullable(), status: z.string(),
 }));
 const SourceRowsSchema = z.array(z.object({
-  prospect_id: z.string().uuid(), page_number: z.number().int().positive().nullable(),
+  id: z.string().uuid(), prospect_id: z.string().uuid(),
+  source_url: z.string().url().refine((value) => value.startsWith("https://")).nullable(),
+  page_number: z.number().int().positive().nullable(),
   source_label: z.string(), publisher_name: z.string().nullable(),
 }));
 const ContactRowsSchema = z.array(z.object({
-  id: z.string().uuid(), prospect_id: z.string().uuid(),
+  id: z.string().uuid(), prospect_id: z.string().uuid(), source_id: z.string().uuid(),
   contact_kind: z.enum(["phone", "email", "website"]),
   contact_role: z.enum(["employer", "intermediary", "source"]),
   contact_display_name: z.string().nullable(), value_original: z.string(),
 }));
 const NeedRowsSchema = z.array(z.object({
-  prospect_id: z.string().uuid(), position_title: z.string(),
+  prospect_id: z.string().uuid(), source_id: z.string().uuid(), position_title: z.string(),
   location_text: z.string().nullable(), employment_type: z.string().nullable(),
   deadline_local_text: z.string().nullable(), status: z.string(),
 }));
@@ -70,11 +72,11 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
   if (prospectIds.length === 0) return { available: true, prospects: [], page, hasNextPage: false };
 
   const [sourceResult, contactResult, needResult] = await Promise.all([
-    reader.from("outreach_prospect_sources").select("prospect_id,page_number,source_label,publisher_name", { count: "exact" })
+    reader.from("outreach_prospect_sources").select("id,prospect_id,source_url,page_number,source_label,publisher_name", { count: "exact" })
       .in("prospect_id", prospectIds).order("page_number", { ascending: true }).range(0, RELATED_ROW_LIMIT - 1),
-    reader.from("outreach_prospect_contacts").select("id,prospect_id,contact_kind,contact_role,contact_display_name,value_original", { count: "exact" })
+    reader.from("outreach_prospect_contacts").select("id,prospect_id,source_id,contact_kind,contact_role,contact_display_name,value_original", { count: "exact" })
       .in("prospect_id", prospectIds).order("created_at", { ascending: true }).range(0, RELATED_ROW_LIMIT - 1),
-    reader.from("outreach_prospect_job_needs").select("prospect_id,position_title,location_text,employment_type,deadline_local_text,status", { count: "exact" })
+    reader.from("outreach_prospect_job_needs").select("prospect_id,source_id,position_title,location_text,employment_type,deadline_local_text,status", { count: "exact" })
       .in("prospect_id", prospectIds).order("position_title", { ascending: true }).range(0, RELATED_ROW_LIMIT - 1),
   ]);
   const errors = [sourceResult.error, contactResult.error, needResult.error].filter(Boolean);
@@ -97,6 +99,15 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
   const needs = NeedRowsSchema.safeParse(needResult.data ?? []);
   if (!sources.success || !contacts.success || !needs.success) {
     console.error("Outreach CRM returned an unexpected related-row data shape.");
+    return { available: false, prospects: [], page, hasNextPage: false };
+  }
+
+  const sourceById = new Map(sources.data.map((row) => [row.id, row]));
+  if (
+    contacts.data.some((row) => !sourceById.has(row.source_id)) ||
+    needs.data.some((row) => !sourceById.has(row.source_id))
+  ) {
+    console.error("Outreach CRM fact is missing its source reference.");
     return { available: false, prospects: [], page, hasNextPage: false };
   }
 
@@ -138,7 +149,8 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
       id: prospect.id, identityKey: prospect.identity_key, displayName: prospect.display_name,
       prospectType: prospect.prospect_type, status: prospect.status,
       sources: sources.data.filter((row) => row.prospect_id === prospect.id).map((row) => ({
-        pageNumber: row.page_number, sourceLabel: row.source_label, publisherName: row.publisher_name,
+        id: row.id, pageNumber: row.page_number, sourceLabel: row.source_label,
+        publisherName: row.publisher_name, sourceUrl: row.source_url,
       })),
       contacts: contacts.data.filter((row) => row.prospect_id === prospect.id).map((row) => {
         const channels = row.contact_kind === "email"
@@ -150,6 +162,8 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
         return {
           id: row.id, kind: row.contact_kind, role: row.contact_role,
           displayName: row.contact_display_name, value: row.value_original,
+          sourceLabel: sourceById.get(row.source_id)!.source_label,
+          sourceUrl: sourceById.get(row.source_id)!.source_url,
           permissions: channels.map((channel) => ({
             channel,
             status: byChannel?.get(channel) ?? "not_established",
@@ -159,6 +173,8 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
       jobNeeds: needs.data.filter((row) => row.prospect_id === prospect.id).map((row) => ({
         positionTitle: row.position_title, locationText: row.location_text,
         employmentType: row.employment_type, deadlineLocalText: row.deadline_local_text, status: row.status,
+        sourceLabel: sourceById.get(row.source_id)!.source_label,
+        sourceUrl: sourceById.get(row.source_id)!.source_url,
       })),
     })),
   };

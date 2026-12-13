@@ -6,6 +6,8 @@ This CRM is separate from registered employer accounts and sales-lead records. I
 
 - Import source documents and prospect records only through an approved private operational process.
 - Keep the original source value, normalized matching value, source attribution, and verification status distinct.
+- Store a canonical HTTPS `source_url` for every `official_site` and `public_post`; keep the human-readable `source_label` separate. Each contact and vacancy must reference its supporting source, and the admin surface must display that link beside the fact.
+- Uploaded PDFs use the immutable filename/hash/page reference. Consent evidence must never expose a public URL.
 - Treat recruitment/application contact details as purpose-limited contact information, never as marketing permission.
 - Store source evidence and consent evidence separately. Do not put personal contact data or consent artifacts in source control, tests, CI logs, or public documentation.
 - Do not infer missing contact details from external listings. Record external research separately with its own source and verification status.
@@ -29,5 +31,6 @@ This CRM is separate from registered employer accounts and sales-lead records. I
 
 - CRM tables use RLS and forced RLS. Authenticated writes are limited to platform administrators with AAL2.
 - Source evidence is append-only. Original source contact values cannot be overwritten through the authenticated client.
+- Public source URLs are HTTPS-only, bounded, and credential-free. Consent-evidence records cannot contain public URLs.
 - The legacy outreach composer is preview/self-test only. External sends must use the separately reviewed, consent-gated campaign pipeline.
 - Do not apply the migration to production until CI, SQL review, and a separate production rollout approval are complete.

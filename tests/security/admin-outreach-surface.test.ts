@@ -80,10 +80,21 @@ test("the CRM table shows independent permission state for each eligible contact
   assert.match(prospectsTable, /permissionStatus/);
   assert.ok(prospectsTable.includes("permissions.map"));
   assert.ok(prospectsTable.includes("labels.channels[permission.channel]"));
+  assert.match(prospectsTable, /target="_blank"/);
+  assert.match(prospectsTable, /rel="noopener noreferrer"/);
+  assert.ok(prospectsAction.includes('source_id: z.string().uuid()'));
+  assert.ok(prospectsAction.includes('source_url: z.string().url()'));
   assert.ok(prospectsAction.includes('channel: z.enum(["email", "phone", "sms"])'));
   assert.ok(prospectsAction.includes('select("contact_id,channel,permission_status", { count: "exact" })'));
   assert.ok(prospectsAction.includes('row.contact_kind === "phone"'));
   assert.match(prospectsTable, /contact\.displayName/);
+});
+
+test("every contact and vacancy is mapped to a canonical HTTPS source", () => {
+  assert.ok(prospectsAction.includes('select("id,prospect_id,source_url,page_number,source_label,publisher_name", { count: "exact" })'));
+  assert.ok(prospectsAction.includes('sourceById.get(row.source_id)'));
+  assert.ok(prospectsAction.includes('sourceLabel: sourceById.get(row.source_id)!.source_label'));
+  assert.ok(prospectsAction.includes('sourceUrl: sourceById.get(row.source_id)!.source_url'));
 });
 
 test("the CRM is safe before its migration is applied", () => {
