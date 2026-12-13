@@ -68,7 +68,9 @@ export default async function BankTransfersPage({ params, searchParams }: BankTr
         <p className="form-message" data-status="error" role="alert">{copy("errors.reconcile")}</p>
       ) : null}
       {query.reviewed === "1" || query.reconciled === "1" ? (
-        <p className="form-message" data-status="success" role="status">{copy("reviewStarted")}</p>
+        <p className="form-message" data-status="success" role="status">
+          {query.reconciled === "1" ? copy("reconciled") : copy("reviewStarted")}
+        </p>
       ) : null}
 
       {submissions.length ? (
@@ -83,7 +85,7 @@ export default async function BankTransfersPage({ params, searchParams }: BankTr
                 <th scope="col">{copy("transferReference")}</th>
                 <th scope="col">{copy("transferredAt")}</th>
                 <th scope="col">{copy("status")}</th>
-                <th scope="col">{copy("notes")}</th>
+                <th scope="col">{copy("actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -106,6 +108,7 @@ export default async function BankTransfersPage({ params, searchParams }: BankTr
                       <span data-status={amountMatches ? "success" : "error"}>
                         {amount(locale, submission.currency, submission.amount_minor)}
                       </span>
+                      {!amountMatches ? <small role="alert">{copy("amountMismatch")}</small> : null}
                     </td>
                     <td>{submission.sender_name}</td>
                     <td dir="ltr">{submission.transfer_reference}</td>
