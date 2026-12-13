@@ -2097,7 +2097,8 @@
       "manual_adjustment": "Administrator adjustment",
       "expiry": "Credits expired",
       "reversal": "Transaction reversed"
-    }
+    },
+    "statusLabel": "Order status"
   },
   "AdminBilling": {
     "transfersTitle": "Bank transfer review queue",
@@ -2137,6 +2138,21 @@
       "save": "Could not save the instructions. Check the details and IBAN checksum.",
       "review": "The payment could not be moved into review.",
       "reconcile": "Reconciliation failed. Check the amount, currency, and bank reference."
+    },
+    "statusLabel": "Order status",
+    "actions": "Actions",
+    "amountMismatch": "The submitted amount or currency does not match the order.",
+    "reconciled": "Bank reconciliation saved.",
+    "orderStatus": {
+      "awaiting_transfer": "Awaiting transfer",
+      "payment_submitted": "Payment submitted",
+      "payment_under_review": "Under review",
+      "paid": "Paid",
+      "rejected": "Rejected",
+      "expired": "Expired",
+      "cancelled": "Cancelled",
+      "refund_pending": "Refund pending",
+      "refunded": "Refunded"
     }
   }
 }
