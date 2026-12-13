@@ -244,6 +244,20 @@ export async function getCompanyBillingDashboard(companyId: string) {
   if (plansError) throw new Error("Active listing plans could not be loaded.", { cause: plansError });
   if (checkoutAvailabilityError) throw new Error("Bank-transfer checkout availability could not be checked.", { cause: checkoutAvailabilityError });
 
+  type PublicListingPlan = {
+    code: string;
+    audience: string;
+    name: string;
+    blurb: string;
+    features: string[];
+    color: string;
+    listing_count: number | null;
+    price_1: number;
+    price_7: number;
+    price_30: number;
+    sort_order: number;
+  };
+  const publicPlans = (planRows ?? []) as PublicListingPlan[];
   const ledger = await getCompanyCreditLedger({
     companyId: parsedCompanyId,
     limit: 25,
@@ -254,7 +268,7 @@ export async function getCompanyBillingDashboard(companyId: string) {
     orders: orders ?? [],
     availableBalance: account?.available_balance ?? 0,
     checkoutAvailable: checkoutAvailable === true,
-    plans: (planRows ?? []).filter((plan) => plan.audience === "employer" && plan.listing_count !== null),
+    plans: publicPlans.filter((plan) => plan.audience === "employer" && plan.listing_count !== null),
     ledger,
   };
 }
