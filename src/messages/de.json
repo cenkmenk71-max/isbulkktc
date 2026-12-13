@@ -2097,7 +2097,8 @@
       "manual_adjustment": "Administrator-Korrektur",
       "expiry": "Guthaben abgelaufen",
       "reversal": "Buchung storniert"
-    }
+    },
+    "statusLabel": "Bestellstatus"
   },
   "AdminBilling": {
     "transfersTitle": "Prüfwarteschlange für Banküberweisungen",
@@ -2137,6 +2138,21 @@
       "save": "Bankdaten konnten nicht gespeichert werden. Prüfen Sie Angaben und IBAN-Prüfziffer.",
       "review": "Die Zahlungsprüfung konnte nicht gestartet werden.",
       "reconcile": "Der Abgleich ist fehlgeschlagen. Prüfen Sie Betrag, Währung und Bankreferenz."
+    },
+    "statusLabel": "Bestellstatus",
+    "actions": "Aktionen",
+    "amountMismatch": "Überweisungsbetrag oder Währung stimmen nicht mit der Bestellung überein.",
+    "reconciled": "Zahlungsabgleich gespeichert.",
+    "orderStatus": {
+      "awaiting_transfer": "Überweisung ausstehend",
+      "payment_submitted": "Zahlung gemeldet",
+      "payment_under_review": "In Prüfung",
+      "paid": "Bezahlt",
+      "rejected": "Abgelehnt",
+      "expired": "Abgelaufen",
+      "cancelled": "Storniert",
+      "refund_pending": "Erstattung ausstehend",
+      "refunded": "Erstattet"
     }
   }
 }
