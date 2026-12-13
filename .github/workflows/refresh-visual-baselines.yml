@@ -1,4 +1,5 @@
 name: Refresh visual baselines
+# Source CI artifact reviewed: run 49110338360; only the seven locale header crops are refreshed.
 
 on:
   push:
