@@ -1,11 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { ChevronDown } from "lucide-react";
 import { useFormatter } from "next-intl";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import type { SectorExplorerProps } from "@/components/home/sector-explorer";
+
+const LazySectorExplorer = dynamic(
+  () => import("@/components/home/sector-explorer").then((module) => module.SectorExplorer),
+  {
+    ssr: false,
+    loading: () => <div className="sector-explorer-loading" aria-hidden="true" />,
+  },
+);
 
 type SectorDirectoryProps = {
-  children: ReactNode;
+  explorer: SectorExplorerProps;
   featured: ReactNode;
   itemCount: number;
   openLabel: string;
@@ -13,7 +23,7 @@ type SectorDirectoryProps = {
 };
 
 export function SectorDirectory({
-  children,
+  explorer,
   featured,
   itemCount,
   openLabel,
@@ -22,16 +32,7 @@ export function SectorDirectory({
   const [isOpen, setIsOpen] = useState(false);
   const format = useFormatter();
 
-  // The explorer panel mounts hidden, so its cards were never measured by the
-  // motion layer. Announce the new layout once it is in the DOM so GSAP can
-  // pick up any `[data-reveal]` elements that just became visible.
-  useEffect(() => {
-    if (!isOpen) return;
-    const frame = requestAnimationFrame(() => {
-      window.dispatchEvent(new Event("isbulkktc:motion-refresh"));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [isOpen]);
+  // Load the searchable directory only after the visitor requests it.
 
   return (
     <div className="sector-directory">
@@ -56,7 +57,7 @@ export function SectorDirectory({
         id="sector-directory-panel"
         hidden={!isOpen}
       >
-        {children}
+        {isOpen ? <LazySectorExplorer {...explorer} /> : null}
       </div>
     </div>
   );
