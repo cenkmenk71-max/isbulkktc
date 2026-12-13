@@ -37,7 +37,6 @@ export default async function PaymentInstructionsPage({
   }
 
   const versions = await getPaymentInstructionVersions();
-  const now = Date.now();
   const formatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
   return (
@@ -63,11 +62,7 @@ export default async function PaymentInstructionsPage({
           <h2 id="payment-instruction-history-title">{copy("historyTitle")}</h2>
           <div className="admin-payment-instruction-list">
             {versions.map((version) => {
-              const starts = new Date(version.active_from).getTime();
-              const ends = version.active_to ? new Date(version.active_to).getTime() : null;
-              const status = starts <= now && (ends === null || ends > now)
-                ? "active"
-                : starts > now ? "scheduled" : "ended";
+              const status = version.status;
               return (
                 <article className="admin-payment-instruction-card" key={version.id}>
                   <div>
