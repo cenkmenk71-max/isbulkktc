@@ -42,6 +42,7 @@ end;
 $$;
 
 revoke all on function public.is_valid_iban(text) from public, anon, authenticated;
+grant execute on function public.is_valid_iban(text) to authenticated;
 
 -- Payment instructions are deliberately TRY-only while the live price catalogue
 -- is denominated in TRY. This prevents a valid plan price from being re-labelled
