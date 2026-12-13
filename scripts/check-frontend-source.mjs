@@ -352,7 +352,7 @@ assert.match(home, /explorer=\{\{/);
 assert.doesNotMatch(home, /<SectorExplorer/);
 assert.match(sectorDirectory, /dynamic\(/);
 assert.match(sectorDirectory, /ssr: false/);
-assert.match(sectorDirectory, /isOpen \? <LazySectorExplorer/);
+assert.match(sectorDirectory, /hasOpened \? <LazySectorExplorer/);
 assert.match(sectorExplorer, /isbulkktc:motion-refresh/);
 assert.match(sectorExplorer, /type="search"/);
 assert.match(sectorExplorer, /aria-pressed={selectedCategory/);
