@@ -32,13 +32,13 @@ const PermissionRowsSchema = z.array(z.object({
   channel: z.enum(["email", "phone", "sms"]),
   permission_status: z.enum(["not_established", "pending_confirmation", "confirmed", "withdrawn"]),
 }));
-type ReadResult = { data: unknown[] | null; error: { message?: string; code?: string } | null };
+type ReadResult = { data: unknown[] | null; error: { message?: string; code?: string } | null; count?: number | null };
 type ReadBuilder = {
   in(column: string, values: string[]): ReadBuilder;
   order(column: string, options?: { ascending?: boolean }): ReadBuilder;
   range(from: number, to: number): PromiseLike<ReadResult>;
 };
-type ReadTable = { select(columns: string): ReadBuilder };
+type ReadTable = { select(columns: string, options?: { count?: "exact" }): ReadBuilder };
 type OutreachCrmReader = { from(table: string): ReadTable };
 
 /** Admin-only CRM page. Queries are bounded and related rows are scoped to visible prospects. */
@@ -70,20 +70,26 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
   if (prospectIds.length === 0) return { available: true, prospects: [], page, hasNextPage: false };
 
   const [sourceResult, contactResult, needResult] = await Promise.all([
-    reader.from("outreach_prospect_sources").select("prospect_id,page_number,source_label,publisher_name")
-      .in("prospect_id", prospectIds).order("page_number", { ascending: true }).range(0, RELATED_ROW_LIMIT),
-    reader.from("outreach_prospect_contacts").select("id,prospect_id,contact_kind,contact_role,contact_display_name,value_original")
-      .in("prospect_id", prospectIds).order("created_at", { ascending: true }).range(0, RELATED_ROW_LIMIT),
-    reader.from("outreach_prospect_job_needs").select("prospect_id,position_title,location_text,employment_type,deadline_local_text,status")
-      .in("prospect_id", prospectIds).order("position_title", { ascending: true }).range(0, RELATED_ROW_LIMIT),
+    reader.from("outreach_prospect_sources").select("prospect_id,page_number,source_label,publisher_name", { count: "exact" })
+      .in("prospect_id", prospectIds).order("page_number", { ascending: true }).range(0, RELATED_ROW_LIMIT - 1),
+    reader.from("outreach_prospect_contacts").select("id,prospect_id,contact_kind,contact_role,contact_display_name,value_original", { count: "exact" })
+      .in("prospect_id", prospectIds).order("created_at", { ascending: true }).range(0, RELATED_ROW_LIMIT - 1),
+    reader.from("outreach_prospect_job_needs").select("prospect_id,position_title,location_text,employment_type,deadline_local_text,status", { count: "exact" })
+      .in("prospect_id", prospectIds).order("position_title", { ascending: true }).range(0, RELATED_ROW_LIMIT - 1),
   ]);
   const errors = [sourceResult.error, contactResult.error, needResult.error].filter(Boolean);
   if (errors.length) {
     console.error("Outreach CRM related-row read failed.", { codes: errors.map((e) => e?.code ?? "unknown") });
     return { available: false, prospects: [], page, hasNextPage: false };
   }
-  if ([sourceResult, contactResult, needResult].some((result) => (result.data?.length ?? 0) > RELATED_ROW_LIMIT)) {
-    console.error("Outreach CRM related-row read exceeded the supported row limit.");
+  if ([sourceResult, contactResult, needResult].some((result) =>
+    result.count == null ||
+    result.count > RELATED_ROW_LIMIT ||
+    (result.data?.length ?? 0) > RELATED_ROW_LIMIT
+  )) {
+    // PostgREST may cap the returned array at max_rows (commonly 1,000).
+    // Exact count is required so a larger relation cannot be silently truncated.
+    console.error("Outreach CRM related-row count is missing or exceeds the supported row limit.");
     return { available: false, prospects: [], page, hasNextPage: false };
   }
   const sources = SourceRowsSchema.safeParse(sourceResult.data ?? []);
@@ -97,14 +103,18 @@ export async function getOutreachProspects(requestedPage = 1): Promise<OutreachP
   const contactIds = contacts.data.map((row) => row.id);
   let permissionRows: z.infer<typeof PermissionRowsSchema> = [];
   if (contactIds.length) {
-    const result = await reader.from("outreach_contact_permissions").select("contact_id,channel,permission_status")
-      .in("contact_id", contactIds).order("created_at", { ascending: true }).range(0, RELATED_ROW_LIMIT);
+    const result = await reader.from("outreach_contact_permissions").select("contact_id,channel,permission_status", { count: "exact" })
+      .in("contact_id", contactIds).order("created_at", { ascending: true }).range(0, RELATED_ROW_LIMIT - 1);
     if (result.error) {
       console.error("Outreach CRM permission read failed.", { code: result.error.code ?? "unknown" });
       return { available: false, prospects: [], page, hasNextPage: false };
     }
-    if ((result.data?.length ?? 0) > RELATED_ROW_LIMIT) {
-      console.error("Outreach CRM permission read exceeded the supported row limit.");
+    if (
+      result.count == null ||
+      result.count > RELATED_ROW_LIMIT ||
+      (result.data?.length ?? 0) > RELATED_ROW_LIMIT
+    ) {
+      console.error("Outreach CRM permission count is missing or exceeds the supported row limit.");
       return { available: false, prospects: [], page, hasNextPage: false };
     }
     const parsed = PermissionRowsSchema.safeParse(result.data ?? []);
