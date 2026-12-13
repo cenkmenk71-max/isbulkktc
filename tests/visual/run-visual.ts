@@ -123,6 +123,9 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     if (shot.name === "login-form") {
       await page.locator(".editorial-turnstile").evaluateAll((elements) => {
         for (const element of elements) {
+          // The live widget reserves 58px before the first field. Keep that
+          // layout slot when the third-party script is blocked above.
+          (element as HTMLElement).style.setProperty("min-height", "58px", "important");
           (element as HTMLElement).style.setProperty("visibility", "hidden", "important");
         }
       });
