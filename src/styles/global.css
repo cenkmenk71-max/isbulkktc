@@ -75,6 +75,7 @@
   --green-glow: color-mix(in srgb, var(--green-highlight) 12%, transparent);
   --metal: var(--color-vanadium-300);
   --font-display: var(--font-literata), Georgia, serif;
+  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --type-body: 0.9375rem;
   --type-supporting: 0.875rem;
   --type-label: 0.75rem;
