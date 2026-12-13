@@ -153,6 +153,11 @@ The runner render was verified byte-for-byte reproducible across two independent
 CI runs before it was adopted (issue #210), which is what makes step 3 a real
 check rather than a hope.
 
+The system-monospace optimization for non-critical code labels intentionally
+changes the `KKTC` wordmark suffix and locale-code glyphs in the seven header
+crops. Those seven baselines were refreshed from reviewed CI artifact run
+49114153433; no other visual baselines were changed.
+
 ## Files
 
 | File | What it does |
