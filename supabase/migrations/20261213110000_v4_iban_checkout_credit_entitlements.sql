@@ -162,6 +162,7 @@ declare
   instruction_row public.payment_instruction_versions%rowtype;
   price_minor integer;
   created_id uuid;
+  existing_order_id uuid;
 begin
   if auth.role() <> 'authenticated'
      or actor_id is null
@@ -180,6 +181,30 @@ begin
   then
     raise exception 'An authorized active company member and a supported duration are required.'
       using errcode = '42501';
+  end if;
+
+  -- Serialize order creation for the company. A double click or retry for
+  -- the same package and duration returns the still-active order instead of
+  -- producing duplicate transfer references and payable orders.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(_company_id::text, 813241)
+  );
+
+  select id into existing_order_id
+  from public.orders
+  where company_id = _company_id
+    and package_snapshot ->> 'plan_code' = _listing_plan_code
+    and package_snapshot ->> 'duration_days' = _duration_days::text
+    and (
+      (status = 'awaiting_transfer' and expires_at > now())
+      or status in ('payment_submitted', 'payment_under_review')
+    )
+  order by created_at desc, id desc
+  limit 1
+  for update;
+
+  if found then
+    return existing_order_id;
   end if;
 
   select code, name, listing_count, price_1, price_7, price_30
@@ -715,16 +740,9 @@ begin
   end if;
 
   if not v_use_legacy_assignment then
-    select * into v_credit_account
-    from public.credit_accounts
-    where company_id = v_job.company_id
-    for update;
-
-    if not found or v_credit_account.available_balance <= 0 then
-      raise exception 'An active package or available listing credit is required.'
-        using errcode = 'P0001';
-    end if;
-
+    -- Lock the originating paid order before the aggregate credit-account row.
+    -- Payment reconciliation uses the same order -> account lock order, avoiding
+    -- a publication/reconciliation deadlock when both act on one company.
     select o.* into v_credit_order
     from public.orders as o
     where o.company_id = v_job.company_id
@@ -741,6 +759,16 @@ begin
     if not found then
       raise exception 'The company credit balance has no unconsumed paid-order credit.'
         using errcode = '23514';
+    end if;
+
+    select * into v_credit_account
+    from public.credit_accounts
+    where company_id = v_job.company_id
+    for update;
+
+    if not found or v_credit_account.available_balance <= 0 then
+      raise exception 'An active package or available listing credit is required.'
+        using errcode = 'P0001';
     end if;
 
     v_duration_days := nullif(v_credit_order.package_snapshot ->> 'duration_days', '')::integer;
