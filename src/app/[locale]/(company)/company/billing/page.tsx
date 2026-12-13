@@ -199,8 +199,7 @@ export default async function CompanyBillingPage({
                 ) : null}
               </dl>
               <p className="company-billing-transfer-help">{copy("transferHelp")}</p>
-              {new Date(paymentInstructions.expires_at).getTime() > Date.now() ? (
-                <form action={submitCompanyPaymentAction} className="company-billing-transfer-form">
+              <form action={submitCompanyPaymentAction} className="company-billing-transfer-form">
                   <input name="companyId" type="hidden" value={company.id} />
                   <input name="orderId" type="hidden" value={selectedOrder.id} />
                   <h3>{copy("submitTitle")}</h3>
@@ -213,11 +212,8 @@ export default async function CompanyBillingPage({
                     <input maxLength={128} name="transferReference" required />
                   </label>
                   <TransferDateTimeField label={copy("transferredAt")} />
-                  <button className="button button-dark" type="submit">{copy("submitTransfer")}</button>
-                </form>
-              ) : (
-                <p className="form-message" data-status="error" role="alert">{copy("status.expired")}</p>
-              )}
+                <button className="button button-dark" type="submit">{copy("submitTransfer")}</button>
+              </form>
             </>
           ) : selectedOrder.status === "payment_submitted" || selectedOrder.status === "payment_under_review" ? (
             <p className="form-message" data-status="success" role="status">{copy(`status.${selectedOrder.status}` as never)}</p>
