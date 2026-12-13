@@ -97,20 +97,22 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       const activeHero = document.querySelector<HTMLImageElement>(
         ".home-hero-slide.is-active",
       );
-      const heroReady = async () => {
-        if (!activeHero) return;
-        if (!activeHero.complete) {
-          await new Promise<void>((resolve) => {
+      const imageReady = activeHero
+        ? new Promise<void>((resolve) => {
+            if (activeHero.complete) {
+              resolve();
+              return;
+            }
             activeHero.addEventListener("load", () => resolve(), { once: true });
             activeHero.addEventListener("error", () => resolve(), { once: true });
-          });
-        }
-        if (activeHero.complete && activeHero.naturalWidth > 0) {
-          await activeHero.decode().catch(() => {});
-        }
-      };
+          }).then(() =>
+            activeHero.complete && activeHero.naturalWidth > 0
+              ? activeHero.decode().catch(() => {})
+              : undefined,
+          )
+        : Promise.resolve();
       await Promise.race([
-        Promise.all([document.fonts.ready, heroReady()]),
+        Promise.all([document.fonts.ready, imageReady]),
         new Promise<void>((resolve) => setTimeout(resolve, 5_000)),
       ]);
     });
