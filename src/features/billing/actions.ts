@@ -50,7 +50,7 @@ export async function createCompanyOrderAction(formData: FormData): Promise<void
     redirect(`${basePath}&error=order`);
   }
 
-  revalidatePath(basePath);
+  revalidatePath(`${getLocalePrefix(user.locale)}/company/billing`);
   redirect(`${basePath}&order=${encodeURIComponent(orderId)}`);
 }
 
