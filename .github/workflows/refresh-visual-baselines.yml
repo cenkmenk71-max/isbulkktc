@@ -1,0 +1,86 @@
+name: Refresh visual baselines
+
+on:
+  push:
+    branches:
+      - qa-staging
+    paths:
+      - .github/workflows/refresh-visual-baselines.yml
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: GitHub Actions run ID containing reviewed visual-regression artifacts
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: refresh-visual-baselines-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[refresh-visual-baselines:')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out QA branch
+        uses: actions/checkout@v4
+        with:
+          ref: qa-staging
+          fetch-depth: 0
+
+      - name: Resolve source run ID
+        id: source
+        env:
+          INPUT_RUN_ID: ${{ inputs.run_id || '' }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message || '' }}
+        shell: bash
+        run: |
+          if [[ -n "$INPUT_RUN_ID" ]]; then
+            run_id="$INPUT_RUN_ID"
+          elif [[ "$COMMIT_MESSAGE" =~ \[refresh-visual-baselines:([0-9]+)\] ]]; then
+            run_id="${BASH_REMATCH[1]}"
+          else
+            echo "::error::Provide run_id or use [refresh-visual-baselines:RUN_ID] in the commit message."
+            exit 1
+          fi
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+
+      - name: Download reviewed visual artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: visual-regression-artifacts
+          path: visual-artifacts
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.source.outputs.run_id }}
+
+      - name: Replace locale header baselines only
+        shell: bash
+        run: |
+          shopt -s nullglob
+          actuals=(visual-artifacts/header-*.actual.png)
+          if [[ "${#actuals[@]}" -ne 7 ]]; then
+            echo "::error::Expected exactly 7 locale header actuals, found ${#actuals[@]}."
+            exit 1
+          fi
+          for actual in "${actuals[@]}"; do
+            filename="$(basename "$actual" .actual.png)"
+            cp "$actual" "tests/visual/baselines/$filename.png"
+          done
+
+      - name: Commit approved baselines
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/visual/baselines/header-*.png
+          if git diff --cached --quiet; then
+            echo "No baseline changes to commit."
+            exit 0
+          fi
+          git commit -m "test(visual): refresh locale header baselines from CI artifact"
+          git push origin HEAD:qa-staging
