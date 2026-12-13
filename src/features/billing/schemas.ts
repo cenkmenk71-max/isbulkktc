@@ -2,7 +2,25 @@ import { z } from "zod";
 import type { CreditEntryType, ReconciliationDecision } from "@/types/database";
 
 const uuidSchema = z.string().uuid();
-const currencySchema = z.string().regex(/^[A-Z]{3}$/);
+const currencySchema = z.literal("TRY");
+
+export function isValidIban(value: string): boolean {
+  const normalized = value.replace(/\\s/g, "").toUpperCase();
+  if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(normalized)) return false;
+
+  const rearranged = normalized.slice(4) + normalized.slice(0, 4);
+  let remainder = 0;
+  for (const character of rearranged) {
+    const value = character >= "A" && character <= "Z"
+      ? character.charCodeAt(0) - 55
+      : Number(character);
+    const digits = String(value);
+    for (const digit of digits) {
+      remainder = (remainder * 10 + Number(digit)) % 97;
+    }
+  }
+  return remainder === 1;
+}
 
 export const createOrderSchema = z
   .object({
@@ -17,8 +35,6 @@ export const submitPaymentSchema = z
     orderId: uuidSchema,
     senderName: z.string().trim().min(1).max(120),
     transferReference: z.string().trim().min(1).max(128),
-    amountMinor: z.number().int().positive().max(100_000_000),
-    currency: currencySchema,
     transferredAt: z.iso.datetime(),
   })
   .strict();
@@ -43,16 +59,34 @@ export const reconciliationSchema = z
     decision: z.custom<ReconciliationDecision>(
       (value) => value === "accepted" || value === "rejected",
     ),
-    bankReferenceNormalized: z.string().trim().min(1).max(128),
+    bankReferenceNormalized: z.string().trim().max(128).nullable().default(null),
     notes: z.string().trim().max(2000).nullable().default(null),
   })
-  .strict();
+  .strict()
+  .superRefine((value, context) => {
+    if (value.decision === "accepted" && !value.bankReferenceNormalized) {
+      context.addIssue({
+        code: "custom",
+        path: ["bankReferenceNormalized"],
+        message: "A confirmed bank reference is required to accept a payment.",
+      });
+    }
+    if (value.decision === "rejected" && !value.notes) {
+      context.addIssue({
+        code: "custom",
+        path: ["notes"],
+        message: "A rejection reason is required.",
+      });
+    }
+  });
 
 export const paymentInstructionsUpdateSchema = z
   .object({
     beneficiaryName: z.string().trim().min(1).max(120),
     bankName: z.string().trim().min(1).max(120),
-    ibanRestrictedValue: z.string().trim().min(15).max(34),
+    ibanRestrictedValue: z.string().trim().min(15).max(34).refine(isValidIban, {
+      message: "Enter a valid IBAN with a correct checksum.",
+    }),
     currency: currencySchema.default("TRY"),
     instructions: z.string().trim().max(5000).nullable().default(null),
     activeFrom: z.iso.datetime().optional(),
