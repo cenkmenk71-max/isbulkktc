@@ -43,3 +43,7 @@ package-lock.json
 
 # Local Lighthouse CI reports (generated; CI uploads reviewed private artifacts)
 .lighthouseci/
+
+# Private prospect outreach data; recipient lists and send logs must stay local.
+firmalar.txt
+outreach-sent.log

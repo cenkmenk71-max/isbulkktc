@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 
 /**
  * Unit tests for the admin outreach email sending logic.
@@ -148,4 +149,24 @@ test("normaliseEmail handles unicode domains", () => {
   const norm = normaliseEmail(email);
   assert.equal(norm, "user@exämple.com");
   assert.ok(isValidEmail(norm));
+});
+
+const outreachMigration = readFileSync(
+  new URL("../../supabase/migrations/20261212120000_v4_outreach_prospect_crm.sql", import.meta.url),
+  "utf8",
+);
+
+test("CRM migration defines schema only and does not embed prospect imports", () => {
+  assert.doesNotMatch(outreachMigration, /insert\s+into\s+public\.outreach_(prospects|prospect_sources|prospect_contacts|prospect_job_needs|contact_permissions)/i);
+});
+
+test("CRM database policies require AAL2 for both visibility and writes", () => {
+  assert.equal((outreachMigration.match(/auth\.jwt\(\) ->> 'aal'\) = 'aal2'/g) ?? []).length, 12);
+});
+
+test("marketing permission confirmation requires explicit, attributable evidence", () => {
+  for (const field of ["consent_text", "consent_capture_method", "consent_actor_id", "consent_proof_reference", "consented_at"]) {
+    assert.ok(outreachMigration.includes(field), "missing consent evidence field: " + field);
+  }
+  assert.match(outreachMigration, /AAL2 is required to confirm marketing permission/);
 });

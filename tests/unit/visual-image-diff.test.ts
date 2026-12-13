@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import sharp from "sharp";
 import { diffRgba, renderDiff, type RawImage } from "../visual/support/image-diff";
+import { visualShots } from "../visual/support/shots";
+const visualRunner = readFileSync(new URL("../visual/run-visual.ts", import.meta.url), "utf8");
 
 /**
  * The visual layer's diff engine is the one part that decides pass/fail, so it
  * is exercised here in the fast unit gate. The browser-driven runner in
- * `tests/visual/**` runs as an advisory CI step; this file protects the
+ * `tests/visual/**` is a required CI gate; this file protects the
  * threshold arithmetic in the fast gate, independent of that run.
  */
 
@@ -117,4 +120,52 @@ test("the diff image dims pixels that are within tolerance", async () => {
     .toBuffer({ resolveWithObject: true });
   // 200 * 0.35 = 70, dimmed rather than red.
   assert.deepEqual([data[0], data[1], data[2]], [70, 70, 70]);
+});
+
+test("login visual shot masks the provider-owned Turnstile test iframe", () => {
+  const loginShot = visualShots.find((shot) => shot.name === "login-form");
+  assert.ok(loginShot, "login-form shot must exist");
+  assert.ok(loginShot.maskSelectors?.includes(".editorial-turnstile"));
+  assert.ok(loginShot.maskSelectors?.includes('iframe[src*="challenges.cloudflare.com"]'));
+});
+
+
+test("visual capture preserves Turnstile resources while masking provider-owned UI", () => {
+  assert.equal(
+    visualRunner.includes('context.route("https://challenges.cloudflare.com/**"'),
+    false,
+    "visual capture must not block Turnstile resources or change the page layout",
+  );
+  assert.equal(
+    visualRunner.includes('route.abort("blockedbyclient")'),
+    false,
+    "visual capture must preserve the real provider widget lifecycle",
+  );
+  assert.ok(
+    visualRunner.includes("mask: masks"),
+    "provider-rendered UI must use Playwright's screenshot mask API",
+  );
+  assert.ok(
+    visualRunner.includes('maskColor: "#fbf8f3"'),
+    "masked provider UI must blend with the page surface",
+  );
+  assert.ok(
+    visualRunner.includes("page.locator(selector)"),
+    "masks must target rendered provider elements and iframes",
+  );
+  assert.ok(
+    visualRunner.includes('.support-widget { visibility: hidden !important; }'),
+    "the fixed support widget must be hidden before capture so it cannot obscure target content",
+  );
+
+  const jobDetailShot = visualShots.find((shot) => shot.name === "job-detail-card");
+  assert.ok(jobDetailShot?.maskSelectors?.includes(".job-detail-facts > span:last-child"),
+    "the now()-relative seeded publication date must be masked without hiding other job facts");
+
+  const loginShot = visualShots.find((shot) => shot.name === "login-form");
+  assert.ok(loginShot?.maskSelectors?.includes(".editorial-turnstile"));
+  assert.ok(loginShot?.maskSelectors?.includes('iframe[src*="challenges.cloudflare.com"]'));
+
+  const authE2E = readFileSync(new URL("../e2e/auth-flows.spec.ts", import.meta.url), "utf8");
+  assert.ok(authE2E.includes("setLocalTurnstileToken"));
 });
