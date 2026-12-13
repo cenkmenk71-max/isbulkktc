@@ -184,6 +184,10 @@ export class FakeSupabase {
         ops.push(`order:${column}${options ? `:${JSON.stringify(options)}` : ""}`);
         return builder;
       },
+      range: (from: number, to: number) => {
+        ops.push(`range:${from}-${to}`);
+        return builder;
+      },
       limit: (count: number) => {
         ops.push(`limit:${count}`);
         return builder;
