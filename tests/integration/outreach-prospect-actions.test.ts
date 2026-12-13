@@ -200,6 +200,68 @@ test("CRM fails closed when exact related-row count exceeds the supported limit"
   assert.ok(sourceCall.ops.includes("range:0-999"));
 });
 
+test("CRM fails closed when a related query is truncated below the row cap", async () => {
+  signedInAdmin({
+    outreach_prospects: { data: [prospect], error: null, count: 1 },
+    outreach_prospect_sources: { data: [], error: null, count: 1 },
+    outreach_prospect_contacts: { data: [], error: null, count: 0 },
+    outreach_prospect_job_needs: { data: [], error: null, count: 0 },
+  });
+
+  const { getOutreachProspects } = await import("../../src/features/admin/outreach-prospect-actions");
+  const result = await getOutreachProspects();
+
+  assert.deepEqual(result, {
+    available: false,
+    prospects: [],
+    page: 1,
+    hasNextPage: false,
+  });
+});
+
+test("CRM fails closed when the permission query is truncated below the row cap", async () => {
+  signedInAdmin({
+    outreach_prospects: { data: [prospect], error: null, count: 1 },
+    outreach_prospect_sources: {
+      data: [{
+        id: SOURCE_ID,
+        prospect_id: PROSPECT_ID,
+        source_url: "https://north-star.example.invalid/careers",
+        page_number: 1,
+        source_label: "Official careers page",
+        publisher_name: "North Star Hotel",
+      }],
+      error: null,
+      count: 1,
+    },
+    outreach_prospect_contacts: {
+      data: [{
+        id: CONTACT_ID,
+        prospect_id: PROSPECT_ID,
+        source_id: SOURCE_ID,
+        contact_kind: "email",
+        contact_role: "employer",
+        contact_display_name: "Human Resources",
+        value_original: "hr@example.invalid",
+      }],
+      error: null,
+      count: 1,
+    },
+    outreach_prospect_job_needs: { data: [], error: null, count: 0 },
+    outreach_contact_permissions: { data: [], error: null, count: 1 },
+  });
+
+  const { getOutreachProspects } = await import("../../src/features/admin/outreach-prospect-actions");
+  const result = await getOutreachProspects();
+
+  assert.deepEqual(result, {
+    available: false,
+    prospects: [],
+    page: 1,
+    hasNextPage: false,
+  });
+});
+
 test("CRM fails closed when PostgREST does not provide an exact related-row count", async () => {
   signedInAdmin({
     outreach_prospects: { data: [prospect], error: null, count: 1 },
