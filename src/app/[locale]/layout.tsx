@@ -20,6 +20,7 @@ import { isRightToLeftLocale, routing } from "@/i18n/routing";
 import { getDefaultSocialImage, openGraphLocales } from "@/lib/seo";
 import { getAppBaseUrl } from "@/server/config/app-url";
 import "@/styles/global.css";
+import "@/styles/billing.css";
 
 const LiterataFont = Literata({
   axes: ["opsz"],
