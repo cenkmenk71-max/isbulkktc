@@ -5286,25 +5286,19 @@ a {
 }
 .home-page .hero-photo-image.home-hero-slide {
   opacity: 0;
-  animation: home-hero-photo-cycle 48s linear infinite both;
+  transition: opacity 1.2s ease-in-out;
+  will-change: opacity;
 }
-.home-page .hero-photo-image.home-hero-slide:nth-of-type(1) {
-  animation-delay: -0.5s;
+.home-page .hero-photo-image.home-hero-slide.is-active {
+  opacity: 1;
 }
-.home-page .hero-photo-image.home-hero-slide:nth-of-type(2) {
-  animation-delay: 7.5s;
+.home-page .hero-photo-image.home-hero-slide.is-next {
+  opacity: 0;
 }
-.home-page .hero-photo-image.home-hero-slide:nth-of-type(3) {
-  animation-delay: 15.5s;
-}
-.home-page .hero-photo-image.home-hero-slide:nth-of-type(4) {
-  animation-delay: 23.5s;
-}
-.home-page .hero-photo-image.home-hero-slide:nth-of-type(5) {
-  animation-delay: 31.5s;
-}
-.home-page .hero-photo-image.home-hero-slide:nth-of-type(6) {
-  animation-delay: 39.5s;
+@media (prefers-reduced-motion: reduce) {
+  .home-page .hero-photo-image.home-hero-slide {
+    transition: none;
+  }
 }
 .home-page .home-hero-rays {
   position: absolute;
