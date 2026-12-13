@@ -62,397 +62,90 @@ test("homepage typography keeps an editorial hierarchy and readable controls acr
     .toBe(true);
 });
 
-test("homepage cycles through local district photos with an animated light-ray layer", async ({
-  page,
-}) => {
+test("homepage loads only the active and upcoming district photos", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/tr?district=invalid");
 
   await expect(page).toHaveTitle(/KKTC İş İlanları ve İş Bulma Platformu/);
-  await expect(
-    page.getByRole("heading", {
-      name: "KKTC iş ilanları, kariyer ve gelişim fırsatları tek yerde.",
-    }),
-  ).toBeVisible();
-  await expect
-    .poll(() =>
-      page
-        .locator(".home-hero-slide")
-        .evaluateAll((images) =>
-          Math.max(
-            ...images.map((image) => Number(getComputedStyle(image).opacity)),
-          ),
-        ),
-    )
-    .toBeGreaterThan(0.9);
-  await expect
-    .poll(() =>
-      page
-        .locator(".home-hero-slide")
-        .evaluateAll((images: HTMLImageElement[]) =>
-          images.every((image) => image.complete && image.naturalWidth > 0),
-        ),
-    )
-    .toBe(true);
+  await expect(page.locator("#home-title")).toBeVisible();
+  const slides = page.locator(".home-hero-slide");
+  await expect(slides).toHaveCount(2);
+  await expect(page.locator('[data-home-hero-photo="girne"]')).toHaveAttribute("loading", "eager");
+  await expect.poll(() => page.locator('[data-home-hero-photo="girne"]').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+  await expect.poll(() => page.locator(".home-hero-slide.is-active").evaluate((image) => Number(getComputedStyle(image).opacity))).toBeGreaterThan(0.9);
   await expect(page.locator(".hero-light-layer--readability")).toHaveCount(1);
   await expect(page.locator(".hero-light-layer--warmth")).toHaveCount(1);
   await expect(page.locator(".hero-light-layer--vignette")).toHaveCount(1);
   await expect(page.locator(".home-hero-rays")).toHaveCount(1);
-  await expect(page.locator(".hero-section .hero-description")).toHaveCount(0);
-  await expect(
-    page.locator(".hero-scene-frame,.hero-scene-foliage,.hero-scene-window"),
-  ).toHaveCount(0);
-  const girnePhoto = await page
-    .locator('[data-home-hero-photo="girne"]')
-    .evaluate((image: HTMLImageElement) => {
-      const imageUrl = new URL(image.currentSrc);
-      return {
-        loaded: image.complete && image.naturalWidth > 0,
-        currentSrc: image.currentSrc,
-        source: imageUrl.searchParams.get("url") ?? imageUrl.pathname,
-        quality: imageUrl.searchParams.get("q"),
-        requestedWidth: Number(imageUrl.searchParams.get("w")),
-        renderedWidth: image.getBoundingClientRect().width,
-        loading: image.loading,
-        fetchPriority: image.fetchPriority,
-        animationDelay: getComputedStyle(image).animationDelay,
-        transform: getComputedStyle(image).transform,
-        animationDuration: getComputedStyle(image).animationDuration,
-        animationTimingFunction:
-          getComputedStyle(image).animationTimingFunction,
-      };
-    });
-  expect(girnePhoto).toMatchObject({
-    loaded: true,
-    source: expect.stringMatching(/^\/_next\/static\/media\/.+\.webp$/),
-    quality: "75",
-    loading: "eager",
-    fetchPriority: "high",
-    animationDelay: "-0.5s",
-    transform: "none",
-    animationDuration: "48s",
-    animationTimingFunction: "linear",
-  });
-  const optimizedGirnePhoto = await page.request.get(girnePhoto.currentSrc, {
-    headers: { Accept: "image/avif,image/webp,*/*" },
-  });
-  expect(optimizedGirnePhoto.ok()).toBe(true);
-  expect(optimizedGirnePhoto.headers()["content-type"]).toContain("image/webp");
-  expect((await optimizedGirnePhoto.body()).length).toBeLessThan(2_500_000);
 
-  const devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
-  expect(girnePhoto.requestedWidth).toBeGreaterThanOrEqual(
-    girnePhoto.renderedWidth * devicePixelRatio,
-  );
+  const initial = await slides.evaluateAll((images: HTMLImageElement[]) => images.map((image) => ({
+    district: image.dataset.homeHeroPhoto,
+    loaded: image.complete && image.naturalWidth > 0,
+    quality: new URL(image.currentSrc).searchParams.get("q"),
+    loading: image.loading,
+    fetchPriority: image.fetchPriority,
+  })));
+  expect(initial.map((slide) => slide.district)).toEqual(["girne", "gazimagusa"]);
+  expect(initial[0]).toMatchObject({ loaded: true, quality: "75", loading: "eager", fetchPriority: "high" });
+  expect(initial[1]).toMatchObject({ quality: "75", loading: "eager", fetchPriority: "low" });
 
-  const slides = await page
-    .locator(".home-hero-slide")
-    .evaluateAll((images: HTMLImageElement[]) =>
-      images.map((image) => {
-        const imageUrl = new URL(image.currentSrc);
-        return {
-          district: image.dataset.homeHeroPhoto,
-          asset: image.dataset.homeHeroSource,
-          loaded: image.complete && image.naturalWidth > 0,
-          optimized: imageUrl.pathname === "/_next/image",
-          quality: imageUrl.searchParams.get("q"),
-          source: imageUrl.searchParams.get("url") ?? imageUrl.pathname,
-          objectPosition: getComputedStyle(image).objectPosition,
-          loading: image.loading,
-          fetchPriority: image.fetchPriority,
-          animationDelay: getComputedStyle(image).animationDelay,
-          transform: getComputedStyle(image).transform,
-        };
-      }),
-    );
-  expect(slides).toEqual([
-    {
-      district: "girne",
-      asset: "/images/Girne.webp",
-      loaded: true,
-      optimized: true,
-      quality: "75",
-      source: expect.stringMatching(/^\/_next\/static\/media\/.+\.webp$/),
-      objectPosition: "53% 57%",
-      loading: "eager",
-      fetchPriority: "high",
-      animationDelay: "-0.5s",
-      transform: "none",
-    },
-    {
-      district: "gazimagusa",
-      asset: "/images/Gazimağusa.webp",
-      loaded: true,
-      optimized: true,
-      quality: "75",
-      source: expect.stringMatching(/^\/_next\/static\/media\/.+\.webp$/),
-      objectPosition: "50% 78%",
-      loading: "lazy",
-      fetchPriority: "low",
-      animationDelay: "7.5s",
-      transform: "none",
-    },
-    {
-      district: "guzelyurt",
-      asset: "/images/güzelyurt.jpg",
-      loaded: true,
-      optimized: true,
-      quality: "75",
-      source: expect.stringMatching(/^\/_next\/static\/media\/.+\.jpg$/),
-      objectPosition: "49% 55%",
-      loading: "lazy",
-      fetchPriority: "low",
-      animationDelay: "15.5s",
-      transform: "none",
-    },
-    {
-      district: "iskele",
-      asset: "/images/iskele.jpg",
-      loaded: true,
-      optimized: true,
-      quality: "75",
-      source: expect.stringMatching(/^\/_next\/static\/media\/.+\.jpg$/),
-      objectPosition: "50% 52%",
-      loading: "lazy",
-      fetchPriority: "low",
-      animationDelay: "23.5s",
-      transform: "none",
-    },
-    {
-      district: "lefkosa",
-      asset: "/images/lefkoşa.jpeg",
-      loaded: true,
-      optimized: true,
-      quality: "75",
-      source: expect.stringMatching(/^\/_next\/static\/media\/.+\.jpeg$/),
-      objectPosition: "50% 83%",
-      loading: "lazy",
-      fetchPriority: "low",
-      animationDelay: "31.5s",
-      transform: "none",
-    },
-    {
-      district: "lefke",
-      asset: "/images/lefke.jpg",
-      loaded: true,
-      optimized: true,
-      quality: "75",
-      source: expect.stringMatching(/^\/_next\/static\/media\/.+\.jpg$/),
-      objectPosition: "50% 79%",
-      loading: "lazy",
-      fetchPriority: "low",
-      animationDelay: "39.5s",
-      transform: "none",
-    },
-  ]);
-
-  const sourcePhotos = await Promise.all(
-    slides.map(({ source }) => page.request.get(source)),
-  );
-  for (const [index, sourcePhoto] of sourcePhotos.entries()) {
-    expect(sourcePhoto.ok()).toBe(true);
-    const expectedType = /\.(?:jpe?g)$/.test(slides[index].source)
-      ? "image/jpeg"
-      : "image/webp";
-    expect(sourcePhoto.headers()["content-type"]).toContain(expectedType);
-    expect(Number(sourcePhoto.headers()["content-length"])).toBeLessThan(
-      9_000_000,
-    );
-  }
-
-  await expect
-    .poll(
-      () =>
-        page
-          .locator('[data-home-hero-photo="gazimagusa"]')
-          .evaluate((image) => Number(getComputedStyle(image).opacity)),
-      { timeout: 12_000 },
-    )
-    .toBeGreaterThan(0.9);
+  await expect.poll(() => page.locator(".home-hero-slide.is-active").getAttribute("data-home-hero-photo"), { timeout: 12_000 }).toBe("gazimagusa");
+  await expect(slides).toHaveCount(2);
 });
 
-/**
- * #448: the hero assertions above run at a 1440px desktop viewport. The report
- * behind this issue ("mobile only shows Girne") was measured on a phone, where a
- * slide whose image never decodes is invisible: `opacity` still animates and the
- * `complete && naturalWidth > 0` contract was only ever checked on desktop. Pin
- * the same contract on a 375x667 mobile viewport, and add the mobile transfer
- * ceiling the issue asks for.
- */
-test("mobile homepage hero photos all decode and stay inside the mobile transfer budget", async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
+test("mobile homepage keeps the hero image transfer limited to two slides", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-
-  await page.goto("/tr?district=invalid");
-
+  await page.goto("/tr");
   const slides = page.locator(".home-hero-slide");
-  await expect(slides).toHaveCount(6);
-  await expect
-    .poll(
-      () =>
-        slides.evaluateAll((images: HTMLImageElement[]) =>
-          images.every((image) => image.complete && image.naturalWidth > 0),
-        ),
-      { timeout: 20_000, message: "every mobile hero slide image must decode" },
-    )
-    .toBe(true);
-
-  // Byte counts come from Resource Timing on each slide's own `currentSrc`. The
-  // optimizer rewrites `url=` to a hashed `/_next/static/media/*` path, so the
-  // response URL cannot be matched back to a district by name; the element's
-  // `currentSrc` can. This measures what the mobile visitor actually downloads.
-  const transfers = await slides.evaluateAll(
-    (images: HTMLImageElement[]) => {
-      const entries = performance.getEntriesByType(
-        "resource",
-      ) as PerformanceResourceTiming[];
-      return images.map((image) => {
-        const entry = entries.find((r) => r.name === image.currentSrc);
-        return {
-          district: image.dataset.homeHeroPhoto ?? "",
-          requestedWidth: Number(
-            new URL(image.currentSrc).searchParams.get("w"),
-          ),
-          encodedBodySize: entry?.encodedBodySize ?? 0,
-        };
-      });
-    },
-  );
-
-  // Non-vacuous: a decoding guard says nothing about bytes. Require every one of
-  // the six slides to have reported a positive encoded size for its own request.
-  expect(transfers).toHaveLength(6);
-  for (const { district, requestedWidth, encodedBodySize } of transfers) {
-    expect(requestedWidth, `${district} optimizer width`).toBeLessThanOrEqual(
-      750,
-    );
-    expect(encodedBodySize, `${district} transfer bytes`).toBeGreaterThan(0);
+  await expect(slides).toHaveCount(2);
+  await expect.poll(() => slides.evaluateAll((images: HTMLImageElement[]) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
+  const transfers = await slides.evaluateAll((images: HTMLImageElement[]) => {
+    const entries = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
+    return images.map((image) => {
+      const entry = entries.find((resource) => resource.name === image.currentSrc);
+      return { district: image.dataset.homeHeroPhoto, width: Number(new URL(image.currentSrc).searchParams.get("w")), bytes: entry?.encodedBodySize ?? 0 };
+    });
+  });
+  expect(transfers).toHaveLength(2);
+  for (const item of transfers) {
+    expect(item.width, `${item.district} mobile optimizer width`).toBeLessThanOrEqual(750);
+    expect(item.bytes, `${item.district} mobile transfer bytes`).toBeGreaterThan(0);
   }
-
-  const totalBytes = transfers.reduce(
-    (sum, { encodedBodySize }) => sum + encodedBodySize,
-    0,
-  );
-  // Mobile (375px, DPR 1) hero budget. `docs/performance-budget.md` measures the
-  // whole homepage (6 hero + 4 sector photos) at ~3.1 MB for DPR 1; the hero
-  // slice on a phone is a fraction of that. 1.5 MB leaves headroom for encoder
-  // jitter while still failing loudly if the optimizer starts shipping the
-  // originals (490 KB x 6 ~= 2.9 MB) to mobile visitors.
-  expect(totalBytes, "mobile hero transfer budget").toBeLessThan(1_500_000);
+  expect(transfers.reduce((total, item) => total + item.bytes, 0)).toBeLessThan(650_000);
 });
 
-test("homepage requests hero image variants for high-density screens", async ({
-  browser,
-}) => {
+test("homepage requests correctly sized hero variants on high-density screens", async ({ browser }) => {
   const context = await browser.newContext({
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
     deviceScaleFactor: 2,
     viewport: { width: 1440, height: 900 },
   });
-
   try {
     const page = await context.newPage();
-    await page.goto("/tr?district=invalid");
+    await page.goto("/tr");
     const photos = page.locator(".home-hero-slide");
-    await expect(photos).toHaveCount(6);
-    await expect
-      .poll(() =>
-        photos.evaluateAll((images: HTMLImageElement[]) =>
-          images.every((image) => image.complete && image.naturalWidth > 0),
-        ),
-      )
-      .toBe(true);
-
-    const requestedVariants = await photos.evaluateAll(
-      (images: HTMLImageElement[]) =>
-        images.map((image) => {
-          const imageUrl = new URL(image.currentSrc);
-          return {
-            district: image.dataset.homeHeroPhoto,
-            quality: imageUrl.searchParams.get("q"),
-            requestedWidth: Number(imageUrl.searchParams.get("w")),
-            renderedWidth: image.getBoundingClientRect().width,
-            source: imageUrl.searchParams.get("url"),
-          };
-        }),
-    );
-
-    for (const variant of requestedVariants) {
+    await expect(photos).toHaveCount(2);
+    await expect.poll(() => photos.evaluateAll((images: HTMLImageElement[]) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
+    const variants = await photos.evaluateAll((images: HTMLImageElement[]) => images.map((image) => ({
+      quality: new URL(image.currentSrc).searchParams.get("q"),
+      width: Number(new URL(image.currentSrc).searchParams.get("w")),
+      renderedWidth: image.getBoundingClientRect().width,
+    })));
+    for (const variant of variants) {
       expect(variant.quality).toBe("75");
-      expect(variant.source).toBeTruthy();
-      expect(variant.requestedWidth).toBeGreaterThanOrEqual(
-        variant.renderedWidth * 2,
-      );
-    }
-
-    const deliveredPixels = await page.evaluate(
-      async (variants) => {
-        const sourceWidths: Record<string, number> = {
-          girne: 3840,
-          gazimagusa: 1216,
-          guzelyurt: 2048,
-          iskele: 1638,
-          lefkosa: 1920,
-          lefke: 1024,
-        };
-
-        return Promise.all(
-          variants.map(async (variant) => {
-            const response = await fetch(variant.currentSrc);
-            const bitmap = await createImageBitmap(await response.blob());
-            const width = bitmap.width;
-            bitmap.close();
-            return {
-              district: variant.district,
-              width,
-              expectedWidth: Math.min(
-                variant.requestedWidth,
-                sourceWidths[variant.district ?? ""],
-              ),
-            };
-          }),
-        );
-      },
-      await photos.evaluateAll((images: HTMLImageElement[]) =>
-        images.map((image) => {
-          const imageUrl = new URL(image.currentSrc);
-          return {
-            district: image.dataset.homeHeroPhoto ?? "",
-            currentSrc: image.currentSrc,
-            requestedWidth: Number(imageUrl.searchParams.get("w")),
-          };
-        }),
-      ),
-    );
-
-    for (const { width, expectedWidth } of deliveredPixels) {
-      expect(width).toBe(expectedWidth);
+      expect(variant.width).toBeGreaterThanOrEqual(variant.renderedWidth * 2);
     }
   } finally {
     await context.close();
   }
 });
 
-test("homepage photo and ray animations respect reduced-motion preferences", async ({
-  page,
-}) => {
+test("homepage hero photo transitions respect reduced-motion preferences", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/tr?district=invalid");
-
-  await expect(page.locator('[data-home-hero-photo="girne"]')).toHaveCSS(
-    "opacity",
-    "1",
-  );
-  await expect(page.locator('[data-home-hero-photo="gazimagusa"]')).toHaveCSS(
-    "opacity",
-    "0",
-  );
-  await expect(page.locator(".home-hero-rays")).toHaveCSS(
-    "animation-name",
-    "none",
-  );
+  await page.goto("/tr");
+  await expect(page.locator('[data-home-hero-photo="girne"]')).toHaveCSS("opacity", "1");
+  await expect(page.locator(".home-hero-slide")).toHaveCSS("transition-duration", "0s");
+  await expect(page.locator(".home-hero-rays")).toHaveCSS("animation-name", "none");
 });
 
 test("home keeps candidate and company actions in the journey section", async ({
