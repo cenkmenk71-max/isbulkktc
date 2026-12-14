@@ -1680,7 +1680,9 @@ export function CandidateProfileForm({
         </section>
         <section className="candidate-privacy-card" aria-labelledby="privacy-title">
           <LockKeyhole size={17} aria-hidden="true" />
-          <h2 id="privacy-title">{copy("privacyTitle")}</h2>
+          <h2 id="privacy-title">
+            {copy(isVisibleInTalentPool ? "privacyPublicTitle" : "privacyTitle")}
+          </h2>
           <p>
             {isVisibleInTalentPool
               ? copy("privacyPublicDescription")
