@@ -63,6 +63,7 @@ type TalentPoolEntry = {
   location: string | null;
   skills: string[];
   summary: string | null;
+  source: "bulk_import" | "directory" | "partner";
   is_searchable: boolean;
   consent_confirmed_at: string | null;
   created_at: string;
@@ -353,6 +354,7 @@ export function AdminTalentPoolClient({
                   <th>{t("headline")}</th>
                   <th>{t("location")}</th>
                   <th>{t("skills")}</th>
+                  <th>{t("source")}</th>
                   <th>{t("poolVisibility")}</th>
                   <th>{t("addedAt")}</th>
                   <th>{t("actions")}</th>
@@ -367,6 +369,15 @@ export function AdminTalentPoolClient({
                     <td>{entry.location ?? "—"}</td>
                     <td>{entrySkills(entry) || "—"}</td>
                     <td>
+                      {t(
+                        entry.source === "directory"
+                          ? "sourceDirectory"
+                          : entry.source === "partner"
+                            ? "sourcePartner"
+                            : "sourceBulkImport",
+                      )}
+                    </td>
+                    <td>
                       <span
                         className="admin-pool-visibility"
                         data-visible={entry.is_searchable && Boolean(entry.consent_confirmed_at)}
@@ -375,6 +386,11 @@ export function AdminTalentPoolClient({
                           ? t("visibleToEmployers")
                           : t("private")}
                       </span>
+                      {entry.is_searchable && entry.consent_confirmed_at ? (
+                        <small className="admin-pool-consent-date">
+                          {dateFormatter.format(new Date(entry.consent_confirmed_at))}
+                        </small>
+                      ) : null}
                     </td>
                     <td>{dateFormatter.format(new Date(entry.created_at))}</td>
                     <td>
