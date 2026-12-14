@@ -4,18 +4,48 @@ begin;
 -- consent RPC below; administrators retain their AAL2-governed read path.
 alter table public.candidate_profiles
   add column if not exists talent_pool_consent_at timestamptz,
-  add column if not exists talent_pool_consent_version text;
+  add column if not exists talent_pool_consent_version text,
+  add column if not exists talent_pool_consent_withdrawn_at timestamptz;
+
+-- Older public rows without versioned affirmative consent are made private.
+update public.candidate_profiles
+set visibility = 'private'
+where visibility = 'public'
+  and (
+    talent_pool_consent_at is null
+    or talent_pool_consent_version is null
+    or talent_pool_consent_withdrawn_at is not null
+  );
+
+alter table public.candidate_profiles
+  drop constraint if exists candidate_profiles_public_requires_consent;
+
+alter table public.candidate_profiles
+  add constraint candidate_profiles_public_requires_consent
+  check (
+    visibility <> 'public'
+    or (
+      talent_pool_consent_at is not null
+      and talent_pool_consent_version is not null
+      and talent_pool_consent_withdrawn_at is null
+    )
+  );
 
 alter table public.talent_pool_entries
   add column if not exists consent_confirmed_at timestamptz,
-  add column if not exists consent_confirmed_by uuid;
+  add column if not exists consent_confirmed_by uuid,
+  add column if not exists consent_confirmed_version text;
 
 -- Records imported before consent evidence existed must not be exposed merely
 -- because an old payload defaulted is_searchable to true.
 update public.talent_pool_entries
 set is_searchable = false
 where is_searchable = true
-  and (consent_confirmed_at is null or consent_confirmed_by is null);
+  and (
+    consent_confirmed_at is null
+    or consent_confirmed_by is null
+    or consent_confirmed_version is null
+  );
 
 alter table public.talent_pool_entries
   alter column is_searchable set default false;
@@ -27,7 +57,11 @@ alter table public.talent_pool_entries
   add constraint talent_pool_entries_searchable_requires_consent
   check (
     not is_searchable
-    or (consent_confirmed_at is not null and consent_confirmed_by is not null)
+    or (
+      consent_confirmed_at is not null
+      and consent_confirmed_by is not null
+      and consent_confirmed_version is not null
+    )
   );
 
 -- Replace the broad public-row SELECT policy with a single owner/admin policy.
@@ -126,9 +160,15 @@ begin
     update public.candidate_profiles
     set visibility = 'public',
         talent_pool_consent_at = pg_catalog.now(),
-        talent_pool_consent_version = v_consent_version
+        talent_pool_consent_version = v_consent_version,
+        talent_pool_consent_withdrawn_at = null
     where user_id = v_actor
-      and visibility <> 'public';
+      and (
+        visibility <> 'public'
+        or talent_pool_consent_at is null
+        or talent_pool_consent_version is null
+        or talent_pool_consent_withdrawn_at is not null
+      );
 
     if found then
       insert into public.audit_logs (
@@ -148,9 +188,16 @@ begin
   end if;
 
   update public.candidate_profiles
-  set visibility = 'private'
+  set visibility = 'private',
+      talent_pool_consent_withdrawn_at = pg_catalog.now()
   where user_id = v_actor
-    and visibility <> 'private';
+    and (
+      visibility <> 'private'
+      or (
+        talent_pool_consent_at is not null
+        and talent_pool_consent_withdrawn_at is null
+      )
+    );
 
   if found then
     insert into public.audit_logs (
@@ -289,6 +336,7 @@ begin
       where cp.visibility = 'public'
         and cp.talent_pool_consent_at is not null
         and cp.talent_pool_consent_version is not null
+        and cp.talent_pool_consent_withdrawn_at is null
         and profile_row.status = 'active'
       union all
       select
@@ -301,6 +349,7 @@ begin
       where entry_row.is_searchable
         and entry_row.consent_confirmed_at is not null
         and entry_row.consent_confirmed_by is not null
+        and entry_row.consent_confirmed_version is not null
         and not exists (
           select 1 from auth.users as auth_user
           where pg_catalog.lower(auth_user.email) = pg_catalog.lower(entry_row.email)
@@ -363,6 +412,7 @@ begin
     where cp.visibility = 'public'
       and cp.talent_pool_consent_at is not null
       and cp.talent_pool_consent_version is not null
+      and cp.talent_pool_consent_withdrawn_at is null
       and profile_row.status = 'active'
     union all
     select
@@ -386,6 +436,7 @@ begin
     where entry_row.is_searchable
       and entry_row.consent_confirmed_at is not null
       and entry_row.consent_confirmed_by is not null
+      and entry_row.consent_confirmed_version is not null
       and not exists (
         select 1 from auth.users as auth_user
         where pg_catalog.lower(auth_user.email) = pg_catalog.lower(entry_row.email)
@@ -512,6 +563,7 @@ begin
     and candidate.visibility = 'public'
     and candidate.talent_pool_consent_at is not null
     and candidate.talent_pool_consent_version is not null
+    and candidate.talent_pool_consent_withdrawn_at is null
     and profile_row.status = 'active';
 
   if not found then
@@ -557,7 +609,13 @@ begin
   where entry_row.id = _entry_id
     and entry_row.is_searchable
     and entry_row.consent_confirmed_at is not null
-    and entry_row.consent_confirmed_by is not null;
+    and entry_row.consent_confirmed_by is not null
+    and entry_row.consent_confirmed_version is not null
+    and not exists (
+      select 1
+      from auth.users as auth_user
+      where pg_catalog.lower(auth_user.email) = pg_catalog.lower(entry_row.email)
+    );
 
   if not found then
     raise exception 'The candidate is not currently available in the talent pool.' using errcode = '42501';
@@ -663,7 +721,8 @@ begin
     insert into public.talent_pool_entries (
       email, full_name, phone, headline, location, summary, skills,
       experience, education, languages, certifications, links,
-      source, source_ref, is_searchable, consent_confirmed_at, consent_confirmed_by
+      source, source_ref, is_searchable, consent_confirmed_at,
+      consent_confirmed_by, consent_confirmed_version
     ) values (
       (v_entry.entry ->> 'email')::text,
       (v_entry.entry ->> 'full_name')::text,
@@ -687,7 +746,8 @@ begin
       v_entry.entry ->> 'source_ref',
       v_searchable,
       case when v_searchable then pg_catalog.now() else null end,
-      case when v_searchable then v_actor else null end
+      case when v_searchable then v_actor else null end,
+      case when v_searchable then 'talent-pool-v1-2026-12-14' else null end
     )
     on conflict (email) do update set
       full_name = excluded.full_name,
@@ -711,6 +771,10 @@ begin
       consent_confirmed_by = case
         when excluded.is_searchable then v_actor
         else public.talent_pool_entries.consent_confirmed_by
+      end,
+      consent_confirmed_version = case
+        when excluded.is_searchable then 'talent-pool-v1-2026-12-14'
+        else public.talent_pool_entries.consent_confirmed_version
       end,
       updated_at = pg_catalog.now();
 
