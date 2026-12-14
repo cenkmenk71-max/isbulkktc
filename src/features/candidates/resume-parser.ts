@@ -403,6 +403,7 @@ function sectionLines(text: string): SectionSplit {
   const sections = new Map<ResumeSection, string[]>();
   const loose: string[] = [];
   const activeSectionByColumn = new Map<number, ResumeSection | null>();
+  let activeSectionFallback: ResumeSection | null = null;
   const columnStarts: number[] = [];
   let seenHeading = false;
   let lineCount = 0;
@@ -438,6 +439,7 @@ function sectionLines(text: string): SectionSplit {
       const nextSection =
         heading.section === "ignored" ? null : heading.section;
       activeSectionByColumn.set(columnIndex, nextSection);
+      activeSectionFallback = nextSection;
 
       if (
         heading.section !== "ignored" &&
@@ -449,7 +451,9 @@ function sectionLines(text: string): SectionSplit {
       return;
     }
 
-    const activeSection = activeSectionByColumn.get(columnIndex);
+    const activeSection = activeSectionByColumn.has(columnIndex)
+      ? activeSectionByColumn.get(columnIndex)
+      : activeSectionFallback;
     if (activeSection) {
       appendToSection(activeSection, value);
     } else if (!seenHeading) {
