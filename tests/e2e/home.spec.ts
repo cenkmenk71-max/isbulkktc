@@ -76,6 +76,7 @@ test("homepage loads only the active and upcoming district photos", async ({ pag
   await expect.poll(() => slides.count(), { timeout: 5_000 }).toBe(2);
   await expect.poll(() => page.locator('[data-home-hero-photo="girne"]').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await expect.poll(() => page.locator(".home-hero-slide.is-active").evaluate((image) => Number(getComputedStyle(image).opacity))).toBeGreaterThan(0.9);
+  await expect(page.locator(".home-hero-slide.is-active")).toHaveCSS("transition-duration", "0s");
   await expect(page.locator(".hero-light-layer--readability")).toHaveCount(1);
   await expect(page.locator(".hero-light-layer--warmth")).toHaveCount(1);
   await expect(page.locator(".hero-light-layer--vignette")).toHaveCount(1);
@@ -93,6 +94,7 @@ test("homepage loads only the active and upcoming district photos", async ({ pag
   expect(initial[1]).toMatchObject({ quality: "75", loading: "lazy", fetchPriority: "low" });
 
   await expect.poll(() => page.locator(".home-hero-slide.is-active").getAttribute("data-home-hero-photo"), { timeout: 12_000 }).toBe("gazimagusa");
+  await expect(page.locator(".home-hero-slide.is-active")).toHaveCSS("transition-duration", "1.2s");
   await expect(slides).toHaveCount(2);
 });
 
