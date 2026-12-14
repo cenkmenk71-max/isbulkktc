@@ -230,6 +230,32 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
 
   const result: JsonRecord = { ...raw };
 
+  // Normalize common top-level synonyms before schema validation. Provider
+  // responses vary even when the prompt requests a strict canonical shape.
+  if (!("headline" in result)) {
+    const headline = pickString(raw, ["professionalTitle", "professional_title", "title", "position"]);
+    if (headline) result.headline = headline;
+  }
+  if (!("location" in result)) {
+    const location = pickString(raw, ["district", "city", "currentLocation", "current_location"]);
+    if (location) result.location = location;
+  }
+  if (!("summary" in result)) {
+    const summary = pickString(raw, ["professionalSummary", "professional_summary", "profileSummary", "about", "objective"]);
+    if (summary) result.summary = summary;
+  }
+
+  if (typeof raw.skills === "string") {
+    result.skills = raw.skills
+      .split(/[,;،؛|•●▪◦\n]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  } else if (Array.isArray(raw.skills)) {
+    result.skills = raw.skills
+      .map((item) => typeof item === "string" ? item.trim() : "")
+      .filter(Boolean);
+  }
+
   if (Array.isArray(raw.experience)) {
     result.experience = raw.experience.map((entry) => {
       if (!isJsonRecord(entry)) return entry;
@@ -237,18 +263,20 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
       const { start, end } = period
         ? splitPeriod(period)
         : {
-            start: pickString(entry, ["startDate"]),
-            end: pickString(entry, ["endDate"]),
+            start: pickString(entry, ["startDate", "start_date", "from"]),
+            end: pickString(entry, ["endDate", "end_date", "to"]),
           };
-      const highlights = entry.highlights ?? entry.description ?? entry.summary;
+      const highlights = entry.highlights ?? entry.description ?? entry.summary ?? entry.responsibilities;
       const description =
         typeof highlights === "string"
           ? highlights.split(/\n/).filter(Boolean).join("\n")
-          : String(highlights ?? "");
+          : Array.isArray(highlights)
+            ? highlights.filter((item): item is string => typeof item === "string").join("\n")
+            : String(highlights ?? "");
       return {
-        role: pickString(entry, ["role", "title", "position", "job_title"]),
-        organization: pickString(entry, ["company", "organization", "employer"]),
-        location: pickString(entry, ["location"]),
+        role: pickString(entry, ["role", "title", "position", "job_title", "jobTitle"]),
+        organization: pickString(entry, ["company", "organization", "employer", "companyName"]),
+        location: pickString(entry, ["location", "city"]),
         startDate: start,
         endDate: end,
         description,
@@ -259,20 +287,20 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
   if (Array.isArray(raw.education)) {
     result.education = raw.education.map((entry) => {
       if (!isJsonRecord(entry)) return entry;
-      const year = pickString(entry, ["year", "period", "dates", "graduationYear"]);
+      const year = pickString(entry, ["year", "period", "dates", "graduationYear", "graduation_year"]);
       const { start, end } = year
         ? splitPeriod(year)
         : {
-            start: pickString(entry, ["startDate"]),
-            end: pickString(entry, ["endDate"]),
+            start: pickString(entry, ["startDate", "start_date", "from"]),
+            end: pickString(entry, ["endDate", "end_date", "to"]),
           };
       return {
-        institution: pickString(entry, ["school", "institution", "university"]),
-        qualification: pickString(entry, ["qualification", "degree", "title", "department", "program"]),
-        field: pickString(entry, ["field"]),
+        institution: pickString(entry, ["school", "institution", "university", "college"]),
+        qualification: pickString(entry, ["qualification", "degree", "title", "department", "program", "level"]),
+        field: pickString(entry, ["field", "fieldOfStudy", "field_of_study", "major", "specialization", "subject"]),
         startDate: start,
         endDate: end,
-        description: pickString(entry, ["description"]),
+        description: pickString(entry, ["description", "details"]),
       };
     });
   }
@@ -287,7 +315,7 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
       return {
         name: pickString(entry, ["name", "language", "title"]),
         proficiency: mapProficiencyToCEFR(
-          pickString(entry, ["proficiency", "level", "fluency"]),
+          pickString(entry, ["proficiency", "level", "fluency", "skillLevel"]),
         ),
       };
     });
@@ -299,10 +327,23 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
         return { name: entry, issuer: "", issueDate: "", expiryDate: "" };
       if (!isJsonRecord(entry)) return entry;
       return {
-        name: pickString(entry, ["name", "title", "certificate"]),
-        issuer: pickString(entry, ["issuer", "organization", "provider"]),
-        issueDate: pickString(entry, ["issueDate", "year", "date"]),
-        expiryDate: pickString(entry, ["expiryDate"]),
+        name: pickString(entry, ["name", "title", "certificate", "certification", "course"]),
+        issuer: pickString(entry, ["issuer", "organization", "provider", "issuingOrganization"]),
+        issueDate: pickString(entry, ["issueDate", "issue_date", "year", "date"]),
+        expiryDate: pickString(entry, ["expiryDate", "expiry_date", "expirationDate"]),
+      };
+    });
+  }
+
+  if (Array.isArray(raw.links)) {
+    result.links = raw.links.map((entry) => {
+      if (typeof entry === "string") {
+        return { label: "", url: entry };
+      }
+      if (!isJsonRecord(entry)) return entry;
+      return {
+        label: pickString(entry, ["label", "name", "platform", "title"]),
+        url: pickString(entry, ["url", "href", "link", "website"]),
       };
     });
   }
