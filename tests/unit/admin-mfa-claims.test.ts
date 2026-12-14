@@ -36,6 +36,22 @@ test("does not accept AAL2 claims belonging to a different user", () => {
   );
 });
 
+test("MFA completion verifies the refreshed signed claims for the same admin", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(
+    new URL("../../src/features/identity/admin-mfa-actions.ts", import.meta.url),
+    "utf8",
+  );
+  const start = source.indexOf("export async function verifyAdminMfa");
+  const end = source.indexOf("\n}", start);
+  assert.ok(start >= 0 && end > start, "admin MFA verification action must exist");
+  const functionSource = source.slice(start, end);
+
+  assert.match(functionSource, /supabase\.auth\.getClaims\(\)/);
+  assert.match(functionSource, /hasVerifiedAal2Claim\(claimsData\?\.claims, user\.id\)/);
+  assert.doesNotMatch(functionSource, /getAuthenticatorAssuranceLevel\(/);
+});
+
 test("admin MFA gate reads signature-verified claims instead of local assurance state", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(
