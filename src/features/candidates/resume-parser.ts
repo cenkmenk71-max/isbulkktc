@@ -199,6 +199,23 @@ const ignoredSectionLabels = [
   "personal details",
   "personal information",
   "personal data",
+  "references",
+  "professional references",
+  "referees",
+  "referanslar",
+  "referanslarim",
+  "referans bilgileri",
+  "referenz",
+  "referenzen",
+  "empfehlungen",
+  "рекомендации",
+  "συστάσεις",
+  "معرف‌ها",
+  "ממליצים",
+  "emergency contact",
+  "emergency contacts",
+  "acil durum iletişim bilgileri",
+  "notfallkontakt",
   "contact",
   "contact details",
   "contact information",
@@ -1603,6 +1620,28 @@ const personalContactSectionLabels = new Set(
   ].map(normalizeHeading),
 );
 
+const nonCandidatePhoneSectionLabels = new Set(
+  [
+    "references",
+    "professional references",
+    "referees",
+    "referanslar",
+    "referanslarim",
+    "referans bilgileri",
+    "referenz",
+    "referenzen",
+    "empfehlungen",
+    "рекомендации",
+    "συστάσεις",
+    "معرف‌ها",
+    "ממליצים",
+    "emergency contact",
+    "emergency contacts",
+    "acil durum iletişim bilgileri",
+    "notfallkontakt",
+  ].map(normalizeHeading),
+);
+
 const phoneLabelNames = new Set(
   [
     "phone",
@@ -1711,6 +1750,8 @@ function extractCandidatePhone(text: string): string | undefined {
           const inlinePhone = phoneValueFromLine(heading.remainder, true) ??
             phoneValueFromLine(line, true);
           if (inlinePhone) return inlinePhone;
+        } else if (nonCandidatePhoneSectionLabels.has(label)) {
+          headerOpen = false;
         }
         continue;
       }
