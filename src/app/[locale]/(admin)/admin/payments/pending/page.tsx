@@ -92,6 +92,7 @@ export default async function AdminPaymentsPendingPage({
             </p>
             <h2 id="iban-reconciliation-title">{copy("queueTitle")}</h2>
             <p>{copy("queueDescription")}</p>
+            <p className="admin-payments-empty" role="status">{copy("acceptanceUnavailable")}</p>
           </div>
           <span className="admin-count">{submissions.length}</span>
         </header>
@@ -175,7 +176,7 @@ export default async function AdminPaymentsPendingPage({
                       <PaymentSubmissionReviewForm payment={payment} />
                     ) : (
                       <PaymentReconciliationForm
-                        allowAccept={!amountMismatch}
+                        allowAccept={false}
                         payment={payment}
                       />
                     )}
