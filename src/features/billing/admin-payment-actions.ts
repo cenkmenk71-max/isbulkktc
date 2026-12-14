@@ -25,7 +25,8 @@ export type AdminBillingActionState = {
     | "invalid"
     | "saveFailed"
     | "reviewFailed"
-    | "reconcileFailed";
+    | "reconcileFailed"
+    | "acceptanceUnavailable";
 };
 
 const initialState: AdminBillingActionState = {
@@ -122,6 +123,13 @@ export async function reconcilePaymentAction(
     notes: formData.get("notes") || null,
   });
   if (!result.success) return actionError("invalid");
+
+  // Accepted transfers currently grant credits, while the production job
+  // publication path still consumes legacy package assignments. Do not accept
+  // real money until those entitlements are connected end to end.
+  if (result.data.decision === "accepted") {
+    return actionError("acceptanceUnavailable");
+  }
 
   try {
     await reconcilePayment(result.data);
