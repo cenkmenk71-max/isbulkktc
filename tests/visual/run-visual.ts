@@ -60,7 +60,7 @@ const decidedConsentCookie = {
 
 async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   const context = await browser.newContext({
-    viewport,
+    viewport: shot.captureViewport ?? viewport,
     deviceScaleFactor,
     // The reveal/tilt layer and the hero photo cycle all defer to this, so the
     // captured frame is the static one the accessibility suite also asserts.
@@ -84,10 +84,7 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // flat backdrop and moves ~2% of the header's pixels. Awaiting decode pins
     // the bitmap before the screenshot.
     await page.evaluate(async () => {
-      // Resolve the web-font set independently. Lazy images below the fold can
-      // time out, but they must never race or cancel font readiness.
-      await document.fonts.ready;
-      const images = Array.from(document.images).map(async (image) => {
+      const ready = Array.from(document.images).map(async (image) => {
         if (!image.complete) {
           await new Promise<void>((resolve) => {
             image.addEventListener("load", () => resolve(), { once: true });
@@ -99,22 +96,50 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
         }
       });
       await Promise.race([
-        Promise.all(images),
+        Promise.all([document.fonts.ready, ...ready]),
         new Promise<void>((resolve) => setTimeout(resolve, 3_000)),
       ]);
     });
 
     const target = page.locator(shot.selector).first();
     await target.waitFor({ state: "visible", timeout: 30_000 });
-    await target.scrollIntoViewIfNeeded();
-
-    // A below-the-fold crop may activate a font face after the initial page
-    // load. Wait for that face and two paint frames before reading glyph pixels.
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-    });
+    if (shot.captureViewport) {
+      // The section now fits in the declared viewport. Pin its top edge at
+      // viewport y=0 so changes above it cannot shift glyphs onto half pixels.
+      const documentTop = await target.evaluate(
+        (element) => element.getBoundingClientRect().top + window.scrollY,
+      );
+      await page.evaluate(
+        (top) => window.scrollTo({ top, behavior: "instant" }),
+        documentTop,
+      );
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => resolve()),
+            ),
+          ),
+      );
+      const geometry = await target.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          top: rect.top,
+          bottom: rect.bottom,
+          viewportHeight: window.innerHeight,
+        };
+      });
+      if (geometry.top < 0 || geometry.bottom > geometry.viewportHeight) {
+        throw new Error(
+          `capture viewport does not contain ${shot.name}: ${JSON.stringify(geometry)}`,
+        );
+      }
+      console.log(
+        `[visual-capture] ${shot.name}: originY=${geometry.top}, height=${geometry.bottom - geometry.top}, viewportHeight=${geometry.viewportHeight}`,
+      );
+    } else {
+      await target.scrollIntoViewIfNeeded();
+    }
 
     // The consent and support launchers are fixed page overlays. Hide them
     // exactly as in the approved baseline capture; do not let them overlap a
@@ -256,12 +281,6 @@ async function main(): Promise<void> {
       "--use-gl=angle",
       "--use-angle=swiftshader",
       "--enable-unsafe-swiftshader",
-      // Keep Skia glyph rasterization independent from host CPU capabilities.
-      "--disable-skia-runtime-opts",
-      // Disable hinting/subpixel positioning and LCD text: hosted Linux runners
-      // can otherwise produce different edge pixels for the same self-hosted font.
-      "--font-render-hinting=none",
-      "--disable-lcd-text",
     ],
   });
 

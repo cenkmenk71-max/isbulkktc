@@ -18,6 +18,8 @@ export type VisualShot = {
   selector: string;
   /** Locale under test, for the report and the locale matrix. */
   locale: string;
+  /** Optional viewport for tall element crops; width stays at the standard capture width. */
+  captureViewport?: { width: number; height: number };
   /** Fraction of pixels allowed to differ before the shot fails. */
   maxDiffPixelRatio?: number;
   /** Per-channel 0-255 tolerance that still counts a pixel as "equal". */
@@ -78,6 +80,9 @@ const coreShots: VisualShot[] = [
     path: "/packages",
     selector: ".packages-lead-section",
     locale: "tr",
+    // The full section is taller than the standard viewport. Keeping it fully
+    // visible avoids a center-scroll screenshot origin that depends on content above.
+    captureViewport: { width: 1280, height: 1200 },
     note: "Packages lead band above the interactive showcase.",
   },
 ];

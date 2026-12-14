@@ -37,16 +37,13 @@ npx tsx tests/visual/run-visual.ts --update   # write baselines/<name>.png
 A failing run writes `test-results/visual/<name>.actual.png` and
 `<name>.diff.png` (changed pixels in red over a dimmed baseline).
 
-> **Baseline discipline.** CI uses the branded Google Chrome Stable build
+> **Baseline discipline.** CI uses branded Google Chrome Stable
 > `159.0.8154.58`, matching the successful 14/14 baseline verification in PR #800.
-> Captures run on Ubuntu 26.04 with branded Chrome `159.0.8154.58`. Fonts settle
-> before and after scrolling; image decoding is bounded independently. Skia
-> runtime CPU selection is disabled, font hinting/subpixel positioning is set
-> to `none`, and LCD text is disabled to keep glyph edges stable across hosted
-> Linux CPUs. Consent and support launchers remain hidden, and
-> provider-owned Turnstile UI is screenshot-masked without blocking its iframe.
-> Keep these controls pinned to the approved environment; any changes require a
-> reviewed baseline refresh. Regenerate baselines **from CI**, never locally.
+> The tall packages lead shot uses a 1200px viewport and anchors the full section
+> at viewport y=0 before capture. Its width and screenshot crop dimensions remain
+> unchanged. Consent and support launchers remain hidden; provider-owned Turnstile
+> UI is screenshot-masked without blocking its iframe. Regenerate baselines
+> **from CI** only after visual review, never from a local workstation.
 
 > **Required CI gate.** The visual regression step runs on `E2E (1/4)` against the
 > production standalone build and seeded database. A missing baseline, pixel

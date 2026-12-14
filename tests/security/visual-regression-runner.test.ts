@@ -6,6 +6,10 @@ const runner = readFileSync(
   new URL("../visual/run-visual.ts", import.meta.url),
   "utf8",
 );
+const shots = readFileSync(
+  new URL("../visual/support/shots.ts", import.meta.url),
+  "utf8",
+);
 const workflow = readFileSync(
   new URL("../../.github/workflows/ci.yml", import.meta.url),
   "utf8",
@@ -31,11 +35,17 @@ test("CI pins the branded Chrome Stable build used to verify committed baselines
   assert.match(workflow, /test "\$chrome_version_output" = "Google Chrome \$chrome_version"/);
 });
 
-test("visual captures pin font hinting and text rasterization across hosted CPUs", () => {
-  assert.match(runner, /await document\.fonts\.ready;/);
-  assert.match(runner, /requestAnimationFrame\(\(\) => resolve\(\)\)/);
-  assert.match(runner, /"--disable-skia-runtime-opts"/);
-  assert.match(runner, /"--font-render-hinting=none"/);
-  assert.match(runner, /"--disable-lcd-text"/);
+test("visual captures await web fonts and decoded images without host-specific Skia overrides", () => {
+  assert.match(runner, /Promise\.all\(\[document\.fonts\.ready, \.\.\.ready\]\)/);
+  assert.doesNotMatch(runner, /disable-skia-runtime-opts/);
   assert.doesNotMatch(runner, /active\.blur\(\)/);
+});
+test("tall visual shots declare a containing viewport and align the crop at viewport origin", () => {
+  assert.match(
+    shots,
+    /name: "packages-lead"[\s\S]*?captureViewport: \{ width: 1280, height: 1200 \}/,
+  );
+  assert.match(runner, /viewport: shot\.captureViewport \?\? viewport/);
+  assert.match(runner, /window\.scrollTo\(\{ top, behavior: "instant" \}\)/);
+  assert.match(runner, /geometry\.bottom > geometry\.viewportHeight/);
 });
