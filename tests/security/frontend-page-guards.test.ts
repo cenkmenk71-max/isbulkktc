@@ -73,7 +73,7 @@ test("sensitive admin pages require AAL2 before loading protected data", () => {
 
   assert.ok(
     companyReviews.indexOf("if (!mfa.aal2)") <
-      companyReviews.indexOf("getAdminCompanyProfileReviewQueues()"),
+      companyReviews.indexOf("getAdminCompanyProfileReviewQueues({"),
   );
   assert.ok(
     talentPool.indexOf("if (!mfa.aal2)") <
