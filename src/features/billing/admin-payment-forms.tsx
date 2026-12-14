@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { Database } from "@/types/database";
 import {
   reconcilePaymentAction,
@@ -132,8 +132,10 @@ export function PaymentSubmissionReviewForm({
 
 export function PaymentReconciliationForm({
   payment,
+  allowAccept = true,
 }: {
   payment: PaymentSubmission;
+  allowAccept?: boolean;
 }) {
   const copy = useTranslations("AdminPayments");
   const [state, action, pending] = useActionState(
@@ -163,7 +165,7 @@ export function PaymentReconciliationForm({
       <div className="admin-package-submit">
         <button
           className="button button-dark"
-          disabled={pending}
+          disabled={pending || !allowAccept}
           name="decision"
           type="submit"
           value="accepted"
@@ -191,6 +193,8 @@ export function PaymentInstructionHistory({
   instructions: PaymentInstruction[];
 }) {
   const copy = useTranslations("AdminPayments");
+  const locale = useLocale();
+  const hasActiveInstruction = instructions.some((instruction) => instruction.is_active);
 
   if (!instructions.length) {
     return (
@@ -201,7 +205,13 @@ export function PaymentInstructionHistory({
   }
 
   return (
-    <div className="admin-payment-instruction-history">
+    <>
+      {!hasActiveInstruction ? (
+        <p className="admin-payments-empty" role="status">
+          {copy("instructionsForm.notConfigured")}
+        </p>
+      ) : null}
+      <div className="admin-payment-instruction-history">
       {instructions.map((instruction) => (
         <article className="admin-company-package-card" key={instruction.id}>
           <div>
@@ -222,7 +232,7 @@ export function PaymentInstructionHistory({
             </span>
             <p>
               {copy("instructionsForm.activeFrom")}:{" "}
-              {new Intl.DateTimeFormat(undefined, {
+              {new Intl.DateTimeFormat(locale, {
                 dateStyle: "medium",
                 timeStyle: "short",
               }).format(new Date(instruction.active_from))}
@@ -230,7 +240,7 @@ export function PaymentInstructionHistory({
             {instruction.active_to ? (
               <p>
                 {copy("instructionsForm.activeTo")}:{" "}
-                {new Intl.DateTimeFormat(undefined, {
+                {new Intl.DateTimeFormat(locale, {
                   dateStyle: "medium",
                   timeStyle: "short",
                 }).format(new Date(instruction.active_to))}
@@ -239,6 +249,7 @@ export function PaymentInstructionHistory({
           </div>
         </article>
       ))}
-    </div>
+      </div>
+    </>
   );
 }
