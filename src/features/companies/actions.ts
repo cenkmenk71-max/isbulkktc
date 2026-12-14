@@ -3,6 +3,7 @@
 import {
   revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import {
   getCurrentUser,
@@ -324,25 +325,31 @@ export async function reviewCompanyVerification(
 export async function deleteCompany(
   _previousState: { status: string; message: string } | null,
   formData: FormData,
-): Promise<{ status: string; message: string }> {
+): Promise<{
+  status: "idle" | "success" | "error";
+  message: "idle" | "deleted" | "unauthorized" | "invalid" | "notFound" | "failed";
+}> {
   const user = await getCurrentUser();
   if (!user || user.status !== "active") {
     return { status: "error", message: "unauthorized" };
   }
 
-  const companyId = formData.get("companyId");
-  if (typeof companyId !== "string") {
+  const parsedCompanyId = z.string().uuid().safeParse(formData.get("companyId"));
+  if (!parsedCompanyId.success) {
     return { status: "error", message: "invalid" };
   }
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("admin_delete_company", {
-    _company_id: companyId,
+    _company_id: parsedCompanyId.data,
   });
 
   if (error) {
     if (error.code === "42501") {
       return { status: "error", message: "unauthorized" };
+    }
+    if (error.code === "P0002") {
+      return { status: "error", message: "notFound" };
     }
     console.error("Company deletion failed.", { code: error.code });
     return { status: "error", message: "failed" };

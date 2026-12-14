@@ -1083,6 +1083,15 @@ export type Database = {
           created_at: string;
         }[];
       };
+      admin_list_company_records_page: {
+        Args: {
+          _search?: string | null;
+          _status?: string;
+          _limit?: number;
+          _offset?: number;
+        };
+        Returns: Json;
+      };
       admin_list_verified_companies: {
         Args: Record<PropertyKey, never>;
         Returns: {

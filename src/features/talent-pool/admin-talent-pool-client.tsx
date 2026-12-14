@@ -2,6 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { talentPoolLocations } from "./schemas";
 import { importTalentPool } from "./import-talent-pool";
 import {
   aiConvertTalentPool,
@@ -70,12 +72,24 @@ export function AdminTalentPoolClient({
   importedCandidates,
   memberCandidates,
   entries,
+  search,
+  locationFilter,
+  sourceFilter,
+  currentPage,
+  pageCount,
+  filteredEntryCount,
 }: {
   _locale: string;
-  totalCandidates?: number;
-  importedCandidates?: number;
-  memberCandidates?: number;
-  entries?: TalentPoolEntry[];
+  totalCandidates: number;
+  importedCandidates: number;
+  memberCandidates: number;
+  entries: TalentPoolEntry[];
+  search: string;
+  locationFilter: string;
+  sourceFilter: string;
+  currentPage: number;
+  pageCount: number;
+  filteredEntryCount: number;
 }) {
   const t = useTranslations("TalentPool");
   const [jsonInput, setJsonInput] = useState("");
@@ -268,12 +282,54 @@ export function AdminTalentPoolClient({
         )}
       </section>
 
-      {/* Entries List */}
+      {/* Searchable and paginated entries */}
       <section className="admin-talent-pool-entries">
-        <h2>{t("entriesTitle")}</h2>
-        {(!entries || entries.length === 0) ? (
+        <header className="admin-talent-pool-list-heading">
+          <div>
+            <h2>{t("entriesTitle")}</h2>
+            <p>{t("filteredCount", { count: filteredEntryCount })}</p>
+          </div>
+          <span className="admin-count">{filteredEntryCount}</span>
+        </header>
+
+        <form action="" method="get" className="admin-list-filters">
+          <label className="admin-list-search">
+            <span>{t("searchLabel")}</span>
+            <input
+              type="search"
+              name="q"
+              value={search}
+              placeholder={t("searchPlaceholder")}
+              maxLength={80}
+            />
+          </label>
+          <label>
+            <span>{t("locationFilter")}</span>
+            <select name="location" defaultValue={locationFilter}>
+              <option value="">{t("allLocations")}</option>
+              {talentPoolLocations.map((location) => (
+                <option key={location} value={location}>{location}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>{t("sourceFilter")}</span>
+            <select name="source" defaultValue={sourceFilter}>
+              <option value="">{t("allSources")}</option>
+              <option value="bulk_import">{t("sourceBulkImport")}</option>
+              <option value="directory">{t("sourceDirectory")}</option>
+              <option value="partner">{t("sourcePartner")}</option>
+            </select>
+          </label>
+          <div className="admin-list-filter-actions">
+            <button type="submit" className="button button-dark">{t("searchButton")}</button>
+            <Link href="/admin/talent-pool" className="button button-outline">{t("resetFilters")}</Link>
+          </div>
+        </form>
+
+        {entries.length === 0 ? (
           <section className="company-review-empty" role="status">
-            <p>{t("empty")}</p>
+            <p>{search || locationFilter || sourceFilter ? t("noMatches") : t("empty")}</p>
           </section>
         ) : (
           <div className="admin-entries-table-wrap">
@@ -328,8 +384,45 @@ export function AdminTalentPoolClient({
           <p className="admin-delete-msg success">{t("entryDeleted")}</p>
         )}
         {deleteState.status === "error" && (
-          <p className="admin-delete-msg error">{deleteState.message}</p>
+          <p className="admin-delete-msg error" role="alert">{deleteState.message}</p>
         )}
+        <nav className="admin-list-pagination" aria-label={t("paginationLabel")}>
+          <span>{t("pageOf", { current: currentPage, total: pageCount })}</span>
+          <div>
+            {currentPage > 1 ? (
+              <Link
+                className="button button-outline"
+                href={{
+                  pathname: "/admin/talent-pool",
+                  query: {
+                    q: search || undefined,
+                    location: locationFilter || undefined,
+                    source: sourceFilter || undefined,
+                    page: currentPage - 1,
+                  },
+                }}
+              >
+                {t("previousPage")}
+              </Link>
+            ) : null}
+            {currentPage < pageCount ? (
+              <Link
+                className="button button-outline"
+                href={{
+                  pathname: "/admin/talent-pool",
+                  query: {
+                    q: search || undefined,
+                    location: locationFilter || undefined,
+                    source: sourceFilter || undefined,
+                    page: currentPage + 1,
+                  },
+                }}
+              >
+                {t("nextPage")}
+              </Link>
+            ) : null}
+          </div>
+        </nav>
       </section>
     </section>
   );

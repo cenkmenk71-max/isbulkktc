@@ -142,22 +142,80 @@ export async function getEmployerWorkspace(requestedCompanyId?: string): Promise
   return { user, companies, company, latestSubmission };
 }
 
-export async function getAdminCompanyProfileReviewQueues(): Promise<{
+const ADMIN_COMPANY_PAGE_SIZE = 25;
+
+function normalizeAdminCompanySearch(value: string): string {
+  return value
+    .replace(/[^\\p{L}\\p{N}\\s@.+_-]/gu, "")
+    .trim()
+    .slice(0, 80);
+}
+
+type AdminCompanyQueuePayload = {
+  totalCount: number;
+  items: CompanyVerificationQueue;
+};
+
+export async function getAdminCompanyProfileReviewQueues(input: {
+  search?: string;
+  verificationStatus?: "all" | "pending" | "rejected" | "verified";
+  submissionsPage?: number;
+  companiesPage?: number;
+} = {}): Promise<{
   submissions: CompanyProfileSubmission[];
+  submissionCount: number;
+  submissionPage: number;
+  submissionPageCount: number;
   verifications: CompanyVerificationQueue;
+  verificationCount: number;
+  verificationPage: number;
+  verificationPageCount: number;
 }> {
   await requirePlatformRole("platform_admin");
   const supabase = await createSupabaseServerClient();
-  const [submissionResult, verificationResult] = await Promise.all([
-    supabase
+  const search = normalizeAdminCompanySearch(input.search ?? "");
+  const verificationStatus = input.verificationStatus ?? "all";
+  const requestedSubmissionsPage = Math.max(1, Math.min(input.submissionsPage ?? 1, 100_000));
+  const requestedCompaniesPage = Math.max(1, Math.min(input.companiesPage ?? 1, 100_000));
+
+  const buildSubmissionQuery = (page: number) => {
+    let query = supabase
       .from("company_profile_submissions")
       .select(
         "id, company_id, submitted_by, company_name, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, status, review_note, reviewed_by, reviewed_at, created_at, updated_at",
+        { count: "exact" },
       )
       .eq("status", "pending")
       .order("created_at")
-      .limit(50),
-    supabase.rpc("admin_list_company_verifications"),
+      .order("id")
+      .range(
+        (page - 1) * ADMIN_COMPANY_PAGE_SIZE,
+        page * ADMIN_COMPANY_PAGE_SIZE - 1,
+      );
+
+    if (search) {
+      const pattern = `%${search}%`;
+      query = query.or([
+        `company_name.ilike.${pattern}`,
+        `profile_description.ilike.${pattern}`,
+        `public_email.ilike.${pattern}`,
+        `phone.ilike.${pattern}`,
+        `website.ilike.${pattern}`,
+        `address.ilike.${pattern}`,
+        `municipality.ilike.${pattern}`,
+      ].join(","));
+    }
+    return query;
+  };
+
+  const [submissionResult, companyResult] = await Promise.all([
+    buildSubmissionQuery(requestedSubmissionsPage),
+    supabase.rpc("admin_list_company_records_page", {
+      _search: search || null,
+      _status: verificationStatus,
+      _limit: ADMIN_COMPANY_PAGE_SIZE,
+      _offset: (requestedCompaniesPage - 1) * ADMIN_COMPANY_PAGE_SIZE,
+    }),
   ]);
 
   if (submissionResult.error) {
@@ -165,15 +223,76 @@ export async function getAdminCompanyProfileReviewQueues(): Promise<{
       cause: submissionResult.error,
     });
   }
-  if (verificationResult.error) {
-    throw new Error("Company verification reviews could not be loaded.", {
-      cause: verificationResult.error,
+  if (submissionResult.count === null) {
+    throw new Error("Pending company profile submission count could not be loaded.");
+  }
+  if (companyResult.error) {
+    throw new Error("Company verification records could not be loaded.", {
+      cause: companyResult.error,
     });
   }
 
+  const companyPayload = companyResult.data as unknown as AdminCompanyQueuePayload | null;
+  if (
+    !companyPayload ||
+    !Number.isSafeInteger(companyPayload.totalCount) ||
+    !Array.isArray(companyPayload.items)
+  ) {
+    throw new Error("Company verification page returned an invalid result.");
+  }
+
+  const submissionCount = submissionResult.count;
+  const submissionPageCount = Math.max(
+    1,
+    Math.ceil(submissionCount / ADMIN_COMPANY_PAGE_SIZE),
+  );
+  const submissionPage = Math.min(requestedSubmissionsPage, submissionPageCount);
+  let submissions = submissionResult.data;
+  if (submissionPage !== requestedSubmissionsPage) {
+    const corrected = await buildSubmissionQuery(submissionPage);
+    if (corrected.error || corrected.count === null) {
+      throw new Error("Pending company profile submissions could not be loaded.", {
+        cause: corrected.error,
+      });
+    }
+    submissions = corrected.data;
+  }
+
+  const verificationCount = companyPayload.totalCount;
+  const verificationPageCount = Math.max(
+    1,
+    Math.ceil(verificationCount / ADMIN_COMPANY_PAGE_SIZE),
+  );
+  const verificationPage = Math.min(requestedCompaniesPage, verificationPageCount);
+  let verifications = companyPayload.items;
+  if (verificationPage !== requestedCompaniesPage) {
+    const corrected = await supabase.rpc("admin_list_company_records_page", {
+      _search: search || null,
+      _status: verificationStatus,
+      _limit: ADMIN_COMPANY_PAGE_SIZE,
+      _offset: (verificationPage - 1) * ADMIN_COMPANY_PAGE_SIZE,
+    });
+    if (corrected.error) {
+      throw new Error("Company verification records could not be loaded.", {
+        cause: corrected.error,
+      });
+    }
+    const correctedPayload = corrected.data as unknown as AdminCompanyQueuePayload | null;
+    if (!correctedPayload || !Array.isArray(correctedPayload.items)) {
+      throw new Error("Company verification page returned an invalid result.");
+    }
+    verifications = correctedPayload.items;
+  }
+
   return {
-    submissions: submissionResult.data,
-    verifications: verificationResult.data,
+    submissions,
+    submissionCount,
+    submissionPage,
+    submissionPageCount,
+    verifications,
+    verificationCount,
+    verificationPage,
+    verificationPageCount,
   };
 }
 
