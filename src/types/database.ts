@@ -1191,7 +1191,7 @@ export type Database = {
         Returns: Json;
       };
       set_candidate_talent_pool_visibility: {
-        Args: { _visible: boolean };
+        Args: { _visible: boolean; _consent_confirmed?: boolean };
         Returns: string;
       };
       list_my_applications: {
