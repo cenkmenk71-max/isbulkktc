@@ -5,6 +5,7 @@ import {
   getCurrentUser,
   getPlatformAdminMfaStatus,
 } from "@/server/dal/user";
+import { northernCyprusDistrictValues } from "@/features/locations/northern-cyprus-districts";
 
 export type AiPreCheckInput = {
   type: "job" | "company";
@@ -31,23 +32,30 @@ const JobPreCheckDataSchema = z.object({
   description: optionalText(20_000),
   requirements: optionalText(10_000),
   responsibilities: optionalText(10_000),
-  job_type: optionalText(40),
-  workplace_mode: optionalText(40),
-  district: optionalText(80),
+  job_type: z.enum([
+    "full_time",
+    "part_time",
+    "contract",
+    "temporary",
+    "internship",
+    "freelance",
+  ]),
+  workplace_mode: z.enum(["on_site", "hybrid", "remote"]),
+  district: z.enum(northernCyprusDistrictValues).nullable(),
   company_id: z.string().uuid().optional(),
 }).strict();
 
 const CompanyPreCheckDataSchema = z.object({
   id: z.string().uuid().optional(),
-  name: optionalText(160),
-  slug: optionalText(100),
-  profile_description: optionalText(5_000),
-  categories: z.array(z.string().max(200)).max(12).optional(),
+  name: optionalText(120),
+  slug: optionalText(80),
+  profile_description: optionalText(2_000),
+  categories: z.array(z.string().min(1).max(80)).max(12).optional(),
   public_email: optionalText(254),
   phone: optionalText(80),
-  website: optionalText(2_000),
-  address: optionalText(500),
-  municipality: optionalText(120),
+  website: optionalText(2_048),
+  address: optionalText(240),
+  municipality: z.enum(northernCyprusDistrictValues).nullable().optional(),
   verification_status: z.enum(["pending", "verified", "rejected"]).optional(),
 }).strict();
 
