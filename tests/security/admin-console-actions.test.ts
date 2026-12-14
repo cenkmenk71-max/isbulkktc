@@ -216,8 +216,8 @@ test("talent-pool database failures are never rendered as an empty candidate poo
     candidateCountMapping > errorGuard,
     "candidate counts must only be mapped after successful database queries",
   );
-  assert.match(talentPoolAdminPage, /importedCode: importedResult\\.error\\?\\.code/);
-  assert.match(talentPoolAdminPage, /memberCode: memberResult\\.error\\?\\.code/);
-  assert.match(talentPoolAdminPage, /entriesCode: entriesResult\\.error\\?\\.code/);
-  assert.match(talentPoolAdminPage, /throw new Error\\("Talent-pool counts and records could not be loaded\\."/);
+  assert.match(talentPoolAdminPage, /importedCode: importedResult\.error\?\.code/);
+  assert.match(talentPoolAdminPage, /memberCode: memberResult\.error\?\.code/);
+  assert.match(talentPoolAdminPage, /entriesCode: entriesResult\.error\?\.code/);
+  assert.match(talentPoolAdminPage, /throw new Error\("Talent-pool counts and records could not be loaded\."/);
 });
