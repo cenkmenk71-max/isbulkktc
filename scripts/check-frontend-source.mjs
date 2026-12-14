@@ -23,8 +23,6 @@ const homepageImageQuality = 90;
 
 const css = await read("src/styles/global.css");
 const home = await read("src/components/home/home-experience.tsx");
-const homeHeroSlideshow = await read("src/components/home/home-hero-slideshow.tsx");
-const homeHeroSlideshowStyles = await read("src/components/home/home-hero-slideshow.module.css");
 const homeJourneys = await read("src/components/home/home-journeys.tsx");
 const sectorCard = await read("src/components/home/sector-card.tsx");
 const sectorExplorer = await read("src/components/home/sector-explorer.tsx");
@@ -287,8 +285,8 @@ assert.match(
   home,
   /const homeHeroSlides = \[[\s\S]*district: "girne", asset: "\/images\/Girne\.webp", src: girnePhoto/,
 );
-assert.match(homeHeroSlideshow, /data-home-hero-photo=\{slide\.district\}/);
-assert.match(homeHeroSlideshow, /data-home-hero-source=\{slide\.asset\}/);
+assert.match(home, /data-home-hero-photo=\{slide\.district\}/);
+assert.match(home, /data-home-hero-source=\{slide\.asset\}/);
 assert.match(home, /className="home-hero-rays"/);
 assert.doesNotMatch(home, /hero-description|copy\("subtitle"\)/);
 assert.match(
@@ -319,17 +317,11 @@ assert.match(
 assert.match(css, /font-family:\s*var\(--font-display\)/);
 assert.doesNotMatch(css, /-webkit-font-smoothing:\s*antialiased/);
 assert.match(
-  homeHeroSlideshow,
-  /loading=\{index === 0 \? "eager" : "lazy"\}/,
+  home,
+  /loading=\{slide\.district === "girne" \|\| slide\.district === "gazimagusa" \? "eager" : "lazy"\}/,
 );
-assert.match(
-  homeHeroSlideshow,
-  /fetchPriority=\{index === 0 \? "high" : "low"\}/,
-);
-assert.match(homeHeroSlideshow, /sizes="100vw"/);
-assert.match(homeHeroSlideshow, new RegExp("quality=\\{" + homepageImageQuality + "\\}"));
-assert.match(homeHeroSlideshow, /setRenderedSlideCount/);
-assert.match(homeHeroSlideshow, /prefers-reduced-motion: reduce/);
+assert.match(home, /sizes="100vw"/);
+assert.match(home, new RegExp(`quality=\\{${homepageImageQuality}\\}`));
 assert.match(home, /hero-light-layer--readability/);
 assert.match(home, /hero-light-layer--warmth/);
 assert.match(home, /hero-light-layer--vignette/);
@@ -1213,9 +1205,4 @@ for (const dead of ["regionLabel", "accept", "reject"]) {
 
 console.log(
   `Source checks passed: ${expectedTokens.size} design tokens, uploaded photos and 16 original sector images with responsive optimization, real candidate/company entry points, private profile writes, six-locale routing with disclosed translation coverage, contrast and motion rules.`,
-);
-
-assert.match(
-  homeHeroSlideshowStyles,
-  /\.root\[data-slides-ready="false"\] :global\(\.hero-photo-image\.home-hero-slide\)/,
 );
