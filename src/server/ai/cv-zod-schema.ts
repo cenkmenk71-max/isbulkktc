@@ -93,7 +93,7 @@ const baseParserOutputSchema = z.object({
   phone: z.string().max(80).nullish().transform((v) => v?.trim() || null).catch(null),
   headline: z.string().max(140).nullish().transform((v) => v ?? null).catch(null),
   location: z.enum(northernCyprusDistrictValues).nullish().transform((v) => v ?? null).catch(null),
-  skills: z.array(z.string().max(60)).max(40).catch([]),
+  skills: z.array(z.string().max(60).catch("")).max(40).catch([]).transform((items) => items.filter(Boolean)),
   experience: z.array(experienceSchema).max(12).catch([]),
   education: z.array(educationSchema).max(12).catch([]),
   languages: z.array(languageSchema).max(12).catch([]),
@@ -346,15 +346,9 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
     } else if (Array.isArray(value)) {
       skillCandidates.push(...value);
     } else if (isJsonRecord(value)) {
-      const nested = pickPopulatedValue(value, [
-        "skills", "items", "values", "list", "names", "tools",
-        "technologies", "competencies", "technical", "soft", "hard",
-      ]);
-      if (typeof nested === "string") {
-        skillCandidates.push(...nested.split(/[,;،؛|•●▪◦\n]+/));
-      } else if (Array.isArray(nested)) {
-        skillCandidates.push(...nested);
-      }
+      // Preserve the complete grouped object. appendSkill below flattens every
+      // supported category, rather than only the first non-empty key.
+      skillCandidates.push(value);
     }
   }
 
@@ -371,7 +365,7 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
             ]),
             ...[
               "skills", "items", "values", "list", "names",
-              "tools", "technologies", "competencies",
+              "tools", "technologies", "competencies", "technical", "soft", "hard",
             ].flatMap((key) => {
               const nested = candidate[key];
               if (typeof nested === "string") return nested.split(/[,;،؛|•●▪◦\n]+/);
