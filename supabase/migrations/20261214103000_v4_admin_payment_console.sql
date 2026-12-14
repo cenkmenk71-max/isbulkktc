@@ -172,6 +172,11 @@ declare
   normalized_bank text := pg_catalog.btrim(coalesce(_bank_name, ''));
   normalized_currency text := pg_catalog.upper(pg_catalog.btrim(coalesce(_currency, '')));
   normalized_instructions text := nullif(pg_catalog.btrim(coalesce(_instructions, '')), '');
+  rearranged_iban text;
+  iban_remainder integer := 0;
+  iban_character text;
+  iban_value integer;
+  iban_index integer;
 begin
   if (select auth.role()) = 'service_role' then
     effective_actor := _created_by;
@@ -192,12 +197,422 @@ begin
 
   if pg_catalog.char_length(normalized_beneficiary) not between 2 and 120
      or pg_catalog.char_length(normalized_bank) not between 2 and 120
-     or normalized_iban !~ '^[A-Z0-9]{15,34}$'
-     or normalized_currency !~ '^[A-Z]{3}$'
+     or normalized_iban !~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}
+
+  -- A new version may replace the currently active version, but it may not
+  -- overlap a future-scheduled version.
+  if exists (
+    select 1
+    from public.payment_instruction_versions as existing
+    where existing.active_from >= _active_from
+      and (
+        existing.active_to is null
+        or existing.active_to > _active_from
+      )
+      and (
+        _active_to is null
+        or existing.active_from < _active_to
+      )
+  ) then
+    raise exception 'The new payment-instruction period overlaps a scheduled version.'
+      using errcode = '22023';
+  end if;
+
+  update public.payment_instruction_versions
+  set active_to = _active_from
+  where active_from < _active_from
+    and (active_to is null or active_to > _active_from);
+
+  insert into public.payment_instruction_versions (
+    beneficiary_name, bank_name, iban_restricted_value, currency,
+    instructions, active_from, active_to, created_by
+  )
+  values (
+    normalized_beneficiary,
+    normalized_bank,
+    normalized_iban,
+    normalized_currency,
+    normalized_instructions,
+    _active_from,
+    _active_to,
+    effective_actor
+  )
+  returning id into created_id;
+
+  insert into public.audit_logs (
+    actor_id, action, resource_type, resource_id, metadata_redacted
+  )
+  values (
+    effective_actor,
+    'payment_instructions.updated',
+    'payment_instruction_version',
+    created_id,
+    pg_catalog.jsonb_build_object(
+      'currency', normalized_currency,
+      'active_from', _active_from,
+      'active_to', _active_to
+    )
+  );
+
+  return created_id;
+end;
+$function$;
+
+revoke all on function public.admin_save_payment_instructions(
+  text, text, text, text, text, timestamptz, timestamptz, uuid
+) from public, anon, authenticated;
+grant execute on function public.admin_save_payment_instructions(
+  text, text, text, text, text, timestamptz, timestamptz, uuid
+) to authenticated;
+
+
+-- Fail closed for money acceptance until purchased credits are actually
+-- redeemable by the production job-publication path. The current publishing
+-- transaction still checks legacy company_job_package_assignments; granting
+-- credit_accounts alone must never be treated as completed fulfillment.
+create or replace function public.admin_reconcile_payment(
+  _order_id uuid,
+  _submission_id uuid,
+  _decision public.reconciliation_decision,
+  _bank_reference_normalized text,
+  _notes text default null,
+  _reviewed_by uuid default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  actor_id uuid := (select auth.uid());
+  effective_actor uuid;
+  order_row public.orders%rowtype;
+  submission_row public.payment_submissions%rowtype;
+begin
+  if (select auth.role()) = 'service_role' then
+    effective_actor := _reviewed_by;
+  elsif (select auth.role()) = 'authenticated'
+        and public.has_platform_role('platform_admin') then
+    effective_actor := actor_id;
+  else
+    raise exception 'An MFA-verified payment operator is required.'
+      using errcode = '42501';
+  end if;
+
+  if effective_actor is null or not exists (
+    select 1 from auth.users where id = effective_actor
+  ) then
+    raise exception 'A valid reconciliation actor is required.'
+      using errcode = '22023';
+  end if;
+
+  if _decision = 'accepted' then
+    raise exception 'Payment acceptance is disabled until purchased credits are connected to job-publishing entitlements.'
+      using errcode = '55000';
+  end if;
+
+  if _decision is distinct from 'rejected' then
+    raise exception 'The reconciliation decision is invalid.'
+      using errcode = '22023';
+  end if;
+
+  if nullif(pg_catalog.btrim(coalesce(_bank_reference_normalized, '')), '') is null
+     or pg_catalog.char_length(_bank_reference_normalized) > 128
+     or nullif(pg_catalog.btrim(coalesce(_notes, '')), '') is null
+     or pg_catalog.char_length(_notes) > 2000 then
+    raise exception 'A rejection reason and bank reference are required.'
+      using errcode = '22023';
+  end if;
+
+  select * into order_row
+  from public.orders
+  where id = _order_id
+  for update;
+
+  select * into submission_row
+  from public.payment_submissions
+  where id = _submission_id and order_id = _order_id
+  for update;
+
+  if order_row.id is null
+     or submission_row.id is null
+     or order_row.status <> 'payment_under_review'
+     or submission_row.status <> 'under_review'
+  then
+    raise exception 'The payment is not available for reconciliation.'
+      using errcode = '22023';
+  end if;
+
+  insert into public.payment_reconciliations (
+    order_id, submission_id, reviewed_by, decision,
+    bank_reference_normalized, notes
+  )
+  values (
+    _order_id, _submission_id, effective_actor, _decision,
+    pg_catalog.upper(pg_catalog.btrim(_bank_reference_normalized)),
+    nullif(pg_catalog.btrim(_notes), '')
+  );
+
+  update public.orders set status = 'rejected' where id = _order_id;
+  update public.payment_submissions set status = 'rejected'
+  where id = _submission_id;
+
+  insert into public.audit_logs (
+    actor_id, action, resource_type, resource_id, metadata_redacted
+  )
+  values (
+    effective_actor,
+    'payment.reconciled',
+    'order',
+    _order_id,
+    pg_catalog.jsonb_build_object(
+      'decision', _decision,
+      'submission_id', _submission_id
+    )
+  );
+
+  insert into public.outbox_events (event_type, aggregate_id, payload_minimal)
+  values (
+    'billing.payment_reconciled',
+    _order_id,
+    pg_catalog.jsonb_build_object(
+      'decision', _decision,
+      'company_id', order_row.company_id
+    )
+  );
+end;
+$function$;
+
+revoke all on function public.admin_reconcile_payment(
+  uuid, uuid, public.reconciliation_decision, text, text, uuid
+) from public, anon, authenticated;
+grant execute on function public.admin_reconcile_payment(
+  uuid, uuid, public.reconciliation_decision, text, text, uuid
+) to authenticated;
+
+commit;
+
+     or normalized_currency !~ '^[A-Z]{3}
+
+  -- A new version may replace the currently active version, but it may not
+  -- overlap a future-scheduled version.
+  if exists (
+    select 1
+    from public.payment_instruction_versions as existing
+    where existing.active_from >= _active_from
+      and (
+        existing.active_to is null
+        or existing.active_to > _active_from
+      )
+      and (
+        _active_to is null
+        or existing.active_from < _active_to
+      )
+  ) then
+    raise exception 'The new payment-instruction period overlaps a scheduled version.'
+      using errcode = '22023';
+  end if;
+
+  update public.payment_instruction_versions
+  set active_to = _active_from
+  where active_from < _active_from
+    and (active_to is null or active_to > _active_from);
+
+  insert into public.payment_instruction_versions (
+    beneficiary_name, bank_name, iban_restricted_value, currency,
+    instructions, active_from, active_to, created_by
+  )
+  values (
+    normalized_beneficiary,
+    normalized_bank,
+    normalized_iban,
+    normalized_currency,
+    normalized_instructions,
+    _active_from,
+    _active_to,
+    effective_actor
+  )
+  returning id into created_id;
+
+  insert into public.audit_logs (
+    actor_id, action, resource_type, resource_id, metadata_redacted
+  )
+  values (
+    effective_actor,
+    'payment_instructions.updated',
+    'payment_instruction_version',
+    created_id,
+    pg_catalog.jsonb_build_object(
+      'currency', normalized_currency,
+      'active_from', _active_from,
+      'active_to', _active_to
+    )
+  );
+
+  return created_id;
+end;
+$function$;
+
+revoke all on function public.admin_save_payment_instructions(
+  text, text, text, text, text, timestamptz, timestamptz, uuid
+) from public, anon, authenticated;
+grant execute on function public.admin_save_payment_instructions(
+  text, text, text, text, text, timestamptz, timestamptz, uuid
+) to authenticated;
+
+
+-- Fail closed for money acceptance until purchased credits are actually
+-- redeemable by the production job-publication path. The current publishing
+-- transaction still checks legacy company_job_package_assignments; granting
+-- credit_accounts alone must never be treated as completed fulfillment.
+create or replace function public.admin_reconcile_payment(
+  _order_id uuid,
+  _submission_id uuid,
+  _decision public.reconciliation_decision,
+  _bank_reference_normalized text,
+  _notes text default null,
+  _reviewed_by uuid default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  actor_id uuid := (select auth.uid());
+  effective_actor uuid;
+  order_row public.orders%rowtype;
+  submission_row public.payment_submissions%rowtype;
+begin
+  if (select auth.role()) = 'service_role' then
+    effective_actor := _reviewed_by;
+  elsif (select auth.role()) = 'authenticated'
+        and public.has_platform_role('platform_admin') then
+    effective_actor := actor_id;
+  else
+    raise exception 'An MFA-verified payment operator is required.'
+      using errcode = '42501';
+  end if;
+
+  if effective_actor is null or not exists (
+    select 1 from auth.users where id = effective_actor
+  ) then
+    raise exception 'A valid reconciliation actor is required.'
+      using errcode = '22023';
+  end if;
+
+  if _decision = 'accepted' then
+    raise exception 'Payment acceptance is disabled until purchased credits are connected to job-publishing entitlements.'
+      using errcode = '55000';
+  end if;
+
+  if _decision is distinct from 'rejected' then
+    raise exception 'The reconciliation decision is invalid.'
+      using errcode = '22023';
+  end if;
+
+  if nullif(pg_catalog.btrim(coalesce(_bank_reference_normalized, '')), '') is null
+     or pg_catalog.char_length(_bank_reference_normalized) > 128
+     or nullif(pg_catalog.btrim(coalesce(_notes, '')), '') is null
+     or pg_catalog.char_length(_notes) > 2000 then
+    raise exception 'A rejection reason and bank reference are required.'
+      using errcode = '22023';
+  end if;
+
+  select * into order_row
+  from public.orders
+  where id = _order_id
+  for update;
+
+  select * into submission_row
+  from public.payment_submissions
+  where id = _submission_id and order_id = _order_id
+  for update;
+
+  if order_row.id is null
+     or submission_row.id is null
+     or order_row.status <> 'payment_under_review'
+     or submission_row.status <> 'under_review'
+  then
+    raise exception 'The payment is not available for reconciliation.'
+      using errcode = '22023';
+  end if;
+
+  insert into public.payment_reconciliations (
+    order_id, submission_id, reviewed_by, decision,
+    bank_reference_normalized, notes
+  )
+  values (
+    _order_id, _submission_id, effective_actor, _decision,
+    pg_catalog.upper(pg_catalog.btrim(_bank_reference_normalized)),
+    nullif(pg_catalog.btrim(_notes), '')
+  );
+
+  update public.orders set status = 'rejected' where id = _order_id;
+  update public.payment_submissions set status = 'rejected'
+  where id = _submission_id;
+
+  insert into public.audit_logs (
+    actor_id, action, resource_type, resource_id, metadata_redacted
+  )
+  values (
+    effective_actor,
+    'payment.reconciled',
+    'order',
+    _order_id,
+    pg_catalog.jsonb_build_object(
+      'decision', _decision,
+      'submission_id', _submission_id
+    )
+  );
+
+  insert into public.outbox_events (event_type, aggregate_id, payload_minimal)
+  values (
+    'billing.payment_reconciled',
+    _order_id,
+    pg_catalog.jsonb_build_object(
+      'decision', _decision,
+      'company_id', order_row.company_id
+    )
+  );
+end;
+$function$;
+
+revoke all on function public.admin_reconcile_payment(
+  uuid, uuid, public.reconciliation_decision, text, text, uuid
+) from public, anon, authenticated;
+grant execute on function public.admin_reconcile_payment(
+  uuid, uuid, public.reconciliation_decision, text, text, uuid
+) to authenticated;
+
+commit;
+
      or pg_catalog.char_length(coalesce(normalized_instructions, '')) > 5000
      or _active_from is null
      or (_active_to is not null and _active_to <= _active_from) then
     raise exception 'The payment instruction details are invalid.'
+      using errcode = '22023';
+  end if;
+
+  -- ISO 13616 MOD-97 checksum. Expand letters to 10–35 and reduce digit by
+  -- digit so no floating-point or oversized-integer conversion is involved.
+  rearranged_iban := pg_catalog.substr(normalized_iban, 5)
+    || pg_catalog.substr(normalized_iban, 1, 4);
+  for iban_index in 1..pg_catalog.char_length(rearranged_iban) loop
+    iban_character := pg_catalog.substr(rearranged_iban, iban_index, 1);
+    if iban_character between 'A' and 'Z' then
+      iban_value := pg_catalog.ascii(iban_character) - 55;
+      iban_remainder := pg_catalog.mod(iban_remainder * 100 + iban_value, 97);
+    else
+      iban_remainder := pg_catalog.mod(
+        iban_remainder * 10 + iban_character::integer,
+        97
+      );
+    end if;
+  end loop;
+
+  if iban_remainder <> 1 then
+    raise exception 'The IBAN checksum is invalid.'
       using errcode = '22023';
   end if;
 
