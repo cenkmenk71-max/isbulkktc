@@ -24,10 +24,12 @@ const experienceEntrySchema = z
   .object({
     role: optionalProfileText(140),
     organization: optionalProfileText(160),
-    location: optionalProfileText(120),
+    // These two fields were added after experience records already existed in
+    // production, so hydrate older records that do not contain them.
+    location: optionalProfileText(120).default(""),
     startDate: optionalProfileText(32),
     endDate: optionalProfileText(32),
-    description: optionalProfileText(1_800),
+    description: optionalProfileText(1_800).default(""),
   })
   .strict();
 
@@ -187,6 +189,10 @@ export type CandidateProfileValues = {
   summary: string | null;
   cvFullText: string | null;
   links: { label: string; url: string }[];
+};
+
+export type CandidateProfileWorkspaceValues = CandidateProfileValues & {
+  visibility: "private" | "public";
 };
 
 /**

@@ -107,6 +107,7 @@ test("candidate workspace reads only deployed profile columns and keeps raw CV t
           job_type_preference: ["full_time"],
           workplace_mode_preference: ["remote"],
           availability: "Immediate",
+          visibility: "private",
         },
         error: null,
       },
@@ -125,13 +126,14 @@ test("candidate workspace reads only deployed profile columns and keeps raw CV t
   assert.equal(workspace.profile.jobTypePreference, "full_time");
   assert.equal(workspace.profile.workplaceModePreference, "remote");
   assert.equal(workspace.profile.availability, "Immediate");
+  assert.equal(workspace.profile.visibility, "private");
   assert.equal(workspace.profile.cvFullText, null);
 
   const [profileLookup] = fromCalls("candidate_profiles");
   assert.ok(profileLookup, "the candidate profile lookup must execute");
   assert.ok(
     profileLookup.ops.includes(
-      "select:headline, location, skills, experience, education, languages, certifications, summary, links, phone, job_type_preference, workplace_mode_preference, availability",
+      "select:headline, location, skills, experience, education, languages, certifications, summary, links, phone, job_type_preference, workplace_mode_preference, availability, visibility",
     ),
     "the DAL must select only columns present in the deployed table",
   );

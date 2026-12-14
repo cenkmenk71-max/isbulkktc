@@ -324,3 +324,35 @@ test("raw CV text stays available to transient parsing but is rejected by the pr
     "the server-action schema must not accept raw CV text",
   );
 });
+
+test("candidate profile hydrates legacy experience entries with missing optional fields", () => {
+  const profile = candidateProfileSchema.parse({
+    headline: "Backend developer",
+    location: "Girne",
+    skillsText: "TypeScript",
+    experience: [
+      {
+        role: "Engineer",
+        organization: "Legacy Systems",
+        startDate: "2020",
+        endDate: "2024",
+      },
+    ],
+    education: [],
+    languages: [],
+    certifications: [],
+    summary: "Backend development",
+    links: [],
+  });
+
+  assert.deepEqual(profile.experience, [
+    {
+      role: "Engineer",
+      organization: "Legacy Systems",
+      location: "",
+      startDate: "2020",
+      endDate: "2024",
+      description: "",
+    },
+  ]);
+});

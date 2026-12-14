@@ -25,7 +25,11 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { saveCandidateProfile, registerCandidateResume } from "./actions";
+import {
+  saveCandidateProfile,
+  registerCandidateResume,
+  setCandidateTalentPoolVisibility,
+} from "./actions";
 import { importResumeFile } from "./ai-resume-actions";
 import type {
   CandidateCertification,
@@ -33,7 +37,7 @@ import type {
   CandidateExperience,
   CandidateLanguage,
   CandidateProfileFormState,
-  CandidateProfileValues,
+  CandidateProfileWorkspaceValues,
 } from "./schemas";
 import { mergeResumeDraftForForm } from "./resume-profile-import";
 import {
@@ -193,7 +197,7 @@ export function CandidateProfileForm({
   profile,
   account,
 }: {
-  profile: CandidateProfileValues;
+  profile: CandidateProfileWorkspaceValues;
   account: AccountPanelAccount;
 }) {
   const copy = useTranslations("CandidateDashboard");
@@ -202,6 +206,17 @@ export function CandidateProfileForm({
     saveCandidateProfile,
     initialState,
   );
+  const [visibilityState, visibilityAction, isVisibilityPending] = useActionState(
+    setCandidateTalentPoolVisibility,
+    {
+      status: "idle" as const,
+      message: "visibilitySaveFailed" as const,
+      visible: profile.visibility === "public",
+    },
+  );
+  const isVisibleInTalentPool = visibilityState.status === "idle"
+    ? profile.visibility === "public"
+    : visibilityState.visible;
   const [, startImportTransition] = useTransition();
   const resumeInputRef = useRef<HTMLInputElement>(null);
   const fullNameInputRef = useRef<HTMLInputElement>(null);
@@ -1659,8 +1674,61 @@ export function CandidateProfileForm({
         </section>
         <section className="candidate-privacy-card" aria-labelledby="privacy-title">
           <LockKeyhole size={17} aria-hidden="true" />
-          <h2 id="privacy-title">{copy("privacyTitle")}</h2>
-          <p>{copy("privacyDescription")}</p>
+          <h2 id="privacy-title">
+            {copy(isVisibleInTalentPool ? "privacyPublicTitle" : "privacyTitle")}
+          </h2>
+          <p>
+            {isVisibleInTalentPool
+              ? copy("privacyPublicDescription")
+              : copy("privacyDescription")}
+          </p>
+          {!isVisibleInTalentPool ? (
+            <p className="candidate-privacy-consent-copy">
+              {copy("privacyConsentDescription")}
+            </p>
+          ) : null}
+          <form
+            action={visibilityAction}
+            className="candidate-privacy-form"
+            onSubmit={(event) => {
+              if (
+                !isVisibleInTalentPool &&
+                !window.confirm(copy("privacyConfirm"))
+              ) {
+                event.preventDefault();
+              }
+            }}
+          >
+            <input
+              type="hidden"
+              name="visible"
+              value={isVisibleInTalentPool ? "false" : "true"}
+            />
+            {!isVisibleInTalentPool ? (
+              <label className="candidate-privacy-consent">
+                <input type="checkbox" name="consentConfirmed" required />
+                <span>{copy("privacyConsent")}</span>
+              </label>
+            ) : null}
+            <button
+              type="submit"
+              className={isVisibleInTalentPool ? "button button-outline" : "button button-dark"}
+              disabled={isVisibilityPending}
+            >
+              {isVisibilityPending
+                ? copy("privacySaving")
+                : copy(isVisibleInTalentPool ? "privacyDisable" : "privacyEnable")}
+            </button>
+          </form>
+          {visibilityState.status !== "idle" ? (
+            <p
+              className="candidate-privacy-feedback"
+              data-status={visibilityState.status}
+              role={visibilityState.status === "error" ? "alert" : "status"}
+            >
+              {copy(visibilityState.message)}
+            </p>
+          ) : null}
         </section>
       </aside>
     </div>

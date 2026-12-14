@@ -14,7 +14,7 @@ import {
 import type { AccountAudience } from "@/features/identity/schemas";
 import {
   candidateProfileSchema,
-  type CandidateProfileValues,
+  type CandidateProfileWorkspaceValues,
 } from "@/features/candidates/schemas";
 
 export type CurrentUserDTO = {
@@ -204,14 +204,14 @@ export const requireAuthenticatedUser = cache(
 
 export async function getCandidateWorkspace(): Promise<{
   user: CurrentUserDTO;
-  profile: CandidateProfileValues;
+  profile: CandidateProfileWorkspaceValues;
 }> {
   const user = await requireAuthenticatedUser();
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("candidate_profiles")
     .select(
-      "headline, location, skills, experience, education, languages, certifications, summary, links, phone, job_type_preference, workplace_mode_preference, availability",
+      "headline, location, skills, experience, education, languages, certifications, summary, links, phone, job_type_preference, workplace_mode_preference, availability, visibility",
     )
     .eq("user_id", user.id)
     .maybeSingle();
@@ -263,6 +263,7 @@ export async function getCandidateWorkspace(): Promise<{
       summary: profile.data.summary,
       cvFullText: profile.data.cvFullText ?? null,
       links: profile.data.links,
+      visibility: data?.visibility === "public" ? "public" : "private",
     },
   };
 }
