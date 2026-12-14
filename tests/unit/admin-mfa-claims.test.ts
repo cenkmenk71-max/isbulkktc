@@ -59,9 +59,12 @@ test("admin MFA gate reads signature-verified claims instead of local assurance 
     "utf8",
   );
   const start = source.indexOf("export async function getPlatformAdminMfaStatus");
-  const end = source.indexOf("\n}", start);
-  assert.ok(start >= 0 && end > start, "admin MFA status function must exist");
-  const functionSource = source.slice(start, end);
+  assert.ok(start >= 0, "admin MFA status function must exist");
+  const nextExport = source.indexOf("\nexport ", start + 1);
+  const functionSource = source.slice(
+    start,
+    nextExport >= 0 ? nextExport : source.length,
+  );
 
   assert.match(functionSource, /supabase\.auth\.getClaims\(\)/);
   assert.match(functionSource, /hasVerifiedAal2Claim\(/);
