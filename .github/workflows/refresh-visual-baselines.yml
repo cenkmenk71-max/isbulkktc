@@ -1,6 +1,7 @@
 name: Refresh visual baselines
 # Baselines are copied only from reviewed CI artifacts; never regenerated from a workstation.
 # Supported targets: the seven locale headers or the login-form crop.
+# Commit marker: [refresh-visual-baselines:RUN_ID:SHOT] copies reviewed CI artifacts.
 
 on:
   push:
