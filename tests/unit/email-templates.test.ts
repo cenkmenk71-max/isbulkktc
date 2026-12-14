@@ -700,6 +700,24 @@ test("the acquisition footer describes a real quote/contact follow-up, not an as
   }
 });
 
+test("the public package cards expose the exact anchors used by marketing email", () => {
+  const packagesPageSource = readFileSync(
+    new URL("../../src/components/packages/packages-experience.tsx", import.meta.url),
+    "utf8",
+  );
+  for (const [tier, anchor] of [
+    ["singleListing", "package-tek-ilan"],
+    ["growth", "package-buyume"],
+    ["professional", "package-profesyonel"],
+  ] as const) {
+    assert.ok(packagesPageSource.includes(`${tier}: "${anchor}"`), `${tier}: source mapping`);
+  }
+  assert.ok(
+    packagesPageSource.includes("id={packageCardAnchors[profile.id]}"),
+    "the anchor mapping is attached to the actual rendered package card",
+  );
+});
+
 test("marketing email has functional links for every package and contact action in all locales", () => {
   const packageTargets = [
     "https://isbulkktc.com/packages#package-tek-ilan",

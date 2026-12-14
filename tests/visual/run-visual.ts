@@ -70,6 +70,15 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   await context.addCookies([decidedConsentCookie]);
   const page = await context.newPage();
   try {
+    // Cloudflare displays a provider-only warning for the CI test site key.
+    // This component-only screenshot excludes that third-party integration;
+    // auth/Turnstile behavior is exercised by the separate E2E suite.
+    if (shot.name === "login-form") {
+      await context.route("https://challenges.cloudflare.com/turnstile/**", (route) =>
+        route.abort(),
+      );
+    }
+
     await page.goto(`${baseURL}${shot.path}`, { waitUntil: "load" });
     // A short, bounded network-idle wait: analytics beacons keep a connection
     // open indefinitely, so the default 30s timeout would stall every shot.
@@ -105,6 +114,22 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     const target = page.locator(shot.selector).first();
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
+
+    // Cloudflare's CI test-key warning is rendered inside Turnstile's nested
+    // browsing context. Screenshot-level CSS cannot reliably reach that frame
+    // (or its shadow boundary), so hide the integration's own wrapper directly
+    // for this component-only visual capture. Turnstile behavior is covered by
+    // the auth integration/E2E tests; the provider banner is not part of the UI.
+    if (shot.name === "login-form") {
+      await page.locator(".editorial-turnstile").evaluateAll((elements) => {
+        for (const element of elements) {
+          // Preserve the full 73px region visible in the committed baseline when
+          // the third-party script is blocked above (widget slot plus following gap).
+          (element as HTMLElement).style.setProperty("min-height", "73px", "important");
+          (element as HTMLElement).style.setProperty("visibility", "hidden", "important");
+        }
+      });
+    }
 
     // Fixed bottom-corner widgets are present on every page, so they are masked
     // like the consent trigger rather than baked into the region baselines.
