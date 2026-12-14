@@ -37,15 +37,14 @@ npx tsx tests/visual/run-visual.ts --update   # write baselines/<name>.png
 A failing run writes `test-results/visual/<name>.actual.png` and
 `<name>.diff.png` (changed pixels in red over a dimmed baseline).
 
-> **Baselines are pinned to the CI runner, not to a workstation.** The baseline
-> PNGs in this directory are the renders of the GitHub `ubuntu-26.04` runner
-> using official Google Chrome Stable `158.0.8127.36`, not of a local machine. The
-> same code and pinned browser must produce byte-for-byte equivalent runner
-> renders; text rasterization can change between Chrome releases even when the
-> application has not changed. CI installs this exact browser build instead of
-> the moving `google-chrome-stable` package. Update the browser pin only with a
-> reviewed baseline refresh, and regenerate baselines **from the runner** (see
-> "Updating baselines"), never from a local build.
+> **Baseline discipline.** CI uses the branded Google Chrome Stable build
+> `158.0.8127.36` for the committed captures. The visual runner waits for
+> `document.fonts.ready` before capture and disables Skia's runtime CPU
+> optimisations, preventing different hosted-runner CPUs from silently selecting
+> different glyph rasterization paths. These controls are test-only and do not
+> change production rendering. Update the browser pin or rendering controls only
+> with a reviewed baseline refresh, and regenerate baselines **from CI**, never
+> from a local workstation.
 
 > **Required CI gate.** The visual regression step runs on `E2E (1/4)` against the
 > production standalone build and seeded database. A missing baseline, pixel
@@ -82,7 +81,7 @@ German is the longest label set; `fa` and `he` both exercise RTL layout.
 Each shot captures a region, not the whole document. Two reasons: a baseline stays
 small, and it does not depend on how far the page happened to scroll. It also
 keeps a fixed overlay (the cookie notice) out of most crops — the remaining
-"settings" trigger is masked.
+"settings" trigger is hidden by the screenshot-only stylesheet.
 
 ### Why these are deterministic
 
@@ -91,7 +90,7 @@ keeps a fixed overlay (the cookie notice) out of most crops — the remaining
 - Fonts are self-hosted through `next/font/google`, so glyph metrics do not
   depend on a network fetch at capture time.
 - The consent notice is pre-answered with the `ib_consent=0:0` cookie; the small
-  settings trigger that remains is masked.
+  settings trigger that remains is hidden by the screenshot-only stylesheet.
 - The 3D vend canvas is **not** captured: its frame timing is load-dependent
   (`docs/performance-budget.md`), so a diff there would be noise. It has its own
   behavioural specs.
@@ -144,9 +143,11 @@ baselines, read them out of the CI artifacts rather than writing them locally:
 4. Commit the PNGs. The next CI run is green, and a *later* unintended change is
    now caught against a reference the runner actually produces.
 
-The runner render was verified byte-for-byte reproducible across two independent
-CI runs before it was adopted (issue #210), which is what makes step 3 a real
-check rather than a hope.
+The original baseline was verified byte-for-byte across two CI runs on the same
+runner image (issue #210). Hosted-runner images and CPU capabilities can change;
+the pinned Chrome build, font-ready wait and deterministic Skia path reduce that
+environmental variation. A baseline refresh still requires a reviewed, explained
+visual difference — never use a new baseline to hide an unexplained regression.
 
 ## Files
 

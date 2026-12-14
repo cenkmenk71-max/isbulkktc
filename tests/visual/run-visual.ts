@@ -15,7 +15,7 @@
  * be a running production build: the dev overlay is a fixed element that lands
  * inside tall crops and is not part of the shipped UI.
  *
- * Wired into the `E2E (1/4)` CI job as an advisory step (`continue-on-error`);
+ * Wired into the `E2E (1/4)` CI job as a required release gate;
  * it is a required CI gate; missing baselines and pixel or dimension changes fail. See
  * `tests/visual/README.md`.
  */
@@ -85,7 +85,12 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // flat backdrop and moves ~2% of the header's pixels. Awaiting decode pins
     // the bitmap before the screenshot.
     await page.evaluate(async () => {
-      const ready = Array.from(document.images).map(async (image) => {
+      // Fonts affect every text-heavy crop. Never let the image-decode timeout
+      // race this promise: a slow/lazy image must not make us capture fallback
+      // glyphs and turn a network timing difference into a visual regression.
+      await document.fonts.ready;
+
+      const images = Array.from(document.images).map(async (image) => {
         if (!image.complete) {
           await new Promise<void>((resolve) => {
             image.addEventListener("load", () => resolve(), { once: true });
@@ -96,8 +101,10 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
           await image.decode().catch(() => {});
         }
       });
+      // Below-the-fold lazy images may never load for this crop; bound only the
+      // image wait, independently of the already-settled web-font promise.
       await Promise.race([
-        Promise.all([document.fonts.ready, ...ready]),
+        Promise.all(images),
         new Promise<void>((resolve) => setTimeout(resolve, 3_000)),
       ]);
     });
@@ -254,6 +261,9 @@ async function main(): Promise<void> {
       "--use-gl=angle",
       "--use-angle=swiftshader",
       "--enable-unsafe-swiftshader",
+      // Hosted runner CPUs/providers can expose different Skia SIMD paths.
+      // Disable runtime CPU selection so identical fonts use the same rasterizer.
+      "--disable-skia-runtime-opts",
     ],
   });
 

@@ -32,3 +32,8 @@ test("visual and E2E screenshots use the exact branded Chrome build pinned for C
   );
   assert.match(workflow, /test "\$chrome_version_output" = "Google Chrome \$chrome_version"/);
 });
+
+test("visual captures await web fonts and avoid host-specific Skia CPU paths", () => {
+  assert.ok(runner.includes("await document.fonts.ready;"));
+  assert.ok(runner.includes('"--disable-skia-runtime-opts"'));
+});
