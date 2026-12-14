@@ -158,7 +158,7 @@
     "outreachLink": "Outreach Email",
     "pendingEyebrow": "PENDING PAYMENTS",
     "pendingTitle": "Payments awaiting confirmation",
-    "pendingDescription": "The list below shows payments reported by employers via WhatsApp or email that have not yet been confirmed. Each row displays the company, package, amount, and request date.",
+    "pendingDescription": "This list shows only package payment requests already recorded in the system. WhatsApp/email conversations are not added automatically; never confirm a payment before verifying the bank transfer.",
     "table": {
       "company": "Company",
       "package": "Package",
