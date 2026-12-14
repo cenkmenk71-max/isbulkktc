@@ -455,7 +455,7 @@ type ParsedTier = {
 function parsePackageTiers(source: string): ParsedTier[] {
   const tiers: ParsedTier[] = [];
   const tierPattern =
-    /id:\s*"([\\w]+)",\s*\n\s*code:\s*packageTierPlanCodes\.(\\w+),\s*\n\s*color:\s*packageTierColors\.(\\w+),/g;
+    /id:\s*"(\w+)",\s*\n\s*code:\s*packageTierPlanCodes\.(\w+),\s*\n\s*color:\s*packageTierColors\.(\w+),/g;
 
   let match: RegExpExecArray | null;
   while ((match = tierPattern.exec(source)) !== null) {
@@ -488,14 +488,6 @@ function parsePackageTiers(source: string): ParsedTier[] {
     );
   }
   return tiers;
-}
-
-function parsePrices(literal: string): Record<1 | 7 | 30, number> {
-  const prices = {} as Record<1 | 7 | 30, number>;
-  for (const [, day, amount] of literal.matchAll(/(\d+):\s*(\d+)/g)) {
-    prices[Number(day) as 1 | 7 | 30] = Number(amount);
-  }
-  return prices;
 }
 
 function parseTierTerms(source: string, id: string): string[] {
