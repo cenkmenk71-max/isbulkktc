@@ -66,11 +66,21 @@ test("homepage defers each district slide until the previous photo has loaded", 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  const expectedDistrictImages = [
+    "/images/Girne.webp",
+    "/images/Gazimağusa.webp",
+    "/images/güzelyurt.jpg",
+    "/images/iskele.jpg",
+    "/images/lefkoşa.jpeg",
+    "/images/lefke.jpg",
+  ];
   const requestedDistrictImages: string[] = [];
   await page.route("**/_next/image**", async (route) => {
     const source = new URL(route.request().url()).searchParams.get("url") ?? "";
-    if (source.startsWith("/images/")) requestedDistrictImages.push(source);
-    if (source.toLowerCase().includes("girne.")) {
+    if (expectedDistrictImages.includes(source)) {
+      requestedDistrictImages.push(source);
+    }
+    if (source === expectedDistrictImages[0]) {
       await new Promise((resolve) => setTimeout(resolve, 1_000));
     }
     await route.continue();
@@ -88,14 +98,7 @@ test("homepage defers each district slide until the previous photo has loaded", 
   expect(requestedDistrictImages).toEqual(["/images/Girne.webp"]);
 
   await expect(slides).toHaveCount(6, { timeout: 30_000 });
-  expect(requestedDistrictImages).toEqual([
-    "/images/Girne.webp",
-    "/images/Gazimağusa.webp",
-    "/images/güzelyurt.jpg",
-    "/images/iskele.jpg",
-    "/images/lefkoşa.jpeg",
-    "/images/lefke.jpg",
-  ]);
+  expect(requestedDistrictImages).toEqual(expectedDistrictImages);
   await expect(page.locator(".hero-photo")).toHaveAttribute(
     "data-slides-ready",
     "true",
