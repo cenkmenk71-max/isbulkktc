@@ -527,6 +527,7 @@ export function CandidateProfileForm({
       );
       const { profile: mergedProfile, added, skipped, openSections } =
         mergeResult;
+      setPhone(mergedProfile.phone ?? "");
       setHeadline(mergedProfile.headline);
       setLocation(mergedProfile.location);
       setSkillsText(mergedProfile.skills.join("\n"));
