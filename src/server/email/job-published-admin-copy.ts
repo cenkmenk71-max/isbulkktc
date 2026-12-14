@@ -102,7 +102,7 @@ const COPY: Record<EmailLocale, JobPublishedAdminEmailCopy> = {
     jobLinkLabel: "Anzeigen-Link",
     adminLink: "/admin/jobs",
     adminLinkText: "Stellenanzeigen im Admin-Bereich anzeigen",
-  },,
+  },
   he: {
     subject: "פורסמה מודעת דרושים חדשה — İşBul KKTC",
     heading: "מודעת דרושים חדשה פורסמה",
