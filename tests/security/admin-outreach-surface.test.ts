@@ -87,6 +87,7 @@ test("campaign readiness is independently gated by production, consent, opt-out 
   assert.match(marketingReadiness, /MARKETING_CAMPAIGN_CONSENT_READY === "true"/);
   assert.match(marketingReadiness, /MARKETING_CRON_SECRET/);
   assert.match(marketingReadiness, /isUnsubscribeSigningConfigured\(\)/);
+  assert.match(marketingReadiness, /checks\.appUrl/);
   assert.match(marketingReadiness, /marketing_consent_requested_at/);
   assert.match(marketingReadiness, /list_marketing_recipients/);
   assert.match(marketingReadiness, /ffffffff-ffff-ffff-ffff-ffffffffffff/);
