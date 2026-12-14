@@ -181,11 +181,6 @@ export function Panel({
             </a>
           </p>
         ) : null}
-        {instagramUrl ? (
-          <p className="vend-panel-contact-note">
-            {contactLabels.instagramNote}
-          </p>
-        ) : null}
         {plan.prices ? (
           <>
             <p>{ctaTitle}</p>
