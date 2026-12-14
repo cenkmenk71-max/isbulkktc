@@ -46,7 +46,16 @@ export const reconciliationSchema = z
     bankReferenceNormalized: z.string().trim().min(1).max(128),
     notes: z.string().trim().max(2000).nullable().default(null),
   })
-  .strict();
+  .strict()
+  .superRefine((value, context) => {
+    if (value.decision === "rejected" && !value.notes?.trim()) {
+      context.addIssue({
+        code: "custom",
+        path: ["notes"],
+        message: "Ödeme reddedilirken gerekçe zorunludur.",
+      });
+    }
+  });
 
 export const paymentInstructionsUpdateSchema = z
   .object({
