@@ -111,10 +111,12 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // hide provider-rendered challenge UI inside cross-origin iframe documents;
     // locator masks cover the iframe's rendered box without blocking the request,
     // changing layout, or altering the widget lifecycle.
-    const maskSelectors = [
-      ".consent-settings-trigger",
-      ...(shot.maskSelectors ?? []),
-    ];
+    // Third-party widgets are masked. The consent settings pill is a fixed,
+    // page-level control that can overlap tall element crops. Hide it with the
+    // screenshot-only stylesheet below instead of masking it: Playwright paints
+    // a solid mask rectangle, which itself creates a false diff when cookie
+    // hydration changes whether the pill is mounted.
+    const maskSelectors = [...(shot.maskSelectors ?? [])];
     const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
       mask: masks,
@@ -122,7 +124,7 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       // The support chat is a fixed, unrelated page-level overlay. Hide its
       // wrapper before capture so it cannot cover text inside the target crop.
       // It is position:fixed, so this does not alter document or target layout.
-      style: ".support-widget { visibility: hidden !important; }",
+      style: ".support-widget, .consent-settings-trigger { visibility: hidden !important; }",
     });
   } finally {
     await context.close();

@@ -207,18 +207,31 @@ jobs:
           echo "::error::Playwright system dependency install failed after 3 attempts"
           exit 1
 
-      - name: Install Playwright browser
+      # Visual baselines were captured with this exact Chrome build on the
+      # ubuntu-24.04 runner. Installing the moving google-chrome-stable package
+      # silently changed text rasterization when stable advanced to 159 and made
+      # unchanged pages fail pixel comparison. Keep E2E, visual and Lighthouse on
+      # the same branded Chrome binary; update the pin only with a reviewed
+      # baseline refresh.
+      - name: Install pinned Chrome for Testing browser
         run: |
-          set -uo pipefail
-          for attempt in 1 2 3; do
-            if bunx playwright install chrome; then
-              exit 0
-            fi
-            echo "::warning::playwright install failed (attempt $attempt), retrying"
-            sleep 15
-          done
-          echo "::error::playwright install failed after 3 attempts"
-          exit 1
+          set -euo pipefail
+          chrome_version="158.0.8127.36"
+          archive="$RUNNER_TEMP/chrome-for-testing-linux64.zip"
+          install_dir="$RUNNER_TEMP/chrome-for-testing"
+          curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 \
+            "https://storage.googleapis.com/chrome-for-testing-public/${chrome_version}/linux64/chrome-linux64.zip" \
+            -o "$archive"
+          unzip -q "$archive" -d "$install_dir"
+          sudo rm -rf /opt/google/chrome
+          sudo mkdir -p /opt/google/chrome
+          sudo cp -a "$install_dir/chrome-linux64/." /opt/google/chrome/
+          sudo ln -sfn /opt/google/chrome/chrome /usr/bin/google-chrome
+          sudo ln -sfn /opt/google/chrome/chrome /usr/bin/google-chrome-stable
+          chrome_path="/opt/google/chrome/chrome"
+          chrome_version_output="$("$chrome_path" --version)"
+          echo "$chrome_version_output"
+          test "$chrome_version_output" = "Google Chrome for Testing $chrome_version"
 
       - name: Set up Supabase CLI
         id: supabase_cli

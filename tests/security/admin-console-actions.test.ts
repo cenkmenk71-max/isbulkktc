@@ -114,7 +114,7 @@ test("all seven admin modules enforce AAL2 before reading protected data", () =>
     {
       name: "company management",
       source: companyAdminPage,
-      data: "getAdminCompanyProfileReviewQueues()",
+      data: "getAdminCompanyProfileReviewQueues(",
     },
     {
       name: "talent pool",
@@ -210,8 +210,8 @@ test("admin desktop composer styles are outside the mobile-only block", () => {
 
 
 test("talent-pool database failures are never rendered as an empty candidate pool", () => {
-  const errorGuard = talentPoolAdminPage.indexOf(
-    "importedResult.error || memberResult.error || entriesResult.error",
+  const errorGuard = talentPoolAdminPage.search(
+    /importedResult.error\s*\|\|\s*memberResult.error\s*\|\|\s*entriesResult.error/,
   );
   const candidateCountMapping = talentPoolAdminPage.indexOf(
     "const importedCandidates = importedResult.count;",

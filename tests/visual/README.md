@@ -39,14 +39,13 @@ A failing run writes `test-results/visual/<name>.actual.png` and
 
 > **Baselines are pinned to the CI runner, not to a workstation.** The baseline
 > PNGs in this directory are the renders of the GitHub `ubuntu-24.04` runner
-> (`google-chrome-stable`, CI's throwaway env), not of a local machine. The two
-> environments rasterise the same webfonts differently — the same code, same
-> Chrome build, and same committed baselines gave 12/12 shots failing on CI and
-> 12/12 passing locally, on the *same* text-heavy crops. The runner's own render
-> is byte-for-byte reproducible across runs, so it is the reference. Regenerate
-> the baselines **from the runner** (see "Updating baselines"), never from a
-> local build, or the next CI run will be red for a reason that is not a
-> regression.
+> using branded Chrome for Testing `158.0.8127.36`, not of a local machine. The
+> same code and pinned browser must produce byte-for-byte equivalent runner
+> renders; text rasterization can change between Chrome releases even when the
+> application has not changed. CI installs this exact browser build instead of
+> the moving `google-chrome-stable` package. Update the browser pin only with a
+> reviewed baseline refresh, and regenerate baselines **from the runner** (see
+> "Updating baselines"), never from a local build.
 
 > **Required CI gate.** The visual regression step runs on `E2E (1/4)` against the
 > production standalone build and seeded database. A missing baseline, pixel
