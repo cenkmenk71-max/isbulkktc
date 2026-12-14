@@ -37,7 +37,7 @@ import type {
   CandidateExperience,
   CandidateLanguage,
   CandidateProfileFormState,
-  CandidateProfileValues,
+  CandidateProfileWorkspaceValues,
 } from "./schemas";
 import { mergeResumeDraftForForm } from "./resume-profile-import";
 import {
@@ -197,7 +197,7 @@ export function CandidateProfileForm({
   profile,
   account,
 }: {
-  profile: CandidateProfileValues;
+  profile: CandidateProfileWorkspaceValues;
   account: AccountPanelAccount;
 }) {
   const copy = useTranslations("CandidateDashboard");
@@ -210,7 +210,7 @@ export function CandidateProfileForm({
     setCandidateTalentPoolVisibility,
     {
       status: "idle" as const,
-      message: "idle" as const,
+      message: "visibilitySaveFailed" as const,
       visible: profile.visibility === "public",
     },
   );
