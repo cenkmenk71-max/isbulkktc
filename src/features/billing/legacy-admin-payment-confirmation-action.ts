@@ -120,4 +120,3 @@ export async function confirmPendingPaymentAction(
   return { status: "success", message: "confirmed" };
 }
 
-export { initialState as initialPendingPaymentConfirmationState };
