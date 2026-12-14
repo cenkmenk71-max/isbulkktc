@@ -229,7 +229,16 @@
       "reconcileFailed": "Die Zahlungsabstimmung konnte nicht gespeichert werden."
     },
     "days": "Tage",
-    "acceptanceUnavailable": "Die Zahlungsannahme ist deaktiviert, bis erworbene Guthaben mit den Berechtigungen zur Stellenveröffentlichung verknüpft sind."
+    "acceptanceUnavailable": "Die Zahlungsannahme ist deaktiviert, bis erworbene Guthaben mit den Berechtigungen zur Stellenveröffentlichung verknüpft sind.",
+    "confirming": "Zahlung wird bestätigt…",
+    "confirmDialog": "Haben Sie den Zahlungseingang unabhängig im Bankkonto überprüft? Durch die Bestätigung wird das Paket aktiviert.",
+    "confirmationMessages": {
+      "confirmed": "Zahlung bestätigt und Paket aktiviert.",
+      "unauthorized": "Für diese Aktion ist eine aktuelle Administrator-MFA-Prüfung erforderlich.",
+      "invalid": "Der Zahlungseintrag ist ungültig. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
+      "notFound": "Diese Zahlung ist nicht mehr offen. Aktualisieren Sie die Liste.",
+      "confirmFailed": "Die Zahlung konnte nicht bestätigt werden. Prüfen Sie den Bankumsatz und den Datensatzstatus."
+    }
   },
   "AdminContent": {
     "eyebrow": "INHALTSVERWALTUNG",
