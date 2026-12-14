@@ -113,6 +113,16 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
 
+    // Scrolling a below-the-fold crop can request a font face that was not used
+    // when the document's initial font set settled. Await fonts again after the
+    // target enters the viewport, then let two paint frames apply the loaded
+    // glyph metrics before capturing the static layout.
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    });
+
     // A route may autofocus its first form control (or restore focus during
     // hydration). Focus rings are meaningful in dedicated keyboard tests, but
     // they are not part of this static layout baseline. Blur the active element
