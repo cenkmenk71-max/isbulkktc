@@ -275,7 +275,11 @@ test("Gemini is tried first and Groq Vision enriches an image-only PDF result", 
     requests.push(url);
 
     if (url.includes("generativelanguage.googleapis.com")) {
-      return geminiResponse(output);
+      return geminiResponse({
+        ...output,
+        headline: "Yazılım Geliştirici",
+        location: "Lefkoşa",
+      });
     }
 
     const payload = JSON.parse(String(init?.body)) as {
@@ -616,7 +620,7 @@ test("provider field aliases normalize skills, summary, education majors, and UR
     location: string;
     summary: string;
     skills: string[];
-    education: Array<{ institution: string; qualification: string; field: string; endDate: string }>;
+    education: Array<{ institution: string; qualification: string; field: string; startDate: string }>;
     links: Array<{ label: string; url: string }>;
   };
 
@@ -627,7 +631,7 @@ test("provider field aliases normalize skills, summary, education majors, and UR
   assert.equal(normalized.education[0]?.institution, "Eastern Mediterranean University");
   assert.equal(normalized.education[0]?.qualification, "Bachelor");
   assert.equal(normalized.education[0]?.field, "Visual Communication Design");
-  assert.equal(normalized.education[0]?.endDate, "2020");
+  assert.equal(normalized.education[0]?.startDate, "2020");
   assert.deepEqual(normalized.links, [
     { label: "", url: "github.com/example" },
     { label: "LinkedIn", url: "linkedin.com/in/example" },
