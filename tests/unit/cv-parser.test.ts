@@ -697,7 +697,9 @@ test("normalizeRawAiCvPayload accepts alternate top-level section keys", () => {
     professional_title: "Senior Architect",
     current_location: "Girne",
     professional_summary: "Architect with ten years of experience.",
+    skills: [],
     technicalSkills: ["Revit", "AutoCAD"],
+    experience: [],
     workExperience: [
       {
         jobTitle: "Senior Architect",
@@ -707,6 +709,7 @@ test("normalizeRawAiCvPayload accepts alternate top-level section keys", () => {
         responsibilities: ["Project leadership", "Design reviews"],
       },
     ],
+    education: [],
     educationHistory: [
       {
         college: "Cyprus University",
