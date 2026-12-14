@@ -227,7 +227,8 @@
       "saveFailed": "Banka talimatları kaydedilemedi.",
       "reviewFailed": "Ödeme bildirimi incelemeye alınamadı.",
       "reconcileFailed": "Ödeme mutabakatı kaydedilemedi."
-    }
+    },
+    "days": "gün"
   },
   "AdminContent": {
     "eyebrow": "İÇERİK YÖNETİMİ",
