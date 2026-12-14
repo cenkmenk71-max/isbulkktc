@@ -24,11 +24,11 @@ test("fixed consent controls are hidden instead of mask-painted over tall crops"
   );
 });
 
-test("visual and E2E screenshots use the exact Chrome build pinned for CI baselines", () => {
+test("visual and E2E screenshots use the exact branded Chrome build pinned for CI baselines", () => {
   assert.match(workflow, /chrome_version="158\.0\.8127\.36"/);
   assert.match(
     workflow,
-    /chrome-for-testing-public\/\$\{chrome_version\}\/linux64\/chrome-linux64\.zip/,
+    /dl\.google\.com\/linux\/chrome\/deb\/pool\/main\/g\/google-chrome-stable\/google-chrome-stable_\$\{chrome_version\}-1_amd64\.deb/,
   );
-  assert.match(workflow, /test "\$chrome_version_output" = "Google Chrome for Testing \$chrome_version"/);
+  assert.match(workflow, /test "\$chrome_version_output" = "Google Chrome \$chrome_version"/);
 });

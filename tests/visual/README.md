@@ -39,7 +39,7 @@ A failing run writes `test-results/visual/<name>.actual.png` and
 
 > **Baselines are pinned to the CI runner, not to a workstation.** The baseline
 > PNGs in this directory are the renders of the GitHub `ubuntu-26.04` runner
-> using branded Chrome for Testing `158.0.8127.36`, not of a local machine. The
+> using official Google Chrome Stable `158.0.8127.36`, not of a local machine. The
 > same code and pinned browser must produce byte-for-byte equivalent runner
 > renders; text rasterization can change between Chrome releases even when the
 > application has not changed. CI installs this exact browser build instead of

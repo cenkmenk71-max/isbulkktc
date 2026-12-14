@@ -23,7 +23,7 @@ a boundary regression is attributable at a glance.
 |---|---|
 | `admin-outreach-surface.test.ts` | `/admin/outreach` enforces platform_admin MFA, validates recipients server-side, checks `email_engagement_optouts` before sending, emits `List-Unsubscribe` headers via signed tokens, and caps batch size at 25 |
 | `admin-console-actions.test.ts` | top-level duplicate talent-pool links, seven-tab admin navigation, AAL2 authenticated talent-pool mutations, atomic legacy payment confirmation, guarded IBAN admin actions, Hebrew content locale, imported-candidate RLS, and company-verification state/actions |
-| `visual-regression-runner.test.ts` | consent controls are hidden rather than mask-painted into screenshots, and the visual/E2E/Lighthouse runner pins the exact Chrome build used for committed baselines |
+| `visual-regression-runner.test.ts` | consent controls are hidden rather than mask-painted into screenshots, and the visual/E2E/Lighthouse runner pins the official Chrome Stable .deb build used for committed baselines |
 | `open-redirect.test.ts` | `/[locale]/install?next=` continuation stays same-origin |
 | `qr-render-capacity-surface.test.ts` | generator-level boundary probes for a byte-oversized `next` and an undersized pinned version; the route catches generator errors, auto-sizes an insufficient pinned version and returns a no-store 414 when no QR version can encode the payload. Actual route behaviour is exercised in `tests/integration/qr-route.test.ts` by decoding PNG/SVG with an independent QR decoder |
 | `auth-redirect-boundary.test.ts` | `/auth/callback` query values (`next`, `flow`, `sb_flow_id`) never become an off-origin path |
