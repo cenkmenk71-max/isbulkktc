@@ -21,9 +21,12 @@ try {
     "";
   const lineNumber = Number(location?.[1] ?? cause?.line ?? error?.line ?? 1);
   const column = Number(location?.[2] ?? cause?.column ?? error?.column ?? 1);
-  const line = String(generated).split(/\r?\n/)[lineNumber - 1] ?? "";
-  const start = Math.max(0, column - 240);
-  const end = Math.min(line.length, column + 240);
+  const sourceText = String(generated);
+  const lines = sourceText.split(/\r?\n/);
+  const line = lines[lineNumber - 1] ?? "";
+  const offset = lines.slice(0, lineNumber - 1).reduce((total, item) => total + item.length + 1, 0) + column - 1;
+  const start = Math.max(0, offset - 240);
+  const end = Math.min(sourceText.length, offset + 240);
 
   console.error("Tailwind CSS parse diagnostic:");
   console.error({
@@ -32,10 +35,14 @@ try {
     line: lineNumber,
     column,
     lineLength: line.length,
+    absoluteOffset: offset,
+    generatedContext: sourceText.slice(start, end),
+    inputCssLength: error?.input?.css?.length ?? -1,
+    inputCssStart: error?.input?.css?.slice(0, 160),
     errorKeys: Object.getOwnPropertyNames(error ?? {}),
     causeKeys: Object.getOwnPropertyNames(cause ?? {}),
     sourceLength: typeof generated === "string" ? generated.length : -1,
-    context: line.slice(start, end),
+    context: line.slice(Math.max(0, column - 240), Math.min(line.length, column + 240)),
   });
 
   throw error;
