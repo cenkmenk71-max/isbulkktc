@@ -87,28 +87,28 @@ select is(
   'Münhal Kıbrıs is classified as a recruitment channel, not a verified employer'
 );
 select ok(
-  (select contact_phone_verified is null and contact_phone_source = '0548 895 30 33'
+  (select contact_phone_verified is null and contact_phone_source = '+1-202-555-0101'
    from public.company_prospects where company_name = 'Example Employer One'),
   'verified contact fields start empty and do not overwrite the source phone'
 );
 
 select is(
   (select contact_phone_source from public.company_prospects where company_name = 'Example Employer One'),
-  '0548 895 30 33',
-  'Narin phone is preserved exactly as shown in the PDF'
+  '+1-202-555-0101',
+  'Narin synthetic fixture uses a reserved fictional phone'
 );
 select is(
   (select contact_phone_source from public.company_prospects where company_name = 'Example Employer Two'),
-  '0555 027 31 31',
+  '+1-202-555-0102',
   'Luna Chicken phone is preserved exactly as shown in the PDF'
 );
 select is(
   (select contact_phone_source from public.company_prospects where company_name = 'Example Employer Four'),
-  '+90 548 877 4141',
-  'PideCY phone is preserved exactly as shown in the PDF'
+  '+1-202-555-0103',
+  'PideCY synthetic fixture uses a reserved fictional phone'
 );
 select is(
-  (select source_pages from public.company_prospects where company_name = 'Narin Eatery'),
+  (select source_pages from public.company_prospects where company_name = 'Example Employer One'),
   array[1,2]::smallint[],
   'duplicate Narin screenshot pages are attributed to one prospect'
 );
@@ -119,12 +119,12 @@ select is(
 );
 select is(
   (select contact_email_source from public.company_prospects where company_name = 'Example Employer Six'),
-  'info@kti-koop.com',
-  'KTI-KOOP email is preserved exactly as shown in the PDF'
+  'hr@example.invalid',
+  'KTI synthetic fixture uses a reserved invalid-domain email'
 );
 select ok(
   (select positions @> array['Role One','Role Two','Role Three','Role Four']
-   from public.company_prospects where company_name = 'PideCY'),
+   from public.company_prospects where company_name = 'Example Employer Four'),
   'all four synthetic example positions are preserved'
 );
 
