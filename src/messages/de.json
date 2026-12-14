@@ -228,7 +228,8 @@
       "reviewFailed": "Die Zahlungsprüfung konnte nicht gestartet werden.",
       "reconcileFailed": "Die Zahlungsabstimmung konnte nicht gespeichert werden."
     },
-    "days": "Tage"
+    "days": "Tage",
+    "acceptanceUnavailable": "Die Zahlungsannahme ist deaktiviert, bis erworbene Guthaben mit den Berechtigungen zur Stellenveröffentlichung verknüpft sind."
   },
   "AdminContent": {
     "eyebrow": "INHALTSVERWALTUNG",
