@@ -78,12 +78,7 @@ const coreShots: VisualShot[] = [
     path: "/packages",
     selector: ".packages-lead-section",
     locale: "tr",
-    // The reviewed 2560x2092 CI captures have identical layout and content;
-    // the remaining 0.669% delta is confined to text/input/card edge rasterization.
-    // Keep this allowance scoped to this one form crop; all other shots retain
-    // the strict 0.2% default and the same per-channel tolerance.
-    maxDiffPixelRatio: 0.007,
-    note: "Packages lead band above the interactive showcase (scoped 0.7% allowance for reviewed text-edge rasterization drift).",
+    note: "Packages lead band above the interactive showcase.",
   },
 ];
 
