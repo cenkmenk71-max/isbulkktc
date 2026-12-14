@@ -78,61 +78,62 @@ export function LegalDocumentForm({ row }: { row: LegalRow }) {
       <h3>{`${copy("legalTitle")} · ${localeLabel(copy, row.locale)}`}</h3>
       <input name="contentKey" type="hidden" value={row.key} />
       <input name="locale" type="hidden" value={row.locale} />
-      {document ? (
-        <div className="admin-package-fields">
-          <label>
-            {copy("titleLabel")}
-            <input
-              defaultValue={document.title}
-              maxLength={300}
-              name="title"
-              required
-            />
-          </label>
-          <label className="admin-package-field-wide">
-            {copy("introLabel")}
-            <textarea
-              defaultValue={document.intro}
-              maxLength={2000}
-              name="intro"
-              required
-              rows={3}
-            />
-          </label>
-          <label>
-            {copy("updatedLabel")}
-            <input
-              defaultValue={document.updated}
-              maxLength={120}
-              name="updated"
-              required
-            />
-          </label>
-          <label className="admin-package-field-wide">
-            {copy("sectionsLabel")}
-            <textarea
-              defaultValue={JSON.stringify(document.sections, null, 2)}
-              name="sections"
-              required
-              rows={12}
-              spellCheck={false}
-            />
-            <span className="admin-content-hint">{copy("sectionsHelp")}</span>
-          </label>
-        </div>
-      ) : (
+      {!document ? (
         <p className="admin-content-empty" role="status">
           {copy("noContent")}
         </p>
-      )}
-      {document ? (
-        <div className="admin-package-submit">
-          <button className="button button-dark" disabled={pending} type="submit">
-            {pending ? copy("savingContent") : copy("saveContent")}
-          </button>
-          <ActionMessage state={state} />
-        </div>
       ) : null}
+      <div className="admin-package-fields">
+        <label>
+          {copy("titleLabel")}
+          <input
+            defaultValue={document?.title ?? ""}
+            maxLength={300}
+            name="title"
+            required
+          />
+        </label>
+        <label className="admin-package-field-wide">
+          {copy("introLabel")}
+          <textarea
+            defaultValue={document?.intro ?? ""}
+            maxLength={2000}
+            name="intro"
+            required
+            rows={3}
+          />
+        </label>
+        <label>
+          {copy("updatedLabel")}
+          <input
+            defaultValue={document?.updated ?? ""}
+            maxLength={120}
+            name="updated"
+            required
+          />
+        </label>
+        <label className="admin-package-field-wide">
+          {copy("sectionsLabel")}
+          <textarea
+            defaultValue={JSON.stringify(
+              document?.sections ?? [{ title: "", paragraphs: [""] }],
+              null,
+              2,
+            )}
+            name="sections"
+            required
+            rows={12}
+            spellCheck={false}
+          />
+          <span className="admin-content-hint">{copy("sectionsHelp")}</span>
+        </label>
+      </div>
+      <div className="admin-package-submit">
+        <button className="button button-dark" disabled={pending} type="submit">
+          {pending ? copy("savingContent") : copy("saveContent")}
+        </button>
+        <ActionMessage state={state} />
+      </div>
     </form>
   );
 }
