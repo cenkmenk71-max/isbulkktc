@@ -2033,7 +2033,11 @@
       "publishFailed": "انتشار آگهی انجام نشد.",
       "closed": "بسته‌شده",
       "pageCount": "آگهی‌های این صفحه",
-      "nextPage": "۵۰ آگهی بعدی"
+      "nextPage": "۵۰ آگهی بعدی",
+      "packageEntitlementTitle": "بسته فعال آگهی",
+      "jobDurationWithDays": "آگهی‌های جدید به مدت {days} روز منتشر می‌شوند",
+      "packageUnavailable": "شرکت شما بسته فعال آگهی ندارد. برای انتشار شغل یک بسته انتخاب کنید.",
+      "viewPackages": "مشاهده بسته‌ها"
     },
     "admin": {
       "title": "صف بررسی آگهی‌ها",

@@ -2033,7 +2033,11 @@
       "publishFailed": "The listing could not be published.",
       "closed": "Closed",
       "pageCount": "Listings on this page",
-      "nextPage": "Next 50 listings"
+      "nextPage": "Next 50 listings",
+      "packageEntitlementTitle": "Active listing package",
+      "jobDurationWithDays": "New listings run for {days} days",
+      "packageUnavailable": "Your company does not have an active listing package. Choose a package to publish jobs.",
+      "viewPackages": "View packages"
     },
     "admin": {
       "title": "Job moderation queue",

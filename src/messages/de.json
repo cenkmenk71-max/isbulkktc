@@ -2033,7 +2033,11 @@
       "publishFailed": "Die Anzeige konnte nicht veröffentlicht werden.",
       "closed": "Geschlossen",
       "pageCount": "Anzeigen auf dieser Seite",
-      "nextPage": "Nächste 50 Anzeigen"
+      "nextPage": "Nächste 50 Anzeigen",
+      "packageEntitlementTitle": "Aktives Anzeigenpaket",
+      "jobDurationWithDays": "Neue Anzeigen laufen {days} Tage",
+      "packageUnavailable": "Ihr Unternehmen hat kein aktives Anzeigenpaket. Wählen Sie ein Paket, um Stellen zu veröffentlichen.",
+      "viewPackages": "Pakete anzeigen"
     },
     "admin": {
       "title": "Prüfwarteschlange für Stellenanzeigen",

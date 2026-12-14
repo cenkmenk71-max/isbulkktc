@@ -2033,7 +2033,11 @@
       "publishFailed": "İlan yayınlanamadı.",
       "closed": "Kapatıldı",
       "pageCount": "Bu sayfadaki ilanlar",
-      "nextPage": "Sonraki 50 ilan"
+      "nextPage": "Sonraki 50 ilan",
+      "packageEntitlementTitle": "Aktif ilan paketi",
+      "jobDurationWithDays": "Yeni ilanlar {days} gün yayınlanır",
+      "packageUnavailable": "Şirketinizde etkin ilan paketi bulunmuyor. İlan yayınlamak için paket seçin.",
+      "viewPackages": "Paketleri görüntüle"
     },
     "admin": {
       "title": "İlan inceleme kuyruğu",
