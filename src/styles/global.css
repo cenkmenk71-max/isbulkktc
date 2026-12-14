@@ -18079,7 +18079,7 @@ body:has(.pwa-update-toast) .support-widget {
     padding: 0.8rem;
   }
   .admin-stat-label {
-    font-size: 0.62rem;
+    font-size: 0.6875rem;
     line-height: 1.35;
   }
   .admin-stat-value {
