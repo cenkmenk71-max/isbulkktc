@@ -1697,7 +1697,15 @@
     "actions": "Actions",
     "deleteCompany": "Delete {name} company",
     "confirmDelete": "Are you sure you want to delete the {name} company? This action cannot be undone.",
-    "delete": "Delete"
+    "delete": "Delete",
+    "deleting": "המחיקה מתבצעת…",
+    "deletionMessages": {
+      "unauthorized": "אין לך הרשאה למחוק את החברה הזו.",
+      "invalid": "מזהה החברה אינו תקין. רעננו את הדף ונסו שוב.",
+      "notFound": "החברה לא נמצאה או שכבר נמחקה.",
+      "deleted": "החברה נמחקה בהצלחה.",
+      "failed": "לא ניתן היה למחוק את החברה. רעננו את הדף ונסו שוב."
+    }
   },
   "Freelance": {
     "eyebrow": "לעצמאים ולאנשי מקצוע עצמאיים",
@@ -2118,7 +2126,24 @@
     "deleteEntry": "Delete record {name}",
     "entryDeleted": "Candidate record deleted.",
     "location": "מיקום",
-    "skills": "מיומנויות"
+    "skills": "מיומנויות",
+    "filteredCount": "{count} רשומות מועמדים תואמות",
+    "searchLabel": "חיפוש מועמדים",
+    "searchPlaceholder": "שם, דוא״ל, תפקיד או תקציר",
+    "locationFilter": "סינון לפי מיקום",
+    "allLocations": "כל המיקומים",
+    "sourceFilter": "מקור הרשומה",
+    "allSources": "כל המקורות",
+    "sourceBulkImport": "ייבוא מרובה",
+    "sourceDirectory": "מדריך החברות",
+    "sourcePartner": "שותף",
+    "searchButton": "החלת מסננים",
+    "resetFilters": "ניקוי מסננים",
+    "noMatches": "לא נמצאו מועמדים התואמים למסננים.",
+    "paginationLabel": "עמודי רשומות מועמדים",
+    "pageOf": "עמוד {current} מתוך {total}",
+    "previousPage": "הקודם",
+    "nextPage": "הבא"
   },
   "AdminConsole": {
     "ariaLabel": "ניווט במסוף הניהול",
