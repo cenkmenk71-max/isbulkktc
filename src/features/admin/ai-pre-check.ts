@@ -1,7 +1,10 @@
 "use server";
 
-import { getCurrentUser } from "@/server/dal/user";
-import { hasAssignedPlatformRole } from "@/server/dal/user";
+import { z } from "zod";
+import {
+  getCurrentUser,
+  getPlatformAdminMfaStatus,
+} from "@/server/dal/user";
 
 export type AiPreCheckInput = {
   type: "job" | "company";
@@ -14,6 +17,39 @@ export type AiPreCheckState = {
   summary: string[];
   decisionNote: string;
 };
+
+const MAX_AI_PRECHECK_INPUT_LENGTH = 30_000;
+
+const optionalText = (maximum: number) =>
+  z.string().max(maximum).nullable().optional();
+
+const JobPreCheckDataSchema = z.object({
+  id: z.string().uuid().optional(),
+  title: optionalText(140),
+  slug: optionalText(100),
+  summary: optionalText(500),
+  description: optionalText(20_000),
+  requirements: optionalText(10_000),
+  responsibilities: optionalText(10_000),
+  job_type: optionalText(40),
+  workplace_mode: optionalText(40),
+  district: optionalText(80),
+  company_id: z.string().uuid().optional(),
+}).strict();
+
+const CompanyPreCheckDataSchema = z.object({
+  id: z.string().uuid().optional(),
+  name: optionalText(160),
+  slug: optionalText(100),
+  profile_description: optionalText(5_000),
+  categories: z.array(z.string().max(200)).max(12).optional(),
+  public_email: optionalText(254),
+  phone: optionalText(80),
+  website: optionalText(2_000),
+  address: optionalText(500),
+  municipality: optionalText(120),
+  verification_status: z.enum(["pending", "verified", "rejected"]).optional(),
+}).strict();
 
 const aiPreCheckSystemPrompt = `You are a senior recruitment operations reviewer for İşBul KKTC (Northern Cyprus job platform). Review a pending job listing or company profile submission and produce a short pre-audit.
 
@@ -224,26 +260,62 @@ export async function aiPreCheck(
   if (!user || user.status !== "active") {
     return { status: "idle", message: "idle", summary: [], decisionNote: "" };
   }
-  if (!(await hasAssignedPlatformRole("platform_admin"))) {
-    return { status: "idle", message: "idle", summary: [], decisionNote: "" };
+  const { aal2 } = await getPlatformAdminMfaStatus();
+  if (!aal2) {
+    return {
+      status: "error",
+      message: "Güncel yönetici MFA doğrulaması gereklidir.",
+      summary: [],
+      decisionNote: "",
+    };
   }
 
   const type = formData.get("type");
   const dataJson = formData.get("data");
   if (typeof type !== "string" || (type !== "job" && type !== "company")) {
-    return { status: "idle", message: "idle", summary: [], decisionNote: "" };
+    return {
+      status: "error",
+      message: "Ön inceleme türü geçersiz.",
+      summary: [],
+      decisionNote: "",
+    };
   }
-  if (typeof dataJson !== "string" || !dataJson.trim()) {
-    return { status: "idle", message: "idle", summary: [], decisionNote: "" };
+  if (
+    typeof dataJson !== "string" ||
+    !dataJson.trim() ||
+    dataJson.length > MAX_AI_PRECHECK_INPUT_LENGTH
+  ) {
+    return {
+      status: "error",
+      message: "Ön inceleme verisi boş veya izin verilen boyutu aşıyor.",
+      summary: [],
+      decisionNote: "",
+    };
   }
 
-  let data: Record<string, unknown>;
+  let rawData: unknown;
   try {
-    data = JSON.parse(dataJson);
-    if (!isRecord(data)) throw new Error("not an object");
+    rawData = JSON.parse(dataJson);
   } catch {
-    return { status: "idle", message: "idle", summary: [], decisionNote: "" };
+    return {
+      status: "error",
+      message: "Ön inceleme verisi geçerli JSON değil.",
+      summary: [],
+      decisionNote: "",
+    };
   }
+
+  const parsedData = (type === "job" ? JobPreCheckDataSchema : CompanyPreCheckDataSchema)
+    .safeParse(rawData);
+  if (!parsedData.success) {
+    return {
+      status: "error",
+      message: "Ön inceleme alanları doğrulanamadı.",
+      summary: [],
+      decisionNote: "",
+    };
+  }
+  const data = parsedData.data as Record<string, unknown>;
 
   const geminiApiKey = process.env.GEMINI_API_KEY;
   const groqApiKey = process.env.GROQ_API_KEY;
