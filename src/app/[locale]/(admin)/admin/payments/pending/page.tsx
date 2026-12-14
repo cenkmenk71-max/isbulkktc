@@ -94,14 +94,12 @@ export default async function AdminPaymentsPendingPage({
                       <div className="payment-package">
                         <strong>{payment.package_name}</strong>
                         <span className="payment-code">
-                          {payment.package_code} · {copy("packageCredits", {
-                            count: payment.max_active_jobs,
-                          })}
+                          {payment.package_code} · {payment.max_active_jobs} {copy("packageCredits")}
                         </span>
                       </div>
                     </td>
                     <td className="payment-code">{payment.request_reference}</td>
-                    <td>{copy("days", { count: payment.duration_days })}</td>
+                    <td>{payment.duration_days} {copy("days")}</td>
                     <td className="payment-amount">{payment.amount_display}</td>
                     <td className="payment-date">
                       {new Intl.DateTimeFormat(locale, {
