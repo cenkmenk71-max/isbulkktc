@@ -1565,6 +1565,7 @@
     "verificationEmptyDescription": "Doğrulama bekleyen veya daha önce reddedilen şirketler burada görünür.",
     "verificationPending": "Doğrulama bekliyor",
     "verificationRejected": "Daha önce reddedildi",
+    "verificationVerified": "Doğrulandı",
     "verifyCompany": "Şirketi doğrula",
     "rejectVerification": "Doğrulamayı reddet",
     "verificationMessages": {
