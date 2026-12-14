@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "ZAHLUNGSVERWALTUNG",
     "title": "Ausstehende Zahlungen",
-    "description": "Bestätigen Sie Zahlungen, die Arbeitgeber für Paketkäufe initiiert haben. Bei Bestätigung wird das Paket dem Unternehmen zugewiesen und eine Bestätigungs-E-Mail versendet.",
+    "description": "Verwalten Sie Bankanweisungen, IBAN-Überweisungsmeldungen und ältere Paket-Zahlungsbestätigungen.",
     "mfaVerified": "Administrator-MFA bestätigt",
     "packagesLink": "Paketdefinitionen",
     "companyReviewsLink": "Unternehmensprüfungen",
@@ -167,7 +167,67 @@
       "actions": "Aktion"
     },
     "confirmButton": "Zahlung bestätigen und Paket aktivieren",
-    "emptyPayments": "Keine Zahlungen, die auf Bestätigung warten."
+    "emptyPayments": "Keine Zahlungen, die auf Bestätigung warten.",
+    "legacyEyebrow": "ALTE ZAHLUNGSABWICKLUNG",
+    "legacyTitle": "Alte Paket-Zahlungsmeldungen",
+    "legacyDescription": "Diese Liste enthält nur Datensätze des älteren Bestätigungsablaufs. Neue IBAN-Überweisungen werden in der folgenden Abstimmungswarteschlange geprüft.",
+    "ibanSectionEyebrow": "IBAN-ZAHLUNGSEINSTELLUNGEN",
+    "ibanSectionTitle": "Bankanweisungen",
+    "ibanSectionDescription": "Die Kontodaten, die Arbeitgeber beim Erstellen einer Bestellung sehen, werden versioniert gespeichert. Beim Speichern einer neuen Version wird die vorherige aktive Version beendet.",
+    "queueEyebrow": "BANKÜBERWEISUNGSABSTIMMUNG",
+    "queueTitle": "Überweisungsmeldungen",
+    "queueDescription": "Prüfen Sie die von Arbeitgebern für ihre Bestellungen gemeldeten Überweisungen. Starten Sie die Prüfung, gleichen Sie den Bankumsatz ab und akzeptieren oder lehnen Sie die Meldung ab.",
+    "emptySubmissionQueue": "Es liegen keine Banküberweisungen zur Prüfung vor.",
+    "statusSubmitted": "Wartet auf Prüfung",
+    "statusUnderReview": "In Prüfung",
+    "orderReference": "Bestellreferenz",
+    "transferReference": "Vom Arbeitgeber gemeldete Überweisungsreferenz",
+    "sender": "Name des Absenders",
+    "transferredAt": "Überweisungsdatum",
+    "submittedAt": "Meldedatum",
+    "expiresAt": "Ablauf der Bestellung",
+    "expectedAmount": "Bestellbetrag",
+    "submittedAmount": "Gemeldeter Betrag",
+    "packageCredits": "Anzeigenkontingent",
+    "packageDuration": "Anzeigendauer",
+    "amountMismatch": "Gemeldeter Betrag oder Währung stimmen nicht mit der Bestellung überein. Diese Meldung nicht akzeptieren.",
+    "instructionsForm": {
+      "title": "Neue Version der Bankanweisungen",
+      "description": "Geben Sie den tatsächlichen und geprüften Kontoinhaber, die Bank und die IBAN ein. Das Speichern aktiviert die neue Version sofort; die vorherige Version bleibt im Verlauf erhalten.",
+      "beneficiaryName": "Kontoinhaber / Begünstigter",
+      "bankName": "Bankname",
+      "iban": "IBAN / Kontonummer",
+      "currency": "Währung",
+      "instructions": "Zahlungsanweisungen für Arbeitgeber",
+      "saving": "Wird gespeichert…",
+      "save": "Bankanweisungen speichern",
+      "notConfigured": "Es sind keine aktiven Bankanweisungen konfiguriert. Arbeitgeber können erst Bestellungen erstellen, wenn ein berechtigter Administrator geprüfte Bankdaten speichert.",
+      "active": "Aktiv",
+      "archived": "Archiviert",
+      "activeFrom": "Beginn",
+      "activeTo": "Ende"
+    },
+    "review": {
+      "start": "Prüfung starten",
+      "saving": "Prüfung wird gestartet…"
+    },
+    "reconciliation": {
+      "bankReference": "Transaktions-/Referenznummer des Kontoauszugs",
+      "notes": "Abstimmungsvermerk oder Ablehnungsgrund",
+      "saving": "Wird gespeichert…",
+      "accept": "Zahlung akzeptieren und Guthaben buchen",
+      "reject": "Zahlung ablehnen"
+    },
+    "messages": {
+      "saved": "Die neue Version der Bankanweisungen ist jetzt aktiv.",
+      "reviewStarted": "Die Zahlung wurde zur Prüfung weitergeleitet.",
+      "reconciled": "Die Abstimmungsentscheidung wurde gespeichert.",
+      "unauthorized": "Für diese Aktion ist eine aktuelle Administrator-MFA-Prüfung erforderlich.",
+      "invalid": "Bitte prüfen Sie die Angaben. Eine Ablehnung benötigt eine Begründung.",
+      "saveFailed": "Die Bankanweisungen konnten nicht gespeichert werden.",
+      "reviewFailed": "Die Zahlungsprüfung konnte nicht gestartet werden.",
+      "reconcileFailed": "Die Zahlungsabstimmung konnte nicht gespeichert werden."
+    }
   },
   "AdminContent": {
     "eyebrow": "INHALTSVERWALTUNG",
