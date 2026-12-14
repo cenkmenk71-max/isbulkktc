@@ -1980,6 +1980,7 @@
     "phone": "Telefon",
     "contactFailed": "İletişim bilgileri şu anda alınamadı.",
     "contactUnavailable": "Aday artık havuzda görünmüyor veya iletişim iznini geri çekti.",
+    "links": "Bağlantılar",
     "pageSummary": "{count} eşleşen aday",
     "packageLink": "İlan paketlerini incele",
     "searchPlaceholder": "Ad, unvan, beceri veya anahtar kelime ara…",
