@@ -381,7 +381,21 @@
     "bulkInvalidLocaleWarning": "{count, number} ردیف به‌دلیل کد زبان نامعتبر رد شد. از این کدها استفاده کنید: tr، en، ru، el، fa، de، he.",
     "missingProductionEnvironment": "ارسال ایمیل باید در محیط production اجرا شود.",
     "missingAppUrl": "نشانی عمومی معتبر HTTPS برای سایت لازم است.",
-    "missingUnsubscribeSigning": "کلید امضا با حداقل ۱۶ نویسه لازم است (ENGAGEMENT_UNSUBSCRIBE_SECRET یا RESEND_API_KEY)."
+    "missingUnsubscribeSigning": "کلید امضا با حداقل ۱۶ نویسه لازم است (ENGAGEMENT_UNSUBSCRIBE_SECRET یا RESEND_API_KEY).",
+    "missingFromEmail": "نشانی فرستنده داخلی info@isbulkktc.com در دسترس است.",
+    "campaignStatusEyebrow": "دروازه ایمنی کمپین",
+    "campaignStatusTitle": "وضعیت کمپین کارفرمایان",
+    "campaignReadyTitle": "بررسی‌های فنی کمپین با موفقیت انجام شد",
+    "campaignReadyDescription": "شرایط فنی ارسال تأیید شده‌اند. کمپین همچنان فقط می‌تواند مخاطبانی را هدف بگیرد که رضایت صریح بازاریابی و ایمیل تأییدشده دارند.",
+    "campaignBlockedTitle": "کمپین کارفرمایان برای ارسال آماده نیست",
+    "campaignBlockedDescription": "تا پیش از تأیید تمام شرایط زیر، کمپین تبلیغاتی را آغاز نکنید.",
+    "missingProductionContext": "ارسال فقط در محیط production فعال است.",
+    "missingCronSecret": "رمز cron کمپین پیکربندی نشده است.",
+    "missingConsentFlag": "پرچم اجازه رضایت صریح بازاریابی فعال نیست.",
+    "missingServiceRole": "اتصال پایگاه داده با service-role سوپابیس تأیید نشد.",
+    "missingSuppressionSchema": "فهرست منع ارسال ایمیل قابل خواندن نیست.",
+    "missingConsentSchema": "فیلدهای لازم رضایت بازاریابی در sales leads وجود ندارند.",
+    "missingRecipientRpc": "تابع پایگاه داده برای دریافت مخاطبان دارای رضایت وجود ندارد یا در دسترس نیست."
   },
   "AdminTalentPool": {
     "eyebrow": "حوزه استعدادها",
