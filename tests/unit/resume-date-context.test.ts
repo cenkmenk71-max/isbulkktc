@@ -94,7 +94,7 @@ test("the candidate phone is extracted into its own field and not leaked into CV
   assert.equal(
     /\d{7,}/.test(JSON.stringify(otherProfileFields)),
     false,
-    \`a phone number leaked into another profile field: \${JSON.stringify(otherProfileFields)}\`,
+    `a phone number leaked into another profile field: \${JSON.stringify(otherProfileFields)}`,
   );
 });
 
@@ -344,8 +344,8 @@ test("phone labels populate only the dedicated phone field; other personal data 
   for (const [label, line, isPhone] of personal) {
     const draft = parseResumeText(["AHMET YILMAZ", line].join("\n"));
     const { phone, cvFullText: _cvFullText, ...otherProfileFields } = draft;
-    assert.equal(Boolean(phone), isPhone, \`\${label} extraction mismatch\`);
-    assert.deepEqual(otherProfileFields, {}, \`\${label} line must not leak into another profile field\`);
+    assert.equal(Boolean(phone), isPhone, `\${label} extraction mismatch`);
+    assert.deepEqual(otherProfileFields, {}, `\${label} line must not leak into another profile field`);
   }
 });
 
