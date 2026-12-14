@@ -12,6 +12,9 @@ const talentAi = read("../../src/features/talent-pool/ai-convert-talent-pool.ts"
 const paymentPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
 const contentSchemas = read("../../src/features/editorial/admin-content-schemas.ts");
 const adminHardeningMigration = read("../../supabase/migrations/20261214090000_v4_admin_console_hardening.sql");
+const paymentAdminActions = read("../../src/features/billing/admin-payment-actions.ts");
+const paymentAdminPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
+const paymentBillingSchema = read("../../src/features/billing/schemas.ts");
 const companyAdminPage = read("../../src/app/[locale]/(admin)/admin/company-profiles/page.tsx");
 
 test("the public site header exposes only one admin entry point on desktop and mobile", () => {
@@ -77,6 +80,28 @@ test("verified companies show their true status and no impossible verification a
       `${locale}: verified company status label is missing`,
     );
   }
+});
+
+test("IBAN admin actions re-check MFA and the payment page uses the protected review read models", () => {
+  for (const action of [
+    "savePaymentInstructionsAction",
+    "reviewPaymentSubmissionAction",
+    "reconcilePaymentAction",
+  ]) {
+    assert.ok(paymentAdminActions.includes(`export async function ${action}`), `${action} is missing`);
+  }
+  assert.equal(
+    (paymentAdminActions.match(/getPlatformAdminMfaStatus\(\)/g) ?? []).length,
+    1,
+    "all mutation actions share the same current-admin MFA guard",
+  );
+  assert.match(paymentAdminActions, /if \(!user\) return actionError\("unauthorized"\)/);
+  assert.doesNotMatch(paymentAdminActions, /createSupabaseServiceClient/);
+  assert.match(paymentAdminPage, /getAdminPaymentConsoleData\(\)/);
+  assert.match(paymentAdminPage, /PaymentInstructionsForm/);
+  assert.match(paymentAdminPage, /PaymentReconciliationForm/);
+  assert.match(paymentAdminPage, /allowAccept=!amountMismatch/);
+  assert.match(paymentBillingSchema, /value\.decision === "rejected" && !value\.notes\?\.trim\(\)/);
 });
 
 test("imported candidate rows are RLS-forced and restricted to AAL2 platform admins", () => {
