@@ -158,11 +158,11 @@ set local "request.jwt.claims" =
   '{"sub":"81000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 
 select lives_ok(
-  $$query$select public.admin_upsert_site_content(
+  $query$select public.admin_upsert_site_content(
       'legal.privacy', 'tr',
       '{"title":"Gizlilik","intro":"Giris","updated":"Bugun",
         "sections":[{"title":"Bolum","paragraphs":["Paragraf"]}]}'::jsonb
-    )$$,
+    )$query$,
   'an aal2 administrator can publish a legal document'
 );
 
