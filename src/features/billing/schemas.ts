@@ -64,7 +64,7 @@ export const paymentInstructionsUpdateSchema = z
     ibanRestrictedValue: z
       .string()
       .trim()
-      .transform((value) => value.replace(/\\s+/g, "").toUpperCase())
+      .transform((value) => value.replace(/\s+/g, "").toUpperCase())
       .pipe(z.string().regex(/^[A-Z0-9]{15,34}$/)),
     currency: currencySchema.default("TRY"),
     instructions: z.string().trim().max(5000).nullable().default(null),
