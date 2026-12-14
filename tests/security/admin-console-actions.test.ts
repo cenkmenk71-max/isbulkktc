@@ -33,7 +33,7 @@ test("the admin console retains all seven admin modules, including its talent-po
   }
 });
 
-test("all talent-pool service-role actions require a current AAL2 administrator first", () => {
+test("all talent-pool mutating actions require current AAL2 and use authenticated server clients", () => {
   for (const [source, label] of [
     [talentImport, "JSON import"],
     [talentAi, "AI conversion/import and delete"],
@@ -69,6 +69,6 @@ test("the managed-content editor accepts Hebrew while SQL read and write guards 
 test("imported candidate rows are RLS-forced and restricted to AAL2 platform admins", () => {
   assert.match(adminHardeningMigration, /force row level security/i);
   assert.match(adminHardeningMigration, /talent_pool_entries_read_admin/);
-  assert.match(adminHardeningMigration, /using \(public\.has_platform_role\('platform_admin'\)\)/i);
+  assert.match(adminHardeningMigration, /using \(\(select public\.has_platform_role\('platform_admin'\)\)\)/i);
   assert.match(adminHardeningMigration, /drop policy if exists talent_pool_entries_read_searchable/i);
 });
