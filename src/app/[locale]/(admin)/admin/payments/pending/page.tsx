@@ -1,28 +1,15 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import type { Database } from "@/types/database";
 import { AdminMfaGate } from "@/features/identity/admin-mfa-gate";
-import { getPlatformAdminMfaStatus } from "@/server/dal/user";
+import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
-import {
-  getAdminPaymentConsoleData,
-  getPendingPayments,
-} from "@/server/dal/admin-payments";
-import {
-  PaymentInstructionHistory,
-  PaymentInstructionsForm,
-  PaymentReconciliationForm,
-  PaymentSubmissionReviewForm,
-} from "@/features/billing/admin-payment-forms";
-import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
+import { getPendingPayments } from "@/server/dal/admin-payments";
+import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
-
-type AdminPaymentSubmission =
-  Database["public"]["Functions"]["admin_list_payment_review_queue"]["Returns"][number];
 
 type AdminPaymentsPendingPageProps = {
   params: Promise<{ locale: string }>;
@@ -50,14 +37,10 @@ export default async function AdminPaymentsPendingPage({
     );
   }
 
-  const [{ submissions, instructions }, payments] = await Promise.all([
-    getAdminPaymentConsoleData(),
-    getPendingPayments(),
-  ]);
-  const dateFormatter = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  // Employers request IBAN details through WhatsApp or email. The request is
+  // recorded in payment_confirmations; admins verify the bank transfer outside
+  // the website before activating the corresponding package here.
+  const payments = await getPendingPayments();
 
   return (
     <main className="admin-payments-page page-container">
@@ -71,140 +54,15 @@ export default async function AdminPaymentsPendingPage({
         <p>{copy("description")}</p>
       </header>
 
-      <section className="admin-packages-section" aria-labelledby="payment-instructions-title">
+      <section className="admin-payments-section" aria-labelledby="pending-payments-title">
         <header className="admin-payments-section-heading">
           <div>
             <p className="eyebrow">
               <span className="eyebrow-rule" />
-              {copy("ibanSectionEyebrow")}
+              {copy("pendingEyebrow")}
             </p>
-            <h2 id="payment-instructions-title">{copy("ibanSectionTitle")}</h2>
-            <p>{copy("ibanSectionDescription")}</p>
-          </div>
-          <span className="admin-count">{instructions.length}</span>
-        </header>
-        <PaymentInstructionHistory instructions={instructions} />
-        <PaymentInstructionsForm />
-      </section>
-
-      <section className="admin-packages-section" aria-labelledby="iban-reconciliation-title">
-        <header className="admin-payments-section-heading">
-          <div>
-            <p className="eyebrow">
-              <span className="eyebrow-rule" />
-              {copy("queueEyebrow")}
-            </p>
-            <h2 id="iban-reconciliation-title">{copy("queueTitle")}</h2>
-            <p>{copy("queueDescription")}</p>
-            <p className="admin-payments-empty" role="status">{copy("acceptanceUnavailable")}</p>
-          </div>
-          <span className="admin-count">{submissions.length}</span>
-        </header>
-
-        {submissions.length ? (
-          <div className="admin-company-list">
-            {submissions.map((payment: AdminPaymentSubmission) => {
-              const amountMismatch =
-                payment.order_total_minor !== payment.submitted_amount_minor ||
-                payment.order_currency !== payment.submission_currency;
-
-              return (
-                <article className="admin-company-package-card" key={payment.submission_id}>
-                  <div>
-                    <h3>{payment.company_name}</h3>
-                    <p>{payment.company_slug}</p>
-                    <dl>
-                      <div>
-                        <dt>{copy("orderReference")}</dt>
-                        <dd>{payment.order_reference_code}</dd>
-                      </div>
-                      <div>
-                        <dt>{copy("packageCredits")}</dt>
-                        <dd>
-                          {payment.package_name} · {payment.job_credits}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{copy("packageDuration")}</dt>
-                        <dd>{payment.duration_days} {copy("days")}</dd>
-                      </div>
-                      <div>
-                        <dt>{copy("transferReference")}</dt>
-                        <dd>{payment.transfer_reference}</dd>
-                      </div>
-                      <div>
-                        <dt>{copy("sender")}</dt>
-                        <dd>{payment.sender_name}</dd>
-                      </div>
-                      <div>
-                        <dt>{copy("expectedAmount")}</dt>
-                        <dd>
-                          {formatMinorAmount(payment.order_total_minor, payment.order_currency, locale)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{copy("submittedAmount")}</dt>
-                        <dd>
-                          {formatMinorAmount(payment.submitted_amount_minor, payment.submission_currency, locale)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{copy("transferredAt")}</dt>
-                        <dd>{dateFormatter.format(new Date(payment.transferred_at))}</dd>
-                      </div>
-                      <div>
-                        <dt>{copy("submittedAt")}</dt>
-                        <dd>{dateFormatter.format(new Date(payment.submitted_at))}</dd>
-                      </div>
-                      <div>
-                        <dt>{copy("expiresAt")}</dt>
-                        <dd>{dateFormatter.format(new Date(payment.expires_at))}</dd>
-                      </div>
-                    </dl>
-                    {amountMismatch ? (
-                      <p className="admin-payments-empty" role="alert">
-                        {copy("amountMismatch")}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div>
-                    <span
-                      className="admin-package-status"
-                      data-active={payment.submission_status === "under_review"}
-                    >
-                      {payment.submission_status === "submitted"
-                        ? copy("statusSubmitted")
-                        : copy("statusUnderReview")}
-                    </span>
-                    {payment.submission_status === "submitted" ? (
-                      <PaymentSubmissionReviewForm payment={payment} />
-                    ) : (
-                      <PaymentReconciliationForm
-                        allowAccept={false}
-                        payment={payment}
-                      />
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="admin-payments-empty" role="status">
-            {copy("emptySubmissionQueue")}
-          </p>
-        )}
-      </section>
-
-      <section className="admin-payments-section" aria-labelledby="legacy-payments-title">
-        <header className="admin-payments-section-heading">
-          <div>
-            <p className="eyebrow">
-              <span className="eyebrow-rule" />
-              {copy("legacyEyebrow")}
-            </p>
-            <h2 id="legacy-payments-title">{copy("legacyTitle")}</h2>
-            <p>{copy("legacyDescription")}</p>
+            <h2 id="pending-payments-title">{copy("pendingTitle")}</h2>
+            <p>{copy("pendingDescription")}</p>
           </div>
           <span className="admin-count">{payments.length}</span>
         </header>
@@ -238,9 +96,10 @@ export default async function AdminPaymentsPendingPage({
                     </td>
                     <td className="payment-amount">{payment.amount_display}</td>
                     <td className="payment-date">
-                      {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
-                        new Date(payment.requested_at),
-                      )}
+                      {new Intl.DateTimeFormat(locale, {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      }).format(new Date(payment.requested_at))}
                     </td>
                     <td>
                       <form action={confirmPaymentAction} className="payment-confirm-form">
@@ -266,15 +125,6 @@ export default async function AdminPaymentsPendingPage({
       </section>
     </main>
   );
-}
-
-function formatMinorAmount(amountMinor: number, currency: string, locale: string): string {
-  const formatter = new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-  });
-  const fractionDigits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
-  return formatter.format(amountMinor / 10 ** fractionDigits);
 }
 
 async function confirmPaymentAction(formData: FormData) {
