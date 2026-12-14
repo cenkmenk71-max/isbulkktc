@@ -379,7 +379,7 @@
     "actionsTitle": "عملیات",
     "dismissToast": "بستن",
     "bulkSendDisabled": "ارسال تبلیغاتی انبوه برای امنیت غیرفعال است. کمپین‌های خارجی فقط از مسیر تأیید رضایت صریح بازاریابی قابل ارسال هستند.",
-    "bulkInvalidLocaleWarning": "تعداد {count} ردیف به‌دلیل کد زبان نامعتبر رد شد. از این کدها استفاده کنید: tr، en، ru، el، fa، de، he."
+    "bulkInvalidLocaleWarning": "{count, number} ردیف به‌دلیل کد زبان نامعتبر رد شد. از این کدها استفاده کنید: tr، en، ru، el، fa، de، he."
   },
   "AdminTalentPool": {
     "eyebrow": "حوزه استعدادها",
@@ -1668,12 +1668,12 @@
     "searchButton": "جستجو",
     "resetFilters": "پاک کردن فیلترها",
     "statusAll": "همه وضعیت‌های تأیید",
-    "companyResultCount": "شرکت‌های منطبق: {count}",
-    "submissionResultCount": "درخواست‌های در انتظار تغییر پروفایل: {count}",
+    "companyResultCount": "شرکت‌های منطبق: {count, number}",
+    "submissionResultCount": "درخواست‌های در انتظار تغییر پروفایل: {count, number}",
     "noCompanyMatches": "شرکتی مطابق جستجوی شما پیدا نشد.",
     "noSubmissionMatches": "درخواستی مطابق جستجوی شما پیدا نشد.",
     "paginationLabel": "صفحات مدیریت شرکت",
-    "pageOf": "صفحه {current} از {total}",
+    "pageOf": "صفحه {current, number} از {total, number}",
     "previousPage": "قبلی",
     "nextPage": "بعدی",
     "deleting": "در حال حذف…",
@@ -2126,7 +2126,7 @@
     "headline": "عنوان",
     "location": "مکان",
     "skills": "مهارت‌ها",
-    "filteredCount": "رکوردهای منطبق: {count}",
+    "filteredCount": "رکوردهای منطبق: {count, number}",
     "searchLabel": "جستجوی داوطلبان",
     "searchPlaceholder": "نام، ایمیل، عنوان شغلی، مکان یا خلاصه",
     "locationFilter": "مکان",
@@ -2140,7 +2140,7 @@
     "resetFilters": "پاک کردن فیلترها",
     "noMatches": "داوطلبی با این فیلترها پیدا نشد.",
     "paginationLabel": "صفحات بانک داوطلبان",
-    "pageOf": "صفحه {current} از {total}",
+    "pageOf": "صفحه {current, number} از {total, number}",
     "previousPage": "قبلی",
     "nextPage": "بعدی"
   },
