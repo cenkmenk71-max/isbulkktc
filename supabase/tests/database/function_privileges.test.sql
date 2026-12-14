@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(31);
+select plan(33);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -224,6 +224,24 @@ select ok(
 select ok(
   has_function_privilege(
     'authenticated',
+    'public.admin_delete_talent_pool_entry(uuid)',
+    'EXECUTE'
+  ),
+  'authenticated sessions can execute the AAL2-gated talent-pool delete RPC'
+);
+
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.admin_delete_talent_pool_entry(uuid)',
+    'EXECUTE'
+  ),
+  'anonymous visitors cannot execute the talent-pool delete RPC'
+);
+
+select ok(
+  has_function_privilege(
+    'authenticated',
     'public.admin_list_talent_pool_for_company(uuid)',
     'EXECUTE'
   ),
@@ -352,6 +370,7 @@ select is(
     'admin_delete_company(_company_id uuid)',
     'admin_delete_directory_company(_directory_entry_id text)',
     'admin_delete_faq_entry(_id uuid)',
+    'admin_delete_talent_pool_entry(_entry_id uuid)',
     'admin_list_company_verifications()',
     'admin_list_faq_entries()',
     'admin_list_job_packages()',
