@@ -187,6 +187,7 @@ export type CandidateProfileValues = {
   summary: string | null;
   cvFullText: string | null;
   links: { label: string; url: string }[];
+  visibility: "private" | "public";
 };
 
 /**
