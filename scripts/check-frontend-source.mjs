@@ -556,6 +556,7 @@ for (const caller of editorialFormCallers) {
 }
 assert.match(css, /\.editorial-hero\s*\{[\s\S]*?minmax\(300px,\s*0\.9fr\)/);
 assert.match(css, /\.home-page \.hero-photo-image \{\s*transform: none;/);
+assert.match(css, /\.home-page \.hero-photo-image\.home-hero-slide\.is-initial \{\s*transition: none;/);
 assert.doesNotMatch(css, /\.hero-scene-window|\.hero-scene-foliage/);
 // Every district carries a measured focal point, and no breakpoint may clobber
 // it with a blanket object-position (the old 740px rule did, which is what made
