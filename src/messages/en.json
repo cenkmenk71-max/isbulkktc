@@ -381,7 +381,11 @@
     "bulkInvalidLocaleWarning": "{count} row(s) were skipped because the language code is invalid. Use: tr, en, ru, el, fa, de or he.",
     "missingProductionEnvironment": "Outbound mail must run in the production environment.",
     "missingAppUrl": "A valid public HTTPS site origin is required.",
-    "missingUnsubscribeSigning": "A signing secret of at least 16 characters is required (ENGAGEMENT_UNSUBSCRIBE_SECRET or RESEND_API_KEY)."
+    "missingUnsubscribeSigning": "A signing secret of at least 16 characters is required (ENGAGEMENT_UNSUBSCRIBE_SECRET or RESEND_API_KEY).",
+    "previewTemplateLabel": "Email template",
+    "previewDesktop": "Desktop",
+    "previewMobile": "Mobile",
+    "previewSubjectLabel": "Subject"
   },
   "AdminTalentPool": {
     "eyebrow": "TALENT POOL",

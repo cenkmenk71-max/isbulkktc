@@ -381,7 +381,11 @@
     "bulkInvalidLocaleWarning": "Παραλείφθηκαν {count} γραμμές λόγω μη έγκυρου κωδικού γλώσσας. Χρησιμοποιήστε: tr, en, ru, el, fa, de ή he.",
     "missingProductionEnvironment": "Η εξερχόμενη αλληλογραφία πρέπει να εκτελείται σε περιβάλλον παραγωγής.",
     "missingAppUrl": "Απαιτείται έγκυρη δημόσια διεύθυνση HTTPS του ιστότοπου.",
-    "missingUnsubscribeSigning": "Απαιτείται μυστικό υπογραφής τουλάχιστον 16 χαρακτήρων (ENGAGEMENT_UNSUBSCRIBE_SECRET ή RESEND_API_KEY)."
+    "missingUnsubscribeSigning": "Απαιτείται μυστικό υπογραφής τουλάχιστον 16 χαρακτήρων (ENGAGEMENT_UNSUBSCRIBE_SECRET ή RESEND_API_KEY).",
+    "previewTemplateLabel": "Πρότυπο email",
+    "previewDesktop": "Υπολογιστής",
+    "previewMobile": "Κινητό",
+    "previewSubjectLabel": "Θέμα"
   },
   "AdminTalentPool": {
     "eyebrow": "ΤΑΛΕΝΤΟΠΟΙΟ",

@@ -33,3 +33,15 @@ test("admin preview preserves an existing link target and rel policy", () => {
   const source = '<a href="https://example.com" target="_self" rel="noreferrer">Link</a>';
   assert.equal(prepareAdminOutreachPreviewHtml(source), source);
 });
+
+test("admin preview keeps sample auth and consent tokens inert", () => {
+  const source = [
+    '<a href="https://isbulkktc.com/auth/callback?code=SAMPLE">Confirm</a>',
+    '<a href="https://isbulkktc.com/api/email/confirm-marketing?token=PREVIEW-ONLY">Consent</a>',
+  ].join(" ");
+  const html = prepareAdminOutreachPreviewHtml(source);
+  assert.equal((html.match(/data-preview-only="token"/g) ?? []).length, 2);
+  assert.ok(!html.includes("code=SAMPLE"));
+  assert.ok(!html.includes("token=PREVIEW-ONLY"));
+  assert.ok(!html.includes('target="_blank"'));
+});
