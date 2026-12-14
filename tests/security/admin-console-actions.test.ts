@@ -40,9 +40,11 @@ test("all talent-pool service-role actions require a current AAL2 administrator 
   ] as const) {
     assert.match(source, /getPlatformAdminMfaStatus\(\)/, `${label}: MFA check missing`);
     assert.match(source, /if \(!mfa\.aal2\)/, `${label}: AAL2 result is not enforced`);
+    assert.match(source, /await createSupabaseServerClient\(\)/, `${label}: authenticated server client missing`);
     const mfaIndex = source.indexOf("if (!mfa.aal2)");
-    const serviceIndex = source.indexOf("createSupabaseServiceClient()");
-    assert.ok(serviceIndex < 0 || mfaIndex < serviceIndex, `${label}: service client created before MFA`);
+    const sessionClientIndex = source.indexOf("await createSupabaseServerClient()");
+    assert.ok(mfaIndex < sessionClientIndex, `${label}: database client created before MFA`);
+    assert.doesNotMatch(source, /createSupabaseServiceClient/);
   }
   assert.doesNotMatch(talentAi, /source:\s*"ai_import"/);
 });
