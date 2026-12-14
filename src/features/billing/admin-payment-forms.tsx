@@ -132,7 +132,7 @@ export function PaymentSubmissionReviewForm({
 
 export function PaymentReconciliationForm({
   payment,
-  allowAccept = true,
+  allowAccept = false,
 }: {
   payment: PaymentSubmission;
   allowAccept?: boolean;
