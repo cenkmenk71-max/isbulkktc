@@ -261,6 +261,22 @@ export class FakeSupabase {
         ? { data: { user: this.script.user }, error: null }
         : { data: { user: null }, error: null };
     },
+    getClaims: async () => {
+      recorded.supabase.push({ kind: "auth", method: "getClaims" });
+      const currentUser =
+        typeof this.script.user === "object" && this.script.user !== null
+          ? (this.script.user as { id?: unknown })
+          : null;
+      return {
+        data: {
+          claims: {
+            sub: currentUser?.id,
+            aal: this.script.assuranceLevel ?? "aal1",
+          },
+        },
+        error: null,
+      };
+    },
     signInWithPassword: async () => {
       recorded.supabase.push({ kind: "auth", method: "signInWithPassword" });
       return { data: { user: null, session: null }, error: this.script.authError ?? null };
@@ -317,14 +333,9 @@ export class FakeSupabase {
       },
     },
     mfa: {
-      getAuthenticatorAssuranceLevel: async () => ({
-        data: {
-          currentLevel: this.script.assuranceLevel ?? "aal1",
-          nextLevel: this.script.assuranceLevel ?? "aal2",
-        },
-        error: null,
-      }),
-      listFactors: async () => ({ data: { totp: [] }, error: null }),
+      listFactors: async () => ({ data: { totp: [], all: [] }, error: null }),
+      challenge: async () => ({ data: { id: "00000000-0000-4000-8000-000000000001" }, error: null }),
+      challengeAndVerify: async () => ({ data: { user: this.script.user }, error: null }),
     },
   };
 }
