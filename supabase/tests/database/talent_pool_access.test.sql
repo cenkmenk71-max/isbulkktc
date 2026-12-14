@@ -357,6 +357,8 @@ select ok(
   'withdrawal records its timestamp and hides the profile'
 );
 
+reset role;
+
 select is(
   (select count(*)::integer
    from public.audit_logs
@@ -435,6 +437,8 @@ select is(
   'pool-external-consented@example.test',
   'an eligible employer can request contact details for an explicitly consented external record'
 );
+
+reset role;
 
 select is(
   (select count(*)::integer
