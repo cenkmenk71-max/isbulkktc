@@ -17575,7 +17575,7 @@ body:has(.pwa-update-toast) .support-widget {
   border-radius: 0.8rem;
   background: var(--surface-raised);
   color: var(--ink);
-  font: 0.86rem/1.65 var(--font-geist-mono), ui-monospace, monospace;
+  font: 0.86rem/1.65 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 .admin-ai-textarea {
   min-height: 10rem;
