@@ -2101,7 +2101,9 @@
     "deleteEntry": "Διαγραφή εγγραφής {name}",
     "entriesTitle": "Εγγραφές Τομέα",
     "entryDeleted": "Η εγγραφή υποψήφιου διαγράφηκε.",
-    "headline": "Τίτλος"
+    "headline": "Τίτλος",
+    "location": "Τοποθεσία",
+    "skills": "Δεξιότητες"
   },
   "AdminConsole": {
     "ariaLabel": "Πλοήγηση κονσόλας διαχείρισης",
