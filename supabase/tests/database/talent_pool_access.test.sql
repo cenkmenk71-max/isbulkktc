@@ -411,10 +411,10 @@ set local "request.jwt.claims" =
   '{"sub":"92000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
 
 select throws_ok(
-  $select public.list_company_talent_pool('90000000-0000-4000-8000-000000000001')$,
+  $query$select public.list_company_talent_pool('90000000-0000-4000-8000-000000000001')$query$,
   '42501',
   null,
-  'an inactive company member cannot search the talent pool'
+  'a suspended company member cannot search the talent pool'
 );
 
 reset role;
