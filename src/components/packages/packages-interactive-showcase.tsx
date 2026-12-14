@@ -88,8 +88,8 @@ export function PackagesInteractiveShowcase({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectedDuration, setSelectedDuration] = useState<ListingDuration>(30);
   const [panelOpen, setPanelOpen] = useState(false);
-  const sceneStarted = true;
-  const [sceneVisible, setSceneVisible] = useState(true);
+  const [sceneStarted, setSceneStarted] = useState(false);
+  const [sceneVisible, setSceneVisible] = useState(false);
   const [sceneUnavailable, setSceneUnavailable] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -128,6 +128,7 @@ export function PackagesInteractiveShowcase({
     if (!stage) return;
     if (!("IntersectionObserver" in window)) {
       const frame = requestAnimationFrame(() => {
+        setSceneStarted(true);
         setSceneVisible(true);
       });
       return () => cancelAnimationFrame(frame);
@@ -135,9 +136,14 @@ export function PackagesInteractiveShowcase({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setSceneVisible(entry.isIntersecting);
+        const isIntersecting = entry.isIntersecting;
+        setSceneVisible(isIntersecting);
+        // Do not import Three.js / React Three Fiber until the visitor is
+        // approaching the interactive showcase. Once mounted, keep the scene
+        // alive and pause its render loop when it leaves the viewport.
+        if (isIntersecting) setSceneStarted(true);
       },
-      { rootMargin: "600px 0px" },
+      { rootMargin: "250px 0px" },
     );
     observer.observe(stage);
     return () => observer.disconnect();
@@ -283,6 +289,7 @@ export function PackagesInteractiveShowcase({
         className="packages-vend-stage"
         data-duration={selectedDuration}
         data-selected-package={profiles[selectedIndex].id}
+        data-scene-started={sceneStarted ? "true" : "false"}
         data-scene-visible={sceneVisible ? "" : undefined}
         ref={stageRef}
       >

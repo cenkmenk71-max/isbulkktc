@@ -48,10 +48,21 @@ test("package proposals and the interactive vending machine are public", async (
     await page.goto(copy.path);
 
     await expect(page.locator("html")).toHaveAttribute("lang", copy.locale);
+    await expect(page.locator(".packages-hero-image")).toHaveAttribute(
+      "fetchpriority",
+      "high",
+    );
     await expect(
       page.getByRole("heading", { level: 1, name: copy.title }),
     ).toBeVisible();
     await expect(page.locator(".packages-vend-copy h2")).toBeVisible();
+    // The below-fold Three.js scene must not mount on the initial page load.
+    // The lightweight package content and controls remain server-rendered.
+    await expect(page.locator(".packages-vend-stage")).toHaveAttribute(
+      "data-scene-started",
+      "false",
+    );
+    await expect(page.locator(".packages-vend-canvas")).toHaveCount(0);
     await expect(page.locator(".package-proposal-status")).toHaveCount(0);
     await expect(page.locator(".package-proposal-prices")).toHaveCount(3);
     await expect(page.locator(".packages-vend-stage")).toBeVisible();
@@ -68,10 +79,15 @@ test("package proposals and the interactive vending machine are public", async (
   }
 
   await page.goto("/packages");
-  await page.locator(".packages-vend-stage").scrollIntoViewIfNeeded();
   const machine = page.locator(".packages-vend-stage");
   const fallback = page.locator(".packages-vend-fallback");
   const canvas = page.locator(".packages-vend-canvas canvas");
+
+  // Prove the heavy 3D scene is deferred until the visitor approaches it.
+  await expect(machine).toHaveAttribute("data-scene-started", "false");
+  await expect(page.locator(".packages-vend-canvas")).toHaveCount(0);
+  await machine.scrollIntoViewIfNeeded();
+  await expect(machine).toHaveAttribute("data-scene-started", "true");
 
   // Both paths are valid: render the machine where WebGL 2 is supported, and
   // provide fully working package controls if the browser/GPU cannot create it.
