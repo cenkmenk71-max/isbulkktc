@@ -2101,7 +2101,9 @@
     "deleteEntry": "Удалить запись {name}",
     "entriesTitle": "Записи резерва",
     "entryDeleted": "Запись кандидата удалена.",
-    "headline": "Заголовок"
+    "headline": "Заголовок",
+    "location": "Местоположение",
+    "skills": "Навыки"
   },
   "AdminConsole": {
     "ariaLabel": "Навигация консоли администратора",
