@@ -2101,7 +2101,9 @@
     "deleteEntry": "حذف رکورد {name}",
     "entriesTitle": "رکوردهای استخر",
     "entryDeleted": "رکورد کاندیدا حذف شد.",
-    "headline": "عنوان"
+    "headline": "عنوان",
+    "location": "مکان",
+    "skills": "مهارت‌ها"
   },
   "AdminConsole": {
     "ariaLabel": "ناوبری کنسول مدیریت",
