@@ -10,6 +10,7 @@ const adminNav = read("../../src/components/admin/admin-console-nav.tsx");
 const talentImport = read("../../src/features/talent-pool/import-talent-pool.ts");
 const talentAi = read("../../src/features/talent-pool/ai-convert-talent-pool.ts");
 const paymentPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
+const paymentConfirmationAction = read("../../src/features/billing/legacy-admin-payment-confirmation-action.ts");
 const contentSchemas = read("../../src/features/editorial/admin-content-schemas.ts");
 const adminHardeningMigration = read("../../supabase/migrations/20261214090000_v4_admin_console_hardening.sql");
 const paymentAdminPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
@@ -58,7 +59,7 @@ test("all talent-pool mutating actions require current AAL2 and use authenticate
 });
 
 test("payment confirmation is AAL2-gated and uses the atomic database RPC", () => {
-  const action = paymentPage.slice(paymentPage.indexOf("async function confirmPaymentAction"));
+  const action = paymentConfirmationAction;
   assert.match(action, /getPlatformAdminMfaStatus\(\)/);
   assert.match(action, /if \(!aal2\) return/);
   assert.match(action, /admin_confirm_payment/);
@@ -151,7 +152,7 @@ test("manual WhatsApp and email payments use the protected legacy confirmation q
   assert.ok(paymentAdminPage.includes("getPlatformAdminMfaStatus()"));
   assert.ok(paymentAdminPage.includes("if (!mfa.aal2)"));
   assert.ok(paymentAdminPage.includes("getPendingPayments()"));
-  assert.ok(paymentAdminPage.includes("admin_confirm_payment"));
+  assert.ok(paymentConfirmationAction.includes("admin_confirm_payment"));
   assert.doesNotMatch(
     paymentAdminPage,
     /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions|PaymentInstructionsForm|PaymentReconciliationForm/,
