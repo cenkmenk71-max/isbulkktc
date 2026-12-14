@@ -1,7 +1,6 @@
 name: Refresh visual baselines
-# Source CI artifact reviewed: run 49114153433; only the seven locale header crops are refreshed.
-# Baseline files were committed from the CI runner; the following QA push re-verifies them.
-# This no-op workflow comment ensures the bot-created baseline commit receives full CI coverage.
+# Baselines are copied only from reviewed CI artifacts; never regenerated from a workstation.
+# Supported targets: the seven locale headers or the login-form crop.
 
 on:
   push:
@@ -15,6 +14,11 @@ on:
         description: GitHub Actions run ID containing reviewed visual-regression artifacts
         required: true
         type: string
+      shot:
+        description: Reviewed shot group to refresh (headers or login-form)
+        required: false
+        default: headers
+        type: string
 
 permissions:
   actions: read
@@ -27,7 +31,7 @@ concurrency:
 jobs:
   refresh:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[refresh-visual-baselines:')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out QA branch
         uses: actions/checkout@v4
@@ -35,22 +39,30 @@ jobs:
           ref: qa-staging
           fetch-depth: 0
 
-      - name: Resolve source run ID
+      - name: Resolve source run and target
         id: source
         env:
           INPUT_RUN_ID: ${{ inputs.run_id || '' }}
+          INPUT_SHOT: ${{ inputs.shot || 'headers' }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message || '' }}
         shell: bash
         run: |
+          shot="$INPUT_SHOT"
           if [[ -n "$INPUT_RUN_ID" ]]; then
             run_id="$INPUT_RUN_ID"
-          elif [[ "$COMMIT_MESSAGE" =~ \[refresh-visual-baselines:([0-9]+)\] ]]; then
+          elif [[ "$COMMIT_MESSAGE" =~ \[refresh-visual-baselines:([0-9]+)(:([a-z0-9-]+))?\] ]]; then
             run_id="${BASH_REMATCH[1]}"
+            shot="${BASH_REMATCH[3]:-headers}"
           else
-            echo "::error::Provide run_id or use [refresh-visual-baselines:RUN_ID] in the commit message."
+            echo "::error::Provide run_id or use [refresh-visual-baselines:RUN_ID[:SHOT]] in the commit message."
+            exit 1
+          fi
+          if [[ "$shot" != "headers" && "$shot" != "login-form" ]]; then
+            echo "::error::Unsupported baseline target: $shot"
             exit 1
           fi
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "shot=$shot" >> "$GITHUB_OUTPUT"
 
       - name: Download reviewed visual artifacts
         uses: actions/download-artifact@v4
@@ -61,29 +73,45 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ steps.source.outputs.run_id }}
 
-      - name: Replace locale header baselines only
+      - name: Replace reviewed baseline target
+        env:
+          SHOT_NAME: ${{ steps.source.outputs.shot }}
         shell: bash
         run: |
-          shopt -s nullglob
-          actuals=(visual-artifacts/header-*.actual.png)
-          if [[ "${#actuals[@]}" -ne 7 ]]; then
-            echo "::error::Expected exactly 7 locale header actuals, found ${#actuals[@]}."
+          if [[ "$SHOT_NAME" == "headers" ]]; then
+            shopt -s nullglob
+            actuals=(visual-artifacts/header-*.actual.png)
+            if [[ "${#actuals[@]}" -ne 7 ]]; then
+              echo "::error::Expected exactly 7 locale header actuals, found ${#actuals[@]}."
+              exit 1
+            fi
+            for actual in "${actuals[@]}"; do
+              filename="$(basename "$actual" .actual.png)"
+              cp "$actual" "tests/visual/baselines/$filename.png"
+            done
+          elif [[ "$SHOT_NAME" == "login-form" ]]; then
+            actual="visual-artifacts/login-form.actual.png"
+            if [[ ! -f "$actual" ]]; then
+              echo "::error::The source run has no login-form actual screenshot."
+              exit 1
+            fi
+            cp "$actual" tests/visual/baselines/login-form.png
+          else
+            echo "::error::Unsupported baseline target: $SHOT_NAME"
             exit 1
           fi
-          for actual in "${actuals[@]}"; do
-            filename="$(basename "$actual" .actual.png)"
-            cp "$actual" "tests/visual/baselines/$filename.png"
-          done
 
       - name: Commit approved baselines
+        env:
+          SHOT_NAME: ${{ steps.source.outputs.shot }}
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tests/visual/baselines/header-*.png
+          git add tests/visual/baselines/
           if git diff --cached --quiet; then
             echo "No baseline changes to commit."
             exit 0
           fi
-          git commit -m "test(visual): refresh locale header baselines from CI artifact"
+          git commit -m "test(visual): refresh $SHOT_NAME baseline from reviewed CI artifact"
           git push origin HEAD:qa-staging
