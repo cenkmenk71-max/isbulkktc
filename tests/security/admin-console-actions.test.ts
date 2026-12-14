@@ -261,7 +261,12 @@ test("company deletion is validated, single-flight and returns visible success o
   assert.match(companyDeleteButton, /useActionState\(deleteCompany, initialState\)/);
   assert.match(companyDeleteButton, /disabled=\{pending\}/);
   assert.match(companyDeleteButton, /window\.confirm/);
-  assert.match(companyDeleteButton, /deletionMessages\.\$\{feedbackKey\}/);
+  assert.ok(companyDeleteButton.includes('t("deletionMessages.deleted")'));
+  assert.ok(companyDeleteButton.includes('t("deletionMessages.unauthorized")'));
+  assert.ok(companyDeleteButton.includes('t("deletionMessages.invalid")'));
+  assert.ok(companyDeleteButton.includes('t("deletionMessages.notFound")'));
+  assert.ok(companyDeleteButton.includes('t("deletionMessages.failed")'));
+  assert.ok(!companyDeleteButton.includes('deletionMessages.${feedbackKey}'));
 });
 
 test("admin outreach previews use the production marketing renderer in all seven locales", () => {
