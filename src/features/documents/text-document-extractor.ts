@@ -79,7 +79,7 @@ async function extractPdfText(file: File): Promise<string> {
           errorMessage: error instanceof Error ? error.message.slice(0, 240) : String(error).slice(0, 240),
         });
       } finally {
-        await page?.cleanup().catch(() => undefined);
+        page?.cleanup();
       }
     }
 
