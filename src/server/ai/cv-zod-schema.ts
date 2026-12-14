@@ -266,13 +266,19 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
   // a job specialty rather than contact information.
   const contactObject = [raw.contactInfo, raw.contact_info, raw.contact]
     .find(isJsonRecord);
-  const rawPhone = pickPopulatedValue(raw, [
+  const topLevelPhone = pickPopulatedValue(raw, [
     "phone", "phoneNumber", "phone_number", "telephone", "telephoneNumber",
     "telephone_number", "tel", "gsm", "mobileNumber", "mobile_number",
     "cellPhone", "cell_phone", "contactNumber", "contact_number",
-  ]) ?? (isJsonRecord(contactObject)
-    ? pickPopulatedValue(contactObject, ["phone", "phoneNumber", "telephone", "mobileNumber", "number", "value"])
-    : undefined);
+  ]);
+  const hasTopLevelPhone =
+    (typeof topLevelPhone === "string" && Boolean(topLevelPhone.trim())) ||
+    typeof topLevelPhone === "number";
+  const rawPhone = hasTopLevelPhone
+    ? topLevelPhone
+    : isJsonRecord(contactObject)
+      ? pickPopulatedValue(contactObject, ["phone", "phoneNumber", "telephone", "mobileNumber", "number", "value"])
+      : undefined;
   if (typeof rawPhone === "string" || typeof rawPhone === "number") {
     result.phone = String(rawPhone).trim() || null;
   } else if (isJsonRecord(rawPhone)) {
