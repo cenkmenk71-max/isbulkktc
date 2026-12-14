@@ -19,6 +19,8 @@ create table public.employer_prospects (
 );
 create index employer_prospects_status_created_idx on public.employer_prospects(status,created_at desc);
 create index employer_prospects_name_idx on public.employer_prospects(lower(organization_name));
+create index employer_prospects_created_by_idx on public.employer_prospects(created_by);
+create index employer_prospects_updated_by_idx on public.employer_prospects(updated_by);
 create table public.employer_prospect_events (
  id uuid primary key default gen_random_uuid(),
  source_key text not null references public.employer_prospects(source_key) on delete restrict,
@@ -29,6 +31,7 @@ create table public.employer_prospect_events (
  created_at timestamptz not null default now()
 );
 create index employer_prospect_events_key_created_idx on public.employer_prospect_events(source_key,created_at desc);
+create index employer_prospect_events_actor_id_idx on public.employer_prospect_events(actor_id);
 alter table public.employer_prospects enable row level security;
 alter table public.employer_prospect_events enable row level security;
 revoke all on table public.employer_prospects, public.employer_prospect_events from public, anon, authenticated;
