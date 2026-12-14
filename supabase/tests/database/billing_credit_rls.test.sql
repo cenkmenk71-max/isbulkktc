@@ -162,13 +162,13 @@ select lives_ok(
 );
 
 select throws_ok(
-  $select public.admin_reconcile_payment(
+  $$select public.admin_reconcile_payment(
       current_setting('test.billing_order_id')::uuid,
       current_setting('test.billing_submission_id')::uuid,
       'accepted',
       'BANK-REFERENCE-001',
       null
-    )$,
+    )$$,
   '55000',
   null,
   'payment acceptance stays disabled until job-publishing entitlements can redeem credits'
