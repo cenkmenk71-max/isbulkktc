@@ -316,14 +316,16 @@ select is(
 );
 
 select throws_ok(
-  $$select * from public.get_candidate_contact(
+  $select * from public.get_candidate_contact(
       '90000000-0000-4000-8000-000000000001',
       '91000000-0000-4000-8000-000000000002'
-    )$$,
+    )$,
   '42501',
   null,
   'an employer cannot contact a candidate who remains private'
 );
+
+reset role;
 
 select is(
   (select count(*)::integer
