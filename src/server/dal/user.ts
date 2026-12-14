@@ -14,7 +14,6 @@ import {
 import type { AccountAudience } from "@/features/identity/schemas";
 import {
   candidateProfileSchema,
-  type CandidateProfileValues,
   type CandidateProfileWorkspaceValues,
 } from "@/features/candidates/schemas";
 
