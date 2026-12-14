@@ -1,5 +1,6 @@
 import "server-only";
 
+import { resolvePaymentCompany, type PaymentCompany } from "@/features/billing/admin-payment-company";
 import { requirePlatformRole } from "@/server/dal/user";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 
@@ -49,15 +50,14 @@ export async function getPendingPayments() {
     max_active_jobs_snapshot: number;
     requested_at: string;
     status: string;
-    companies: {
-      name: string;
-      slug: string;
-      public_email: string | null;
-    }[];
+    companies: PaymentCompany | PaymentCompany[] | null;
   };
 
   return (data ?? []).map((row: PendingPaymentRow) => {
-    const company = row.companies[0];
+    const company = resolvePaymentCompany(row.companies);
+    if (!company) {
+      throw new Error("Pending payment request has no associated company.");
+    }
     return {
       id: row.id,
       company_id: row.company_id,
