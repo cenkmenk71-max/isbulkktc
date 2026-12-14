@@ -154,15 +154,15 @@ export function parseTalentPoolCsv(rawText: string): TalentPoolCsvEntry[] {
 
     // Also support unstructured single-column lines such as "Name <name@example.com>".
     if (!email) {
-      const match = row.join(" ").match(EMAIL_PATTERN);
+      const joined = row.join(" ");
+      const match = joined.match(EMAIL_PATTERN);
       if (match) {
         email = match[0].toLowerCase();
-        if (!fullName) {
-          fullName = clean(
-            row.join(" ").replace(match[0], "").replace(/[<>()[\]]/g, " ").replace(/\s+/g, " "),
-            80,
-          );
-        }
+        const nameSource = fullName ?? joined;
+        fullName = clean(
+          nameSource.replace(match[0], "").replace(/[<>()[\]]/g, " ").replace(/\s+/g, " "),
+          80,
+        );
       }
     }
 
