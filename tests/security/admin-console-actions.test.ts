@@ -12,6 +12,7 @@ const talentAi = read("../../src/features/talent-pool/ai-convert-talent-pool.ts"
 const paymentPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
 const contentSchemas = read("../../src/features/editorial/admin-content-schemas.ts");
 const adminHardeningMigration = read("../../supabase/migrations/20261214090000_v4_admin_console_hardening.sql");
+const companyAdminPage = read("../../src/app/[locale]/(admin)/admin/company-profiles/page.tsx");
 
 test("the public site header exposes only one admin entry point on desktop and mobile", () => {
   assert.equal((siteHeader.match(/href="\/admin\/company-profiles"/g) ?? []).length, 2);
@@ -64,6 +65,18 @@ test("the managed-content editor accepts Hebrew while SQL read and write guards 
   assert.match(adminHardeningMigration, /site_content_locale_check/);
   assert.match(adminHardeningMigration, /admin_upsert_site_content[\s\S]*?'he'/);
   assert.match(adminHardeningMigration, /get_public_site_content[\s\S]*?'he'/);
+});
+
+test("verified companies show their true status and no impossible verification actions", () => {
+  assert.match(companyAdminPage, /verificationStatusLabel\(company\.verification_status\)/);
+  assert.match(companyAdminPage, /company\.verification_status !== "verified"/);
+  for (const locale of ["tr", "en", "ru", "el", "fa", "de", "he"]) {
+    const messages = JSON.parse(read(`../../src/messages/${locale}.json`));
+    assert.ok(
+      messages.CompanyReview.verificationVerified,
+      `${locale}: verified company status label is missing`,
+    );
+  }
 });
 
 test("imported candidate rows are RLS-forced and restricted to AAL2 platform admins", () => {
