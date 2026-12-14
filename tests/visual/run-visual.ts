@@ -70,15 +70,6 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   await context.addCookies([decidedConsentCookie]);
   const page = await context.newPage();
   try {
-    // Cloudflare displays a provider-only warning for the CI test site key.
-    // This component-only screenshot excludes that third-party integration;
-    // auth/Turnstile behavior is exercised by the separate E2E suite.
-    if (shot.name === "login-form") {
-      await context.route("https://challenges.cloudflare.com/turnstile/**", (route) =>
-        route.abort(),
-      );
-    }
-
     await page.goto(`${baseURL}${shot.path}`, { waitUntil: "load" });
     // A short, bounded network-idle wait: analytics beacons keep a connection
     // open indefinitely, so the default 30s timeout would stall every shot.
@@ -115,36 +106,23 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
 
-    // Cloudflare's CI test-key warning is rendered inside Turnstile's nested
-    // browsing context. Screenshot-level CSS cannot reliably reach that frame
-    // (or its shadow boundary), so hide the integration's own wrapper directly
-    // for this component-only visual capture. Turnstile behavior is covered by
-    // the auth integration/E2E tests; the provider banner is not part of the UI.
-    if (shot.name === "login-form") {
-      await page.locator(".editorial-turnstile").evaluateAll((elements) => {
-        for (const element of elements) {
-          // Preserve the full 73px region visible in the committed baseline when
-          // the third-party script is blocked above (widget slot plus following gap).
-          (element as HTMLElement).style.setProperty("min-height", "73px", "important");
-          (element as HTMLElement).style.setProperty("visibility", "hidden", "important");
-        }
-      });
-    }
-
-    // Fixed bottom-corner widgets are present on every page, so they are masked
-    // like the consent trigger rather than baked into the region baselines.
+    // Fixed launchers and third-party widgets are excluded from pixel comparison
+    // with Playwright's screenshot mask. CSS visibility alone does not reliably
+    // hide provider-rendered challenge UI inside cross-origin iframe documents;
+    // locator masks cover the iframe's rendered box without blocking the request,
+    // changing layout, or altering the widget lifecycle.
     const maskSelectors = [
       ".consent-settings-trigger",
-      ".support-widget__launcher",
       ...(shot.maskSelectors ?? []),
     ];
+    const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
-      // Do not paint Playwright's default magenta mask over the UI. These are
-      // external widgets / fixed launchers, not part of the component under
-      // test; hide them for the capture so the screenshot remains reviewable.
-      style: maskSelectors
-        .map((selector) => `${selector} { visibility: hidden !important; }`)
-        .join("\n"),
+      mask: masks,
+      maskColor: "#fbf8f3",
+      // The support chat is a fixed, unrelated page-level overlay. Hide its
+      // wrapper before capture so it cannot cover text inside the target crop.
+      // It is position:fixed, so this does not alter document or target layout.
+      style: ".support-widget { visibility: hidden !important; }",
     });
   } finally {
     await context.close();

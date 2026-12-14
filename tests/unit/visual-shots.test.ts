@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -58,6 +58,29 @@ test("shot names are unique, because the name is the baseline file name", () => 
   const names = visualShots.map((shot) => shot.name);
   const duplicates = names.filter((name, index) => names.indexOf(name) !== index);
   assert.deepEqual(duplicates, [], `duplicate shot names: ${duplicates.join(", ")}`);
+});
+
+test("the login shot masks the Turnstile widget and its provider-owned iframe", () => {
+  const loginShot = visualShots.find((shot) => shot.name === "login-form");
+
+  assert.ok(loginShot, "the login form must remain in the visual matrix");
+  assert.ok(
+    loginShot.maskSelectors?.includes(".editorial-turnstile"),
+    "the app-owned Turnstile wrapper must be hidden for component-only capture",
+  );
+  assert.ok(
+    loginShot.maskSelectors?.includes('iframe[src*="challenges.cloudflare.com"]'),
+    "the provider-owned iframe must also be hidden when it escapes the wrapper",
+  );
+});
+
+test("visual capture masks provider-rendered Turnstile UI without blocking the iframe", () => {
+  const runner = readFileSync(new URL("../visual/run-visual.ts", import.meta.url), "utf8");
+  assert.match(runner, /mask:\s*masks/);
+  assert.match(runner, /maskColor:\s*"#fbf8f3"/);
+  assert.match(runner, /page\.locator\(selector\)/);
+  assert.doesNotMatch(runner, /route\.abort\(["']blockedbyclient["']\)/);
+  assert.doesNotMatch(runner, /context\.route\(["']https:\/\/challenges\.cloudflare\.com/);
 });
 
 test("every shot is complete and its locale is one the site ships", () => {
