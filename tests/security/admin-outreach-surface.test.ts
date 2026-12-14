@@ -85,6 +85,9 @@ test("the visible composer blocks bulk sending while keeping preview separate", 
 test("marketing campaign readiness is read-only and fail-closed behind the admin MFA gate", () => {
   assert.match(marketingReadiness, /MARKETING_CAMPAIGN_CONSENT_READY === "true"/);
   assert.match(marketingReadiness, /MARKETING_CRON_SECRET/);
+  assert.match(marketingReadiness, /fromEmail: Boolean\(\(process\.env\.EMAIL_FROM \|\| process\.env\.RESEND_FROM_EMAIL\)/);
+  assert.match(marketingReadiness, /checks\.fromEmail/);
+  assert.match(marketingReadiness, /Object\.values\(checks\)\.every\(\(value\) => value === true\)/);
   assert.match(marketingReadiness, /isUnsubscribeSigningConfigured\(\)/);
   assert.match(marketingReadiness, /marketing_consent_requested_at/);
   assert.match(marketingReadiness, /list_marketing_recipients/);
