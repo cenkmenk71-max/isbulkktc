@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createSupabaseServiceClient } from "@/server/db/supabase-server";
+import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getCurrentUser, getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { getLocalePrefix } from "@/i18n/routing";
 import { talentPoolEntryImportBatchSchema } from "./schemas";
@@ -73,10 +73,7 @@ export async function importTalentPool(
     };
   }
 
-  const supabase = createSupabaseServiceClient();
-  if (!supabase) {
-    return { status: "error", message: "Sunucu istemcisi yapılandırılamadı." };
-  }
+  const supabase = await createSupabaseServerClient();
 
   const { data: importedCount, error } = await supabase.rpc("admin_bulk_import_talent_pool", {
     _entries: parsedEntries.data as unknown as Json,
