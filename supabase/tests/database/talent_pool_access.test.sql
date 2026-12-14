@@ -344,6 +344,15 @@ select ok(
   'withdrawal records its timestamp and hides the profile'
 );
 
+select is(
+  (select count(*)::integer
+   from public.audit_logs
+   where action = 'candidate.talent_pool.consent_withdrawn'
+     and resource_id = '91000000-0000-4000-8000-000000000001'),
+  1,
+  'candidate consent withdrawal is recorded in the platform audit log'
+);
+
 set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"92000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
