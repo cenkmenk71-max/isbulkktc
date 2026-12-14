@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(33);
+select plan(37);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -242,6 +242,42 @@ select ok(
 select ok(
   has_function_privilege(
     'authenticated',
+    'public.admin_list_payment_review_queue()',
+    'EXECUTE'
+  ),
+  'authenticated sessions can invoke the MFA-gated admin payment review RPC'
+);
+
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.admin_list_payment_review_queue()',
+    'EXECUTE'
+  ),
+  'anonymous visitors cannot invoke the admin payment review RPC'
+);
+
+select ok(
+  has_function_privilege(
+    'authenticated',
+    'public.admin_list_payment_instruction_versions()',
+    'EXECUTE'
+  ),
+  'authenticated sessions can invoke the MFA-gated payment instruction RPC'
+);
+
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.admin_list_payment_instruction_versions()',
+    'EXECUTE'
+  ),
+  'anonymous visitors cannot invoke the admin payment instruction RPC'
+);
+
+select ok(
+  has_function_privilege(
+    'authenticated',
     'public.admin_list_talent_pool_for_company(uuid)',
     'EXECUTE'
   ),
@@ -371,6 +407,8 @@ select is(
     'admin_delete_directory_company(_directory_entry_id text)',
     'admin_delete_faq_entry(_id uuid)',
     'admin_delete_talent_pool_entry(_entry_id uuid)',
+    'admin_list_payment_instruction_versions()',
+    'admin_list_payment_review_queue()',
     'admin_list_company_verifications()',
     'admin_list_faq_entries()',
     'admin_list_job_packages()',
