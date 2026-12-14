@@ -129,12 +129,34 @@ export async function createPackagePaymentRequestAction(
     await contactTeam({ locale, channel, packageCode, durationDays });
   }
 
-  const company = verifiedCompanies?.[0] ?? null;
-  if (!company) {
-    await contactTeam({ locale, channel, packageCode, durationDays });
+  const verifiedCompanyRows = verifiedCompanies ?? [];
+  if (verifiedCompanyRows.length !== 1) {
+    await contactTeam({
+      locale,
+      channel,
+      packageCode,
+      durationDays,
+      companyName: verifiedCompanyRows.length ? null : undefined,
+    });
+  }
+  const company = verifiedCompanyRows[0];
+
+  let operationalPackage: Awaited<ReturnType<typeof getPackageByCode>>;
+  try {
+    operationalPackage = await getPackageByCode(packageCode);
+  } catch (error) {
+    console.error("Operational package lookup failed for package request.", {
+      error: error instanceof Error ? error.name : "unknown_error",
+    });
+    await contactTeam({
+      locale,
+      channel,
+      packageCode,
+      durationDays,
+      companyName: company.name,
+    });
   }
 
-  const operationalPackage = await getPackageByCode(packageCode);
   if (!operationalPackage || !operationalPackage.is_active) {
     await contactTeam({
       locale,
