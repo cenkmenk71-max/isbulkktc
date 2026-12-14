@@ -38,10 +38,10 @@ values
 
 select is((select count(*)::integer from public.employer_prospects),7,'seven synthetic test records inserted');
 select is((select source_pages from public.employer_prospects where source_key='narin-eatery-lefkosa'),array[1,2],'synthetic fixture retains only declared source pages');
-select is((select phone from public.employer_prospects where source_key='narin-eatery-lefkosa'),'0548 895 30 33','Narin PDF phone exact');
-select is((select phone from public.employer_prospects where source_key='luna-chicken-komi'),'0555 027 31 31','Luna Chicken PDF phone exact');
-select is((select phone from public.employer_prospects where source_key='pidecy-girne'),'+90 548 877 4141','PideCY PDF phone exact');
-select is((select email from public.employer_prospects where source_key='kti-koop-secretary'),'info@kti-koop.com','KTI-KOOP PDF email exact');
+select is((select phone from public.employer_prospects where source_key='narin-eatery-lefkosa'), '+1-202-555-0101', 'Narin synthetic fixture uses a reserved fictional phone');
+select is((select phone from public.employer_prospects where source_key='luna-chicken-komi'), '+1-202-555-0102', 'Luna synthetic fixture uses a reserved fictional phone');
+select is((select phone from public.employer_prospects where source_key='pidecy-girne'), '+1-202-555-0103', 'PideCY synthetic fixture uses a reserved fictional phone');
+select is((select email from public.employer_prospects where source_key='kti-koop-secretary'),'hr@example.invalid','KTI synthetic fixture uses reserved invalid-domain email');
 select is((select record_kind from public.employer_prospects where source_key='munhal-kibris-sales-consultant'),'recruitment_channel','Münhal Kıbrıs is a recruitment channel, not the unnamed employer');
 select ok((select phone is null from public.employer_prospects where source_key='mado-lefkosa-dereboyu'),'synthetic MADO fixture leaves source contact empty');
 set local role authenticated;
