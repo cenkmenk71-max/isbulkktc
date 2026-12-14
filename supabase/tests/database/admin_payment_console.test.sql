@@ -1,6 +1,6 @@
 begin;
 
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -29,7 +29,7 @@ values (
   'b3300000-0000-4000-8000-000000000001',
   'Synthetic Beneficiary',
   'Synthetic Bank',
-  'TR000000000000000000000000',
+  'TR330006100519786457841326',
   'TRY',
   'Synthetic test payment instructions',
   now() - interval '1 day',
@@ -121,7 +121,7 @@ select is(
 select is(
   (select iban_restricted_value from public.admin_list_payment_instruction_versions()
    where id = 'b3300000-0000-4000-8000-000000000001'),
-  'TR000000000000000000000000',
+  'TR330006100519786457841326',
   'the AAL2 administrator can read the stored payment instruction'
 );
 
@@ -134,11 +134,27 @@ select throws_ok(
   'invalid bank account data is rejected at the database boundary'
 );
 
+select throws_ok(
+  $select public.admin_save_payment_instructions(
+      'Synthetic Beneficiary',
+      'Synthetic Bank',
+      'TR000000000000000000000000',
+      'TRY',
+      'Invalid test checksum',
+      now() + interval '1 minute',
+      null,
+      null
+    )$,
+  '22023',
+  null,
+  'a syntactically shaped IBAN with an invalid MOD-97 checksum is rejected'
+);
+
 select lives_ok(
-  $$select public.admin_save_payment_instructions(
+  $select public.admin_save_payment_instructions(
       'Synthetic Beneficiary 2',
       'Synthetic Bank 2',
-      'tr00 0000 0000 0000 0000 0000 00',
+      'tr33 0006 1005 1978 6457 8413 26',
       'TRY',
       'Updated synthetic test instructions',
       now() + interval '1 minute',
