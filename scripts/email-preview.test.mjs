@@ -16,6 +16,7 @@ import {
   planSend,
   previewUnsubscribeUrl,
   renderGoTrueTemplatePreview,
+  renderHebrewMarketingPreview,
   renderTemplate,
 } from "./email-preview.mjs";
 import { verifyUnsubscribeSignatureWithKey } from "../src/server/email/unsubscribe-signature.ts";
@@ -162,6 +163,17 @@ test("native GoTrue templates resolve correctly in all six locales", () => {
     () => renderGoTrueTemplatePreview(inviteSource, "fr"),
     /unsupported_email_preview_locale/,
   );
+});
+
+test("Hebrew employer marketing preview uses the production renderer and RTL direction", async () => {
+  const renderer = await render();
+  const email = renderHebrewMarketingPreview(renderer, SITE_URL + "/he/");
+  assert.ok(email.html.includes('<html lang="he" dir="rtl">'));
+  assert.ok(email.html.includes("https://isbulkktc.com/he/packages#packages-current"));
+  assert.ok(email.html.includes("https://wa.me/905391316421?text="));
+  assert.ok(email.html.includes('href="tel:+905391316421"'));
+  assert.ok(email.html.includes("PREVIEW-ONLY"));
+  assert.ok(email.text.includes("https://wa.me/905391316421?text="));
 });
 
 test("all native auth sources preserve the common brand palette for all locales", () => {
