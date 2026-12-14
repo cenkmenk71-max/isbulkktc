@@ -52,3 +52,17 @@ test("duplicate confirmation flags are rejected", () => {
     { requested: true, recipient: null },
   );
 });
+
+test("multiple comma-separated recipients are rejected", () => {
+  assert.deepEqual(
+    parseSendOptions(["--send", "first@example.com,second@example.com", "--confirm-send"]),
+    { requested: true, recipient: null },
+  );
+});
+
+test("semicolon-separated recipients are rejected", () => {
+  assert.deepEqual(
+    parseSendOptions(["--send", "first@example.com;second@example.com", "--confirm-send"]),
+    { requested: true, recipient: null },
+  );
+});
