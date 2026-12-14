@@ -131,6 +131,49 @@ test("AI phone aliases normalize and survive canonical provider parsing", async 
   }
 });
 
+test("runs a focused vision skills recovery when the broad CV pass misses skills", async () => {
+  const originalFetch = globalThis.fetch;
+  const visionPrompts: string[] = [];
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    if (url.includes("generativelanguage.googleapis.com")) {
+      return geminiResponse({ ...output, skills: [] });
+    }
+
+    const request = JSON.parse(String(init?.body)) as {
+      messages: Array<{ role: string; content: Array<{ type: string; text?: string }> }>;
+    };
+    const userText = request.messages.find((message) => message.role === "user")
+      ?.content.find((part) => part.type === "text")?.text ?? "";
+    visionPrompts.push(userText);
+
+    return groqResponse({
+      ...output,
+      skills: visionPrompts.length === 1 ? [] : ["TypeScript", "React", "PostgreSQL"],
+    });
+  };
+
+  try {
+    const { draft, diagnostics } = await parseResumeWithFallback(
+      makeFile("skills-recovery.pdf"),
+      "",
+      {
+        geminiApiKey: "test-gemini-key",
+        groqApiKey: "test-groq-key",
+        groqVisionModel: "test-vision-model",
+      },
+      ["data:image/jpeg;base64,AAAA"],
+    );
+
+    assert.deepEqual(draft?.skills, ["TypeScript", "React", "PostgreSQL"]);
+    assert.equal(visionPrompts.length, 2);
+    assert.match(visionPrompts[1] ?? "", /FOCUSED SKILLS RECOVERY PASS/);
+    assert.ok(diagnostics.warnings.some((warning) => warning.includes("Skills recovered")));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("Groq runs when Gemini is not configured and returns the canonical district", async () => {
   const originalFetch = globalThis.fetch;
   const requests: { url: string; init?: RequestInit }[] = [];
