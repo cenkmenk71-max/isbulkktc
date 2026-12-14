@@ -100,11 +100,9 @@ create index payment_confirmations_status_requested_idx
 create index payment_confirmations_company_status_idx
   on public.payment_confirmations (company_id, status, requested_at desc);
 create index payment_confirmations_requested_by_idx
-  on public.payment_confirmations (requested_by)
-  where requested_by is not null;
+  on public.payment_confirmations (requested_by);
 create index payment_confirmations_reviewed_by_idx
-  on public.payment_confirmations (reviewed_by)
-  where reviewed_by is not null;
+  on public.payment_confirmations (reviewed_by);
 
 -- The public package catalogue and the internal entitlement catalogue must use
 -- the same codes. Seed only missing display/price rows; an operator's managed
