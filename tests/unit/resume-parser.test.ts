@@ -184,7 +184,7 @@ test("extracts labelled candidate phones across supported CV languages", () => {
   }
 });
 
-test("extracts technical skills from the real CV skills block and stops at Projects", () => {
+test("extracts technical skills from a structured skills section and stops at Projects", () => {
   // Sanitized text extracted from the uploaded three-page CV. Personal name,
   // phone, e-mail, location and photograph are deliberately excluded.
   const realCvSkillsPage = [
@@ -247,6 +247,55 @@ test("extracts technical skills from the real CV skills block and stops at Proje
     assert.ok(skills.some((skill) => skill.startsWith(expected)), "missing CV skill: " + expected);
   }
   assert.equal(skills.some((skill) => /PROJELER|aksdegerleme\.com|Full-Stack Geliştirici/i.test(skill)), false);
+});
+
+test("parses skills in both columns and keeps the left skills column after right-column Projects begins", () => {
+  // Sanitized text layout modeled on the uploaded CV's two-column PDF pages.
+  // The actual name, phone, e-mail, address, photo and project names are omitted.
+  const twoColumnCv = [
+    "Skills                                       YAPAY ZEKA ARAÇLARI",
+    "Programlama ve Web Geliştirme                Metin üretimi ve içerik geliştirme",
+    "HTML                                         ChatGPT-Claude-Gemini",
+    "JavaScript                                   Görsel üretim ve tasarım",
+    "PHP                                          Midjourney-DALL-E-Leonardo-AI Krea AI",
+    "Web Tasarım ve Grafik                       Video üretim ve post prodüksiyon",
+    "Adobe Photoshop                             Runway ML-Pika-CapCut",
+    "İçerik Yönetim Sistemleri                   Agent Yapıları ve AI Pipeline",
+    "WordPress                                    Content Agent",
+    "Donanım:                                     Pipeline Yapıları",
+    "Donanım test programlarının kullanımı       Idea to Content Pipeline",
+    "Sensörler-Diyotlar                          Projeler",
+    "•Teknik Beceriler:                          Sample project portfolio entry",
+    "•Teorik Beceriler:",
+    "Algoritma ve Programlama Mantığı",
+    "Yapay Zeka Temelleri",
+    "Work History",
+  ].join("\\n");
+
+  const draft = parseResumeText(twoColumnCv);
+  const skills = draft.skills ?? [];
+
+  for (const expected of [
+    "HTML",
+    "JavaScript",
+    "PHP",
+    "Adobe Photoshop",
+    "ChatGPT-Claude-Gemini",
+    "Content Agent",
+    "Idea to Content Pipeline",
+    "Algoritma ve Programlama Mantığı",
+    "Yapay Zeka Temelleri",
+  ]) {
+    assert.ok(
+      skills.some((skill) => skill.startsWith(expected)),
+      "missing two-column CV skill: " + expected,
+    );
+  }
+  assert.equal(
+    skills.some((skill) => /Projeler|Sample project portfolio entry/i.test(skill)),
+    false,
+    "right-column project content must not leak into left-column skills",
+  );
 });
 
 test("infers sections from an English CV that has no headings", () => {
