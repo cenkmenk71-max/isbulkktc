@@ -101,7 +101,10 @@ create index if not exists talent_pool_entries_searchable_skills_gin_idx
 
 -- Candidate-controlled consent. The client cannot update visibility directly;
 -- the database records the consent time/version and an audit event atomically.
-create or replace function public.set_candidate_talent_pool_visibility(_visible boolean)
+create or replace function public.set_candidate_talent_pool_visibility(
+  _visible boolean,
+  _consent_confirmed boolean default false
+)
 returns text
 language plpgsql
 security definer
@@ -138,6 +141,10 @@ begin
 
   if _visible is null then
     raise exception 'A visibility choice is required.' using errcode = '22023';
+  end if;
+
+  if _visible and not coalesce(_consent_confirmed, false) then
+    raise exception 'Explicit candidate consent is required before publication.' using errcode = '42501';
   end if;
 
   if _visible then
@@ -215,9 +222,9 @@ begin
 end;
 $function$;
 
-revoke all on function public.set_candidate_talent_pool_visibility(boolean)
+revoke all on function public.set_candidate_talent_pool_visibility(boolean, boolean)
   from public, anon, service_role;
-grant execute on function public.set_candidate_talent_pool_visibility(boolean)
+grant execute on function public.set_candidate_talent_pool_visibility(boolean, boolean)
   to authenticated;
 
 -- One shared database-side gate for all employer candidate-pool operations.
