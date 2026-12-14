@@ -28,8 +28,35 @@ try {
   const start = Math.max(0, offset - 240);
   const end = Math.min(sourceText.length, offset + 240);
 
+  let rawCssParses = false;
+  try {
+    postcss.parse(css, { from: "src/styles/global.css" });
+    rawCssParses = true;
+  } catch (rawError) {
+    console.error("Raw source CSS also fails PostCSS parsing:", rawError?.message);
+  }
+
+  let withoutAnimateImportParses = false;
+  try {
+    const withoutAnimateImport = css.replace(/^@import ["']tw-animate-css["'];\\s*$/m, "");
+    await postcss([tailwindcss()]).process(withoutAnimateImport, {
+      from: "src/styles/global.css",
+    });
+    withoutAnimateImportParses = true;
+  } catch (isolationError) {
+    console.error("Tailwind still fails with tw-animate-css import removed:", isolationError?.message);
+  }
+
   console.error("Tailwind CSS parse diagnostic:");
   console.error({
+    rawCssParses,
+    withoutAnimateImportParses,
+    inputKeys: Object.keys(error?.input ?? {}),
+    originalLine: error?.originalLine,
+    originalColumn: error?.originalColumn,
+    sourceURL: error?.sourceURL,
+    endLine: error?.endLine,
+    endColumn: error?.endColumn,
     reason,
     file: cause?.file ?? error?.file ?? error?.input?.file,
     line: lineNumber,
