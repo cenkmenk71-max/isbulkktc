@@ -91,6 +91,9 @@ test("admin payments page stays on the external WhatsApp/email confirmation flow
 
   assert.match(pageSource, /getPendingPayments/);
   assert.match(pageSource, /admin_confirm_payment/);
+  assert.match(pageSource, /admin_reject_payment_confirmation/);
+  assert.match(pageSource, /reviewPaymentAction/);
+  assert.match(pageSource, /bankReferenceNormalized/);
   assert.doesNotMatch(
     pageSource,
     /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions/,

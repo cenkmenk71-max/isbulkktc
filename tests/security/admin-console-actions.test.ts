@@ -58,7 +58,7 @@ test("all talent-pool mutating actions require current AAL2 and use authenticate
 });
 
 test("payment confirmation is AAL2-gated and uses the atomic database RPC", () => {
-  const action = paymentPage.slice(paymentPage.indexOf("async function confirmPaymentAction"));
+  const action = paymentPage.slice(paymentPage.indexOf("async function reviewPaymentAction"));
   assert.match(action, /getPlatformAdminMfaStatus\(\)/);
   assert.match(action, /if \(!aal2\) return/);
   assert.match(action, /admin_confirm_payment/);
@@ -147,11 +147,14 @@ test("all seven admin modules enforce AAL2 before reading protected data", () =>
   }
 });
 
-test("manual WhatsApp and email payments use the protected legacy confirmation queue", () => {
+test("manual WhatsApp and email package requests use the protected review workflow", () => {
   assert.ok(paymentAdminPage.includes("getPlatformAdminMfaStatus()"));
   assert.ok(paymentAdminPage.includes("if (!mfa.aal2)"));
   assert.ok(paymentAdminPage.includes("getPendingPayments()"));
   assert.ok(paymentAdminPage.includes("admin_confirm_payment"));
+  assert.ok(paymentAdminPage.includes("admin_reject_payment_confirmation"));
+  assert.ok(paymentAdminPage.includes("bankReferenceNormalized"));
+  assert.ok(paymentAdminPage.includes("reviewPaymentAction"));
   assert.doesNotMatch(
     paymentAdminPage,
     /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions|PaymentInstructionsForm|PaymentReconciliationForm/,
