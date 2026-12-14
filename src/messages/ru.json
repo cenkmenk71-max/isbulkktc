@@ -1694,7 +1694,15 @@
     "actions": "Действия",
     "deleteCompany": "Удалить компанию {name}",
     "confirmDelete": "Вы уверены, что хотите удалить компанию {name}? Это действие нельзя отменить.",
-    "delete": "Удалить"
+    "delete": "Удалить",
+    "deleting": "Удаление…",
+    "deletionMessages": {
+      "unauthorized": "У вас нет разрешения удалить эту компанию.",
+      "invalid": "Некорректная запись компании.",
+      "notFound": "Компания не найдена или больше не существует.",
+      "failed": "Не удалось удалить компанию. Обновите страницу и повторите попытку.",
+      "deleted": "Компания успешно удалена."
+    }
   },
   "Freelance": {
     "eyebrow": "ДЛЯ НЕЗАВИСИМЫХ СПЕЦИАЛИСТОВ",
@@ -2119,7 +2127,24 @@
     "entryDeleted": "Запись кандидата удалена.",
     "headline": "Заголовок",
     "location": "Местоположение",
-    "skills": "Навыки"
+    "skills": "Навыки",
+    "filteredCount": "Найдено записей: {count}.",
+    "searchLabel": "Поиск кандидатов",
+    "searchPlaceholder": "Поиск по имени, электронной почте или должности",
+    "locationFilter": "Местоположение",
+    "allLocations": "Все местоположения",
+    "sourceFilter": "Источник",
+    "allSources": "Все источники",
+    "sourceBulkImport": "Массовый импорт",
+    "sourceDirectory": "Каталог компаний",
+    "sourcePartner": "Партнёр",
+    "searchButton": "Применить фильтры",
+    "resetFilters": "Сбросить фильтры",
+    "noMatches": "По заданным фильтрам кандидаты не найдены.",
+    "paginationLabel": "Страницы базы кандидатов",
+    "pageOf": "Страница {current} из {total}",
+    "previousPage": "Назад",
+    "nextPage": "Далее"
   },
   "AdminConsole": {
     "ariaLabel": "Навигация консоли администратора",
