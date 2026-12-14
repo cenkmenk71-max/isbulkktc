@@ -48,6 +48,7 @@ export type PackageActivationInput = SiteContext & {
   companyName: string;
   packageName: string;
   maxJobs: number;
+  jobDurationDays?: number;
   expiresAt: string | null;
   actionUrl: string;
 };
@@ -59,11 +60,17 @@ export function renderPackageActivationEmail(
   const copy = getPackageActivationCopy(locale);
   const base = getEmailCopy(locale);
 
-  const durationText = input.expiresAt
-    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(input.expiresAt))
-    : copy.steps[2].includes("süresiz") || copy.steps[2].includes("unlimited") || copy.steps[2].includes("не ограничен")
-      ? "Süresiz"
-      : "Unlimited";
+  const durationText = input.jobDurationDays
+    ? new Intl.NumberFormat(locale, {
+        style: "unit",
+        unit: "day",
+        unitDisplay: "long",
+      }).format(input.jobDurationDays)
+    : input.expiresAt
+      ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(input.expiresAt))
+      : copy.steps[2].includes("süresiz") || copy.steps[2].includes("unlimited") || copy.steps[2].includes("не ограничен")
+        ? "Süresiz"
+        : "Unlimited";
 
   const opts = {
     locale,

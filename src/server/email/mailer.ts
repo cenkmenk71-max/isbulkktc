@@ -558,7 +558,9 @@ export async function sendPackageActivatedEmail(input: {
   companyName: string;
   packageName: string;
   maxJobs: number;
+  jobDurationDays?: number;
   expiresAt: string | null;
+  activationId?: string;
 }): Promise<void> {
   const locale = resolveEmailLocale(input.locale);
   const email = renderPackageActivationEmail({
@@ -567,10 +569,14 @@ export async function sendPackageActivatedEmail(input: {
     companyName: input.companyName,
     packageName: input.packageName,
     maxJobs: input.maxJobs,
+    jobDurationDays: input.jobDurationDays,
     expiresAt: input.expiresAt,
     actionUrl: localeUrl(locale, "/company/jobs/new"),
   });
-  await deliver(email, input.to, `package-activated/${input.to}/${input.packageName}`);
+  const idempotencyKey = input.activationId
+    ? "package-activated/" + input.activationId
+    : "package-activated/" + input.to + "/" + input.packageName;
+  await deliver(email, input.to, idempotencyKey);
 }
 
 /**
