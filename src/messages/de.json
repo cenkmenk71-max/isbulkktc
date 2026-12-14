@@ -158,7 +158,7 @@
     "outreachLink": "Akquise-E-Mail",
     "pendingEyebrow": "AUSSTEHENDE ZAHLUNGEN",
     "pendingTitle": "Zahlungen, die auf Bestätigung warten",
-    "pendingDescription": "Die folgende Liste zeigt Zahlungen, die Arbeitgeber über WhatsApp oder E-Mail gemeldet haben und die noch nicht bestätigt wurden. Jede Zeile zeigt das Unternehmen, das Paket, den Betrag und das Anfragedatum.",
+    "pendingDescription": "Diese Liste zeigt nur Zahlungsanfragen für Pakete, die bereits im System erfasst wurden. WhatsApp-/E-Mail-Gespräche werden nicht automatisch hinzugefügt; bestätigen Sie eine Zahlung erst nach Prüfung der Banküberweisung.",
     "table": {
       "company": "Unternehmen",
       "package": "Paket",
