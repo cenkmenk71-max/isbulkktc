@@ -148,10 +148,10 @@ test("all seven admin modules enforce AAL2 before reading protected data", () =>
 });
 
 test("manual WhatsApp and email payments use the protected legacy confirmation queue", () => {
-  assert.match(paymentAdminPage, /getPlatformAdminMfaStatus\\(\\)/);
-  assert.match(paymentAdminPage, /if \\(!mfa\\.aal2\\)/);
-  assert.match(paymentAdminPage, /getPendingPayments\\(\\)/);
-  assert.match(paymentAdminPage, /admin_confirm_payment/);
+  assert.ok(paymentAdminPage.includes("getPlatformAdminMfaStatus()"));
+  assert.ok(paymentAdminPage.includes("if (!mfa.aal2)"));
+  assert.ok(paymentAdminPage.includes("getPendingPayments()"));
+  assert.ok(paymentAdminPage.includes("admin_confirm_payment"));
   assert.doesNotMatch(
     paymentAdminPage,
     /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions|PaymentInstructionsForm|PaymentReconciliationForm/,
