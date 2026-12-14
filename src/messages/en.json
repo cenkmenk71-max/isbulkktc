@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "PAYMENT MANAGEMENT",
     "title": "Pending payments",
-    "description": "Manage bank instructions, IBAN transfer submissions, and legacy package payment confirmations.",
+    "description": "Manage package payment requests received via WhatsApp or email. Verify each bank transfer outside the website before activating the package.",
     "mfaVerified": "Administrator MFA verified",
     "packagesLink": "Package definitions",
     "companyReviewsLink": "Company reviews",
