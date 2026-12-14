@@ -37,16 +37,13 @@ npx tsx tests/visual/run-visual.ts --update   # write baselines/<name>.png
 A failing run writes `test-results/visual/<name>.actual.png` and
 `<name>.diff.png` (changed pixels in red over a dimmed baseline).
 
-> **Baselines are pinned to the CI runner, not to a workstation.** The baseline
-> PNGs in this directory are the renders of the GitHub `ubuntu-24.04` runner
-> (`google-chrome-stable`, CI's throwaway env), not of a local machine. The two
-> environments rasterise the same webfonts differently — the same code, same
-> Chrome build, and same committed baselines gave 12/12 shots failing on CI and
-> 12/12 passing locally, on the *same* text-heavy crops. The runner's own render
-> is byte-for-byte reproducible across runs, so it is the reference. Regenerate
-> the baselines **from the runner** (see "Updating baselines"), never from a
-> local build, or the next CI run will be red for a reason that is not a
-> regression.
+> **Baselines are pinned to the CI environment, not to a workstation.** All
+> CI jobs explicitly use `ubuntu-24.04` (never the moving `ubuntu-latest`
+> alias), and the E2E job records the installed Chrome version in its logs.
+> GitHub runner image revisions and Chrome stable can still advance, so a
+> browser/OS change must be reviewed as an environment change before any
+> baseline is considered for refresh. Regenerate baselines **from the CI runner**
+> (see "Updating baselines"), never from a local build.
 
 > **Required CI gate.** The visual regression step runs on `E2E (1/4)` against the
 > production standalone build and seeded database. A missing baseline, pixel
@@ -97,6 +94,10 @@ keeps a fixed overlay (the cookie notice) out of most crops — the remaining
   hidden next slide or off-screen lazy images.
 - The consent notice is pre-answered with the `ib_consent=0:0` cookie; the small
   settings trigger that remains is masked.
+- Before each screenshot, the runner clears focus, moves the pointer
+  outside the viewport, and freezes CSS animations/transitions and the caret.
+  This captures the neutral idle state; hover/focus/transition behavior belongs
+  in interaction tests, not pixel baselines.
 - The 3D vend canvas is **not** captured: its frame timing is load-dependent
   (`docs/performance-budget.md`), so a diff there would be noise. It has its own
   behavioural specs.
