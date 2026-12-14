@@ -146,11 +146,9 @@ declare
   plan_row public.listing_plans%rowtype;
   selected_price integer;
   created_id uuid;
-  inserted_rows integer;
   request_reference_value text;
 begin
-  if (select auth.role()) <> 'authenticated'
-     or actor_id is null
+  if actor_id is null
      or not exists (
        select 1 from public.profiles as profile_row
        where profile_row.id = actor_id
@@ -313,8 +311,7 @@ declare
   now_at timestamptz := pg_catalog.now();
   assignment_id uuid;
 begin
-  if (select auth.role()) <> 'authenticated'
-     or not public.has_platform_role('platform_admin') then
+  if actor_id is null or not public.has_platform_role('platform_admin') then
     raise exception 'An active, MFA-verified platform administrator is required.'
       using errcode = '42501';
   end if;
@@ -433,8 +430,7 @@ declare
   confirmation_row public.payment_confirmations%rowtype;
   normalized_note text := pg_catalog.btrim(coalesce(_review_note, ''));
 begin
-  if (select auth.role()) <> 'authenticated'
-     or not public.has_platform_role('platform_admin') then
+  if actor_id is null or not public.has_platform_role('platform_admin') then
     raise exception 'An active, MFA-verified platform administrator is required.'
       using errcode = '42501';
   end if;
