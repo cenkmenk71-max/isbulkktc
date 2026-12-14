@@ -67,7 +67,7 @@ export default async function AdminOutreachPage({
         </header>
 
         <div className="admin-outreach-status-card">
-          {hasResendKey && hasFromEmail ? (
+          {readiness.testReady ? (
             <div className="status-ready">
               <CheckCircle size={24} aria-hidden="true" className="status-icon ready" />
               <div className="status-content">
@@ -82,12 +82,13 @@ export default async function AdminOutreachPage({
                 <h3>{copy("notConfiguredTitle")}</h3>
                 <p>{copy("notConfiguredDescription")}</p>
                 <ul className="missing-vars">
-                  {!hasResendKey && (
-                    <li><code>RESEND_API_KEY</code> {copy("missingResendKey")}</li>
-                  )}
-                  {!hasFromEmail && (
-                    <li><code>EMAIL_FROM</code> / <code>RESEND_FROM_EMAIL</code> {copy("missingFromEmail")}</li>
-                  )}
+                  {!readiness.checks.productionContext && <li>{copy("missingProductionContext")}</li>}
+                  {!readiness.checks.resendKey && <li><code>RESEND_API_KEY</code> {copy("missingResendKey")}</li>}
+                  {!readiness.checks.fromEmail && <li><code>EMAIL_FROM</code> / <code>RESEND_FROM_EMAIL</code> {copy("missingFromEmail")}</li>}
+                  {!readiness.checks.unsubscribeSigning && <li>{copy("missingUnsubscribeSigning")}</li>}
+                  {!readiness.checks.appUrl && <li>{copy("missingAppUrl")}</li>}
+                  {!readiness.checks.serviceRole && <li>{copy("missingServiceRole")}</li>}
+                  {!readiness.checks.suppressionSchema && <li>{copy("missingSuppressionSchema")}</li>}
                 </ul>
               </div>
             </div>
