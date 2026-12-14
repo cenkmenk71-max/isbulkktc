@@ -1565,6 +1565,7 @@
     "verificationEmptyDescription": "Εδώ εμφανίζονται εταιρείες που αναμένουν επαλήθευση ή έχουν απορριφθεί.",
     "verificationPending": "Σε αναμονή επαλήθευσης",
     "verificationRejected": "Απορρίφθηκε προηγουμένως",
+    "verificationVerified": "Επαληθεύτηκε",
     "verifyCompany": "Επαλήθευση εταιρείας",
     "rejectVerification": "Απόρριψη επαλήθευσης",
     "verificationMessages": {
