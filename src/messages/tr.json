@@ -2101,7 +2101,9 @@
     "actions": "İşlem",
     "confirmDeleteEntry": "Bu aday kaydını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
     "deleteEntry": "{name} adlı kaydı sil",
-    "entryDeleted": "Aday kaydı silindi."
+    "entryDeleted": "Aday kaydı silindi.",
+    "location": "Konum",
+    "skills": "Beceriler"
   },
   "AdminConsole": {
     "ariaLabel": "Yönetim konsolu navigasyonu",
