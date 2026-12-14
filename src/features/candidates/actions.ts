@@ -129,7 +129,6 @@ export async function saveCandidateProfile(
 export type CandidateTalentPoolVisibilityState = {
   status: "idle" | "error" | "success";
   message:
-    | "idle"
     | "visibilityUnauthorized"
     | "consentRequired"
     | "profileIncomplete"
