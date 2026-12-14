@@ -378,7 +378,8 @@
     "removeRecipient": "Remove recipient: {email}",
     "actionsTitle": "Actions",
     "dismissToast": "Dismiss",
-    "bulkSendDisabled": "שליחה פרסומית המונית מושבתת מטעמי אבטחה. קמפיינים חיצוניים יכולים להישלח רק דרך תהליך המאמת הסכמה מפורשת לשיווק."
+    "bulkSendDisabled": "שליחה פרסומית המונית מושבתת מטעמי אבטחה. קמפיינים חיצוניים יכולים להישלח רק דרך תהליך המאמת הסכמה מפורשת לשיווק.",
+    "bulkInvalidLocaleWarning": "דולגו {count} שורות בגלל קוד שפה לא תקין. יש להשתמש באחד מהקודים: tr, en, ru, el, fa, de, he."
   },
   "AdminTalentPool": {
     "eyebrow": "TALENT POOL",
