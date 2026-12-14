@@ -2101,7 +2101,9 @@
     "actions": "Actions",
     "confirmDeleteEntry": "Are you sure you want to delete this candidate record? This cannot be undone.",
     "deleteEntry": "Delete record {name}",
-    "entryDeleted": "Candidate record deleted."
+    "entryDeleted": "Candidate record deleted.",
+    "location": "Location",
+    "skills": "Skills"
   },
   "AdminConsole": {
     "ariaLabel": "Admin console navigation",
