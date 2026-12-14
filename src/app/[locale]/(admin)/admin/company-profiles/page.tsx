@@ -47,6 +47,12 @@ export default async function CompanyProfileReviewPage({
     getTranslations("CompanyReview"),
   ]);
   const { submissions, verifications } = queues;
+  const verificationStatusLabel = (status: string) =>
+    status === "pending"
+      ? copy("verificationPending")
+      : status === "verified"
+        ? copy("verificationVerified")
+        : copy("verificationRejected");
 
   async function deleteCompanyAction(formData: FormData) {
     "use server";
@@ -86,9 +92,7 @@ export default async function CompanyProfileReviewPage({
               <article className="company-review-card" key={company.id}>
                 <header>
                   <span data-status={company.verification_status}>
-                    {company.verification_status === "pending"
-                      ? copy("verificationPending")
-                      : copy("verificationRejected")}
+                    {verificationStatusLabel(company.verification_status)}
                   </span>
                   <time dateTime={company.created_at}>
                     {new Intl.DateTimeFormat(locale, {
@@ -137,7 +141,9 @@ export default async function CompanyProfileReviewPage({
                     </>
                   ) : null}
                 </dl>
-                <CompanyVerificationReviewForm companyId={company.id} />
+                {company.verification_status !== "verified" ? (
+                  <CompanyVerificationReviewForm companyId={company.id} />
+                ) : null}
                 <AiPreCheckButton
                   type="company"
                   data={{
@@ -267,7 +273,7 @@ export default async function CompanyProfileReviewPage({
                   <td>{company.slug}</td>
                   <td>
                     <span data-status={company.verification_status}>
-                      {company.verification_status}
+                      {verificationStatusLabel(company.verification_status)}
                     </span>
                   </td>
                   <td>
