@@ -51,7 +51,7 @@ select is(
   'an AAL1 administrator cannot read imported candidate contact data'
 );
 select throws_ok(
-  $select public.admin_bulk_import_talent_pool('[{"email":"pool-aal1-import@example.test","full_name":"AAL1 Import","source":"bulk_import"}]'::jsonb)$,
+  $query$select public.admin_bulk_import_talent_pool('[{"email":"pool-aal1-import@example.test","full_name":"AAL1 Import","source":"bulk_import"}]'::jsonb)$query$,
   '42501',
   null,
   'an AAL1 administrator cannot invoke the talent-pool import RPC'
@@ -66,10 +66,17 @@ select is(
   'a non-admin authenticated user cannot read imported candidate contact data'
 );
 select throws_ok(
-  $select public.admin_bulk_import_talent_pool('[{"email":"pool-nonadmin-import@example.test","full_name":"Non Admin Import","source":"bulk_import"}]'::jsonb)$,
+  $query$select public.admin_bulk_import_talent_pool('[{"email":"pool-nonadmin-import@example.test","full_name":"Non Admin Import","source":"bulk_import"}]'::jsonb)$query$,
   '42501',
   null,
   'an AAL2 non-admin cannot invoke the talent-pool import RPC'
+);
+
+select throws_ok(
+  $query$select public.admin_delete_talent_pool_entry('82000000-0000-4000-8000-000000000099'::uuid)$query$,
+  '42501',
+  null,
+  'an AAL2 non-admin cannot delete an imported candidate'
 );
 
 set local "request.jwt.claims" =
@@ -81,7 +88,7 @@ select is(
   'an AAL2 platform administrator can read imported candidate records'
 );
 select lives_ok(
-  $select public.admin_bulk_import_talent_pool('[{"email":"pool-admin-import@example.test","full_name":"AAL2 Admin Import","source":"bulk_import"}]'::jsonb)$,
+  $query$select public.admin_bulk_import_talent_pool('[{"email":"pool-admin-import@example.test","full_name":"AAL2 Admin Import","source":"bulk_import"}]'::jsonb)$query$,
   'an AAL2 platform administrator can invoke the talent-pool import RPC'
 );
 
