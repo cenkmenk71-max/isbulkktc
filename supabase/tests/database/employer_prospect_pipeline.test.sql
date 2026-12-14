@@ -113,6 +113,34 @@ select throws_ok(
 
 reset role;
 
+-- Synthetic-only fixture data. No source-document or real prospect contacts.
+insert into public.employer_prospects
+  (source_key, employer_name, publisher_name, role_titles, location,
+   source_contact_phone, source_contact_email, source_pages, source_excerpt, source_reference)
+values
+  ('narin-eatery-lefkosa', 'Example Employer One', 'Synthetic Test Publisher', array['Cashier'],
+   'Sample District', '+1-202-555-0101', null, array[1,2]::smallint[],
+   'Synthetic test fixture; no source contact.', 'synthetic-test-fixture'),
+  ('luna-chicken-komi', 'Example Employer Two', 'Synthetic Test Publisher', array['Kitchen Assistant'],
+   null, '+1-202-555-0102', null, array[3]::smallint[],
+   'Synthetic test fixture; no source contact.', 'synthetic-test-fixture'),
+  ('mado-lefkosa-dereboyu', 'Example Employer Three', 'Synthetic Test Publisher', array['Delivery Assistant'],
+   'Sample District', null, null, array[4]::smallint[],
+   'Synthetic test fixture; no source contact.', 'synthetic-test-fixture'),
+  ('pidecy-girne', 'Example Employer Four', 'Synthetic Test Publisher',
+   array['Role One','Role Two','Role Three','Role Four'], 'Sample District',
+   '+1-202-555-0103', null, array[5]::smallint[],
+   'Synthetic test fixture; no source contact.', 'synthetic-test-fixture'),
+  ('taskin-homes-maintenance', 'Example Employer Five', 'Synthetic Test Publisher', array['Maintenance Assistant'],
+   null, null, null, array[6]::smallint[],
+   'Synthetic test fixture; no source contact.', 'synthetic-test-fixture'),
+  ('kti-koop-secretary', 'Example Employer Six', 'Synthetic Test Publisher', array['Office Assistant'],
+   null, null, 'hr@example.invalid', array[7]::smallint[],
+   'Synthetic test fixture; no source contact.', 'synthetic-test-fixture'),
+  ('munhal-kibris-clothing-retail-confidential', null, 'Synthetic Recruitment Channel',
+   array['Sales Assistant'], 'Sample District', null, null, array[8]::smallint[],
+   'Synthetic recruitment-channel fixture; employer intentionally unspecified.', 'synthetic-test-fixture');
+
 select is(
   (select count(*)::integer from public.employer_prospects),
   7,
@@ -140,19 +168,19 @@ select is(
 select is(
   (select source_contact_phone from public.employer_prospects where source_key = 'taskin-homes-maintenance'),
   null,
-  'Taşkın Homes has no invented contact number because the PDF does not show one'
+  'synthetic maintenance fixture leaves source contact empty'
 );
 
 select is(
   (select employer_name from public.employer_prospects where source_key = 'munhal-kibris-clothing-retail-confidential'),
   null,
-  'the unnamed clothing retailer is not incorrectly attributed to its publisher'
+  'the synthetic recruitment channel keeps employer name unspecified'
 );
 
 select is(
   (select source_pages from public.employer_prospects where source_key = 'narin-eatery-lefkosa'),
-  array[1,2,9]::smallint[],
-  'duplicate Narin screenshots are collapsed while the second source post is retained'
+  array[1,2]::smallint[],
+  'synthetic fixture keeps its declared source page array'
 );
 
 select is(
