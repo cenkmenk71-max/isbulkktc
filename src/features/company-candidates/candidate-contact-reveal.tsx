@@ -10,7 +10,7 @@ import {
 
 const initialState: TalentPoolContactState = {
   status: "idle",
-  message: "idle",
+  message: "contactFailed",
 };
 
 export function CandidateContactReveal({
