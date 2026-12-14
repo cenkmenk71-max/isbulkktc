@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "ZAHLUNGSVERWALTUNG",
     "title": "Ausstehende Zahlungen",
-    "description": "Verwalten Sie Paket-Zahlungsanfragen, die Sie über WhatsApp oder E-Mail erhalten. Prüfen Sie die Banküberweisung außerhalb der Website und aktivieren Sie das Paket erst nach bestätigtem Zahlungseingang.",
+    "description": "Verwalten Sie externe Zahlungsanfragen über WhatsApp oder E-Mail und aktivieren Sie Pakete nach Prüfung der Banküberweisung. Zahlungen werden nicht auf der Website entgegengenommen; Belege werden per WhatsApp oder E-Mail gesendet.",
     "mfaVerified": "Administrator-MFA bestätigt",
     "packagesLink": "Paketdefinitionen",
     "companyReviewsLink": "Unternehmensprüfungen",
