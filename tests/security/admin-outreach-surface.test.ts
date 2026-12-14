@@ -73,7 +73,9 @@ test("the visible composer blocks bulk sending while keeping preview separate", 
   assert.match(outreachComposer, /bulkSendDisabled/);
   assert.match(outreachComposer, /disabled=\{true\}/);
   assert.match(outreachComposer, /sendOutreachEmails\(\{ recipients: validRecipients, testMode: false \}\)/);
-  assert.match(outreachComposer, /MARKETING_PREVIEW_HTML/);
+  assert.match(outreachComposer, /previewHtmlByLocale\[previewLocale\]/);
+  assert.match(outreachComposer, /sandbox=""/);
+  assert.doesNotMatch(outreachComposer, /MARKETING_PREVIEW_HTML/);
   assert.match(trMessages.AdminOutreach.bulkSendDisabled, /devre dışı|kullanmayın|gönder/i);
   assert.ok(enMessages.AdminOutreach.bulkSendDisabled);
 });
