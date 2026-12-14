@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "PAYMENT MANAGEMENT",
     "title": "Pending payments",
-    "description": "ניהול הוראות בנק, דיווחי העברות IBAN ואישורי תשלום ישנים לחבילות.",
+    "description": "נהלו בקשות לתשלום חבילות שהתקבלו דרך WhatsApp או דוא״ל. אמתו את ההעברה הבנקאית מחוץ לאתר והפעילו את החבילה רק לאחר אישור התשלום.",
     "mfaVerified": "Administrator MFA verified",
     "packagesLink": "Package definitions",
     "companyReviewsLink": "Company reviews",
