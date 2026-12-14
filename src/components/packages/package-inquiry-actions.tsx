@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
-import { createPackagePaymentRequestAction } from "@/features/billing/package-request-actions";
+import { createPackagePaymentRequestAction } from "@/features/billing/package-request-action-proxy";
 import type { ListingDuration } from "@/experience/scenes/vend-pricing/lib/plans";
 
 function PackageRequestButtons({
