@@ -452,12 +452,13 @@ export function CandidateProfileForm({
   }
 
   async function convertPdfToImages(file: File): Promise<string[]> {
-    let task: { destroy: () => Promise<void> } | undefined;
+    let destroyTask: (() => Promise<void>) | undefined;
     try {
       const pdfjs = await import("pdfjs-dist");
       pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
       const data = new Uint8Array(await file.arrayBuffer());
-      task = pdfjs.getDocument({ data, enableXfa: false, stopAtErrors: true });
+      const task = pdfjs.getDocument({ data, enableXfa: false, stopAtErrors: true });
+      destroyTask = () => task.destroy();
       const pdfDocument = await task.promise;
 
       // Vision must see more than the opening two pages: scanned CVs commonly
@@ -510,7 +511,7 @@ export function CandidateProfileForm({
     } catch {
       return [];
     } finally {
-      await task?.destroy().catch(() => undefined);
+      await destroyTask?.().catch(() => undefined);
     }
   }
 
