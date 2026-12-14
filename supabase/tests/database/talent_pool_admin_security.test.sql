@@ -69,18 +69,22 @@ select is(
   'an AAL2 platform administrator can read imported candidate records'
 );
 
+
+set local "request.jwt.claims" =
+  '{"sub":"82000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+
 select throws_ok(
-  $select public.admin_delete_talent_pool_entry('82000000-0000-4000-8000-000000000099'::uuid)$,
+  $$select public.admin_delete_talent_pool_entry('82000000-0000-4000-8000-000000000099'::uuid)$$,
   '42501',
   null,
-  'an AAL2 check is still required for direct candidate deletion'
+  'an AAL1 administrator cannot delete imported candidate records'
 );
 
 set local "request.jwt.claims" =
   '{"sub":"82000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}';
 
 select lives_ok(
-  $select public.admin_delete_talent_pool_entry('82000000-0000-4000-8000-000000000099'::uuid)$,
+  $$select public.admin_delete_talent_pool_entry('82000000-0000-4000-8000-000000000099'::uuid)$$,
   'an AAL2 platform administrator can delete an imported candidate through the audited RPC'
 );
 
@@ -91,5 +95,13 @@ select is(
 );
 
 reset role;
-select * from finish();
+
+select is(
+  (select count(*)::integer from public.audit_logs
+   where action = 'talent_pool.entry.deleted'
+     and resource_id = '82000000-0000-4000-8000-000000000099'),
+  1,
+  'candidate deletion is captured in the redacted audit log'
+);
+
 rollback;
