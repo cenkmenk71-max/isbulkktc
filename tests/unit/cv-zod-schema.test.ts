@@ -104,14 +104,15 @@ test("CV schema tolerates invalid locations, dates, enum values, and extra field
   }
 });
 
-test("CV schema enforces section limits but tolerates oversized arrays by truncating", () => {
+test("CV schema truncates oversized skills to 40 instead of discarding the whole section", () => {
+  const sourceSkills = Array.from({ length: 41 }, (_, index) => `Skill ${index}`);
   const skillsResult = cvParserOutputSchema.safeParse({
     ...validOutput,
-    skills: Array.from({ length: 41 }, (_, index) => `Skill ${index}`),
+    skills: sourceSkills,
   });
   assert.equal(skillsResult.success, true);
-  // Array should be truncated to max 40
-  assert.equal(skillsResult.data.skills.length <= 40, true);
+  assert.equal(skillsResult.data.skills.length, 40);
+  assert.deepEqual(skillsResult.data.skills, sourceSkills.slice(0, 40));
 
   const cvFullTextResult = cvResumeDraftSchema.safeParse({
     ...validOutput,
