@@ -81,7 +81,7 @@ test("sensitive admin pages require AAL2 before loading protected data", () => {
   );
   assert.ok(
     pendingPayments.indexOf("if (!mfa.aal2)") <
-      pendingPayments.indexOf("getAdminPaymentConsoleData()"),
+      pendingPayments.indexOf("getPendingPayments()"),
   );
   assert.match(adminMfa, /hasAssignedPlatformRole\("platform_admin"\)/);
   assert.match(adminMfa, /assurance\.currentLevel === "aal2"/);
