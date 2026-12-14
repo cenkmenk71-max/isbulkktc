@@ -164,7 +164,9 @@
       "package": "Paket",
       "amount": "Betrag",
       "requestedAt": "Angefragt am",
-      "actions": "Aktion"
+      "actions": "Aktion",
+      "requestReference": "Anfragenummer",
+      "duration": "Anzeigendauer"
     },
     "confirmButton": "Zahlung bestätigen und Paket aktivieren",
     "emptyPayments": "Keine Zahlungen, die auf Bestätigung warten.",
@@ -226,10 +228,16 @@
       "invalid": "Bitte prüfen Sie die Angaben. Eine Ablehnung benötigt eine Begründung.",
       "saveFailed": "Die Bankanweisungen konnten nicht gespeichert werden.",
       "reviewFailed": "Die Zahlungsprüfung konnte nicht gestartet werden.",
-      "reconcileFailed": "Die Zahlungsabstimmung konnte nicht gespeichert werden."
+      "reconcileFailed": "Die Zahlungsabstimmung konnte nicht gespeichert werden.",
+      "confirmed": "Bankreferenz gespeichert; Anzeigenrechte wurden dem Unternehmenskonto zugewiesen.",
+      "rejected": "Die Anfrage wurde abgelehnt und im Verlauf gespeichert.",
+      "invalidDecision": "Bitte Bankreferenz oder Ablehnungsgrund prüfen."
     },
     "days": "Tage",
-    "acceptanceUnavailable": "Die Zahlungsannahme ist deaktiviert, bis erworbene Guthaben mit den Berechtigungen zur Stellenveröffentlichung verknüpft sind."
+    "acceptanceUnavailable": "Die Zahlungsannahme ist deaktiviert, bis erworbene Guthaben mit den Berechtigungen zur Stellenveröffentlichung verknüpft sind.",
+    "bankReferenceLabel": "Transaktions-/Referenznummer des Kontoauszugs",
+    "reviewNoteLabel": "Ablehnungsgrund / Admin-Notiz",
+    "rejectButton": "Anfrage ablehnen"
   },
   "AdminContent": {
     "eyebrow": "INHALTSVERWALTUNG",
@@ -518,7 +526,7 @@
   "PackagesPage": {
     "eyebrow": "STELLENANZEIGEN-PAKETE FÜR ARBEITGEBER UND UNTERNEHMEN",
     "title": "Wählen Sie das passende Stellenanzeigen-Paket für Ihr Unternehmen.",
-    "description": "Wählen Sie aus flexiblen 1-, 7- oder 30-Tage-Paketen; senden Sie Ihre Anfrage per Klick via WhatsApp oder E-Mail, und Ihr Paket wird aktiviert, sobald die IBAN-Zahlung erfolgt ist.",
+    "description": "Wählen Sie eine Anzeigendauer von 1, 7 oder 30 Tagen und senden Sie Ihre Anfrage per WhatsApp oder E-Mail. Die Anzeigenrechte werden Ihrem Unternehmenskonto zugewiesen, sobald die IBAN-Überweisung anhand des Bankkontos bestätigt wurde.",
     "heroLink": "Pakete ansehen",
     "locationLine": "NORDZYPERN · DE / TR",
     "catalog": {
@@ -555,14 +563,15 @@
         "priceSummary": "Gesamtpreis des Pakets",
         "customPrice": "Individueller Umfang · schriftliches Angebot",
         "contactTitle": "Kontaktieren Sie uns zu diesem Stellenanzeigenpaket.",
-        "contactInstructions": "Senden Sie Ihre Anfrage per Klick via WhatsApp oder E-Mail; Ihr Paket wird aktiviert, sobald die IBAN-Zahlung erfolgt ist.",
-        "whatsappAction": "Kaufen über WhatsApp",
-        "emailAction": "Kaufen per E-Mail",
+        "contactInstructions": "Ein WhatsApp- oder E-Mail-Entwurf mit Paket, Laufzeit und Anfragenummer wird geöffnet. Unser Team sendet die IBAN-Daten über einen privaten Kontaktkanal. Ihre Anzeigenrechte werden aktiviert, sobald der Zahlungseingang auf dem Bankkonto bestätigt wurde.",
+        "whatsappAction": "Anfrage über WhatsApp erstellen",
+        "emailAction": "Anfrage per E-Mail erstellen",
         "instagramAction": "Instagram-Profil öffnen",
         "instagramNote": "Instagram unterstützt keine vorausgefüllten Profilnachrichten; senden Sie Ihre Nachricht manuell über das Profil.",
         "inquirySubject": "İşBul KKTC · Anfrage zu Stellenanzeigenpaketen",
-        "inquiryBody": "Guten Tag,\n\nich interessiere mich für das Anzeigenpaket %PACKAGE%.\nGewünschte Laufzeit je Anzeige: %DURATION%\nAngezeigter Paketpreis / Angebot: %PRICE% (nur zur Information; Zahlungen werden nicht auf der Website angenommen).\n\nUnternehmen:\nKontaktdaten:\n\nBitte informieren Sie mich über die Paketbedingungen und die Zahlungsabwicklung außerhalb der Website.",
-        "customDuration": "Wird im Angebot vereinbart"
+        "inquiryBody": "Guten Tag,\n\nUnternehmen: %COMPANY%\nIch interessiere mich für das Anzeigenpaket %PACKAGE%.\nGewünschte Anzeigendauer: %DURATION%\nAngezeigter Paketpreis: %PRICE%\nAnfragenummer: %REFERENCE%\n\nBitte teilen Sie mir die Paketbedingungen und die Schritte zur Zahlung per IBAN mit.",
+        "customDuration": "Wird im Angebot vereinbart",
+        "requestReferencePending": "Wird nach Konto- und Unternehmensprüfung erstellt"
       },
       "sound": {
         "button": "Soundmodus",

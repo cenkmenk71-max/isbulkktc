@@ -164,7 +164,9 @@
       "package": "Package",
       "amount": "Amount",
       "requestedAt": "Requested at",
-      "actions": "Action"
+      "actions": "Action",
+      "requestReference": "Request reference",
+      "duration": "Listing duration"
     },
     "confirmButton": "Confirm payment and activate package",
     "emptyPayments": "No payments awaiting confirmation.",
@@ -226,10 +228,16 @@
       "invalid": "Check the submitted values. A rejection requires a reason.",
       "saveFailed": "Bank instructions could not be saved.",
       "reviewFailed": "The payment submission could not enter review.",
-      "reconcileFailed": "The payment reconciliation could not be saved."
+      "reconcileFailed": "The payment reconciliation could not be saved.",
+      "confirmed": "Bank reference saved; listing rights have been assigned to the company account.",
+      "rejected": "The request was rejected and retained in history.",
+      "invalidDecision": "Check the bank reference or rejection reason."
     },
     "days": "days",
-    "acceptanceUnavailable": "Payment acceptance is disabled until purchased credits are connected to job-publishing entitlements."
+    "acceptanceUnavailable": "Payment acceptance is disabled until purchased credits are connected to job-publishing entitlements.",
+    "bankReferenceLabel": "Bank statement transaction / reference number",
+    "reviewNoteLabel": "Rejection reason / admin note",
+    "rejectButton": "Reject request"
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
@@ -416,7 +424,7 @@
   "PackagesPage": {
     "eyebrow": "JOB PACKAGES FOR EMPLOYERS AND COMPANIES",
     "title": "Choose the right job package for your company.",
-    "description": "Select from flexible 1, 7 or 30-day job packages; submit your request in one click via WhatsApp or email, and your package is activated once the IBAN payment is completed.",
+    "description": "Choose a 1, 7 or 30-day listing term and send your request via WhatsApp or email. Listing rights are assigned to your company account after the IBAN transfer is verified against the bank account.",
     "heroLink": "Explore packages",
     "locationLine": "NORTHERN CYPRUS · EN / TR",
     "catalog": {
@@ -453,14 +461,15 @@
         "priceSummary": "Package total",
         "customPrice": "Custom scope · written quote",
         "contactTitle": "Contact our team about this listing package.",
-        "contactInstructions": "Submit your request in one click via WhatsApp or email; your package is activated once the IBAN payment is completed.",
-        "whatsappAction": "Buy on WhatsApp",
-        "emailAction": "Buy via Email",
+        "contactInstructions": "Your WhatsApp or email draft opens with the selected package, duration and request reference. Our team shares IBAN details through the private contact channel. Your listing rights are activated after the transfer is verified in the bank account.",
+        "whatsappAction": "Create request via WhatsApp",
+        "emailAction": "Create request by email",
         "instagramAction": "Open Instagram profile",
         "instagramNote": "Instagram does not support prefilled profile messages; send your message from the profile.",
         "inquirySubject": "İşBul KKTC · Listing package inquiry",
-        "inquiryBody": "Hello,\n\nI am interested in the %PACKAGE% listing package.\nPreferred listing duration: %DURATION%\nDisplayed package price / quote: %PRICE% (for information only; payment is not collected on the website).\n\nCompany name:\nContact details:\n\nPlease share the package terms and the steps for arranging payment outside the website.",
-        "customDuration": "To be agreed in the quote"
+        "inquiryBody": "Hello,\n\nCompany: %COMPANY%\nI am interested in the %PACKAGE% listing package.\nPreferred listing duration: %DURATION%\nDisplayed package price: %PRICE%\nRequest reference: %REFERENCE%\n\nPlease share the package terms and the steps for payment by IBAN.",
+        "customDuration": "To be agreed in the quote",
+        "requestReferencePending": "Created after account and company verification"
       },
       "sound": {
         "button": "Sound mode",

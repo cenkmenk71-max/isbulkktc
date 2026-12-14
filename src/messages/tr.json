@@ -164,7 +164,9 @@
       "package": "Paket",
       "amount": "Tutar",
       "requestedAt": "Talep tarihi",
-      "actions": "İşlem"
+      "actions": "İşlem",
+      "requestReference": "Talep numarası",
+      "duration": "İlan süresi"
     },
     "confirmButton": "Ödemeyi onayla ve paketi aktifleştir",
     "emptyPayments": "Onay bekleyen ödeme bulunmuyor.",
@@ -226,10 +228,16 @@
       "invalid": "Girilen bilgileri kontrol edin. Ret kararında gerekçe zorunludur.",
       "saveFailed": "Banka talimatları kaydedilemedi.",
       "reviewFailed": "Ödeme bildirimi incelemeye alınamadı.",
-      "reconcileFailed": "Ödeme mutabakatı kaydedilemedi."
+      "reconcileFailed": "Ödeme mutabakatı kaydedilemedi.",
+      "confirmed": "Banka referansı kaydedildi; ilan hakları şirket hesabına tanımlandı.",
+      "rejected": "Talep reddedildi ve geçmişe kaydedildi.",
+      "invalidDecision": "Banka referansını veya ret gerekçesini kontrol edin."
     },
     "days": "gün",
-    "acceptanceUnavailable": "Ödeme kabulü geçici olarak kapalı. Satın alınan krediler henüz ilan yayınlama haklarına bağlanmadı."
+    "acceptanceUnavailable": "Ödeme kabulü geçici olarak kapalı. Satın alınan krediler henüz ilan yayınlama haklarına bağlanmadı.",
+    "bankReferenceLabel": "Banka ekstresi işlem / referans numarası",
+    "reviewNoteLabel": "Ret gerekçesi / yönetici notu",
+    "rejectButton": "Talebi reddet"
   },
   "AdminContent": {
     "eyebrow": "İÇERİK YÖNETİMİ",
@@ -416,7 +424,7 @@
   "PackagesPage": {
     "eyebrow": "İŞVEREN VE FİRMALAR İÇİN İLAN PAKETLERİ",
     "title": "Firmanız için en uygun ilan paketini seçin.",
-    "description": "1, 7 veya 30 günlük esnek ilan paketlerinden birini seçin; WhatsApp veya e-posta üzerinden tek tıkla talebinizi iletin, IBAN ödemesi sonrası paketiniz hemen tanımlansın.",
+    "description": "1, 7 veya 30 günlük ilan seçeneklerinden birini belirleyip talebinizi WhatsApp ya da e-posta ile iletin. IBAN havalesi banka hesabında doğrulandıktan sonra ilan haklarınız şirket hesabınıza tanımlanır.",
     "heroLink": "Paketleri inceleyin",
     "locationLine": "KUZEY KIBRIS · TR / EN",
     "catalog": {
@@ -453,14 +461,15 @@
         "priceSummary": "Paket toplamı",
         "customPrice": "Özel kapsam · yazılı teklifle",
         "contactTitle": "Seçtiğiniz ilan paketi hakkında ekibimize ulaşın.",
-        "contactInstructions": "WhatsApp veya e-posta ile tek tıkla talep gönderin; IBAN ödemesi sonrası paketiniz tanımlansın.",
-        "whatsappAction": "WhatsApp'ta Satın Al",
-        "emailAction": "E-posta ile Satın Al",
+        "contactInstructions": "WhatsApp veya e-posta taslağınız seçtiğiniz paket, süre ve talep numarasıyla açılır. IBAN bilgileri ekibimiz tarafından özel kanaldan iletilir. Havale banka hesabında doğrulandıktan sonra ilan haklarınız etkinleştirilir.",
+        "whatsappAction": "WhatsApp ile talep oluştur",
+        "emailAction": "E-posta ile talep oluştur",
         "instagramAction": "Instagram profilini aç",
         "instagramNote": "Instagram mesajı otomatik doldurulamaz; profil üzerinden manuel mesaj gönderin.",
         "inquirySubject": "İşBul KKTC · İlan paketi talebi",
-        "inquiryBody": "Merhaba,\n\n%PACKAGE% ilan paketiyle ilgileniyorum.\nTercih edilen ilan süresi: %DURATION%\nGösterilen paket tutarı / teklif: %PRICE% (bilgilendirme amaçlıdır; ödeme web sitesinde alınmaz).\n\nŞirket adı:\nİletişim bilgileri:\n\nLütfen paket koşulları ve site dışı ödeme adımları hakkında bilgi verin.",
-        "customDuration": "Teklif aşamasında belirlenecek"
+        "inquiryBody": "Merhaba,\n\nŞirket: %COMPANY%\n%PACKAGE% ilan paketiyle ilgileniyorum.\nTercih edilen ilan süresi: %DURATION%\nGösterilen paket tutarı: %PRICE%\nTalep referansı: %REFERENCE%\n\nLütfen paket koşullarını ve IBAN üzerinden ödeme adımlarını paylaşın.",
+        "customDuration": "Teklif aşamasında belirlenecek",
+        "requestReferencePending": "Hesap ve şirket doğrulaması tamamlandıktan sonra oluşturulur"
       },
       "sound": {
         "button": "Ses modu",

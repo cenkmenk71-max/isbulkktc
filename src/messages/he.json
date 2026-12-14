@@ -164,7 +164,9 @@
       "package": "Package",
       "amount": "Amount",
       "requestedAt": "Requested at",
-      "actions": "Action"
+      "actions": "Action",
+      "requestReference": "Request reference",
+      "duration": "Listing duration"
     },
     "confirmButton": "Confirm payment and activate package",
     "emptyPayments": "No payments awaiting confirmation.",
@@ -226,10 +228,16 @@
       "invalid": "בדקו את הפרטים. דחייה מחייבת ציון סיבה.",
       "saveFailed": "לא ניתן לשמור את הוראות הבנק.",
       "reviewFailed": "לא ניתן להתחיל את בדיקת התשלום.",
-      "reconcileFailed": "לא ניתן לשמור את התאמת התשלום."
+      "reconcileFailed": "לא ניתן לשמור את התאמת התשלום.",
+      "confirmed": "Bank reference saved; listing rights have been assigned to the company account.",
+      "rejected": "The request was rejected and retained in history.",
+      "invalidDecision": "Check the bank reference or rejection reason."
     },
     "days": "ימים",
-    "acceptanceUnavailable": "קבלת תשלומים מושבתת עד לחיבור הקרדיטים שנרכשו להרשאות פרסום משרות."
+    "acceptanceUnavailable": "קבלת תשלומים מושבתת עד לחיבור הקרדיטים שנרכשו להרשאות פרסום משרות.",
+    "bankReferenceLabel": "Bank statement transaction / reference number",
+    "reviewNoteLabel": "Rejection reason / admin note",
+    "rejectButton": "Reject request"
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
@@ -416,7 +424,7 @@
   "PackagesPage": {
     "eyebrow": "JOB PACKAGES FOR EMPLOYERS AND COMPANIES",
     "title": "Choose the right job package for your company.",
-    "description": "Select from flexible 1, 7 or 30-day job packages; submit your request in one click via WhatsApp or email, and your package is activated once the IBAN payment is completed.",
+    "description": "בחרו משך פרסום של יום אחד, 7 או 30 ימים ושלחו בקשה דרך WhatsApp או דוא״ל. זכויות הפרסום יוקצו לחשבון החברה לאחר אימות ההעברה לחשבון הבנק.",
     "heroLink": "Explore packages",
     "locationLine": "NORTHERN CYPRUS · EN / TR",
     "catalog": {
@@ -453,14 +461,15 @@
         "priceSummary": "Package total",
         "customPrice": "Custom scope · written quote",
         "contactTitle": "Contact our team about this listing package.",
-        "contactInstructions": "Submit your request in one click via WhatsApp or email; your package is activated once the IBAN payment is completed.",
-        "whatsappAction": "קנייה דרך וואטסאפ",
-        "emailAction": "קנייה דרך אימייל",
+        "contactInstructions": "טיוטת WhatsApp או דוא״ל תיפתח עם החבילה, משך הפרסום ומספר הבקשה. הצוות שלנו ישלח את פרטי ה-IBAN בערוץ פרטי. זכויות הפרסום יופעלו לאחר אימות ההעברה בחשבון הבנק.",
+        "whatsappAction": "יצירת בקשה ב-WhatsApp",
+        "emailAction": "יצירת בקשה בדוא״ל",
         "instagramAction": "Open Instagram profile",
         "instagramNote": "Instagram does not support prefilled profile messages; send your message from the profile.",
         "inquirySubject": "İşBul KKTC · Listing package inquiry",
-        "inquiryBody": "Hello,\n\nI am interested in the %PACKAGE% listing package.\nPreferred listing duration: %DURATION%\nDisplayed package price / quote: %PRICE% (for information only; payment is not collected on the website).\n\nCompany name:\nContact details:\n\nPlease share the package terms and the steps for arranging payment outside the website.",
-        "customDuration": "ייקבע במסגרת ההצעה"
+        "inquiryBody": "שלום,\n\nשם החברה: %COMPANY%\nאני מעוניין/ת בחבילת הפרסום %PACKAGE%.\nמשך הפרסום המבוקש: %DURATION%\nמחיר החבילה: %PRICE%\nמספר בקשה: %REFERENCE%\n\nאנא שלחו את תנאי החבילה ואת שלבי התשלום באמצעות IBAN.",
+        "customDuration": "ייקבע במסגרת ההצעה",
+        "requestReferencePending": "ייווצר לאחר אימות החשבון והחברה"
       },
       "sound": {
         "button": "Sound mode",
