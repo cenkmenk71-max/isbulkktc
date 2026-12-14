@@ -219,7 +219,7 @@ jobs:
           curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 \
             "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${chrome_version}-1_amd64.deb" \
             -o "$package"
-          sudo apt-get install -y "$package"
+          sudo apt-get install -y --allow-downgrades "$package"
           chrome_version_output="$(google-chrome --version | sed -E 's/[[:space:]]+$//')"
           echo "$chrome_version_output"
           test "$chrome_version_output" = "Google Chrome $chrome_version"
