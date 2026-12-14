@@ -379,6 +379,15 @@ export function previewUnsubscribeUrl(name) {
   return `https://isbulkktc.com/api/email/unsubscribe?e=${encodeURIComponent(address)}&s=${PREVIEW_SIGNATURE}`;
 }
 
+/** Render the seventh supported marketing locale without claiming auth-template coverage. */
+export function renderHebrewMarketingPreview(render, siteUrl) {
+  return render.renderMarketingEmail({
+    locale: "he",
+    siteUrl,
+    unsubscribeUrl: previewUnsubscribeUrl("marketing"),
+  });
+}
+
 /**
  * The send decision for one template.
  *
@@ -505,11 +514,31 @@ async function main() {
   }
 
   if (allLocales) {
+    // All transactional/auth template families have six complete locale variants.
+    // Employer marketing additionally supports Hebrew; render it independently
+    // so the gallery never implies native GoTrue templates are localized to he.
+    const hebrewDir = resolve(OUT, "he");
+    mkdirSync(hebrewDir, { recursive: true });
+    const hebrewMarketing = renderHebrewMarketingPreview(
+      render,
+      "https://isbulkktc.com/he/",
+    );
+    writeFileSync(resolve(hebrewDir, "marketing.html"), hebrewMarketing.html, "utf8");
+    writeFileSync(resolve(hebrewDir, "marketing.txt"), hebrewMarketing.text, "utf8");
+    writeFileSync(
+      resolve(hebrewDir, "index.html"),
+      '<!doctype html><meta charset="utf-8"><title>İşBul KKTC — Hebrew marketing email</title>\n' +
+        '<h1>İşBul KKTC — עברית (RTL)</h1><p><a href="./marketing.html">Employer marketing email</a></p>',
+      "utf8",
+    );
+    rootRendered.push({ locale: "he", count: 1, campaignOnly: true });
+
     const rootIndex = '<!doctype html><meta charset="utf-8"><title>İşBul KKTC — E-posta önizleme</title>\n' +
       '<style>body{font:15px/1.5 system-ui;margin:24px;max-width:900px}h1{font-size:20px}li{margin:8px 0}a{color:#194435}</style>\n' +
-      '<h1>İşBul KKTC — Altı dilde e-posta şablonları</h1>\n' +
+      '<h1>İşBul KKTC — Altı dilde tüm e-posta şablonları + İbranice pazarlama</h1>\n' +
       '<ul>' + rootRendered.map((item) =>
-        '<li><a href="./' + item.locale + '/index.html">' + item.locale.toUpperCase() + '</a> — ' + item.count + ' şablon</li>'
+        '<li><a href="./' + item.locale + '/index.html">' + item.locale.toUpperCase() + '</a> — ' +
+        item.count + (item.campaignOnly ? ' şablon (yalnızca pazarlama)' : ' şablon') + '</li>'
       ).join("") + '</ul>';
     writeFileSync(resolve(OUT, "index.html"), rootIndex, "utf8");
   }
@@ -521,7 +550,7 @@ async function main() {
   console.log("Open: " + resolve(OUT, "index.html"));
 
   if (allLocales) {
-    console.log("Six-locale previews are offline-only. Use --locale <locale> --send <address> for a single-locale inbox test.");
+    console.log("Six full-template locales plus a Hebrew RTL marketing preview are offline-only. Use --locale <locale> --send <address> for a single-locale inbox test.");
   }
 }
 
