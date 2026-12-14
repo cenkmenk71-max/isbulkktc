@@ -73,10 +73,17 @@ export async function importTalentPool(
     };
   }
 
+  const consentConfirmed = formData.get("consentConfirmed") === "on";
+  const importedEntries = parsedEntries.data.map((entry) => ({
+    ...entry,
+    is_searchable: consentConfirmed,
+  }));
+
   const supabase = await createSupabaseServerClient();
 
   const { data: importedCount, error } = await supabase.rpc("admin_bulk_import_talent_pool", {
-    _entries: parsedEntries.data as unknown as Json,
+    _entries: importedEntries as unknown as Json,
+    _consent_confirmed: consentConfirmed,
   });
 
   if (error) {
