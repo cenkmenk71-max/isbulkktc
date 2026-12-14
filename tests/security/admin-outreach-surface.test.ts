@@ -7,6 +7,7 @@ const read = (path: string) =>
 const outreachPage = read("../../src/app/[locale]/(admin)/admin/outreach/page.tsx");
 const outreachActions = read("../../src/features/admin/outreach-actions.ts");
 const outreachComposer = read("../../src/features/admin/outreach-composer.tsx");
+const marketingPreview = read("../../src/server/email/marketing-preview.ts");
 const trMessages = JSON.parse(read("../../src/messages/tr.json"));
 const enMessages = JSON.parse(read("../../src/messages/en.json"));
 
@@ -73,7 +74,15 @@ test("the visible composer blocks bulk sending while keeping preview separate", 
   assert.match(outreachComposer, /bulkSendDisabled/);
   assert.match(outreachComposer, /disabled=\{true\}/);
   assert.match(outreachComposer, /sendOutreachEmails\(\{ recipients: validRecipients, testMode: false \}\)/);
-  assert.match(outreachComposer, /MARKETING_PREVIEW_HTML/);
+  assert.doesNotMatch(outreachComposer, /MARKETING_PREVIEW_HTML/);
+  assert.match(outreachComposer, /previewHtmlByLocale\\[previewLocale\\]/);
+  assert.match(marketingPreview, /renderMarketingEmail\\(/);
+  assert.match(outreachPage, /getAdminMarketingPreviewHtml\\(\\)/);
+  assert.ok(
+    outreachPage.indexOf("if (!mfa.aal2)") <
+      outreachPage.indexOf("getAdminMarketingPreviewHtml()"),
+    "the real email preview is rendered only after the AAL2 gate",
+  );
   assert.match(trMessages.AdminOutreach.bulkSendDisabled, /devre dışı|kullanmayın|gönder/i);
   assert.ok(enMessages.AdminOutreach.bulkSendDisabled);
 });
