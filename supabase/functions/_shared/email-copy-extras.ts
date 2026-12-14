@@ -446,6 +446,14 @@ const de: EmailCopyExtras = {
   },
 };
 
+const he: EmailCopyExtras = {
+ jobPublished:{subject:"מודעת הדרושים שלכם פורסמה",heading:"המודעה שלכם פעילה כעת",lead:"המודעה אושרה וכעת היא גלויה למועמדים ב־İşBul KKTC.",steps:["בדקו את המודעה כפי שמועמד יראה אותה","עקבו אחר הפניות בלוח הבקרה למעסיקים","צרו קשר במהירות עם מועמדים מתאימים"],cta:"צפייה במודעה"},
+ resume:{subject:"קיבלנו את קורות החיים שלכם",heading:"קורות החיים נוספו לפרופיל",lead:"העברנו את קובץ קורות החיים שהעליתם לפרופיל שלכם. בדקו את הפרטים והשלימו מידע חסר.",steps:["בדקו את הניסיון וההשכלה שיובאו","השלימו שדות חסרים","הפכו את הפרופיל לזמין למעסיקים"],cta:"בדיקת הפרופיל",updateSubject:"קורות החיים שלכם עודכנו",updateHeading:"פרטי קורות החיים עודכנו",updateLead:"קובץ קורות החיים שהעליתם הוחל בפרופיל והמידע נשמר."},
+ sales:{ackSubject:"קיבלנו את בקשת הצעת המחיר שלכם",ackHeading:"הבקשה שלכם התקבלה",ackLead:"תודה על התעניינותכם בחבילת פרסום לארגונים. הצוות שלנו ייצור קשר בקרוב כדי לתאם את הפרטים.",ackCta:"עיון בחבילות",teamSubject:"בקשת הצעת מחיר ארגונית חדשה",teamHeading:"התקבלה בקשת הצעת מחיר חדשה",leadLabel:"חברה / איש קשר",planLabel:"חבילה",durationLabel:"משך פרסום המודעה",messageLabel:"הערה",replyCta:"מענה לבקשה בדוא״ל"},
+ engagement:{subject:"משרות חדשות עבורכם",heading:"משרות נבחרות השבוע",lead:"אספנו משרות חדשות המתאימות לפרופיל שלכם. כדאי להגיש מועמדות בהקדם.",jobsHeading:"משרות נבחרות",cta:"כל המשרות",jobRow:"{title} · {company}",unsubscribeLabel:"הסרה מרשימת התפוצה"},
+ jobMatch:{subject:"{company} · משרה חדשה המתאימה לכם",lead:"{company} פרסמה כעת משרה חדשה המתאימה לכישורים שלכם.",companyHeading:"חברה",matchScoreHeading:"ציון התאמה",matchScoreLabel:"{score}/100",cta:"צפייה במשרה"},
+ labels:{profileLabel:"פרופיל",jobLabel:"משרה",companyLabel:"חברה"}
+};
 export const EMAIL_COPY_EXTRAS: Record<EmailLocale, EmailCopyExtras> = {
   tr,
   en,
@@ -453,6 +461,7 @@ export const EMAIL_COPY_EXTRAS: Record<EmailLocale, EmailCopyExtras> = {
   el,
   fa,
   de,
+  he,
 };
 
 export function getEmailCopyExtras(

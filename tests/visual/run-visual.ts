@@ -69,22 +69,6 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   });
   await context.addCookies([decidedConsentCookie]);
   const page = await context.newPage();
-
-  // The CI Turnstile test key deliberately renders a provider-owned
-  // "For testing only" warning outside the widget's DOM subtree. That banner
-  // is neither application UI nor a stable visual surface. Stub only the
-  // third-party API inside screenshot contexts; auth E2E tests run in separate
-  // browser contexts and still exercise the real Turnstile integration.
-  await context.addInitScript(() => {
-    Object.defineProperty(window, "turnstile", {
-      configurable: true,
-      value: {
-        render: () => "visual-snapshot",
-        reset: () => undefined,
-      },
-    });
-  });
-
   try {
     await page.goto(`${baseURL}${shot.path}`, { waitUntil: "load" });
     // A short, bounded network-idle wait: analytics beacons keep a connection
@@ -122,20 +106,23 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
 
-    // Fixed bottom-corner widgets are present on every page, so they are masked
-    // like the consent trigger rather than baked into the region baselines.
+    // Fixed launchers and third-party widgets are excluded from pixel comparison
+    // with Playwright's screenshot mask. CSS visibility alone does not reliably
+    // hide provider-rendered challenge UI inside cross-origin iframe documents;
+    // locator masks cover the iframe's rendered box without blocking the request,
+    // changing layout, or altering the widget lifecycle.
     const maskSelectors = [
       ".consent-settings-trigger",
-      ".support-widget__launcher",
       ...(shot.maskSelectors ?? []),
     ];
+    const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
-      // Do not paint Playwright's default magenta mask over the UI. These are
-      // external widgets / fixed launchers, not part of the component under
-      // test; hide them for the capture so the screenshot remains reviewable.
-      style: maskSelectors
-        .map((selector) => `${selector} { visibility: hidden !important; }`)
-        .join("\n"),
+      mask: masks,
+      maskColor: "#fbf8f3",
+      // The support chat is a fixed, unrelated page-level overlay. Hide its
+      // wrapper before capture so it cannot cover text inside the target crop.
+      // It is position:fixed, so this does not alter document or target layout.
+      style: ".support-widget { visibility: hidden !important; }",
     });
   } finally {
     await context.close();

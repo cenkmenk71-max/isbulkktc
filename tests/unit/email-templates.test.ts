@@ -313,6 +313,7 @@ test("the shell declares the recipient locale and direction (WCAG 3.1.1)", () =>
     assert.match(render(locale), new RegExp(`<html lang="${locale}" dir="ltr">`), `${locale} lang/dir`);
   }
   assert.match(render("fa"), /<html lang="fa" dir="rtl">/, "Persian must be rtl");
+  assert.match(render("he"), /<html lang="he" dir="rtl">/, "Hebrew must be rtl");
 
   // A missing or malformed locale keeps the Turkish default rather than
   // emitting nothing. A valid tag is passed through; the renderers resolve it
@@ -334,6 +335,8 @@ test("the RTL shell mirrors the header logo padding", () => {
   assert.ok(render("tr").includes("padding-left:14px"));
   assert.ok(render("fa").includes("padding-right:14px"));
   assert.ok(!render("fa").includes("padding-left:14px"));
+  assert.ok(render("he").includes("padding-right:14px"));
+  assert.ok(!render("he").includes("padding-left:14px"));
 });
 
 test("every transactional renderer emits the recipient's lang and dir", () => {
@@ -346,7 +349,7 @@ test("every transactional renderer emits the recipient's lang and dir", () => {
       audience: "candidate",
       actionUrl: `${SITE}profile/dashboard`,
     });
-    const dir = locale === "fa" ? "rtl" : "ltr";
+    const dir = locale === "fa" || locale === "he" ? "rtl" : "ltr";
     assert.ok(
       email.html.includes(`<html lang="${locale}" dir="${dir}">`),
       `${locale}: welcome email must declare lang/dir`,
@@ -354,7 +357,7 @@ test("every transactional renderer emits the recipient's lang and dir", () => {
   }
 });
 
-test("all auth templates render in all six locales", () => {
+test("all auth templates render in every supported locale", () => {
   for (const locale of EMAIL_LOCALES) {
     const ctx = { locale, siteUrl: SITE };
     assertWellFormed(
@@ -700,6 +703,24 @@ test("the acquisition footer describes a real quote/contact follow-up, not an as
   }
 });
 
+test("the public package cards expose the exact anchors used by marketing email", () => {
+  const packagesPageSource = readFileSync(
+    new URL("../../src/components/packages/packages-experience.tsx", import.meta.url),
+    "utf8",
+  );
+  for (const [tier, anchor] of [
+    ["singleListing", "package-tek-ilan"],
+    ["growth", "package-buyume"],
+    ["professional", "package-profesyonel"],
+  ] as const) {
+    assert.ok(packagesPageSource.includes(`${tier}: "${anchor}"`), `${tier}: source mapping`);
+  }
+  assert.ok(
+    packagesPageSource.includes("id={packageCardAnchors[profile.id]}"),
+    "the anchor mapping is attached to the actual rendered package card",
+  );
+});
+
 test("marketing email has functional links for every package and contact action in all locales", () => {
   const packageTargets = [
     "https://isbulkktc.com/packages#package-tek-ilan",
@@ -837,7 +858,7 @@ test("the text alternative keeps entity decoding, paragraph breaks and contact d
   assert.ok(plain.includes("çalışmak.\nİkinci paragraf."), "paragraph boundaries are preserved");
 });
 
-test("marketing consent confirmation emails are localized and transactional in all six locales", () => {
+test("marketing consent confirmation emails are localized and transactional in every supported locale", () => {
   for (const locale of EMAIL_LOCALES) {
     const confirmationUrl = "https://isbulkktc.com/api/email/confirm-marketing?token=sample.signature";
     const email = renderMarketingConsentConfirmation({

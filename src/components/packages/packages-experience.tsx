@@ -54,6 +54,14 @@ const packageTerms = {
   enterprise: ["finiteScope", "durationOptions", "writtenOffer"],
 } as const;
 
+const packageCardAnchors: Partial<
+  Record<(typeof packageTiers)[number]["id"], string>
+> = {
+  singleListing: "package-tek-ilan",
+  growth: "package-buyume",
+  professional: "package-profesyonel",
+};
+
 const durations = [1, 7, 30] as const satisfies readonly ListingDuration[];
 const durationLabelKeys = {
   1: "oneDay",
@@ -163,7 +171,7 @@ export async function PackagesExperience({
             {profiles.map((profile) => {
               const prices = profile.prices;
               return (
-                <li key={profile.id}>
+                <li key={profile.id} id={packageCardAnchors[profile.id]}>
                   <article className="package-catalog-card" data-reveal data-tilt>
                     <p className="package-catalog-code">{profile.audience}</p>
                     <h3>{profile.title}</h3>
