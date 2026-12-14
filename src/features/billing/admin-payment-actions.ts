@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getLocalePrefix } from "@/i18n/routing";
+import { getLocalePrefix, routing } from "@/i18n/routing";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import {
   reconciliationSchema,
@@ -29,11 +29,6 @@ export type AdminBillingActionState = {
     | "acceptanceUnavailable";
 };
 
-const initialState: AdminBillingActionState = {
-  status: "idle",
-  message: "idle",
-};
-
 function actionError(
   message: AdminBillingActionState["message"],
 ): AdminBillingActionState {
@@ -45,7 +40,7 @@ async function requireCurrentAdminMfa() {
   return aal2 ? user : null;
 }
 
-function invalidatePaymentConsole(locale: string) {
+function invalidatePaymentConsole(locale: (typeof routing.locales)[number]) {
   revalidatePath(`${getLocalePrefix(locale)}/admin/payments/pending`);
   revalidatePath(`${getLocalePrefix(locale)}/admin/packages`);
 }
@@ -70,7 +65,9 @@ export async function savePaymentInstructionsAction(
 
   try {
     await savePaymentInstructions(result.data);
-    invalidatePaymentConsole(user.locale);
+    invalidatePaymentConsole(
+      routing.locales.find((locale) => locale === user.locale) ?? "tr",
+    );
     return { status: "success", message: "saved" };
   } catch (error) {
     console.error("Admin payment instruction save failed.", {
@@ -98,7 +95,9 @@ export async function reviewPaymentSubmissionAction(
 
   try {
     await reviewPaymentSubmission(result.data.orderId, result.data.submissionId);
-    invalidatePaymentConsole(user.locale);
+    invalidatePaymentConsole(
+      routing.locales.find((locale) => locale === user.locale) ?? "tr",
+    );
     return { status: "success", message: "reviewStarted" };
   } catch (error) {
     console.error("Admin payment review start failed.", {
@@ -133,7 +132,9 @@ export async function reconcilePaymentAction(
 
   try {
     await reconcilePayment(result.data);
-    invalidatePaymentConsole(user.locale);
+    invalidatePaymentConsole(
+      routing.locales.find((locale) => locale === user.locale) ?? "tr",
+    );
     return { status: "success", message: "reconciled" };
   } catch (error) {
     console.error("Admin payment reconciliation failed.", {
