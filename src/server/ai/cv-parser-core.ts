@@ -271,7 +271,7 @@ async function requestGemini(
           modelIndex < models.length - 1
         ) {
           if (retryableStatus.has(response.status)) {
-            await new Promise((resolve) => setTimeout(resolve, 1_200));
+            await waitBeforeProviderRetry(response, errorBody, 1_200);
           }
           continue;
         }
