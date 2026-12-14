@@ -31,7 +31,7 @@ jobs:
   # the end-to-end suite.
   static:
     name: Static checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -86,7 +86,7 @@ jobs:
   # repeat the ~80s local Supabase boot just to assert the same pgTAP contracts.
   database:
     name: Database
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -152,7 +152,7 @@ jobs:
   # every spec runs in exactly one shard, so coverage is unchanged.
   e2e:
     name: E2E (${{ matrix.shard }}/4)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       # Cloudflare's always-pass public test site key. The local Supabase/CI
       # Turnstile secret recognizes this key; production secrets are never set here.
@@ -229,7 +229,7 @@ jobs:
           sudo ln -sfn /opt/google/chrome/chrome /usr/bin/google-chrome
           sudo ln -sfn /opt/google/chrome/chrome /usr/bin/google-chrome-stable
           chrome_path="/opt/google/chrome/chrome"
-          chrome_version_output="$("$chrome_path" --version)"
+          chrome_version_output="$("$chrome_path" --version | sed -E 's/[[:space:]]+$//')"
           echo "$chrome_version_output"
           test "$chrome_version_output" = "Google Chrome for Testing $chrome_version"
 
@@ -402,7 +402,7 @@ jobs:
     name: Quality, database and E2E
     if: always()
     needs: [static, database, e2e]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Fail if any dependency did not succeed
         run: |
