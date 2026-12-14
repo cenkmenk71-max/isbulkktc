@@ -70,6 +70,15 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   await context.addCookies([decidedConsentCookie]);
   const page = await context.newPage();
   try {
+    // Cloudflare displays a provider-only warning for the CI test site key.
+    // This component-only screenshot excludes that third-party integration;
+    // auth/Turnstile behavior is exercised by the separate E2E suite.
+    if (shot.name === "login-form") {
+      await context.route("https://challenges.cloudflare.com/turnstile/**", (route) =>
+        route.abort(),
+      );
+    }
+
     await page.goto(`${baseURL}${shot.path}`, { waitUntil: "load" });
     // Cloudflare's test widget renders a provider-owned warning inside a
     // cross-origin iframe. Hide that iframe globally (it may be portalled
@@ -110,6 +119,37 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
 
+    // Cloudflare's CI test-key warning is rendered inside Turnstile's nested
+    // browsing context. Screenshot-level CSS cannot reliably reach that frame
+    // (or its shadow boundary), so hide the integration's own wrapper directly
+    // for this component-only visual capture. Turnstile behavior is covered by
+    // the auth integration/E2E tests; the provider banner is not part of the UI.
+    if (shot.name === "login-form") {
+      await page.locator(".editorial-turnstile").evaluateAll((elements) => {
+        for (const element of elements) {
+          // Preserve the full 73px region visible in the committed baseline when
+          // the third-party script is blocked above (widget slot plus following gap).
+          (element as HTMLElement).style.setProperty("min-height", "73px", "important");
+          (element as HTMLElement).style.setProperty("visibility", "hidden", "important");
+        }
+      });
+    }
+
+    // Visual captures represent the neutral, idle UI state. Clear focus and
+    // park the pointer outside the viewport so browser focus/hover state cannot
+    // leak into a screenshot. Those interaction states are tested separately.
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
+    await page.mouse.move(-1, -1);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
+    );
+
     // Fixed bottom-corner widgets are present on every page, so they are masked
     // like the consent trigger rather than baked into the region baselines.
     const maskSelectors = [
@@ -126,9 +166,20 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       // Do not paint Playwright's default magenta mask over the UI. These are
       // external widgets / fixed launchers, not part of the component under
       // test; hide them for the capture so the screenshot remains reviewable.
-      style: maskSelectors
-        .map((selector) => `${selector} { visibility: hidden !important; }`)
-        .join("\n"),
+      style: [
+        ...maskSelectors.map(
+          (selector) => `${selector} { visibility: hidden !important; }`,
+        ),
+        // The screenshot contract is the static idle state, not a transition
+        // frame. Reduced motion already covers animated scenes; this also
+        // freezes component transitions and hides the text caret deterministically.
+        `*, *::before, *::after {
+          animation: none !important;
+          transition: none !important;
+          caret-color: transparent !important;
+          scroll-behavior: auto !important;
+        }`,
+      ].join("\n"),
     });
   } finally {
     await context.close();
