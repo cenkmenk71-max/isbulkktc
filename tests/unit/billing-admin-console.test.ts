@@ -80,3 +80,19 @@ test("rejected reconciliation accepts a non-empty audit reason", () => {
 
   assert.equal(result.success, true);
 });
+
+
+test("admin payments page stays on the external WhatsApp/email confirmation flow", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const pageSource = await readFile(
+    new URL("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(pageSource, /getPendingPayments/);
+  assert.match(pageSource, /admin_confirm_payment/);
+  assert.doesNotMatch(
+    pageSource,
+    /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions/,
+  );
+});
