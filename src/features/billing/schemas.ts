@@ -61,7 +61,11 @@ export const paymentInstructionsUpdateSchema = z
   .object({
     beneficiaryName: z.string().trim().min(1).max(120),
     bankName: z.string().trim().min(1).max(120),
-    ibanRestrictedValue: z.string().trim().min(15).max(34),
+    ibanRestrictedValue: z
+      .string()
+      .trim()
+      .transform((value) => value.replace(/\\s+/g, "").toUpperCase())
+      .pipe(z.string().regex(/^[A-Z0-9]{15,34}$/)),
     currency: currencySchema.default("TRY"),
     instructions: z.string().trim().max(5000).nullable().default(null),
     activeFrom: z.iso.datetime().optional(),
