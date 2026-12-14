@@ -407,6 +407,7 @@ select is(
     'admin_delete_directory_company(_directory_entry_id text)',
     'admin_delete_faq_entry(_id uuid)',
     'admin_delete_talent_pool_entry(_entry_id uuid)',
+    'admin_list_company_records_page(_search text, _status text, _limit integer, _offset integer)',
     'admin_list_company_verifications()',
     'admin_list_faq_entries()',
     'admin_list_job_packages()',
