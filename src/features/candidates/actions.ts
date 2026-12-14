@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { getLocalePrefix } from "@/i18n/routing";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/server/db/supabase-server"
 import { getCurrentUser } from "@/server/dal/user"
 import {
@@ -122,6 +124,63 @@ export async function saveCandidateProfile(
   }
 
   return { status: "success", message: "saved" };
+}
+
+export type CandidateTalentPoolVisibilityState = {
+  status: "idle" | "error" | "success";
+  message:
+    | "idle"
+    | "unauthorized"
+    | "consentRequired"
+    | "profileIncomplete"
+    | "visibilitySaveFailed"
+    | "visibilityPublished"
+    | "visibilityWithdrawn";
+  visible: boolean;
+};
+
+export async function setCandidateTalentPoolVisibility(
+  _previousState: CandidateTalentPoolVisibilityState | null,
+  formData: FormData,
+): Promise<CandidateTalentPoolVisibilityState> {
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active") {
+    return { status: "error", message: "unauthorized", visible: false };
+  }
+
+  const requestedVisibility = formData.get("visible");
+  if (requestedVisibility !== "true" && requestedVisibility !== "false") {
+    return { status: "error", message: "visibilitySaveFailed", visible: false };
+  }
+  const visible = requestedVisibility === "true";
+  if (visible && formData.get("consentConfirmed") !== "on") {
+    return { status: "error", message: "consentRequired", visible: false };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc(
+    "set_candidate_talent_pool_visibility",
+    { _visible: visible },
+  );
+
+  if (error) {
+    const message = error.code === "22023"
+      ? "profileIncomplete"
+      : error.code === "42501"
+        ? "unauthorized"
+        : "visibilitySaveFailed";
+    return { status: "error", message, visible: false };
+  }
+
+  const actualVisibility = data === "public";
+  revalidatePath(`${getLocalePrefix(user.locale)}/profile/dashboard`);
+  revalidatePath(`${getLocalePrefix(user.locale)}/company/talent-pool`);
+
+  return {
+    status: "success",
+    message: actualVisibility ? "visibilityPublished" : "visibilityWithdrawn",
+    visible: actualVisibility,
+  };
 }
 
 export async function registerCandidateResume(
