@@ -133,7 +133,7 @@ const COPY: Record<EmailLocale, PackageActivationEmailCopy> = {
     cta: "Anzeige erstellen",
     ctaUrl: "/company/jobs/new",
     supportNote: "Bei Fragen kontaktieren Sie uns unter info@isbulkktc.com.",
-  },,
+  },
   he: {
     subject: "חבילת הפרסום שלך פעילה — İşBul KKTC",
     heading: "חבילת הפרסום שלך הופעלה",
