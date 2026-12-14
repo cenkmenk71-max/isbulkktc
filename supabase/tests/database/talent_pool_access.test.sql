@@ -1,6 +1,6 @@
 begin;
 
-select plan(37);
+select plan(41);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -336,6 +336,92 @@ select is(
   2,
   'each contact detail disclosure creates a company-linked audit event'
 );
+
+-- The full-access gate must fail closed when any employer entitlement changes.
+update public.companies
+set verification_status = 'pending'
+where id = '90000000-0000-4000-8000-000000000001';
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"92000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+
+select is(
+  (public.list_company_talent_pool(
+    '90000000-0000-4000-8000-000000000001'
+  )->>'fullAccess')::boolean,
+  false,
+  'an unverified company cannot receive full talent-pool access'
+);
+
+reset role;
+update public.companies
+set verification_status = 'verified'
+where id = '90000000-0000-4000-8000-000000000001';
+
+update public.company_job_package_assignments
+set expires_at = pg_catalog.now() - interval '1 second'
+where id = '96000000-0000-4000-8000-000000000001';
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"92000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+
+select is(
+  (public.list_company_talent_pool(
+    '90000000-0000-4000-8000-000000000001'
+  )->>'fullAccess')::boolean,
+  false,
+  'an expired package assignment cannot unlock full talent-pool access'
+);
+
+reset role;
+update public.company_job_package_assignments
+set expires_at = null
+where id = '96000000-0000-4000-8000-000000000001';
+
+update public.jobs
+set expires_at = pg_catalog.now() - interval '1 second'
+where id = '97000000-0000-4000-8000-000000000001';
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"92000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+
+select is(
+  (public.list_company_talent_pool(
+    '90000000-0000-4000-8000-000000000001'
+  )->>'fullAccess')::boolean,
+  false,
+  'a company without a currently live published job cannot receive full talent-pool access'
+);
+
+reset role;
+update public.jobs
+set expires_at = pg_catalog.now() + interval '30 days'
+where id = '97000000-0000-4000-8000-000000000001';
+
+update public.company_members
+set status = 'suspended'
+where company_id = '90000000-0000-4000-8000-000000000001'
+  and user_id = '92000000-0000-4000-8000-000000000001';
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"92000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+
+select throws_ok(
+  $query$select public.list_company_talent_pool('90000000-0000-4000-8000-000000000001')$query$,
+  '42501',
+  null,
+  'a suspended company member cannot search the talent pool'
+);
+
+reset role;
+update public.company_members
+set status = 'active'
+where company_id = '90000000-0000-4000-8000-000000000001'
+  and user_id = '92000000-0000-4000-8000-000000000001';
 
 set local role authenticated;
 set local "request.jwt.claims" =
