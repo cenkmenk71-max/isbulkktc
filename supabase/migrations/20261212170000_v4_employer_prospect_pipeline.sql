@@ -8,7 +8,7 @@ create table public.employer_prospects (
  role_details text check (role_details is null or char_length(role_details)<=2000),
  phone text check (phone is null or char_length(phone) between 4 and 40),
  email text check (email is null or (char_length(email) between 3 and 254 and email ~* '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$')),
- source_document text not null default 'güncel aday arayan firmalar.pdf',
+ source_document text not null default 'source not recorded',
  source_pages integer[] not null check (cardinality(source_pages) between 1 and 9 and source_pages <@ array[1,2,3,4,5,6,7,8,9]::integer[]),
  source_excerpt text not null check (char_length(source_excerpt) between 1 and 2000),
  status text not null default 'new' check (status in ('new','contacted','qualified','converted','not_interested','closed')),
@@ -33,15 +33,7 @@ alter table public.employer_prospects enable row level security;
 alter table public.employer_prospect_events enable row level security;
 revoke all on table public.employer_prospects, public.employer_prospect_events from public, anon, authenticated;
 
-insert into public.employer_prospects(source_key,organization_name,record_kind,location,role_title,role_details,phone,email,source_pages,source_excerpt) values
-('narin-eatery-lefkosa','Narin Eatery','direct_employer','Lefkoşa','Kasiyer / Ön Satış Sorumlusu','PDF sayfa 1-2 ve 9: vardiyalı çalışma; asgari ücret + yasal haklar, günde 1 öğün yemek, düzenli çalışma ortamı, eğitim ve gelişim fırsatları. Lojman ve ulaşım desteği yok; ulaşım adayın kendi imkânlarıyla. Ekip üyeleri kasa, satış, servis ve operasyon süreçlerinde birbirine destek oluyor.','0548 895 30 33',null,array[1,2,9],'Sayfa 1-2 aynı paylaşımın tekrarı; sayfa 9 aynı Lefkoşa şubesi için ikinci paylaşım. Tek firma kaydı olarak birleştirildi.'),
-('luna-chicken-komi','Luna Chicken','direct_employer',null,'Komi',null,'0555 027 31 31',null,array[3],'PDF sayfa 3: Luna Chicken komi pozisyonu için personel arıyor.'),
-('mado-lefkosa-dereboyu','MADO Lefkoşa Dereboyu Şubesi','direct_employer','Lefkoşa – Dereboyu','Paket servis elemanı','PDF sayfa 4: motor ehliyeti, esnek çalışma saatlerine uygunluk; KKTC vatandaşı olmak avantaj sağlayacaktır.',null,null,array[4],'PDF görselinde telefon numarası görünmüyor; dış kaynak numarası eklenmedi.'),
-('pidecy-girne','PideCY','direct_employer','Girne – Öğretmenevi yakını, Milli Arşiv karşısı',null,'PDF sayfa 5: Paketçi, Temizlik Personeli, Kebap Ustası ve Fırıncı. Deneyimli veya öğrenmeye istekli; sorumluluk sahibi, ekip çalışmasına uyumlu ve yoğun tempoya uyum sağlayabilecek adaylar.', '+90 548 877 4141',null,array[5],'Girne şubesinin ekip arkadaşları aradığı paylaşım.'),
-('taskin-homes-maintenance','Taşkın Homes','direct_employer',null,'Bakım ve onarım personeli','PDF sayfa 6 ekran görüntüsünde konut tipi yapıların bakım ve onarımında istihdam ifadesi görünüyor. İlanın devamı kesildiğinden ek nitelik, konum ve iletişim bilgisi çıkarılmadı.',null,null,array[6],'Taşkın Homes profilindeki münhal paylaşımı.'),
-('kti-koop-secretary','Kıbrıs Türk İnşaat Kooperatifi (KTI-KOOP)','direct_employer',null,'Sekreter','PDF sayfa 7: Fasıl 114 kapsamında sekreter pozisyonu; CV ve ilgili belgeler e-posta ile iletilmeli.',null,'info@kti-koop.com',array[7],'KTI-KOOP sekreter münhal ilanı.'),
-('munhal-kibris-sales-consultant','Münhal Kıbrıs','recruitment_channel','Lefkoşa – Dereboyu','Bayan Satış Danışmanı','PDF sayfa 8: Giyim mağazası için tam zamanlı; Nebim bilgisi, en az 2 yıl tekstil veya benzeri sektör satış deneyimi. İşveren mağazanın adı görselde belirtilmediği için Münhal Kıbrıs doğrudan işveren sayılmadı.','0533 887 00 99',null,array[8],'Münhal Kıbrıs işe alım kaynağı olarak sınıflandırıldı; mağaza adı kaynakta yok.')
-on conflict(source_key) do update set organization_name=excluded.organization_name,record_kind=excluded.record_kind,location=excluded.location,role_title=excluded.role_title,role_details=excluded.role_details,phone=excluded.phone,email=excluded.email,source_document=excluded.source_document,source_pages=excluded.source_pages,source_excerpt=excluded.source_excerpt,updated_at=now();
+-- Real-world prospect/contact rows are not seeded by this schema migration.
 
 create or replace function public.admin_list_employer_prospects()
 returns setof public.employer_prospects language plpgsql stable security definer set search_path='' as $$
