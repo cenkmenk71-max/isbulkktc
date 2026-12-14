@@ -105,7 +105,7 @@ export default async function AdminTalentPoolPage({
       .select("id", { head: true, count: "exact" }),
     supabase
       .from("candidate_profiles")
-      .select("id", { head: true, count: "exact" })
+      .select("user_id", { head: true, count: "exact" })
       .eq("visibility", "public"),
     entriesQuery.range(
       (requestedPage - 1) * TALENT_POOL_PAGE_SIZE,
