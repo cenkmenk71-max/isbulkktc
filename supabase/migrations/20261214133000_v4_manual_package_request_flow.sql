@@ -10,6 +10,8 @@ begin
       and exists (select 1 from public.job_packages where code = 'tek-ilan'))
      or (exists (select 1 from public.job_packages where code = 'growth')
       and exists (select 1 from public.job_packages where code = 'buyume'))
+     or (exists (select 1 from public.job_packages where code = 'professional')
+      and exists (select 1 from public.job_packages where code = 'profesyonel'))
      or (exists (select 1 from public.job_packages where code = 'enterprise')
       and exists (select 1 from public.job_packages where code = 'kurumsal')) then
     raise exception 'Conflicting job package codes exist; reconcile package rows before this migration.';
@@ -21,10 +23,11 @@ update public.job_packages
 set code = case code
   when 'single-listing' then 'tek-ilan'
   when 'growth' then 'buyume'
+  when 'professional' then 'profesyonel'
   when 'enterprise' then 'kurumsal'
   else code
 end
-where code in ('single-listing', 'growth', 'enterprise');
+where code in ('single-listing', 'growth', 'professional', 'enterprise');
 
 -- Ensure a fresh/empty environment has the same operational package catalogue.
 -- Existing production package rows are kept untouched because their UUIDs and
