@@ -8,7 +8,7 @@ import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
 import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
 import { getAdminMarketingPreviewHtml } from "@/server/email/marketing-preview";
-import { getMarketingEmailReadiness } from "@/server/email/marketing-readiness";
+import { getMarketingCampaignReadiness } from "@/server/email/marketing-readiness";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -39,7 +39,7 @@ export default async function AdminOutreachPage({
     );
   }
 
-  const emailReadiness = getMarketingEmailReadiness(process.env);
+  const readiness = await getMarketingCampaignReadiness();
   const previewHtmlByLocale = getAdminMarketingPreviewHtml();
 
   return (
@@ -67,7 +67,7 @@ export default async function AdminOutreachPage({
         </header>
 
         <div className="admin-outreach-status-card">
-          {emailReadiness.ready ? (
+          {readiness.testReady ? (
             <div className="status-ready">
               <CheckCircle size={24} aria-hidden="true" className="status-icon ready" />
               <div className="status-content">
@@ -82,18 +82,57 @@ export default async function AdminOutreachPage({
                 <h3>{copy("notConfiguredTitle")}</h3>
                 <p>{copy("notConfiguredDescription")}</p>
                 <ul className="missing-vars">
-                  {!emailReadiness.checks.resendApiKey && (
-                    <li><code>RESEND_API_KEY</code> {copy("missingResendKey")}</li>
-                  )}
-                  {!emailReadiness.checks.productionEnvironment && (
-                    <li><code>NODE_ENV</code> / <code>VERCEL_ENV</code> {copy("missingProductionEnvironment")}</li>
-                  )}
-                  {!emailReadiness.checks.appBaseUrl && (
-                    <li><code>NEXT_PUBLIC_APP_URL</code> / <code>APP_URL</code> {copy("missingAppUrl")}</li>
-                  )}
-                  {!emailReadiness.checks.unsubscribeSigning && (
-                    <li><code>ENGAGEMENT_UNSUBSCRIBE_SECRET</code> / <code>RESEND_API_KEY</code> {copy("missingUnsubscribeSigning")}</li>
-                  )}
+                  {!readiness.checks.productionContext && <li>{copy("missingProductionContext")}</li>}
+                  {!readiness.checks.resendKey && <li><code>RESEND_API_KEY</code> {copy("missingResendKey")}</li>}
+                  {!readiness.checks.fromEmail && <li><code>RESEND_FROM_EMAIL</code> {copy("missingFromEmail")}</li>}
+                  {!readiness.checks.unsubscribeSigning && <li>{copy("missingUnsubscribeSigning")}</li>}
+                  {!readiness.checks.appUrl && <li>{copy("missingAppUrl")}</li>}
+                  {!readiness.checks.serviceRole && <li>{copy("missingServiceRole")}</li>}
+                  {!readiness.checks.suppressionSchema && <li>{copy("missingSuppressionSchema")}</li>}
+                </ul>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="admin-outreach-status-section" aria-labelledby="campaign-status-title">
+        <header className="admin-packages-section-heading">
+          <div>
+            <p className="eyebrow">
+              <span className="eyebrow-rule" />
+              {copy("campaignStatusEyebrow")}
+            </p>
+            <h2 id="campaign-status-title">{copy("campaignStatusTitle")}</h2>
+          </div>
+        </header>
+        <div className="admin-outreach-status-card">
+          {readiness.ready ? (
+            <div className="status-ready">
+              <CheckCircle size={24} aria-hidden="true" className="status-icon ready" />
+              <div className="status-content">
+                <h3>{copy("campaignReadyTitle")}</h3>
+                <p>{copy("campaignReadyDescription")}</p>
+              </div>
+            </div>
+          ) : (
+            <div className="status-warning">
+              <AlertTriangle size={24} aria-hidden="true" className="status-icon warning" />
+              <div className="status-content">
+                <h3>{copy("campaignBlockedTitle")}</h3>
+                <p>{copy("campaignBlockedDescription")}</p>
+                <ul className="missing-vars">
+                  {!readiness.checks.productionContext && <li>{copy("missingProductionContext")}</li>}
+                  {!readiness.checks.resendKey && <li><code>RESEND_API_KEY</code> {copy("missingResendKey")}</li>}
+                  {!readiness.checks.fromEmail && <li><code>RESEND_FROM_EMAIL</code> {copy("missingFromEmail")}</li>}
+                  {!readiness.checks.cronSecret && <li><code>MARKETING_CRON_SECRET</code> {copy("missingCronSecret")}</li>}
+                  {!readiness.checks.consentFlag && <li><code>MARKETING_CAMPAIGN_CONSENT_READY</code> {copy("missingConsentFlag")}</li>}
+                  {!readiness.checks.unsubscribeSigning && <li>{copy("missingUnsubscribeSigning")}</li>}
+                  {!readiness.checks.appUrl && <li>{copy("missingAppUrl")}</li>}
+                  {!readiness.checks.serviceRole && <li>{copy("missingServiceRole")}</li>}
+                  {!readiness.checks.suppressionSchema && <li>{copy("missingSuppressionSchema")}</li>}
+                  {readiness.checks.consentSchema === false && <li>{copy("missingConsentSchema")}</li>}
+                  {readiness.checks.recipientRpc === false && <li>{copy("missingRecipientRpc")}</li>}
                 </ul>
               </div>
             </div>
