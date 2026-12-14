@@ -378,7 +378,8 @@
     "removeRecipient": "Alıcıyı kaldır: {email}",
     "actionsTitle": "İşlemler",
     "dismissToast": "Kapat",
-    "bulkSendDisabled": "Toplu tanıtım gönderimi güvenlik nedeniyle kapalıdır. Dış kampanyalar yalnız açık pazarlama izni doğrulayan edinim akışından gönderilebilir."
+    "bulkSendDisabled": "Toplu tanıtım gönderimi güvenlik nedeniyle kapalıdır. Dış kampanyalar yalnız açık pazarlama izni doğrulayan edinim akışından gönderilebilir.",
+    "bulkInvalidLocaleWarning": "{count} satır geçersiz dil kodu nedeniyle eklenmedi. Dil kodları: tr, en, ru, el, fa, de, he."
   },
   "AdminTalentPool": {
     "eyebrow": "ADAY HAVUZU",
