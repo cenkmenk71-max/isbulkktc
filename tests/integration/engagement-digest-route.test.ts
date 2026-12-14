@@ -205,6 +205,28 @@ test("a configured sender still fails closed when the recipient RPC omits affirm
   }
 });
 
+test("a malformed or future affirmative-consent timestamp blocks the entire digest batch", async () => {
+  for (const consentAt of ["yesterday", "2999-01-01T00:00:00.000Z"]) {
+    resetBoundary({}, serviceScript([[recipient({ marketing_consent_at: consentAt })]]));
+    const restore = configured();
+    try {
+      const { POST } = await digestRoute();
+      const res = await POST(request(`Bearer ${CRON_SECRET}`));
+
+      assert.equal(res.status, 503);
+      assertNoStore(res);
+      assert.deepEqual(await res.json(), {
+        message: "Affirmative marketing consent evidence is unavailable",
+        sent: 0,
+        failed: 0,
+      });
+      assert.deepEqual(recorded.engagementMail, []);
+    } finally {
+      restore();
+    }
+  }
+});
+
 test("a wrong bearer secret is refused without touching the database", async () => {
   resetBoundary({}, { rpcs: {} });
   const restore = configured();
