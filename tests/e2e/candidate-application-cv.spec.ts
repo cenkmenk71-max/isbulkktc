@@ -164,13 +164,16 @@ async function signIn(
     'form.editorial-form input[name="cf-turnstile-response"]',
   );
   await expect(captchaResponse).toHaveCount(1, { timeout: 15_000 });
+  // Wait for the local Turnstile test widget to finish populating its hidden
+  // field before replacing the token. Setting it while the widget is still
+  // initializing lets the late callback overwrite the deterministic test token.
+  await expect(captchaResponse).toHaveValue(/\\S+/, { timeout: 15_000 });
   await captchaResponse.evaluate((input) => {
     if (!(input instanceof HTMLInputElement)) {
       throw new Error("The local Turnstile response field was not an input.");
     }
     input.value = "local-auth-captcha-disabled";
   });
-  await expect(captchaResponse).toHaveValue("local-auth-captcha-disabled");
   await page.getByRole("button", { name: buttonName }).click();
 }
 
