@@ -283,8 +283,8 @@ export function AdminTalentPoolClient({
                   <th>{t("candidateName")}</th>
                   <th>{t("candidateEmail")}</th>
                   <th>{t("headline")}</th>
-                  <th>Konum</th>
-                  <th>Beceriler</th>
+                  <th>{t("location")}</th>
+                  <th>{t("skills")}</th>
                   <th>{t("addedAt")}</th>
                   <th>{t("actions")}</th>
                 </tr>
