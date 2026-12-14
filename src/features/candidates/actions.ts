@@ -130,7 +130,7 @@ export type CandidateTalentPoolVisibilityState = {
   status: "idle" | "error" | "success";
   message:
     | "idle"
-    | "unauthorized"
+    | "visibilityUnauthorized"
     | "consentRequired"
     | "profileIncomplete"
     | "visibilitySaveFailed"
@@ -145,7 +145,7 @@ export async function setCandidateTalentPoolVisibility(
 ): Promise<CandidateTalentPoolVisibilityState> {
   const user = await getCurrentUser();
   if (!user || user.status !== "active") {
-    return { status: "error", message: "unauthorized", visible: false };
+    return { status: "error", message: "visibilityUnauthorized", visible: false };
   }
 
   const requestedVisibility = formData.get("visible");
@@ -167,7 +167,7 @@ export async function setCandidateTalentPoolVisibility(
     const message = error.code === "22023"
       ? "profileIncomplete"
       : error.code === "42501"
-        ? "unauthorized"
+        ? "visibilityUnauthorized"
         : "visibilitySaveFailed";
     return { status: "error", message, visible: false };
   }
