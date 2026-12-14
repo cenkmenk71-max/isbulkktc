@@ -272,6 +272,7 @@ test("company deletion is validated, single-flight and returns visible success o
 test("admin outreach previews use the production marketing renderer in all seven locales", () => {
   assert.match(marketingPreview, /EMAIL_LOCALES/);
   assert.match(marketingPreview, /renderMarketingEmail\(/);
+  assert.ok(marketingPreview.includes('siteUrl: new URL(locale === "tr" ? "/" : `/${locale}/`, "https://isbulkktc.com").toString()'), "each language must link to its localized package route");
   assert.match(marketingPreview, /https:\/\/isbulkktc\.com\/api\/email\/unsubscribe\?preview=admin-console/);
   assert.match(outreachComposer, /previewHtmlByLocale\[previewLocale\]/);
   assert.match(outreachComposer, /type OutreachLocale = "tr" \| "en" \| "ru" \| "el" \| "fa" \| "de" \| "he"/);
