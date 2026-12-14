@@ -178,7 +178,7 @@ test("extracts labelled candidate phones across supported CV languages", () => {
 
   for (const [line, expected] of cases) {
     const draft = parseResumeText(["Alex Example", line].join("\n"));
-    assert.equal(draft.phone, expected, \`failed to extract \${line}\`);
+    assert.equal(draft.phone, expected, \`failed to extract ${line}\`);
   }
 });
 
