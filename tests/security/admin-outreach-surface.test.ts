@@ -76,21 +76,14 @@ test("the visible composer blocks bulk sending while keeping preview separate", 
   assert.match(outreachComposer, /sendOutreachEmails\(\{ recipients: validRecipients, testMode: false \}\)/);
   assert.doesNotMatch(outreachComposer, /MARKETING_PREVIEW_HTML/);
   assert.ok(outreachComposer.includes("previewHtmlByLocale[previewLocale]"));
-  assert.ok(marketingPreview.includes("buildTemplates("));
-  assert.ok(marketingPreview.includes("NATIVE_GOTRUE_TEMPLATES"));
-  assert.ok(marketingPreview.includes("renderJobMatchAlert("));
+  assert.ok(marketingPreview.includes("renderMarketingEmail("));
   assert.match(outreachComposer, /prepareAdminOutreachPreviewHtml/);
-  assert.match(outreachComposer, /previewTemplateLabel/);
-  assert.match(outreachComposer, /previewDesktop/);
-  assert.match(outreachComposer, /previewMobile/);
-  assert.match(outreachComposer, /previewDevice/);
-  assert.match(outreachComposer, /preview-frame--/);
   assert.match(outreachComposer, /sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"/);
   assert.doesNotMatch(outreachComposer, /allow-scripts/);
-  assert.ok(outreachPage.includes("getAdminEmailPreviewCatalog()"));
+  assert.ok(outreachPage.includes("getAdminMarketingPreviewHtml()"));
   assert.ok(
     outreachPage.indexOf("if (!mfa.aal2)") <
-      outreachPage.indexOf("getAdminEmailPreviewCatalog()"),
+      outreachPage.indexOf("getAdminMarketingPreviewHtml()"),
     "the real email preview is rendered only after the AAL2 gate",
   );
   assert.match(trMessages.AdminOutreach.bulkSendDisabled, /devre dışı|kullanmayın|gönder/i);

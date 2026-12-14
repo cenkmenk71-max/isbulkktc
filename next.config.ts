@@ -48,11 +48,6 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  // Native Supabase Auth HTML templates are read only by the AAL2 admin preview
-  // gallery. Trace the source files into the standalone production server.
-  outputFileTracingIncludes: {
-    "/[locale]/admin/outreach": ["./supabase/templates/*.html"],
-  },
   reactStrictMode: true,
   // Do not advertise the framework through the X-Powered-By response header.
   poweredByHeader: false,

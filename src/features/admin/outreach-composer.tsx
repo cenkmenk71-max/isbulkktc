@@ -8,15 +8,6 @@ import { prepareAdminOutreachPreviewHtml } from "./outreach-preview";
 
 type OutreachLocale = "tr" | "en" | "ru" | "el" | "fa" | "de" | "he";
 
-type EmailPreviewItem = {
-  id: string;
-  title: string;
-  category: string;
-  subject: string;
-  html: string;
-  text: string;
-};
-
 const OUTREACH_LOCALES: ReadonlyArray<{ code: OutreachLocale; label: string }> = [
   { code: "tr", label: "Türkçe" },
   { code: "en", label: "English" },
@@ -54,7 +45,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function OutreachComposer({
   previewHtmlByLocale,
 }: {
-  previewHtmlByLocale: Record<OutreachLocale, EmailPreviewItem[]>;
+  previewHtmlByLocale: Record<OutreachLocale, string>;
 }) {
   const t = useTranslations("AdminOutreach");
   const [recipients, setRecipients] = useState<Recipient[]>([]);
@@ -66,8 +57,6 @@ export function OutreachComposer({
   const [bulkText, setBulkText] = useState("");
   const [bulkLocaleErrors, setBulkLocaleErrors] = useState(0);
   const [previewLocale, setPreviewLocale] = useState<OutreachLocale>("tr");
-  const [previewTemplate, setPreviewTemplate] = useState("marketing");
-  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
   const [sending, setSending] = useState(false);
   const [sendResults, setSendResults] = useState<{ results: SendResult[]; summary: SendSummary } | null>(null);
   const [testSending, setTestSending] = useState(false);
@@ -197,16 +186,9 @@ export function OutreachComposer({
     }
   }, [validRecipients, invalidCount, t]);
 
-  const localePreviews =
-    previewHtmlByLocale[previewLocale] ?? previewHtmlByLocale.tr ?? [];
-  const activePreview =
-    localePreviews.find((preview) => preview.id === previewTemplate) ??
-    localePreviews[0] ??
-    null;
-
   const getPreviewHtml = useCallback(
-    () => prepareAdminOutreachPreviewHtml(activePreview?.html ?? ""),
-    [activePreview],
+    () => prepareAdminOutreachPreviewHtml(previewHtmlByLocale[previewLocale]),
+    [previewHtmlByLocale, previewLocale],
   );
 
   const statusColors = {
@@ -409,59 +391,14 @@ export function OutreachComposer({
               ))}
             </div>
           </header>
-
-          <div className="preview-controls">
-            <div className="preview-template-field">
-              <label htmlFor="admin-email-preview-template">{t("previewTemplateLabel")}</label>
-              <select
-                id="admin-email-preview-template"
-                value={activePreview?.id ?? ""}
-                onChange={(event) => setPreviewTemplate(event.target.value)}
-                disabled={localePreviews.length === 0}
-              >
-                {localePreviews.map((preview) => (
-                  <option key={preview.id} value={preview.id}>
-                    {preview.title} — {preview.subject}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="preview-mode-tabs" role="tablist" aria-label={t("previewTitle")}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={previewDevice === "desktop"}
-                onClick={() => setPreviewDevice("desktop")}
-                className={previewDevice === "desktop" ? "tab-active" : ""}
-              >
-                {t("previewDesktop")}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={previewDevice === "mobile"}
-                onClick={() => setPreviewDevice("mobile")}
-                className={previewDevice === "mobile" ? "tab-active" : ""}
-              >
-                {t("previewMobile")}
-              </button>
-            </div>
-          </div>
-
-          {activePreview && (
-            <p className="preview-subject">
-              <strong>{t("previewSubjectLabel")}:</strong> {activePreview.subject}
-            </p>
-          )}
-
-          <div className={`preview-frame preview-frame--${previewDevice}`}>
+          <div className="preview-frame">
             <iframe
               id="admin-outreach-preview"
               srcDoc={getPreviewHtml()}
               sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
               referrerPolicy="no-referrer"
               title={t("previewFrameTitle", { locale: previewLocale })}
-              loading="eager"
+              loading="lazy"
             />
           </div>
         </section>

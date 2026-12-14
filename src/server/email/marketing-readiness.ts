@@ -1,43 +1,122 @@
-import { classifyResendApiKey } from "../config/resend-key";
-import { resolveUnsubscribeSigningKey } from "./unsubscribe-signature";
+import "server-only";
 
-export type MarketingEmailReadiness = {
-  ready: boolean;
+import { classifyResendApiKey } from "@/server/config/resend-key";
+import { getAppBaseUrl } from "@/server/config/app-url";
+import { createSupabaseServiceClient } from "@/server/db/supabase-server";
+import { isUnsubscribeSigningConfigured } from "@/server/email/unsubscribe-token-core";
+import {
+  isMarketingConsentReleaseEnabled,
+  isMarketingSenderConfigured,
+} from "@/server/email/marketing-readiness-core";
+
+export type MarketingCampaignReadiness = {
   checks: {
-    resendApiKey: boolean;
-    productionEnvironment: boolean;
-    appBaseUrl: boolean;
+    productionContext: boolean;
+    resendKey: boolean;
+    fromEmail: boolean;
+    cronSecret: boolean;
+    consentFlag: boolean;
     unsubscribeSigning: boolean;
+    appUrl: boolean;
+    serviceRole: boolean;
+    suppressionSchema: boolean;
+    consentSchema: boolean | null;
+    recipientRpc: boolean | null;
   };
+  testReady: boolean;
+  ready: boolean;
 };
 
-export function getMarketingEmailReadiness(
-  env: Record<string, string | undefined>,
-): MarketingEmailReadiness {
-  const resendApiKey = classifyResendApiKey(env.RESEND_API_KEY) === "present";
-  const productionEnvironment =
-    env.NODE_ENV === "production" &&
-    (env.VERCEL_ENV === undefined || env.VERCEL_ENV === "production");
+/**
+ * Read-only readiness inspection for the MFA-protected admin screen.
+ * It never fetches recipient addresses and never sends mail. The recipient RPC
+ * probe uses the maximum UUID cursor, so its result must be empty. Consent
+ * schema/RPC probes remain skipped until the explicit release flag is enabled.
+ */
+export async function getMarketingCampaignReadiness(): Promise<MarketingCampaignReadiness> {
+  const checks: MarketingCampaignReadiness["checks"] = {
+    productionContext:
+      process.env.NODE_ENV === "production" &&
+      (process.env.VERCEL_ENV === undefined || process.env.VERCEL_ENV === "production"),
+    resendKey: classifyResendApiKey(process.env.RESEND_API_KEY) === "present",
+    fromEmail: isMarketingSenderConfigured(),
+    cronSecret: Boolean(process.env.MARKETING_CRON_SECRET?.trim()),
+    consentFlag: isMarketingConsentReleaseEnabled(),
+    unsubscribeSigning: isUnsubscribeSigningConfigured(),
+    appUrl: false,
+    serviceRole: false,
+    suppressionSchema: false,
+    consentSchema: null,
+    recipientRpc: null,
+  };
 
-  let appBaseUrl = false;
-  const configuredOrigin =
-    env.NEXT_PUBLIC_APP_URL?.trim() || env.APP_URL?.trim() || "";
-  if (configuredOrigin) {
-    try {
-      const url = new URL(configuredOrigin);
-      appBaseUrl =
-        url.protocol === "https:" &&
-        !url.username &&
-        !url.password &&
-        url.pathname === "/" &&
-        !url.search &&
-        !url.hash;
-    } catch {
-      appBaseUrl = false;
-    }
+  try {
+    getAppBaseUrl();
+    checks.appUrl = true;
+  } catch {
+    checks.appUrl = false;
   }
 
-  const unsubscribeSigning = resolveUnsubscribeSigningKey(env) !== null;
-  const checks = { resendApiKey, productionEnvironment, appBaseUrl, unsubscribeSigning };
-  return { checks, ready: Object.values(checks).every(Boolean) };
+  let supabase: ReturnType<typeof createSupabaseServiceClient> | null = null;
+  try {
+    supabase = createSupabaseServiceClient();
+    checks.serviceRole = true;
+
+    const { data, error } = await supabase
+      .from("email_engagement_optouts")
+      .select("email")
+      .limit(0);
+    checks.suppressionSchema = !error && Array.isArray(data);
+  } catch {
+    checks.serviceRole = false;
+    checks.suppressionSchema = false;
+  }
+
+  if (checks.consentFlag && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("sales_leads")
+        .select(
+          "marketing_consent,marketing_consent_requested_at,marketing_consent_at,marketing_consent_version",
+        )
+        .limit(0);
+      checks.consentSchema = !error && Array.isArray(data);
+
+      if (checks.consentSchema) {
+        const { data: recipients, error: recipientError } = await supabase.rpc(
+          "list_marketing_recipients",
+          {
+            _after: "ffffffff-ffff-ffff-ffff-ffffffffffff",
+            _batch_size: 1,
+          },
+        );
+        checks.recipientRpc =
+          !recipientError && Array.isArray(recipients) && recipients.length === 0;
+      } else {
+        checks.recipientRpc = false;
+      }
+    } catch {
+      checks.consentSchema = false;
+      checks.recipientRpc = false;
+    }
+  } else if (checks.consentFlag) {
+    checks.consentSchema = false;
+    checks.recipientRpc = false;
+  }
+
+  // A one-recipient admin self-test needs the mail service, base URL, signing
+  // and suppression lookup. It does not authorize a bulk campaign.
+  const testReady =
+    checks.productionContext &&
+    checks.resendKey &&
+    checks.fromEmail &&
+    checks.unsubscribeSigning &&
+    checks.appUrl &&
+    checks.serviceRole &&
+    checks.suppressionSchema;
+
+  // The campaign gate is deliberately stricter: the explicit release flag,
+  // consent schema and consent-filtered recipient RPC must all be verified.
+  const ready = Object.values(checks).every((value) => value === true);
+  return { checks, testReady, ready };
 }
