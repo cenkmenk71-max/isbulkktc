@@ -59,3 +59,29 @@ export async function getPendingPayments() {
     };
   });
 }
+
+export async function getAdminPaymentConsoleData() {
+  await requirePlatformRole("platform_admin");
+  const supabase = await createSupabaseServerClient();
+
+  const [queueResult, instructionResult] = await Promise.all([
+    supabase.rpc("admin_list_payment_review_queue"),
+    supabase.rpc("admin_list_payment_instruction_versions"),
+  ]);
+
+  if (queueResult.error) {
+    throw new Error("The IBAN payment review queue could not be loaded.", {
+      cause: queueResult.error,
+    });
+  }
+  if (instructionResult.error) {
+    throw new Error("Payment instruction versions could not be loaded.", {
+      cause: instructionResult.error,
+    });
+  }
+
+  return {
+    submissions: queueResult.data ?? [],
+    instructions: instructionResult.data ?? [],
+  };
+}
