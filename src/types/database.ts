@@ -395,6 +395,31 @@ export type Database = {
         never,
         never
       >;
+      payment_confirmations: Table<
+        {
+          id: string;
+          company_id: string;
+          package_id: string;
+          amount: number;
+          currency: string;
+          reference_code: string | null;
+          request_reference: string;
+          requested_by: string | null;
+          duration_days: number;
+          package_code_snapshot: string;
+          package_name_snapshot: string;
+          max_active_jobs_snapshot: number;
+          status: string;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          bank_reference_normalized: string | null;
+          review_note: string | null;
+          requested_at: string;
+          created_at: string;
+        },
+        never,
+        never
+      >;
       job_packages: Table<
         {
           id: string;
@@ -1694,6 +1719,28 @@ export type Database = {
           _duration_days: number;
         };
         Returns: string;
+      };
+      create_payment_confirmation: {
+        Args: {
+          _company_id: string;
+          _package_id: string;
+          _duration_days: number;
+        };
+        Returns: string;
+      };
+      admin_confirm_payment: {
+        Args: {
+          _confirmation_id: string;
+          _bank_reference_normalized: string;
+        };
+        Returns: undefined;
+      };
+      admin_reject_payment_confirmation: {
+        Args: {
+          _confirmation_id: string;
+          _review_note: string;
+        };
+        Returns: undefined;
       };
       submit_payment: {
         Args: {

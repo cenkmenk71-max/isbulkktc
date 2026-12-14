@@ -4,6 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { PackagesInteractiveShowcase } from "@/components/packages/packages-interactive-showcase";
+import { PackageInquiryActions } from "@/components/packages/package-inquiry-actions";
+import { packagePricingDefaults } from "@/components/packages/package-pricing";
 import { SalesLeadForm } from "@/features/sales/sales-lead-form";
 import { packageTierColors, packageTierPlanCodes } from "@/components/packages/package-tiers";
 import {
@@ -21,29 +23,29 @@ const packageTiers = [
     id: "singleListing",
     code: packageTierPlanCodes.singleListing,
     color: packageTierColors.singleListing,
-    listingCount: 1,
-    prices: { 1: 290, 7: 690, 30: 1290 },
+    listingCount: packagePricingDefaults[packageTierPlanCodes.singleListing].listingCount,
+    prices: packagePricingDefaults[packageTierPlanCodes.singleListing].prices,
   },
   {
     id: "growth",
     code: packageTierPlanCodes.growth,
     color: packageTierColors.growth,
-    listingCount: 3,
-    prices: { 1: 590, 7: 1390, 30: 2790 },
+    listingCount: packagePricingDefaults[packageTierPlanCodes.growth].listingCount,
+    prices: packagePricingDefaults[packageTierPlanCodes.growth].prices,
   },
   {
     id: "professional",
     code: packageTierPlanCodes.professional,
     color: packageTierColors.professional,
-    listingCount: 5,
-    prices: { 1: 890, 7: 2090, 30: 3990 },
+    listingCount: packagePricingDefaults[packageTierPlanCodes.professional].listingCount,
+    prices: packagePricingDefaults[packageTierPlanCodes.professional].prices,
   },
   {
     id: "enterprise",
     code: packageTierPlanCodes.enterprise,
     color: packageTierColors.enterprise,
-    listingCount: null,
-    prices: null,
+    listingCount: packagePricingDefaults[packageTierPlanCodes.enterprise].listingCount,
+    prices: packagePricingDefaults[packageTierPlanCodes.enterprise].prices,
   },
 ] as const;
 
@@ -204,26 +206,18 @@ export async function PackagesExperience({
                         {copy("showcase.pricing.customPrice")}
                       </p>
                      )}
-<div className="package-catalog-contact-actions">
-                        <WhatsAppButton
-                          packageName={profile.title}
-                          duration={prices ? 1 : undefined}
-                          price={prices ? new Intl.NumberFormat(locale, {
-                            style: "currency",
-                            currency: "TRY",
-                            maximumFractionDigits: 0,
-                          }).format(prices[1]) : undefined}
+{prices ? (
+                        <PackageInquiryActions
+                          packageCode={profile.code}
+                          prices={prices}
+                          variant="catalog"
                         />
-                        <EmailButton
-                          packageName={profile.title}
-                          duration={prices ? 1 : undefined}
-                          price={prices ? new Intl.NumberFormat(locale, {
-                            style: "currency",
-                            currency: "TRY",
-                            maximumFractionDigits: 0,
-                          }).format(prices[1]) : undefined}
-                        />
-                      </div>
+                      ) : (
+                        <div className="package-catalog-contact-actions">
+                          <WhatsAppButton packageName={profile.title} />
+                          <EmailButton packageName={profile.title} />
+                        </div>
+                      )}
                    </article>
                 </li>
               );

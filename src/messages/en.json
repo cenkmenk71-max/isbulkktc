@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "PAYMENT MANAGEMENT",
     "title": "Pending payments",
-    "description": "Manage external payment requests handled through WhatsApp or email and activate packages after verifying the bank transfer. Payments are not collected on the website; receipts are sent by WhatsApp or email.",
+    "description": "Manage package requests initiated through WhatsApp or email and assign listing rights after verifying the bank transfer. Payment takes place outside the website by IBAN transfer; bank details and proof are exchanged privately.",
     "mfaVerified": "Administrator MFA verified",
     "packagesLink": "Package definitions",
     "companyReviewsLink": "Company reviews",
@@ -158,13 +158,15 @@
     "outreachLink": "Outreach Email",
     "pendingEyebrow": "PENDING PAYMENTS",
     "pendingTitle": "Payments awaiting confirmation",
-    "pendingDescription": "This list shows only package payment requests already recorded in the system. WhatsApp/email conversations are not added automatically; never confirm a payment before verifying the bank transfer.",
+    "pendingDescription": "This queue shows package requests created by signed-in members of verified companies. Match the request reference with the WhatsApp/email conversation and verify the incoming bank movement before confirming.",
     "table": {
       "company": "Company",
       "package": "Package",
       "amount": "Amount",
       "requestedAt": "Requested at",
-      "actions": "Action"
+      "actions": "Action",
+      "requestReference": "Request reference",
+      "duration": "Listing duration"
     },
     "confirmButton": "Confirm payment and activate package",
     "emptyPayments": "No payments awaiting confirmation.",
@@ -188,7 +190,7 @@
     "expiresAt": "Order expiry",
     "expectedAmount": "Order amount",
     "submittedAmount": "Reported amount",
-    "packageCredits": "Listing credits",
+    "packageCredits": "concurrent active listing capacity",
     "packageDuration": "Listing duration",
     "amountMismatch": "The reported amount or currency does not match the order. Do not accept this submission.",
     "instructionsForm": {
@@ -222,11 +224,17 @@
       "saved": "The new bank instruction version is now active.",
       "reviewStarted": "The payment submission has entered review.",
       "reconciled": "The reconciliation decision was saved.",
-      "unauthorized": "A current administrator MFA verification is required for this action.",
-      "invalid": "Check the submitted values. A rejection requires a reason.",
+      "unauthorized": "A current administrator MFA verification is required.",
+      "invalid": "Check the bank transaction reference or rejection reason.",
       "saveFailed": "Bank instructions could not be saved.",
       "reviewFailed": "The payment submission could not enter review.",
-      "reconcileFailed": "The payment reconciliation could not be saved."
+      "reconcileFailed": "The payment reconciliation could not be saved.",
+      "confirmed": "The bank transfer was verified and the package rights were assigned to the company.",
+      "rejected": "The payment request was rejected and kept in the history.",
+      "notFound": "The pending payment request was not found. Refresh the page.",
+      "confirmFailed": "The payment could not be confirmed. Check the bank reference and request status.",
+      "rejectFailed": "The request could not be rejected. Refresh the page and try again.",
+      "duplicateBankReference": "This bank transaction reference has already been used for another payment."
     },
     "days": "days",
     "acceptanceUnavailable": "Payment acceptance is disabled until purchased credits are connected to job-publishing entitlements.",
@@ -238,7 +246,10 @@
       "invalid": "The payment record is invalid. Refresh the page and try again.",
       "notFound": "This payment is no longer pending. Refresh the list.",
       "confirmFailed": "Payment could not be confirmed. Verify the bank movement and record status."
-    }
+    },
+    "bankReferenceLabel": "Bank statement transaction / reference number",
+    "reviewNoteLabel": "Rejection reason / admin note",
+    "rejectButton": "Reject request"
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
@@ -442,7 +453,7 @@
   "PackagesPage": {
     "eyebrow": "JOB PACKAGES FOR EMPLOYERS AND COMPANIES",
     "title": "Choose the right job package for your company.",
-    "description": "Select from flexible 1, 7 or 30-day job packages; submit your request in one click via WhatsApp or email, and your package is activated once the IBAN payment is completed.",
+    "description": "Choose a 1, 7 or 30-day listing term and send your request via WhatsApp or email. Listing rights are assigned to your company account after the IBAN transfer is verified against the bank account.",
     "heroLink": "Explore packages",
     "locationLine": "NORTHERN CYPRUS · EN / TR",
     "catalog": {
@@ -479,14 +490,15 @@
         "priceSummary": "Package total",
         "customPrice": "Custom scope · written quote",
         "contactTitle": "Contact our team about this listing package.",
-        "contactInstructions": "Submit your request in one click via WhatsApp or email; your package is activated once the IBAN payment is completed.",
-        "whatsappAction": "Buy on WhatsApp",
-        "emailAction": "Buy via Email",
+        "contactInstructions": "Your WhatsApp or email draft opens with the selected package, duration and request reference. Our team shares IBAN details through the private contact channel. Your listing rights are activated after the transfer is verified in the bank account.",
+        "whatsappAction": "Create request via WhatsApp",
+        "emailAction": "Create request by email",
         "instagramAction": "Open Instagram profile",
         "instagramNote": "Instagram does not support prefilled profile messages; send your message from the profile.",
         "inquirySubject": "İşBul KKTC · Listing package inquiry",
-        "inquiryBody": "Hello,\n\nI am interested in the %PACKAGE% listing package.\nPreferred listing duration: %DURATION%\nDisplayed package price / quote: %PRICE% (for information only; payment is not collected on the website).\n\nCompany name:\nContact details:\n\nPlease share the package terms and the steps for arranging payment outside the website.",
-        "customDuration": "To be agreed in the quote"
+        "inquiryBody": "Hello,\n\nCompany: %COMPANY%\nI am interested in the %PACKAGE% listing package.\nPreferred listing duration: %DURATION%\nDisplayed package price: %PRICE%\nRequest reference: %REFERENCE%\n\nPlease share the package terms and the steps for payment by IBAN.",
+        "customDuration": "To be agreed in the quote",
+        "requestReferencePending": "Our team will provide a request reference when the request is registered"
       },
       "sound": {
         "button": "Sound mode",
@@ -2113,7 +2125,11 @@
       "publishFailed": "The listing could not be published.",
       "closed": "Closed",
       "pageCount": "Listings on this page",
-      "nextPage": "Next 50 listings"
+      "nextPage": "Next 50 listings",
+      "packageEntitlementTitle": "Active listing package",
+      "jobDurationWithDays": "New listings run for {days} days",
+      "packageUnavailable": "Your company does not have an active listing package. Choose a package to publish jobs.",
+      "viewPackages": "View packages"
     },
     "admin": {
       "title": "Job moderation queue",

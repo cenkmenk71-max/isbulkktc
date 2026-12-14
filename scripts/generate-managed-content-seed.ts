@@ -5,6 +5,7 @@ import {
   packageTierPlanCodes,
   type PackageTierId,
 } from "../src/components/packages/package-tiers";
+import { packagePricingDefaults } from "../src/components/packages/package-pricing";
 
 /**
  * Turns the bundled content (legal copy, FAQ, listing-plan prices, the company
@@ -446,28 +447,37 @@ type ParsedTier = {
 };
 
 /**
- * Reads the tier defaults straight out of `packages-experience.tsx`. The prices
- * the page renders and the prices the seed publishes are then the same numbers
- * by construction, so the fixture can never drift from the bundled fallback.
- * Only the values that live inline in the component are parsed; the colours and
- * plan codes come from the shared data module by import.
+ * Reads the tier order and message keys from `packages-experience.tsx`, while
+ * resolving listing counts and prices from the same shared defaults module the
+ * page renders. The seed and public package fallback therefore use one source
+ * of truth instead of relying on duplicated inline literals.
  */
 function parsePackageTiers(source: string): ParsedTier[] {
   const tiers: ParsedTier[] = [];
   const tierPattern =
-    /id:\s*"(\w+)",\s*\n\s*code:\s*packageTierPlanCodes\.(\w+),\s*\n\s*color:\s*packageTierColors\.(\w+),\s*\n\s*listingCount:\s*(null|\d+),\s*\n\s*prices:\s*(null|\{[^}]*\}),/g;
+    /id:\s*"(\w+)",\s*\n\s*code:\s*packageTierPlanCodes\.(\w+),\s*\n\s*color:\s*packageTierColors\.(\w+),/g;
 
   let match: RegExpExecArray | null;
   while ((match = tierPattern.exec(source)) !== null) {
-    const [, id, codeKey, colorKey, listingCountRaw, pricesRaw] = match;
+    const [, id, codeKey, colorKey] = match;
     if (codeKey !== id || colorKey !== id) {
       throw new Error(`Tier ${id} uses mismatched code/colour keys.`);
     }
+
+    const tierId = id as PackageTierId;
+    const planCode = packageTierPlanCodes[tierId];
+    const defaults = packagePricingDefaults[planCode];
+
     tiers.push({
-      id: id as PackageTierId,
-      listingCount:
-        listingCountRaw === "null" ? null : Number(listingCountRaw),
-      prices: pricesRaw === "null" ? null : parsePrices(pricesRaw),
+      id: tierId,
+      listingCount: defaults.listingCount,
+      prices: defaults.prices
+        ? {
+            1: defaults.prices[1],
+            7: defaults.prices[7],
+            30: defaults.prices[30],
+          }
+        : null,
       terms: parseTierTerms(source, id),
     });
   }
@@ -478,14 +488,6 @@ function parsePackageTiers(source: string): ParsedTier[] {
     );
   }
   return tiers;
-}
-
-function parsePrices(literal: string): Record<1 | 7 | 30, number> {
-  const prices = {} as Record<1 | 7 | 30, number>;
-  for (const [, day, amount] of literal.matchAll(/(\d+):\s*(\d+)/g)) {
-    prices[Number(day) as 1 | 7 | 30] = Number(amount);
-  }
-  return prices;
 }
 
 function parseTierTerms(source: string, id: string): string[] {

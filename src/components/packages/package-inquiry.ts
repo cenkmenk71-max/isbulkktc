@@ -1,15 +1,16 @@
 /**
- * Builds the localized inquiry body shared by the package-card contact actions.
- *
- * Duration is formatted as a locale-aware unit so the message remains natural
- * in languages with different word order and plural rules.
+ * Builds the localized message opened in WhatsApp or the user's e-mail app.
+ * A request reference is included only when a verified-company request was
+ * recorded successfully on the server.
  */
 export type PackageInquiryMessageOptions = {
   template: string;
   locale: string;
   packageName: string;
+  companyName?: string;
   durationDays?: number;
   price?: string;
+  requestReference?: string;
   customDuration: string;
   customPrice: string;
 };
@@ -18,8 +19,10 @@ export function buildPackageInquiryMessage({
   template,
   locale,
   packageName,
+  companyName,
   durationDays,
   price,
+  requestReference,
   customDuration,
   customPrice,
 }: PackageInquiryMessageOptions): string {
@@ -38,6 +41,8 @@ export function buildPackageInquiryMessage({
 
   return template
     .replaceAll("%PACKAGE%", packageName.trim())
+    .replaceAll("%COMPANY%", companyName?.trim() || "")
     .replaceAll("%DURATION%", duration)
-    .replaceAll("%PRICE%", price?.trim() || customPrice);
+    .replaceAll("%PRICE%", price?.trim() || customPrice)
+    .replaceAll("%REFERENCE%", requestReference?.trim() || "—");
 }
