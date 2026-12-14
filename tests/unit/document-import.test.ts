@@ -110,12 +110,15 @@ test("uses source order for PDF text that mixes RTL and LTR directions", () => {
 });
 
 test("extracts searchable text from every page with the server-side PDF.js worker", async () => {
+  const pdfBytes = createMinimalTextPdf([
+    "Regression Page One - Candidate Profile",
+    "Regression Page Two - Skills and Experience",
+    "Regression Page Three - Education and Languages",
+  ]);
+  const pdfBuffer = new ArrayBuffer(pdfBytes.byteLength);
+  new Uint8Array(pdfBuffer).set(pdfBytes);
   const file = new File(
-    [createMinimalTextPdf([
-      "Regression Page One - Candidate Profile",
-      "Regression Page Two - Skills and Experience",
-      "Regression Page Three - Education and Languages",
-    ])],
+    [pdfBuffer],
     "multi-page-regression.pdf",
     { type: "application/pdf" },
   );
