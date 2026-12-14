@@ -11,7 +11,7 @@ try {
   console.log(`Tailwind CSS pipeline parsed successfully (${result.css.length} bytes).`);
 } catch (error) {
   const reason = String(error?.reason ?? error?.message ?? "");
-  const location = reason.match(/:(\d+):(\d+):\\s*Missed semicolon/);
+  const location = reason.match(/:(\d+):(\d+):\s*Missed semicolon/);
   const generated = error?.source ?? error?.input?.css ?? "";
   const lineNumber = Number(location?.[1] ?? error?.line ?? 1);
   const column = Number(location?.[2] ?? error?.column ?? 1);
