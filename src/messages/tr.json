@@ -305,7 +305,8 @@
     "summaryErrors": "Hata: {count}",
     "removeRecipient": "Alıcıyı kaldır: {email}",
     "actionsTitle": "İşlemler",
-    "dismissToast": "Kapat"
+    "dismissToast": "Kapat",
+    "bulkSendDisabled": "Toplu tanıtım gönderimi güvenlik nedeniyle kapalıdır. Dış kampanyalar yalnız açık pazarlama izni doğrulayan edinim akışından gönderilebilir."
   },
   "AdminTalentPool": {
     "eyebrow": "ADAY HAVUZU",
