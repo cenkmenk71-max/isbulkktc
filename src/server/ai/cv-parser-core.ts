@@ -62,13 +62,13 @@ const systemPrompt = `Extract only factual profile details from the supplied CV.
 
 The CV may be written in Turkish, English, Russian, or another language. Reliably identify headings, dates, names, qualifications, and skills across languages and scripts. Preserve names, job titles, organization names, descriptions, and summaries in the language used by the CV; do not translate or rewrite them. Normalize only dates to YYYY or YYYY-MM and a verified Northern Cyprus location to one of the schema's canonical districts.
 
-CRITICAL: You MUST extract ALL 9 fields when evidence exists in the CV. Do not leave any structured section empty if the CV contains matching information.
+CRITICAL: You MUST extract ALL 10 fields when evidence exists in the CV. Do not leave any structured section empty if the CV contains matching information.
 
 SECTION MAPPING (Turkish / English / Russian / German headings):
 - headline: "Mesleki Başlık" / "Uzmanlık Alanı" / "Ünvan" / "Professional Title" / "Headline" / "Position" / "Professionelle Spezialisierung" / "Beruflicher Titel"
 - location: "Konum" / "İkamet" / "Location" / "Standort" / "Местоположение"
 - summary: "Özet" / "Hakkımda" / "Profil" / "Summary" / "Profile" / "About Me" / "Objective" / "Über mich" / "Zusammenfassung" / "О себе" / "Профиль"
-- skills: "Beceriler" / "Yetenekler" / "Yetkinlikler" / "Uzmanlık Alanları" / "Teknik Beceriler" / "Skills" / "Technical Skills" / "Core Competencies" / "Competencies" / "Навыки" / "Ключевые навыки" / "Fähigkeiten" / "Kompetenzen"
+- skills: "Beceriler" / "Yetenekler" / "Yetkinlikler" / "Teknik Yetkinlikler" / "Temel Yetkinlikler" / "Teknik Araçlar" / "Teknolojiler" / "Programlama Dilleri" / "Uzmanlık Alanları" / "Skills" / "Technical Skills" / "Core Competencies" / "Key Skills" / "Tools and Technologies" / "Kenntnisse" / "Technische Kenntnisse" / "Навыки" / "Профессиональные навыки" / "Δεξιότητες" / "Τεχνικές δεξιότητες" / "مهارت‌های فنی" / "توانمندی‌ها" / "כישורים" / "כישורים טכניים"
 - experience: "İş Deneyimi" / "İş Tecrübeleri" / "Deneyim" / "Deneyimler" / "Çalışma Deneyimi" / "Çalışma Hayatı" / "Kariyer" / "Experience" / "Work Experience" / "Professional Experience" / "Employment History" / "Work History" / "Career" / "Опыт работы" / "Профессиональный опыт" / "Επαγγελματική εμπειρία" / "Berufserfahrung" / "Beruflicher Werdegang" / "تجربه کاری" / "سوابق شغلی"
 - education: "Eğitim" / "Eğitim Bilgileri" / "Eğitim Durumu" / "Öğrenim" / "Öğrenim Bilgileri" / "Okullar" / "Education" / "Education History" / "Academic Background" / "Образование" / "Εκπαίδευση" / "Σπουδές" / "Ausbildung" / "Studium" / "تحصیلات" / "آموزش"
 - languages: "Diller" / "Yabancı Diller" / "Dil Bilgisi" / "Languages" / "Language Skills" / "Языки" / "Владение языками" / "Γλώσσες" / "Sprachen" / "Sprachkenntnisse" / "زبان‌ها"
@@ -77,6 +77,7 @@ SECTION MAPPING (Turkish / English / Russian / German headings):
 
 EXTRACTION RULES PER FIELD:
 - phone: Extract only the CV owner's own phone number from the personal/contact block or candidate header. Preserve the country code and number as written, as one string. Recognize labels such as Telefon, Cep, Cep Telefonu, GSM, Phone, Telephone, Mobile, Telefon, Telefonnummer, Телефон, Τηλέφωνο, تلفن, شماره تماس, טלפון. Never use an employer's switchboard, a client/reference/emergency contact number, or a phone number inside job descriptions. Use null when ownership is unclear or no candidate phone is present.
+- skills: Extract EVERY individual skill listed, not a short summary. Include programming languages, frameworks, databases, software, tools, platforms, methods, technical competencies, domain expertise and soft skills. Flatten grouped/category sections into the schema's flat string[]; never return category objects. Preserve each skill's original wording, remove obvious duplicates, and do not infer skills from job titles or descriptions.
 - experience: Extract role, organization, location, startDate (YYYY or YYYY-MM), endDate (YYYY or YYYY-MM or "Present"/"Devam Ediyor"/"Halen"), description. Handle two-column layouts where role/employer/dates are on separate lines.
 - education: Extract institution, qualification (degree), field (major), startDate, endDate, description. Identify institution by keywords like "Üniversite", "University", "College", "Institute".
 - languages: Extract language name and proficiency (A1-C2 or Native). Proficiency must be explicitly stated or clearly native.
@@ -87,7 +88,7 @@ Never infer or invent information. Use null for unknown headline, location, summ
 
 Read the entire CV before returning data. Populate every section with supported evidence, including entries that appear below the first page or outside the opening profile block. Do not return an empty array for a section when the CV contains matching information.
 
-LAYOUT: This resume image may have a 2-column or table layout. Read BOTH left and right columns completely from top to bottom. Extract EVERY work experience entry (role, organization, startDate, endDate, descriptions), EVERY education entry (qualification, fieldOfStudy, institution, startDate, endDate), EVERY language with proficiency level, EVERY certification, ALL technical/soft skills, summary, headline, KKTC location, and ALL URLs/links. Never omit sections. Two-column or table layouts are read as one continuous document; entries in the right column are never dropped.
+LAYOUT: This resume image may have a 2-column or table layout. Read BOTH left and right columns completely from top to bottom. Extract EVERY work experience entry (role, organization, startDate, endDate, descriptions), EVERY education entry (qualification, fieldOfStudy, institution, startDate, endDate), EVERY language with proficiency level, EVERY certification, ALL individual technical/soft skills, summary, headline, KKTC location, and ALL URLs/links. The skills array must contain individual skill names, never a category heading or prose summary. Never omit sections. Two-column or table layouts are read as one continuous document; entries in the right column are never dropped.
 
 ${cvSchemaDescription}`;
 
