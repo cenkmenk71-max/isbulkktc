@@ -34,6 +34,9 @@ type EngagementRecipient = {
   email: string;
   display_name: string | null;
   locale: string | null;
+  marketing_consent: boolean;
+  marketing_consent_at: string | null;
+  marketing_consent_version: string | null;
 };
 
 export async function POST(request: Request) {
@@ -116,6 +119,28 @@ export async function POST(request: Request) {
   }
 
   const recipients = (data ?? []) as EngagementRecipient[];
+  const consentEvidenceIsValid = recipients.every((recipient) => {
+    if (
+      recipient.marketing_consent !== true ||
+      typeof recipient.marketing_consent_at !== "string" ||
+      typeof recipient.marketing_consent_version !== "string" ||
+      recipient.marketing_consent_version.trim().length === 0 ||
+      recipient.marketing_consent_version.length > 64
+    ) {
+      return false;
+    }
+
+    const consentAt = Date.parse(recipient.marketing_consent_at);
+    return Number.isFinite(consentAt) && consentAt <= Date.now();
+  });
+  if (!consentEvidenceIsValid) {
+    console.error("Engagement recipient page is missing affirmative consent evidence.");
+    return jsonNoStore(
+      { message: "Affirmative marketing consent evidence is unavailable", sent: 0, failed: 0 },
+      { status: 503 },
+    );
+  }
+
   for (const recipient of recipients) {
     const unsubscribeUrl = unsubscribeUrlFor(
       recipient.email,
