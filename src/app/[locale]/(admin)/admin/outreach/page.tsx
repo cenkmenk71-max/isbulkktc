@@ -30,7 +30,7 @@ export default async function AdminOutreachPage({
 
   setRequestLocale(locale);
   const mfa = await getPlatformAdminMfaStatus();
-  const [copy, readiness] = await Promise.all([getTranslations("AdminOutreach"), getMarketingCampaignReadiness()]);
+  const copy = await getTranslations("AdminOutreach");
 
   if (!mfa.aal2) {
     return (
@@ -40,6 +40,8 @@ export default async function AdminOutreachPage({
       </main>
     );
   }
+
+  const readiness = await getMarketingCampaignReadiness();
 
   let previewBaseUrl: URL;
   try {
