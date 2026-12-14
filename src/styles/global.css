@@ -17292,3 +17292,41 @@ body:has(.pwa-update-toast) .support-widget {
     padding-inline: 9px;
   }
 }
+
+/* Package requests preserve the selected 1/7/30-day term before opening the external contact channel. */
+.package-catalog-purchase-form {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.package-request-duration {
+  display: grid;
+  gap: 6px;
+  color: var(--color-vanadium-700);
+  font-size: 11px;
+  font-weight: 650;
+}
+.package-request-duration select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(21, 47, 36, 0.18);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--color-vanadium-950);
+  font: inherit;
+}
+.package-catalog-contact-actions button {
+  width: 100%;
+}
+.vend-panel-package-request {
+  display: grid;
+  gap: 8px;
+}
+.vend-panel-package-request .vend-panel-contact-actions {
+  margin-bottom: 12px;
+}
+.vend-panel-package-request button {
+  cursor: pointer;
+}
