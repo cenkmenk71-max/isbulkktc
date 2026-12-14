@@ -158,7 +158,7 @@ set local "request.jwt.claims" =
   '{"sub":"81000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 
 select lives_ok(
-  $$select public.admin_upsert_site_content(
+  $$query$select public.admin_upsert_site_content(
       'legal.privacy', 'tr',
       '{"title":"Gizlilik","intro":"Giris","updated":"Bugun",
         "sections":[{"title":"Bolum","paragraphs":["Paragraf"]}]}'::jsonb
@@ -167,21 +167,21 @@ select lives_ok(
 );
 
 select throws_ok(
-  $select public.admin_upsert_site_content(
+  $query$select public.admin_upsert_site_content(
       'legal.privacy', 'tr', '{"title":"x"}'::jsonb
-    )$,
+    )$query$,
   null,
   null,
   'a malformed legal document is rejected at the write boundary'
 );
 
 select lives_ok(
-  $select public.admin_upsert_site_content(
+  $query$select public.admin_upsert_site_content(
       'legal.privacy', 'he',
       '{"title":"מדיניות פרטיות","intro":"המידע האישי שלך מעובד כדי לספק את השירות.",
         "updated":"14 בדצמבר 2026",
         "sections":[{"title":"המידע שאנו אוספים","paragraphs":["אנו אוספים רק מידע הדרוש להפעלת השירות."]}]}'::jsonb
-    )$,
+    )$query$,
   'an aal2 administrator can create a Hebrew legal document'
 );
 
