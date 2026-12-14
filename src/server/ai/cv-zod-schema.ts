@@ -192,7 +192,9 @@ function isJsonRecord(value: unknown): value is JsonRecord {
 function pickString(record: JsonRecord, keys: string[]): string {
   for (const key of keys) {
     const value = record[key];
-    if (value !== undefined && value !== null) return String(value);
+    if (value === undefined || value === null) continue;
+    const candidate = String(value).trim();
+    if (candidate) return candidate;
   }
   return "";
 }
@@ -232,32 +234,36 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
 
   // Normalize common top-level synonyms before schema validation. Provider
   // responses vary even when the prompt requests a strict canonical shape.
-  if (!("headline" in result)) {
-    const headline = pickString(raw, ["professionalTitle", "professional_title", "title", "position"]);
-    if (headline) result.headline = headline;
-  }
-  if (!("location" in result)) {
-    const location = pickString(raw, ["district", "city", "currentLocation", "current_location"]);
-    if (location) result.location = location;
-  }
-  if (!("summary" in result)) {
-    const summary = pickString(raw, ["professionalSummary", "professional_summary", "profileSummary", "about", "objective"]);
-    if (summary) result.summary = summary;
-  }
+  const headline = pickString(raw, ["headline", "professionalTitle", "professional_title", "title", "position"]);
+  if (headline) result.headline = headline;
 
-  if (typeof raw.skills === "string") {
-    result.skills = raw.skills
+  const location = pickString(raw, ["location", "district", "city", "currentLocation", "current_location"]);
+  if (location) result.location = location;
+
+  const summary = pickString(raw, ["summary", "professionalSummary", "professional_summary", "profileSummary", "about", "objective"]);
+  if (summary) result.summary = summary;
+
+  const rawSkills = raw.skills ?? raw.technicalSkills ?? raw.technical_skills ?? raw.competencies ?? raw.abilities;
+  if (typeof rawSkills === "string") {
+    result.skills = rawSkills
       .split(/[,;،؛|•●▪◦\n]+/)
       .map((item) => item.trim())
       .filter(Boolean);
-  } else if (Array.isArray(raw.skills)) {
-    result.skills = raw.skills
-      .map((item) => typeof item === "string" ? item.trim() : "")
+  } else if (Array.isArray(rawSkills)) {
+    result.skills = rawSkills
+      .map((item) => {
+        if (typeof item === "string") return item.trim();
+        if (isJsonRecord(item)) return pickString(item, ["name", "skill", "title"]);
+        return "";
+      })
       .filter(Boolean);
   }
 
-  if (Array.isArray(raw.experience)) {
-    result.experience = raw.experience.map((entry) => {
+  const rawExperience =
+    raw.experience ?? raw.workExperience ?? raw.work_experience ??
+    raw.employmentHistory ?? raw.employment_history;
+  if (Array.isArray(rawExperience)) {
+    result.experience = rawExperience.map((entry) => {
       if (!isJsonRecord(entry)) return entry;
       const period = pickString(entry, ["period", "dates", "duration"]);
       const { start, end } = period
@@ -284,8 +290,11 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
     });
   }
 
-  if (Array.isArray(raw.education)) {
-    result.education = raw.education.map((entry) => {
+  const rawEducation =
+    raw.education ?? raw.educationHistory ?? raw.education_history ??
+    raw.academicBackground ?? raw.academic_background;
+  if (Array.isArray(rawEducation)) {
+    result.education = rawEducation.map((entry) => {
       if (!isJsonRecord(entry)) return entry;
       const year = pickString(entry, ["year", "period", "dates", "graduationYear", "graduation_year"]);
       const { start, end } = year
@@ -305,8 +314,9 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
     });
   }
 
-  if (Array.isArray(raw.languages)) {
-    result.languages = raw.languages.map((entry) => {
+  const rawLanguages = raw.languages ?? raw.languageSkills ?? raw.language_skills;
+  if (Array.isArray(rawLanguages)) {
+    result.languages = rawLanguages.map((entry) => {
       if (typeof entry === "string") {
         const { name, level } = splitLanguageNameLevel(entry);
         return { name, proficiency: mapProficiencyToCEFR(level || name) };
@@ -321,8 +331,10 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
     });
   }
 
-  if (Array.isArray(raw.certifications)) {
-    result.certifications = raw.certifications.map((entry) => {
+  const rawCertifications =
+    raw.certifications ?? raw.certificates ?? raw.licenses ?? raw.courses;
+  if (Array.isArray(rawCertifications)) {
+    result.certifications = rawCertifications.map((entry) => {
       if (typeof entry === "string")
         return { name: entry, issuer: "", issueDate: "", expiryDate: "" };
       if (!isJsonRecord(entry)) return entry;
@@ -335,8 +347,9 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
     });
   }
 
-  if (Array.isArray(raw.links)) {
-    result.links = raw.links.map((entry) => {
+  const rawLinks = raw.links ?? raw.profileLinks ?? raw.profile_links ?? raw.websites;
+  if (Array.isArray(rawLinks)) {
+    result.links = rawLinks.map((entry) => {
       if (typeof entry === "string") {
         return { label: "", url: entry };
       }
