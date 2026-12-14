@@ -381,7 +381,21 @@
     "bulkInvalidLocaleWarning": "דולגו {count} שורות בגלל קוד שפה לא תקין. יש להשתמש באחד מהקודים: tr, en, ru, el, fa, de, he.",
     "missingProductionEnvironment": "שליחת דוא״ל מותרת רק בסביבת production.",
     "missingAppUrl": "נדרשת כתובת HTTPS ציבורית ותקינה של האתר.",
-    "missingUnsubscribeSigning": "נדרש סוד חתימה באורך 16 תווים לפחות (ENGAGEMENT_UNSUBSCRIBE_SECRET או RESEND_API_KEY)."
+    "missingUnsubscribeSigning": "נדרש סוד חתימה באורך 16 תווים לפחות (ENGAGEMENT_UNSUBSCRIBE_SECRET או RESEND_API_KEY).",
+    "missingFromEmail": "כתובת השולח המובנית info@isbulkktc.com זמינה.",
+    "campaignStatusEyebrow": "שער אבטחת הקמפיין",
+    "campaignStatusTitle": "מצב קמפיין המעסיקים",
+    "campaignReadyTitle": "הבדיקות הטכניות של הקמפיין עברו",
+    "campaignReadyDescription": "תנאי המסירה הטכניים אומתו. הקמפיין עדיין רשאי לפנות רק לאנשי קשר שנתנו הסכמה מפורשת לשיווק ואימתו את כתובת הדוא״ל שלהם.",
+    "campaignBlockedTitle": "קמפיין המעסיקים אינו מוכן לשליחה",
+    "campaignBlockedDescription": "אין להתחיל קמפיין פרסומי לפני שכל התנאים הבאים אומתו.",
+    "missingProductionContext": "שליחה מופעלת רק בסביבת production.",
+    "missingCronSecret": "סוד ה-cron של הקמפיין אינו מוגדר.",
+    "missingConsentFlag": "דגל אישור ההסכמה המפורשת לשיווק אינו מופעל.",
+    "missingServiceRole": "לא ניתן לאמת את חיבור מסד הנתונים של Supabase service-role.",
+    "missingSuppressionSchema": "לא ניתן לקרוא את רשימת חסימת הדוא״ל.",
+    "missingConsentSchema": "שדות ההסכמה לשיווק הנדרשים חסרים ברשומות המכירה.",
+    "missingRecipientRpc": "פונקציית מסד הנתונים לרשימת נמענים בעלי הסכמה חסרה או אינה זמינה."
   },
   "AdminTalentPool": {
     "eyebrow": "TALENT POOL",
