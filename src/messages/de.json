@@ -227,7 +227,8 @@
       "saveFailed": "Die Bankanweisungen konnten nicht gespeichert werden.",
       "reviewFailed": "Die Zahlungsprüfung konnte nicht gestartet werden.",
       "reconcileFailed": "Die Zahlungsabstimmung konnte nicht gespeichert werden."
-    }
+    },
+    "days": "Tage"
   },
   "AdminContent": {
     "eyebrow": "INHALTSVERWALTUNG",
