@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "PAYMENT MANAGEMENT",
     "title": "Pending payments",
-    "description": "Manage external payment requests handled through WhatsApp or email and activate packages after verifying the bank transfer. Payments are not collected on the website; receipts are sent by WhatsApp or email.",
+    "description": "Manage package requests initiated through WhatsApp or email and assign listing rights after verifying the bank transfer. Payment takes place outside the website by IBAN transfer; bank details and proof are exchanged privately.",
     "mfaVerified": "Administrator MFA verified",
     "packagesLink": "Package definitions",
     "companyReviewsLink": "Company reviews",
@@ -158,7 +158,7 @@
     "outreachLink": "Outreach Email",
     "pendingEyebrow": "PENDING PAYMENTS",
     "pendingTitle": "Payments awaiting confirmation",
-    "pendingDescription": "This list shows only package payment requests already recorded in the system. WhatsApp/email conversations are not added automatically; never confirm a payment before verifying the bank transfer.",
+    "pendingDescription": "This queue shows package requests created by signed-in members of verified companies. Match the request reference with the WhatsApp/email conversation and verify the incoming bank movement before confirming.",
     "table": {
       "company": "Company",
       "package": "Package",
@@ -190,7 +190,7 @@
     "expiresAt": "Order expiry",
     "expectedAmount": "Order amount",
     "submittedAmount": "Reported amount",
-    "packageCredits": "Listing credits",
+    "packageCredits": "concurrent active listing capacity",
     "packageDuration": "Listing duration",
     "amountMismatch": "The reported amount or currency does not match the order. Do not accept this submission.",
     "instructionsForm": {

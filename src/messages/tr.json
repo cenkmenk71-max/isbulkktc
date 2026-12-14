@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "ÖDEME YÖNETİMİ",
     "title": "Bekleyen ödemeler",
-    "description": "WhatsApp veya e-posta üzerinden yürütülen dış ödeme taleplerini ve banka transferi doğrulandıktan sonraki paket onayını yönetin. Ödeme web sitesinde alınmaz; dekont WhatsApp/e-posta ile iletilir.",
+    "description": "WhatsApp veya e-posta üzerinden yürütülen paket taleplerini ve banka transferi doğrulandıktan sonraki hak tanımını yönetin. Ödeme site dışında IBAN havalesiyle alınır; dekont ve IBAN bilgileri özel kanalda paylaşılır.",
     "mfaVerified": "Yönetici MFA doğrulandı",
     "packagesLink": "Paket tanımları",
     "companyReviewsLink": "Şirket incelemeleri",
@@ -158,7 +158,7 @@
     "outreachLink": "Tanıtım Maili",
     "pendingEyebrow": "BEKLEYEN ÖDEMELER",
     "pendingTitle": "Onay bekleyen ödemeler",
-    "pendingDescription": "Bu liste yalnızca sisteme önceden kaydedilmiş paket ödeme taleplerini gösterir. WhatsApp/e-posta görüşmeleri listeye otomatik eklenmez; banka transferini doğrulamadan ödeme onayı vermeyin.",
+    "pendingDescription": "Bu liste, giriş yapmış ve doğrulanmış şirket hesabından oluşturulan paket taleplerini gösterir. Talep numarasını WhatsApp/e-posta mesajıyla eşleştirin; banka hareketini doğrulamadan onay vermeyin.",
     "table": {
       "company": "Şirket",
       "package": "Paket",
@@ -190,7 +190,7 @@
     "expiresAt": "Sipariş son tarihi",
     "expectedAmount": "Sipariş tutarı",
     "submittedAmount": "Bildirilen tutar",
-    "packageCredits": "İlan kredisi",
+    "packageCredits": "eşzamanlı aktif ilan kapasitesi",
     "packageDuration": "İlan süresi",
     "amountMismatch": "Bildirilen tutar veya para birimi siparişle eşleşmiyor. Bu bildirimi kabul etmeyin.",
     "instructionsForm": {
