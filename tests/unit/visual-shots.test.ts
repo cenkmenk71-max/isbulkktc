@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -72,6 +72,15 @@ test("the login shot masks the Turnstile widget and its provider-owned iframe", 
     loginShot.maskSelectors?.includes('iframe[src*="challenges.cloudflare.com"]'),
     "the provider-owned iframe must also be hidden when it escapes the wrapper",
   );
+});
+
+test("visual capture masks provider-rendered Turnstile UI without blocking the iframe", () => {
+  const runner = readFileSync(new URL("../visual/run-visual.ts", import.meta.url), "utf8");
+  assert.match(runner, /mask:\s*masks/);
+  assert.match(runner, /maskColor:\s*"#fbf8f3"/);
+  assert.match(runner, /page\.locator\(selector\)/);
+  assert.doesNotMatch(runner, /route\.abort\(["']blockedbyclient["']\)/);
+  assert.doesNotMatch(runner, /context\.route\(["']https:\/\/challenges\.cloudflare\.com/);
 });
 
 test("every shot is complete and its locale is one the site ships", () => {
