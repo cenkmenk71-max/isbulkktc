@@ -593,6 +593,47 @@ test("normalizeRawAiCvPayload converts alternate AI keys to canonical schema", (
   ]);
 });
 
+test("provider field aliases normalize skills, summary, education majors, and URL links", () => {
+  const normalized = normalizeRawAiCvPayload({
+    title: "Product Designer",
+    currentLocation: "Girne",
+    professionalSummary: "Product designer with research experience.",
+    skills: "Figma, UX Research; Prototyping",
+    education: [
+      {
+        school: "Eastern Mediterranean University",
+        degree: "Bachelor",
+        major: "Visual Communication Design",
+        graduationYear: "2020",
+      },
+    ],
+    links: [
+      "github.com/example",
+      { platform: "LinkedIn", href: "linkedin.com/in/example" },
+    ],
+  }) as {
+    headline: string;
+    location: string;
+    summary: string;
+    skills: string[];
+    education: Array<{ institution: string; qualification: string; field: string; endDate: string }>;
+    links: Array<{ label: string; url: string }>;
+  };
+
+  assert.equal(normalized.headline, "Product Designer");
+  assert.equal(normalized.location, "Girne");
+  assert.equal(normalized.summary, "Product designer with research experience.");
+  assert.deepEqual(normalized.skills, ["Figma", "UX Research", "Prototyping"]);
+  assert.equal(normalized.education[0]?.institution, "Eastern Mediterranean University");
+  assert.equal(normalized.education[0]?.qualification, "Bachelor");
+  assert.equal(normalized.education[0]?.field, "Visual Communication Design");
+  assert.equal(normalized.education[0]?.endDate, "2020");
+  assert.deepEqual(normalized.links, [
+    { label: "", url: "github.com/example" },
+    { label: "LinkedIn", url: "linkedin.com/in/example" },
+  ]);
+});
+
 test("scanned PDFs default to the supported Qwen vision model when no override is configured", async () => {
   const originalFetch = globalThis.fetch;
   const models: string[] = [];
