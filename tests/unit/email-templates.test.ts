@@ -850,8 +850,11 @@ test("the text alternative keeps entity decoding, paragraph breaks and contact d
   const email = renderMarketing("tr");
   assert.ok(!email.text.includes("<"), "marketing copy has no markup-like text");
   assert.ok(email.text.includes(MARKETING_CONTACTS.email));
-  assert.ok(email.text.includes("+90 539 131 64 21"));
-  assert.ok(!email.text.includes(MARKETING_CONTACTS.whatsapp));
+  assert.ok(email.text.includes(MARKETING_CONTACTS.phoneDisplay));
+  assert.ok(email.text.includes(`tel:${MARKETING_CONTACTS.phoneTel}`));
+  const whatsappUrl = new URL(MARKETING_CONTACTS.whatsapp);
+  whatsappUrl.searchParams.set("text", MARKETING_COPY.tr.whatsappMessage);
+  assert.ok(email.text.includes(whatsappUrl.toString()));
   assert.ok(email.text.includes(MARKETING_COPY.tr.primaryCta));
   assert.ok(email.text.includes(MARKETING_COPY.tr.secondaryCta));
 

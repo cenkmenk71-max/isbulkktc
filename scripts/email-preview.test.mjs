@@ -140,7 +140,7 @@ test("the preview matrix includes Hebrew marketing without claiming Hebrew nativ
 
   assert.ok(heMarketing.subject.length > 0);
   assert.match(heMarketing.html, /<html lang="he" dir="rtl">/);
-  assert.match(heMarketing.html, /https:\/\/isbulkktc\.com\/packages/);
+  assert.match(heMarketing.html, /https:\/\/isbulkktc\.com\/he\/packages/);
   assert.match(heMarketing.html, /https:\/\/wa\.me\/905391316421\?text=/);
   assert.ok(heMarketing.text.length > 0);
   assert.throws(
