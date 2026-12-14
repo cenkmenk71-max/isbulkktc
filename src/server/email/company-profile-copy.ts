@@ -195,7 +195,7 @@ const COPY: Record<EmailLocale, CompanyProfileEmailCopy> = {
     submittedByLabel: "Eingereicht von",
     reviewNote:
       "Prüfen Sie diese Einreichung in der Warteschlange für Firmenprofile im Admin-Bereich.",
-  },,
+  },
   he: {
     ackSubject: "פרופיל החברה שלך נשלח לבדיקה",
     ackHeading: "פרופיל החברה שלך הועבר לבדיקה",
