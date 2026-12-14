@@ -150,4 +150,51 @@ begin
 end;
 $function$;
 
+
+-- Delete an imported candidate through a database-enforced AAL2 boundary and
+-- record the operation without copying candidate contact data into the audit log.
+create or replace function public.admin_delete_talent_pool_entry(_entry_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+begin
+  if v_actor is null or not public.has_platform_role('platform_admin') then
+    raise exception 'An active, MFA-verified platform administrator is required.'
+      using errcode = '42501';
+  end if;
+
+  if _entry_id is null then
+    raise exception 'A candidate record identifier is required.'
+      using errcode = '22023';
+  end if;
+
+  delete from public.talent_pool_entries
+  where id = _entry_id;
+
+  if not found then
+    raise exception 'The imported candidate record was not found.'
+      using errcode = '22023';
+  end if;
+
+  insert into public.audit_logs (
+    actor_id, action, resource_type, resource_id, metadata_redacted
+  ) values (
+    v_actor,
+    'talent_pool.entry.deleted',
+    'talent_pool_entry',
+    _entry_id,
+    pg_catalog.jsonb_build_object('entry_id', _entry_id)
+  );
+end;
+$function$;
+
+revoke all on function public.admin_delete_talent_pool_entry(uuid)
+  from public, anon, authenticated;
+grant execute on function public.admin_delete_talent_pool_entry(uuid)
+  to authenticated;
+
 commit;
