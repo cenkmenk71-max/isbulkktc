@@ -195,6 +195,26 @@ const COPY: Record<EmailLocale, CompanyProfileEmailCopy> = {
     submittedByLabel: "Eingereicht von",
     reviewNote:
       "Prüfen Sie diese Einreichung in der Warteschlange für Firmenprofile im Admin-Bereich.",
+  },,
+  he: {
+    ackSubject: "פרופיל החברה שלך נשלח לבדיקה",
+    ackHeading: "פרופיל החברה שלך הועבר לבדיקה",
+    ackLead: "פרופיל החברה שלך התקבל בצוות שלנו. לאחר השלמת הבדיקה הוא יפורסם ב־İşBul KKTC ונעדכן אותך בדוא״ל.",
+    ackStepsHeading: "מה קורה עכשיו",
+    ackSteps: ["הצוות שלנו בודק את הפרטים ששלחת", "הפרופיל שאושר יפורסם במדריך החברות", "נשלח את התוצאה לכתובת דוא״ל זו"],
+    ackCta: "מעבר ללוח המעסיק",
+    teamSubject: "התקבל פרופיל חברה חדש",
+    teamHeading: "פרופיל חברה חדש ממתין לבדיקה",
+    teamLead: "פרופיל חברה חדש נוסף לתור הבדיקה.",
+    teamCta: "פתיחת אזור הניהול",
+    teamDetailsHeading: "פרטי הבקשה",
+    companyLabel: "חברה",
+    categoriesLabel: "קטגוריות",
+    websiteLabel: "אתר אינטרנט",
+    contactLabel: "פרטי קשר",
+    addressLabel: "כתובת",
+    submittedByLabel: "נשלח על ידי",
+    reviewNote: "ניתן לבדוק את הבקשה בתור פרופילי החברות באזור הניהול.",
   },
 };
 
