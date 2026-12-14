@@ -1673,7 +1673,15 @@
     "actions": "اقدامات",
     "deleteCompany": "حذف شرکت {name}",
     "confirmDelete": "آیا مطمئن هستید که می‌خواهید شرکت {name} را حذف کنید؟ این عملیات را نمی‌توان برگرداند.",
-    "delete": "حذف"
+    "delete": "حذف",
+    "deleting": "در حال حذف…",
+    "deletionMessages": {
+      "unauthorized": "اجازه حذف این شرکت را ندارید.",
+      "invalid": "رکورد شرکت معتبر نیست.",
+      "notFound": "شرکت پیدا نشد یا دیگر وجود ندارد.",
+      "failed": "حذف شرکت انجام نشد. صفحه را تازه‌سازی و دوباره تلاش کنید.",
+      "deleted": "شرکت با موفقیت حذف شد."
+    }
   },
   "Freelance": {
     "eyebrow": "برای متخصصان مستقل",
@@ -2119,7 +2127,24 @@
     "entryDeleted": "رکورد کاندیدا حذف شد.",
     "headline": "عنوان",
     "location": "مکان",
-    "skills": "مهارت‌ها"
+    "skills": "مهارت‌ها",
+    "filteredCount": "{count} مورد پیدا شد.",
+    "searchLabel": "جستجوی متقاضیان",
+    "searchPlaceholder": "جستجو بر اساس نام، ایمیل یا عنوان شغلی",
+    "locationFilter": "موقعیت مکانی",
+    "allLocations": "همه موقعیت‌ها",
+    "sourceFilter": "منبع",
+    "allSources": "همه منابع",
+    "sourceBulkImport": "ورود گروهی",
+    "sourceDirectory": "فهرست شرکت‌ها",
+    "sourcePartner": "همکار",
+    "searchButton": "اعمال فیلترها",
+    "resetFilters": "پاک کردن فیلترها",
+    "noMatches": "متقاضی‌ای با این فیلترها پیدا نشد.",
+    "paginationLabel": "صفحات مخزن متقاضیان",
+    "pageOf": "صفحه {current} از {total}",
+    "previousPage": "قبلی",
+    "nextPage": "بعدی"
   },
   "AdminConsole": {
     "ariaLabel": "ناوبری کنسول مدیریت",
