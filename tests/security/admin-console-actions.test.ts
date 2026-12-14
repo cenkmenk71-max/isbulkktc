@@ -16,6 +16,11 @@ const paymentAdminActions = read("../../src/features/billing/admin-payment-actio
 const paymentAdminPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
 const paymentBillingSchema = read("../../src/features/billing/schemas.ts");
 const companyAdminPage = read("../../src/app/[locale]/(admin)/admin/company-profiles/page.tsx");
+const talentPoolAdminPage = read("../../src/app/[locale]/(admin)/admin/talent-pool/page.tsx");
+const jobAdminPage = read("../../src/app/[locale]/(admin)/admin/jobs/page.tsx");
+const packageAdminPage = read("../../src/app/[locale]/(admin)/admin/packages/page.tsx");
+const contentAdminPage = read("../../src/app/[locale]/(admin)/admin/content/page.tsx");
+const outreachAdminPage = read("../../src/app/[locale]/(admin)/admin/outreach/page.tsx");
 
 test("the public site header exposes only one admin entry point on desktop and mobile", () => {
   assert.equal((siteHeader.match(/href="\/admin\/company-profiles"/g) ?? []).length, 2);
@@ -79,6 +84,55 @@ test("verified companies show their true status and no impossible verification a
       messages.CompanyReview.verificationVerified,
       `${locale}: verified company status label is missing`,
     );
+  }
+});
+
+test("all seven admin modules enforce AAL2 before reading protected data", () => {
+  const cases = [
+    {
+      name: "company management",
+      source: companyAdminPage,
+      data: "getAdminCompanyProfileReviewQueues()",
+    },
+    {
+      name: "talent pool",
+      source: talentPoolAdminPage,
+      data: 'const supabase = await createSupabaseServerClient()',
+    },
+    {
+      name: "job moderation",
+      source: jobAdminPage,
+      data: "getPendingJobsForReview(",
+    },
+    {
+      name: "job packages",
+      source: packageAdminPage,
+      data: "getAdminPackageConsoleData()",
+    },
+    {
+      name: "pending payments",
+      source: paymentAdminPage,
+      data: "getAdminPaymentConsoleData()",
+    },
+    {
+      name: "content management",
+      source: contentAdminPage,
+      data: "getAdminSiteContentEntries()",
+    },
+    {
+      name: "outreach emails",
+      source: outreachAdminPage,
+      data: "const hasResendKey",
+    },
+  ] as const;
+
+  for (const item of cases) {
+    assert.match(item.source, /getPlatformAdminMfaStatus\(\)/, `${item.name}: MFA lookup missing`);
+    assert.match(item.source, /if \(!mfa\.aal2\)/, `${item.name}: AAL2 gate missing`);
+    assert.match(item.source, /<AdminMfaGate/, `${item.name}: MFA challenge UI missing`);
+    const gate = item.source.indexOf("if (!mfa.aal2)");
+    const protectedRead = item.source.indexOf(item.data);
+    assert.ok(gate >= 0 && protectedRead > gate, `${item.name}: protected read happens before MFA gate`);
   }
 });
 
