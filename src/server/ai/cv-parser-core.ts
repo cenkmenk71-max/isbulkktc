@@ -11,6 +11,7 @@ import {
 const cvSchemaDescription = `
 Return ONLY a JSON object matching this exact schema (no extra keys, no markdown, no commentary):
 {
+  "phone": string | null,
   "headline": string | null,
   "location": "Lefkoşa" | "Mağusa" | "Girne" | "Güzelyurt" | "İskele" | "Lefke" | null,
   "skills": string[],
@@ -48,7 +49,7 @@ Return ONLY a JSON object matching this exact schema (no extra keys, no markdown
 }
 
 Constraints:
-- All strings must respect max lengths: headline 140, location enum only, skills items 60, experience role 140, organization 160, location 120, description 1800, education institution 160, qualification 140, field 140, description 1200, languages name 80, certifications name 160, issuer 160, summary 2000, links label 120, url 600
+- All strings must respect max lengths: phone 80, headline 140, location enum only, skills items 60, experience role 140, organization 160, location 120, description 1800, education institution 160, qualification 140, field 140, description 1200, languages name 80, certifications name 160, issuer 160, summary 2000, links label 120, url 600
 - Arrays max items: skills 40, experience 12, education 12, languages 12, certifications 12, links 12
 - Dates: YYYY or YYYY-MM format only, or empty string
 - Use null for unknown headline, location, summary; empty arrays for absent sections; empty strings for unknown fields within an evidenced entry
@@ -75,6 +76,7 @@ SECTION MAPPING (Turkish / English / Russian / German headings):
 - links: "Bağlantılar" / "Linkler" / "Profil Linkleri" / "Links" / "Profile Links" / "Ссылки" / "Σύνδεσμοι" / "Verknüpfungen" / "پیوندها"
 
 EXTRACTION RULES PER FIELD:
+- phone: Extract only the CV owner's own phone number from the personal/contact block or candidate header. Preserve the country code and number as written, as one string. Recognize labels such as Telefon, Cep, Cep Telefonu, GSM, Phone, Telephone, Mobile, Telefon, Telefonnummer, Телефон, Τηλέφωνο, تلفن, شماره تماس, טלפון. Never use an employer's switchboard, a client/reference/emergency contact number, or a phone number inside job descriptions. Use null when ownership is unclear or no candidate phone is present.
 - experience: Extract role, organization, location, startDate (YYYY or YYYY-MM), endDate (YYYY or YYYY-MM or "Present"/"Devam Ediyor"/"Halen"), description. Handle two-column layouts where role/employer/dates are on separate lines.
 - education: Extract institution, qualification (degree), field (major), startDate, endDate, description. Identify institution by keywords like "Üniversite", "University", "College", "Institute".
 - languages: Extract language name and proficiency (A1-C2 or Native). Proficiency must be explicitly stated or clearly native.
@@ -136,7 +138,8 @@ function parseProviderOutput(value: unknown): ProviderAttempt {
 
 function hasOutputContent(output: CVParserOutput): boolean {
   return Boolean(
-    output.headline ||
+    output.phone ||
+      output.headline ||
       output.location ||
       output.skills.length ||
       output.experience.some((entry) => Object.values(entry).some(Boolean)) ||
@@ -564,6 +567,7 @@ function localParserOutput(draft: CandidateResumeDraft): unknown {
     );
 
   return {
+    phone: cleanText(draft.phone, 80) || null,
     headline: cleanText(draft.headline, 140) || null,
     location: resolveNorthernCyprusDistrict(draft.location),
     skills: (draft.skills ?? [])
@@ -623,6 +627,7 @@ function toDraft(output: CVParserOutput, text: string): CandidateResumeDraft {
   });
 
   return {
+    phone: validated.phone ?? undefined,
     headline: validated.headline ?? undefined,
     location: validated.location ?? undefined,
     skills: validated.skills,
@@ -637,6 +642,7 @@ function toDraft(output: CVParserOutput, text: string): CandidateResumeDraft {
 }
 
 type ResumeDraftField =
+  | "phone"
   | "headline"
   | "location"
   | "skills"
@@ -648,6 +654,7 @@ type ResumeDraftField =
   | "links";
 
 const resumeDraftFields: ResumeDraftField[] = [
+  "phone",
   "headline",
   "location",
   "skills",
@@ -661,6 +668,8 @@ const resumeDraftFields: ResumeDraftField[] = [
 
 function fieldEntryCount(draft: CandidateResumeDraft, field: ResumeDraftField): number {
   switch (field) {
+    case "phone":
+      return draft.phone?.trim() ? 1 : 0;
     case "headline":
       return draft.headline?.trim() ? 1 : 0;
     case "location":
@@ -783,6 +792,7 @@ function mergeDrafts(
   const second = secondary ?? {};
 
   return {
+    phone: first.phone?.trim() ? first.phone : second.phone,
     headline: first.headline?.trim() ? first.headline : second.headline,
     location: first.location?.trim() ? first.location : second.location,
     skills: mergeStringArrays(first.skills, second.skills).slice(0, 40),
