@@ -63,7 +63,7 @@ type TalentPoolEntry = {
   location: string | null;
   skills: string[];
   summary: string | null;
-  source: "bulk_import" | "directory" | "partner";
+  source: string;
   is_searchable: boolean;
   consent_confirmed_at: string | null;
   created_at: string;
@@ -354,7 +354,7 @@ export function AdminTalentPoolClient({
                   <th>{t("headline")}</th>
                   <th>{t("location")}</th>
                   <th>{t("skills")}</th>
-                  <th>{t("source")}</th>
+                  <th>{t("sourceFilter")}</th>
                   <th>{t("poolVisibility")}</th>
                   <th>{t("addedAt")}</th>
                   <th>{t("actions")}</th>
