@@ -59,7 +59,7 @@ export const talentPoolEntryImportSchema = z.object({
   links: z.array(linkEntrySchema).max(12).optional().default([]),
   source: z.enum(["bulk_import", "directory", "partner"]).optional().default("bulk_import"),
   source_ref: z.string().max(255).nullable().optional(),
-  is_searchable: z.boolean().optional().default(true),
+  is_searchable: z.boolean().optional().default(false),
 }).strict();
 
 export const talentPoolEntryImportBatchSchema = z
