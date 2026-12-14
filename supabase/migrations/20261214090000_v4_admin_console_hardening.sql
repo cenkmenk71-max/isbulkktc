@@ -11,6 +11,8 @@ alter table public.talent_pool_entries force row level security;
 
 drop policy if exists talent_pool_entries_read_searchable
   on public.talent_pool_entries;
+drop policy if exists talent_pool_entries_read_admin
+  on public.talent_pool_entries;
 
 create policy talent_pool_entries_read_admin
   on public.talent_pool_entries
