@@ -81,6 +81,8 @@ test("the visible composer blocks bulk sending while keeping preview separate", 
 test("composer uses the server action and never exposes a direct provider client", () => {
   assert.match(outreachComposer, /import.*sendOutreachEmails.*from.*outreach-actions/);
   assert.match(outreachComposer, /await sendOutreachEmails\(/);
+  assert.match(outreachComposer, /sendOutreachEmails\(\{ recipients: \[\], testMode: true \}\)/);
+  assert.ok(!/prompt\(/.test(outreachComposer), "the browser must not choose a self-test recipient");
   assert.ok(!/fetch\(|axios|resend\./.test(outreachComposer));
 });
 
