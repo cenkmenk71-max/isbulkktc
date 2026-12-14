@@ -1697,7 +1697,15 @@
     "actions": "Actions",
     "deleteCompany": "Delete {name} company",
     "confirmDelete": "Are you sure you want to delete the {name} company? This action cannot be undone.",
-    "delete": "Delete"
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "deletionMessages": {
+      "unauthorized": "You are not authorized to delete this company.",
+      "invalid": "The company identifier is invalid. Refresh the page and try again.",
+      "notFound": "The company record was not found or has already been deleted.",
+      "deleted": "The company was deleted successfully.",
+      "failed": "The company could not be deleted. Refresh the page and try again."
+    }
   },
   "Freelance": {
     "eyebrow": "FOR INDEPENDENT PROFESSIONALS",
@@ -2118,7 +2126,24 @@
     "deleteEntry": "Delete record {name}",
     "entryDeleted": "Candidate record deleted.",
     "location": "Location",
-    "skills": "Skills"
+    "skills": "Skills",
+    "filteredCount": "{count} matching candidate records",
+    "searchLabel": "Search candidates",
+    "searchPlaceholder": "Name, email, headline or summary",
+    "locationFilter": "Filter by location",
+    "allLocations": "All locations",
+    "sourceFilter": "Record source",
+    "allSources": "All sources",
+    "sourceBulkImport": "Bulk import",
+    "sourceDirectory": "Company directory",
+    "sourcePartner": "Partner",
+    "searchButton": "Apply filters",
+    "resetFilters": "Clear filters",
+    "noMatches": "No candidates match your filters.",
+    "paginationLabel": "Candidate record pages",
+    "pageOf": "Page {current} of {total}",
+    "previousPage": "Previous",
+    "nextPage": "Next"
   },
   "AdminConsole": {
     "ariaLabel": "Admin console navigation",
