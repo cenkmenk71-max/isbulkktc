@@ -41,6 +41,9 @@ type Recipient = {
   email: string;
   display_name: string | null;
   locale: string | null;
+  marketing_consent: boolean;
+  marketing_consent_at: string | null;
+  marketing_consent_version: string | null;
 };
 
 function recipient(overrides: Partial<Recipient> = {}): Recipient {
@@ -49,6 +52,9 @@ function recipient(overrides: Partial<Recipient> = {}): Recipient {
     email: "ada@example.com",
     display_name: "Ada Lovelace",
     locale: "en",
+    marketing_consent: true,
+    marketing_consent_at: "2026-12-01T12:00:00.000Z",
+    marketing_consent_version: "candidate-engagement-v1",
     ...overrides,
   };
 }
@@ -170,6 +176,30 @@ test("the promotional digest fails closed until explicit-consent enforcement is 
     assert.deepEqual(recorded.supabase, [], "must not query recipients before consent enforcement is ready");
     assert.deepEqual(recorded.engagementMail, [], "must not send promotional email before consent enforcement is ready");
     assert.deepEqual(recorded.engagementMail, []);
+  } finally {
+    restore();
+  }
+});
+
+test("a configured sender still fails closed when the recipient RPC omits affirmative consent evidence", async () => {
+  resetBoundary({}, serviceScript([[recipient({
+    marketing_consent: undefined as unknown as boolean,
+    marketing_consent_at: null,
+    marketing_consent_version: null,
+  })]]));
+  const restore = configured();
+  try {
+    const { POST } = await digestRoute();
+    const res = await POST(request(`Bearer ${CRON_SECRET}`));
+
+    assert.equal(res.status, 503);
+    assertNoStore(res);
+    assert.deepEqual(await res.json(), {
+      message: "Affirmative marketing consent evidence is unavailable",
+      sent: 0,
+      failed: 0,
+    });
+    assert.deepEqual(recorded.engagementMail, [], "no recipient may be sent without consent evidence");
   } finally {
     restore();
   }
