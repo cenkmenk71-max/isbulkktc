@@ -57,7 +57,7 @@ const requestedRecipient =
     : null;
 const SEND_TO = requestedRecipient ? [requestedRecipient] : [];
 const CONFIRM_SEND = args.includes("--confirm-send");
-const EMAIL_PATTERN = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/;
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** The From domain end users see; the DMARC identity is aligned against it. */
 const FROM_DOMAIN = DOMAIN;
