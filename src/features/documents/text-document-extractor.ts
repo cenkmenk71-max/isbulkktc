@@ -221,7 +221,8 @@ async function extractPdfText(file: File): Promise<string> {
         }
 
         pages.push(pageText);
-        totalExtractedCharacters += pageText.length;      } catch (error) {
+        totalExtractedCharacters += pageText.length;
+      } catch (error) {
         if (error instanceof DocumentImportError) throw error;
         failedPageNumbers.push(pageNumber);
         console.warn("[document-text-extractor] Skipping unreadable PDF page", {
