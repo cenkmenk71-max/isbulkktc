@@ -144,7 +144,7 @@ select throws_ok(
       now() + interval '1 minute',
       null,
       null
-    )$,
+    )$$,
   '22023',
   null,
   'a syntactically shaped IBAN with an invalid MOD-97 checksum is rejected'
