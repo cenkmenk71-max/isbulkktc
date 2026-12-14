@@ -237,7 +237,7 @@ const COPY: Record<EmailLocale, CompanyProfileVerifiedEmailCopy> = {
     adminSubmittedByLabel: "Erstellt von",
     adminReviewLink: "/admin/company-profiles",
     adminReviewLinkText: "Firmenprofile im Admin-Bereich anzeigen",
-  },,
+  },
   he: {
     employerSubject: "פרופיל החברה שלך נוצר ופורסם — İşBul KKTC",
     employerHeading: "פרופיל החברה שלך נוצר ופורסם",
