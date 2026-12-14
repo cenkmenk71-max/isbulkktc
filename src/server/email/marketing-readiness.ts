@@ -4,8 +4,10 @@ import { classifyResendApiKey } from "@/server/config/resend-key";
 import { getAppBaseUrl } from "@/server/config/app-url";
 import { createSupabaseServiceClient } from "@/server/db/supabase-server";
 import { isUnsubscribeSigningConfigured } from "@/server/email/unsubscribe-token-core";
-
-const DEFAULT_MARKETING_FROM = "İşBul KKTC <info@isbulkktc.com>";
+import {
+  isMarketingConsentReleaseEnabled,
+  isMarketingSenderConfigured,
+} from "@/server/email/marketing-readiness-core";
 
 export type MarketingCampaignReadiness = {
   checks: {
@@ -24,23 +26,6 @@ export type MarketingCampaignReadiness = {
   testReady: boolean;
   ready: boolean;
 };
-
-/**
- * The marketing mailer uses a monitored, built-in info@ sender when no
- * RESEND_FROM_EMAIL override is supplied. Do not incorrectly mark the
- * production mailer unavailable merely because EMAIL_FROM is unset.
- */
-export function isMarketingSenderConfigured(
-  env: Record<string, string | undefined> = process.env,
-): boolean {
-  return Boolean(env.RESEND_FROM_EMAIL?.trim() || DEFAULT_MARKETING_FROM);
-}
-
-export function isMarketingConsentReleaseEnabled(
-  env: Record<string, string | undefined> = process.env,
-): boolean {
-  return env.MARKETING_CAMPAIGN_CONSENT_READY === "true";
-}
 
 /**
  * Read-only readiness inspection for the MFA-protected admin screen.
