@@ -378,7 +378,8 @@
     "removeRecipient": "Remove recipient: {email}",
     "actionsTitle": "Actions",
     "dismissToast": "Dismiss",
-    "bulkSendDisabled": "Bulk promotional sending is disabled for safety. External campaigns may only be sent through the acquisition flow that verifies affirmative marketing consent."
+    "bulkSendDisabled": "Bulk promotional sending is disabled for safety. External campaigns may only be sent through the acquisition flow that verifies affirmative marketing consent.",
+    "bulkInvalidLocaleWarning": "{count} row(s) were skipped because the language code is invalid. Use: tr, en, ru, el, fa, de or he."
   },
   "AdminTalentPool": {
     "eyebrow": "TALENT POOL",
