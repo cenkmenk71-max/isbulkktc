@@ -9,7 +9,7 @@ test("payment instruction updates normalize an IBAN and default the payment curr
   const result = paymentInstructionsUpdateSchema.safeParse({
     beneficiaryName: "Synthetic Beneficiary",
     bankName: "Synthetic Bank",
-    ibanRestrictedValue: "tr00 0000 0000 0000 0000 0000 00",
+    ibanRestrictedValue: "tr33 0006 1005 1978 6457 8413 26",
     activeFrom: "2026-12-14T10:00:00.000Z",
     activeTo: null,
   });
@@ -17,8 +17,20 @@ test("payment instruction updates normalize an IBAN and default the payment curr
   assert.equal(result.success, true);
   if (!result.success) return;
 
-  assert.equal(result.data.ibanRestrictedValue, "TR000000000000000000000000");
+  assert.equal(result.data.ibanRestrictedValue, "TR330006100519786457841326");
   assert.equal(result.data.currency, "TRY");
+});
+
+test("payment instruction updates reject an invalid IBAN checksum", () => {
+  const result = paymentInstructionsUpdateSchema.safeParse({
+    beneficiaryName: "Synthetic Beneficiary",
+    bankName: "Synthetic Bank",
+    ibanRestrictedValue: "TR000000000000000000000000",
+    activeFrom: "2026-12-14T10:00:00.000Z",
+    activeTo: null,
+  });
+
+  assert.equal(result.success, false);
 });
 
 test("payment instruction updates reject malformed account identifiers", () => {
