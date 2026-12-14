@@ -1586,6 +1586,7 @@
     "verificationEmptyDescription": "Здесь отображаются компании, ожидающие проверки или ранее отклонённые.",
     "verificationPending": "Ожидает проверки",
     "verificationRejected": "Ранее отклонена",
+    "verificationVerified": "Подтверждена",
     "verifyCompany": "Подтвердить компанию",
     "rejectVerification": "Отклонить проверку",
     "verificationMessages": {
