@@ -1,91 +1,38 @@
-# Runbook: WhatsApp / e-posta üzerinden IBAN ödemeleri
+# Runbook: WhatsApp / e-posta üzerinden IBAN paket talepleri
 
-## Üretimde kullanılan iş akışı — 14 Aralık 2026
+## Durum ve ödeme kanalı
 
-**İşveren ödemesi web sitesinde alınmaz.** İşveren paket ve süreyi seçer; ödeme talebini
-WhatsApp veya e-posta üzerinden iletir. İşletme ekibi gerçek banka/IBAN bilgisini ve
-ödeme açıklamasını aynı dış iletişim kanalıyla paylaşır. İşveren banka transferini
-kendi bankasında tamamlar ve dekontu veya transfer bilgisini WhatsApp/e-posta ile
-iletir. Web sitesinde ödeme formu, banka transferi başlatma veya dekont yükleme adımı
-bulunmaz.
+Bu runbook, feat/iban-package-request-activation dalında hazırlanan yeni akışı tanımlar. Kod, migration, testler ve production migration geçmişi doğrulanıp bu dal dağıtılmadan canlıda etkin kabul edilmemelidir.
 
-Kodun bugün gerçekten yaptığı:
-- Paket sayfasındaki `WhatsAppButton`, `EmailButton` ve etkileşimli paket paneli
-  yalnızca önceden doldurulmuş WhatsApp / e-posta bağlantısı üretir. Bu tıklamalar
-  veritabanına ödeme talebi yazmaz ve uygulama içinde sipariş oluşturmaz.
-- `createPaymentConfirmationAction` / `createPaymentConfirmation` adlı eski
-  Server Action, doğrulanmış şirket için `payment_confirmations` kaydı oluşturabilir;
-  ancak depo genelinde bu Action'ı çağıran bir UI formu bulunmamaktadır. Bu yüzden
-  mevcut public paket CTA'ları Admin > Ödemeler kuyruğunu otomatik doldurmaz.
-- Admin > Ödemeler sayfası yalnızca `getPendingPayments()` ile önceden
-  `payment_confirmations` tablosuna yazılmış kayıtları gösterir. Dış kanalda
-  konuşulan her talebin kendiliğinden bu listede göründüğü varsayılmamalıdır.
-- Banka hareketi doğrulandıktan sonra, kayıt varsa `admin_confirm_payment` tek
-  transaction içinde paket atamasını, bekleyen kaydın silinmesini ve audit kaydını
-  gerçekleştirir. Kayıt yoksa doğrulanmış şirkete paket ataması Admin > Paketler
-  ekranındaki manuel atama aracıyla yapılabilir; bu işlem ödeme talebi geçmişi
-  oluşturmaz, yalnız paket atamasını audit eder.
-- Aktivasyon e-postası başarılı paket atamasından sonra best-effort gönderilir;
-  e-posta sağlayıcısı arızası başarılı veritabanı transaction'ını geri almaz.
+**Ödeme web sitesinde alınmaz.** İşveren / şirket yetkilisi paket ve ilan başına süreyi seçer. Ödeme talebi WhatsApp veya e-posta taslağıyla ekibe iletilir. Ekip, gerçek IBAN ve ödeme açıklamasını özel kanaldan gönderir. İşveren banka transferini kendi bankasında yapar ve dekontu veya işlem bilgisini aynı özel kanaldan iletir. Web sitesinde checkout, kart tahsilatı, IBAN gösterimi veya dekont yükleme bulunmaz.
 
-**Süre uyumsuzluğu:** Paket sayfasındaki 1 / 7 / 30 günlük seçim, şu anda ödeme
-kayıt şemasında saklanmamaktadır. `admin_confirm_payment` paketin kataloğundaki
-`job_duration_days` değerini şirketin atamasına snapshot olarak aktarır. Admin
-> Paketler ekranındaki `durationDays` ise şirket paket atamasının bitiş süresini
-belirler; ilan başına seçilen 1 / 7 / 30 günlük süreyi değiştirmez. Bu nedenle
-farklı süre seçenekleri aynı paket kodu altında satılacaksa, seçilen ilan süresini
-ödeme talebinden paket atamasına kadar atomik biçimde taşıyan ayrı bir uygulama
-gerekir. Bu bağlantı tamamlanmadan seçilen sürenin otomatik tanımlandığı
-söylenmemelidir.
+## Yeni talep akışı
 
-**Önemli:** WhatsApp/e-posta taslağının açılması, veritabanında kayıt oluştuğu veya
-paranın alındığı anlamına gelmez. Banka hareketi doğrulanmadan yönetici onayı
-verilmemelidir. IBAN bilgileri uygulama loglarına, herkese açık sayfalara veya
-aday/işveren profil alanlarına yazılmamalıdır.
+1. İşveren paket sayfasında Tek İlan, Büyüme veya Profesyonel paketini ve ilan süresini (1, 7 veya 30 gün) seçer.
+2. Kullanıcı giriş yapmış, aktif ve ilgili şirketin doğrulanmış owner, recruiter veya billing üyesiyse sunucu create_payment_confirmation RPC'sini çağırır. Şirket üyeliği, doğrulama durumu, paket aktifliği, public listing_plans ile operasyonel job_packages kapasite eşleşmesi ve süre yeniden veritabanında doğrulanır.
+3. Ücret tarayıcıdan alınmaz. RPC, seçilen süre için listing_plans.price_1 / price_7 / price_30 değerini okur. Paket adı, kodu, eşzamanlı aktif ilan kapasitesi, süre ve tutar ödeme talebi kaydına snapshot edilir.
+4. Aynı şirkette aynı paket ve süre için bekleyen bir talep varsa yeni satır açmak yerine mevcut talep numarası döndürülür. Böylece çift tıklama / tekrar gönderim mükerrer talep üretmez.
+5. Sonra WhatsApp veya e-posta taslağı; şirket adı, paket, süre, tutar ve IBK-... talep numarasıyla açılır. Kullanıcı mesajı gözden geçirip kendisi gönderir. Hesap/şirket doğrulaması yoksa veya paket ayarları eşleşmiyorsa kayıt oluşturulmadan ekip iletişimine yönlendirilir; ekibin manuel takip etmesi gerekir.
+6. Ekip IBAN ve transfer talimatını özel kanaldan iletir. Banka hesabındaki gerçek hareket; alıcı, tutar, para birimi, tarih ve işlem referansıyla doğrulanır. Dekont tek başına ödeme kanıtı değildir.
+7. Admin > Bekleyen Ödemeler ekranında talep numarası, şirket, paket, kapasite, ilan süresi ve tutar karşılaştırılır. AAL2 doğrulamalı admin, banka ekstresindeki işlem/referans numarasını girip ödemeyi onaylar. Aynı banka referansı ikinci bir ödemede kabul edilmez.
+8. admin_confirm_payment tek transaction içinde mevcut şirket paket atamasını kapatır, seçilen kapasite ve süre snapshot'ıyla yeni atamayı oluşturur, ödeme talebini confirmed olarak işaretler ve audit kaydı yazar. Talep satırı silinmez; geçmişte kalır.
+9. Reddedilen transferler için gerekçe zorunludur. admin_reject_payment_confirmation talebi rejected olarak işaretler; geçmiş ve audit izi korunur.
+10. Onaydan sonra şirketin kayıtlı e-posta adresine best-effort aktivasyon e-postası gönderilir. E-posta hatası başarılı veritabanı aktivasyonunu geri almaz. Aynı aktivasyon için e-posta idempotency anahtarı talep ID'sine bağlıdır.
 
-## Üretim veritabanı ve kullanılmayan sipariş/kredi yolu
+## Hakların anlamı
 
-Üretimde eski `payment_confirmations` ve `admin_confirm_payment` yolu kayıtlı ve
-mevcuttur. Üretim migration geçmişinde `20261214103000` bulunmamaktadır.
-Admin ödeme sayfası bu migration'ın sağladığı `admin_list_payment_review_queue`
-ve `admin_list_payment_instruction_versions` RPC'lerine bağımlı olmamalıdır.
-Bu yüzden sayfa mevcut WhatsApp/e-posta ödeme kuyruğuyla çalışır; yeni sipariş /
-dekont mutabakat ekranı etkinleştirilmez.
+Büyüme paketi “ömür boyu üç kredi” anlamına gelmez; aynı anda en fazla üç aktif ilan kapasitesidir. Profesyonel için kapasite beş, Tek İlan için birdir. Seçilen 1/7/30 gün ise bu atamayla oluşturulacak yeni ilanların her birinin yayın süresidir. Süresi dolan ilan aktif kapasiteden çıkınca şirket, ataması geçerliyse yeni bir ilan yayınlayabilir.
 
-`orders`, `payment_submissions` ve kredi defteri tabanlı yeni yol ayrı bir
-geliştirme/entegrasyon alanıdır. İşveren tarafındaki WhatsApp/e-posta işleyişinin
-yerine geçmez. Bu kredi yolundaki satın alım kredileri, üretimde ilan yayınlama
-sisteminin kullandığı `company_job_package_assignments` haklarına bağlanmadan
-gerçek ödeme kabulü için kullanılmamalıdır. Dekont yükleme veya uygulama içi
-transfer bildirme adımı mevcut ürün akışına eklenmemelidir.
+Üretim veritabanında daha önce job_packages kodları single-listing, growth, professional, enterprise; public listing_plans kodları ise tek-ilan, buyume, profesyonel, kurumsal olarak duruyordu. Yeni migration, çakışma yoksa operasyonel paket kodlarını public katalogla eşleştirir; paket UUID'leri değişmediğinden mevcut şirket atamalarının ilişkileri korunur. Aynı eski ve yeni kod bir arada varsa migration sessizce devam etmez, manuel uzlaştırma ister.
 
-**Migration-ledger notu:** 14 Aralık 2026 tarihli admin hardening çalışmasında
-`20261214090000` sürümüne ait bazı DDL nesneleri canlı şemaya yazılmış, ancak
-sürüm kaydı `supabase_migrations.schema_migrations` tablosuna eklenmemiştir.
-Şema nesneleri ile migration geçmişi senkron değildir. Bu nedenle bu migration
-körlemesine tekrar uygulanmamalı; önce nesne bazında inceleme ve kontrollü ledger
-uzlaştırması yapılmalıdır. `20261214103000` ise üretim migration geçmişinde yoktur.
-Bu kayıtlar uzlaştırılmadan toplu migration deploy çalıştırılmamalıdır.
+## Yayın öncesi zorunlu kontroller
 
-## Operasyonel kontrol listesi
-
-1. İşverenin şirketinin doğrulanmış olduğunu, seçtiği paket/süreyi ve bekleyen
-   ödeme kaydındaki tutarı kontrol edin.
-2. IBAN ve ödeme açıklamasını yalnızca doğrulanmış, işletmeye ait kaynaktan alıp
-   işverene WhatsApp veya e-posta üzerinden iletin. Hesap bilgisi uydurmayın.
-3. İşverenin gönderdiği dekontu banka kanıtı olarak tek başına kabul etmeyin.
-   Banka hesabındaki gerçek hareketi; alıcı, tutar, para birimi, tarih ve tekrar /
-   iade durumuyla doğrulayın.
-4. Yalnız doğrulanan transfer için Admin Panel'de ödemeyi onaylayın. Onay,
-   paket ataması ve ödeme talebi temizliği aynı veritabanı transaction'ında
-   gerçekleşmelidir. Manuel SQL ile paket hakkı veya bakiye değiştirmeyin.
-5. Onay sonrasında paketin şirket için etkin olduğunu kontrol edin. E-posta
-   bildirimi başarısız olursa ödeme transaction'ını tekrarlamayın; bildirim
-   hatasını ayrı ele alın.
+- Admin > Paketler altında şu operasyonel kayıtların aktif ve doğru kapasitede olduğunu doğrulayın: tek-ilan = 1, buyume = 3, profesyonel = 5. Migration mevcut job_packages kayıtlarını isim olarak eşleştirir; eksik operasyonel paketleri kendi kendine uydurmaz.
+- Public yönetilen katalogdaki fiyatlar listing_plans satırlarından okunur. Aynı kodda kapasite uyuşmazlığı varsa sipariş RPC'si fail-closed davranır; şirket için otomatik talep oluşturulmaz.
+- Production migration ledger şu anda repo'nun normal sıralı geçmişinden farklıdır. Production'da 20261214090000 ile ilişkilendirilen bazı nesnelerin ledger kaydı eksik olabileceği ve 20261214103000 bulunmadığı önceden raporlanmıştır. Yeni migration'dan önce nesne bazında inceleme ve kontrollü ledger uzlaştırması yapılmalıdır. supabase migration repair veya toplu migration deploy körlemesine çalıştırılmamalıdır.
+- Önce izole QA projesinde migration, pgTAP, typecheck, unit ve E2E kontrolleri çalıştırılmalıdır. QA'nın şema/migration seti production ile birebir aynı kabul edilmemelidir.
+- Gerçek banka hareketi doğrulanmadan onay verilmemelidir. Admin işlemleri elle SQL ile değil, AAL2 korumalı admin ekranından yürütülmelidir.
 
 ## Olay ve uzlaştırma
 
-Mükerrer ödeme, tutar farkı, yanlış alıcı, iade veya şüpheli yönetici işlemi
-görülürse onay vermeyin; banka kayıtlarını ve audit izlerini koruyun. Olayı
-güvenlik/operasyon prosedürüne göre inceleyin. Üretimde sahte banka verisi veya
-deneme ödemesi oluşturmayın.
+Mükerrer banka referansı, tutar farkı, yanlış alıcı, iade veya şüpheli admin işlemi varsa onay vermeyin; banka kayıtlarını ve audit izlerini koruyun. Aynı ödeme için yeni talep açmak yerine mevcut talep numarasıyla geçmişi inceleyin. Üretimde sahte banka verisi veya deneme ödemesi oluşturmayın.
