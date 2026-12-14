@@ -1,4 +1,4 @@
-import type { StaticImageData } from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import girnePhoto from "../../../public/images/Girne.webp";
@@ -37,7 +37,6 @@ import {
 import { SectorDirectory } from "@/components/home/sector-directory";
 import { SectorExplorer } from "@/components/home/sector-explorer";
 import { HeroCycleControl } from "@/components/home/hero-cycle-control";
-import { HomeHeroSlideshow } from "@/components/home/home-hero-slideshow";
 import type { AppLocale } from "@/i18n/routing";
 
 type SectorDefinition = {
@@ -249,7 +248,23 @@ export async function HomeExperience({
     <div className="home-page">
       <HeroCycleControl>
         <section id="top" className="hero-section" aria-labelledby="home-title">
-          <HomeHeroSlideshow slides={homeHeroSlides} />
+          <div className="hero-photo" aria-hidden="true">
+            {homeHeroSlides.map((slide) => (
+              <Image
+                key={slide.district}
+                src={slide.src}
+                alt=""
+                fill
+                loading={slide.district === "girne" || slide.district === "gazimagusa" ? "eager" : "lazy"}
+                fetchPriority={slide.district === "girne" ? "high" : "low"}
+                sizes="100vw"
+                quality={90}
+                className="hero-photo-image home-hero-slide"
+                data-home-hero-photo={slide.district}
+                data-home-hero-source={slide.asset}
+              />
+            ))}
+          </div>
           <div className="hero-light-layer hero-light-layer--readability" aria-hidden="true" />
           <div className="hero-light-layer hero-light-layer--warmth" aria-hidden="true" />
           <div className="hero-light-layer hero-light-layer--vignette" aria-hidden="true" />

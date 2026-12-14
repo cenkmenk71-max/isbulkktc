@@ -1,3 +1,0 @@
-.root[data-slides-ready="false"] :global(.hero-photo-image.home-hero-slide) {
-  animation-play-state: paused;
-}
