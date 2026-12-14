@@ -1565,6 +1565,7 @@
     "verificationEmptyDescription": "شرکت‌های در انتظار تأیید یا ردشده در اینجا نمایش داده می‌شوند.",
     "verificationPending": "در انتظار تأیید",
     "verificationRejected": "قبلاً رد شده",
+    "verificationVerified": "تأیید شده",
     "verifyCompany": "تأیید شرکت",
     "rejectVerification": "رد تأیید",
     "verificationMessages": {
