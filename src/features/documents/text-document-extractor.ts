@@ -35,7 +35,10 @@ async function extractPdfText(file: File): Promise<string> {
   const task = pdfjs.getDocument({
     data,
     enableXfa: false,
-    stopAtErrors: true,
+    // CV PDFs often contain imperfect font or form objects. PDF.js can
+    // still recover their searchable text; aborting on the first recoverable
+    // issue caused the whole document to fall back to a limited stream scan.
+    stopAtErrors: false,
     useSystemFonts: true,
     disableFontFace: true,
   });
@@ -65,9 +68,23 @@ async function extractPdfText(file: File): Promise<string> {
     }
 
     const extractedText = pages.join("\n").slice(0, maxExtractedCharacters);
-    return extractedText;
+    if (extractedText.trim()) return extractedText;
+
+    // Some valid PDFs return empty text content without throwing (for example
+    // when a font map cannot be resolved). Try the independent stream fallback
+    // before treating the document as image-only.
+    if (isValidPdf) {
+      const fallback = extractPdfTextFallback(data);
+      if (fallback.trim()) return fallback;
+    }
+    return "";
   } catch (error) {
     if (error instanceof DocumentImportError) throw error;
+    console.warn("[document-text-extractor] PDF.js text extraction failed", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+      errorMessage: error instanceof Error ? error.message.slice(0, 300) : String(error).slice(0, 300),
+      fileSize: file.size,
+    });
     if (isValidPdf) {
       const fallback = extractPdfTextFallback(data);
       if (fallback.trim()) return fallback;
