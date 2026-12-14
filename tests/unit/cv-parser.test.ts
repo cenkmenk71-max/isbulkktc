@@ -48,6 +48,42 @@ test("CV parsing instructions cover Turkish, English, Russian, and column layout
   assert.match(cvParserSystemPrompt, /Never infer or invent information/);
 });
 
+test("normalizes skill aliases and nested skill groups into a flat deduplicated list", () => {
+  const normalized = normalizeRawAiCvPayload({
+    skills: [],
+    keySkills: [
+      { category: "Technical", items: ["TypeScript", "React"] },
+      { category: "Data", skills: ["PostgreSQL", "Docker"] },
+    ],
+    technicalCompetencies: ["PostgreSQL", "AWS"],
+    softSkills: [{ name: "Teamwork" }, { label: "Communication" }],
+    technologies: "Kubernetes, Terraform",
+  }) as { skills?: string[] };
+
+  assert.deepEqual(normalized.skills, [
+    "TypeScript",
+    "React",
+    "PostgreSQL",
+    "Docker",
+    "AWS",
+    "Teamwork",
+    "Communication",
+    "Kubernetes",
+    "Terraform",
+  ]);
+});
+
+test("normalizes object-shaped skills collections without leaking category labels", () => {
+  const normalized = normalizeRawAiCvPayload({
+    skills: {
+      technical: ["Python", "FastAPI"],
+      soft: ["Problem solving"],
+    },
+  }) as { skills?: string[] };
+
+  assert.deepEqual(normalized.skills, ["Python", "FastAPI", "Problem solving"]);
+});
+
 test("AI phone aliases normalize and survive canonical provider parsing", async () => {
   const normalized = normalizeRawAiCvPayload({
     phoneNumber: "+90 533 123 45 67",
