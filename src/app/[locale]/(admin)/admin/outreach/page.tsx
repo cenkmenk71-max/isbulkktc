@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
 import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
 import { getAdminMarketingPreviewHtml } from "@/server/email/marketing-preview";
+import { getMarketingEmailReadiness } from "@/server/email/marketing-readiness";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -38,8 +39,7 @@ export default async function AdminOutreachPage({
     );
   }
 
-  const hasResendKey = Boolean(process.env.RESEND_API_KEY);
-  const hasFromEmail = Boolean(process.env.EMAIL_FROM || process.env.RESEND_FROM_EMAIL);
+  const emailReadiness = getMarketingEmailReadiness(process.env);
   const previewHtmlByLocale = getAdminMarketingPreviewHtml();
 
   return (
@@ -67,7 +67,7 @@ export default async function AdminOutreachPage({
         </header>
 
         <div className="admin-outreach-status-card">
-          {hasResendKey && hasFromEmail ? (
+          {emailReadiness.ready ? (
             <div className="status-ready">
               <CheckCircle size={24} aria-hidden="true" className="status-icon ready" />
               <div className="status-content">
@@ -82,11 +82,17 @@ export default async function AdminOutreachPage({
                 <h3>{copy("notConfiguredTitle")}</h3>
                 <p>{copy("notConfiguredDescription")}</p>
                 <ul className="missing-vars">
-                  {!hasResendKey && (
+                  {!emailReadiness.checks.resendApiKey && (
                     <li><code>RESEND_API_KEY</code> {copy("missingResendKey")}</li>
                   )}
-                  {!hasFromEmail && (
-                    <li><code>EMAIL_FROM</code> / <code>RESEND_FROM_EMAIL</code> {copy("missingFromEmail")}</li>
+                  {!emailReadiness.checks.productionEnvironment && (
+                    <li><code>NODE_ENV</code> / <code>VERCEL_ENV</code> {copy("missingProductionEnvironment")}</li>
+                  )}
+                  {!emailReadiness.checks.appBaseUrl && (
+                    <li><code>NEXT_PUBLIC_APP_URL</code> / <code>APP_URL</code> {copy("missingAppUrl")}</li>
+                  )}
+                  {!emailReadiness.checks.unsubscribeSigning && (
+                    <li><code>ENGAGEMENT_UNSUBSCRIBE_SECRET</code> / <code>RESEND_API_KEY</code> {copy("missingUnsubscribeSigning")}</li>
                   )}
                 </ul>
               </div>

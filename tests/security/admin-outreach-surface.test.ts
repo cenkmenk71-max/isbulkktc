@@ -77,6 +77,9 @@ test("the visible composer blocks bulk sending while keeping preview separate", 
   assert.doesNotMatch(outreachComposer, /MARKETING_PREVIEW_HTML/);
   assert.ok(outreachComposer.includes("previewHtmlByLocale[previewLocale]"));
   assert.ok(marketingPreview.includes("renderMarketingEmail("));
+  assert.match(outreachComposer, /prepareAdminOutreachPreviewHtml/);
+  assert.match(outreachComposer, /sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"/);
+  assert.doesNotMatch(outreachComposer, /allow-scripts/);
   assert.ok(outreachPage.includes("getAdminMarketingPreviewHtml()"));
   assert.ok(
     outreachPage.indexOf("if (!mfa.aal2)") <
