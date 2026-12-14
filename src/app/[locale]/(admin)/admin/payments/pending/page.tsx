@@ -11,14 +11,40 @@ import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
 
+type PaymentActionFeedback =
+  | "confirmed"
+  | "rejected"
+  | "invalid"
+  | "notFound"
+  | "unauthorized"
+  | "confirmFailed"
+  | "rejectFailed"
+  | "duplicateBankReference";
+
 type AdminPaymentsPendingPageProps = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ paymentAction?: string }>;
 };
+
+const paymentActionFeedback = [
+  "confirmed",
+  "rejected",
+  "invalid",
+  "notFound",
+  "unauthorized",
+  "confirmFailed",
+  "rejectFailed",
+  "duplicateBankReference",
+] as const satisfies readonly PaymentActionFeedback[];
 
 export default async function AdminPaymentsPendingPage({
   params,
+  searchParams,
 }: AdminPaymentsPendingPageProps) {
-  const { locale: requestedLocale } = await params;
+  const [{ locale: requestedLocale }, query] = await Promise.all([
+    params,
+    searchParams,
+  ]);
   const locale = routing.locales.find(
     (supportedLocale) => supportedLocale === requestedLocale,
   );
@@ -38,6 +64,9 @@ export default async function AdminPaymentsPendingPage({
   }
 
   const payments = await getPendingPayments();
+  const feedback = paymentActionFeedback.find(
+    (message) => message === query.paymentAction,
+  );
 
   return (
     <main className="admin-payments-page page-container">
@@ -50,6 +79,16 @@ export default async function AdminPaymentsPendingPage({
         <h1>{copy("title")}</h1>
         <p>{copy("description")}</p>
       </header>
+
+      {feedback ? (
+        <p
+          className="admin-payment-feedback"
+          data-state={feedback === "confirmed" || feedback === "rejected" ? "success" : "error"}
+          role={feedback === "confirmed" || feedback === "rejected" ? "status" : "alert"}
+        >
+          {copy(("messages." + feedback) as Parameters<typeof copy>[0])}
+        </p>
+      ) : null}
 
       <section className="admin-payments-section" aria-labelledby="pending-payments-title">
         <header className="admin-payments-section-heading">
@@ -108,26 +147,18 @@ export default async function AdminPaymentsPendingPage({
                       }).format(new Date(payment.requested_at))}
                     </td>
                     <td>
-                      <form action={reviewPaymentAction} className="payment-confirm-form">
-                        <input type="hidden" name="paymentId" value={payment.id} />
-                        <label className="admin-payment-review-field">
-                          {copy("bankReferenceLabel")}
-                          <input
-                            autoComplete="off"
-                            maxLength={128}
-                            name="bankReferenceNormalized"
-                            placeholder="BANK-REFERENCE"
-                          />
-                        </label>
-                        <label className="admin-payment-review-field">
-                          {copy("reviewNoteLabel")}
-                          <input
-                            autoComplete="off"
-                            maxLength={2000}
-                            name="reviewNote"
-                          />
-                        </label>
-                        <div className="admin-payment-review-actions">
+                      <div className="admin-payment-review-stack">
+                        <form action={reviewPaymentAction} className="admin-payment-review-form">
+                          <input type="hidden" name="paymentId" value={payment.id} />
+                          <label className="admin-payment-review-field">
+                            {copy("bankReferenceLabel")}
+                            <input
+                              autoComplete="off"
+                              maxLength={128}
+                              name="bankReferenceNormalized"
+                              required
+                            />
+                          </label>
                           <button
                             className="button button-dark payment-confirm-button"
                             name="decision"
@@ -136,6 +167,18 @@ export default async function AdminPaymentsPendingPage({
                           >
                             {copy("confirmButton")}
                           </button>
+                        </form>
+                        <form action={reviewPaymentAction} className="admin-payment-review-form">
+                          <input type="hidden" name="paymentId" value={payment.id} />
+                          <label className="admin-payment-review-field">
+                            {copy("reviewNoteLabel")}
+                            <textarea
+                              maxLength={2000}
+                              name="reviewNote"
+                              required
+                              rows={2}
+                            />
+                          </label>
                           <button
                             className="button button-outline payment-confirm-button"
                             name="decision"
@@ -144,8 +187,8 @@ export default async function AdminPaymentsPendingPage({
                           >
                             {copy("rejectButton")}
                           </button>
-                        </div>
-                      </form>
+                        </form>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -164,14 +207,20 @@ export default async function AdminPaymentsPendingPage({
 
 async function reviewPaymentAction(formData: FormData) {
   "use server";
+  const { redirect } = await import("next/navigation");
   const { revalidatePath } = await import("next/cache");
   const { getPlatformAdminMfaStatus } = await import("@/server/dal/user");
   const { createSupabaseServerClient } = await import("@/server/db/supabase-server");
-  const { getLocalePrefix } = await import("@/i18n/routing");
+  const { getLocalePrefix, routing } = await import("@/i18n/routing");
 
   // Re-check AAL2 inside the mutation; the page gate alone is not authorization.
   const { user, aal2 } = await getPlatformAdminMfaStatus();
-  if (!aal2) return;
+  const locale = routing.locales.find((item) => item === user?.locale) ?? "tr";
+  const returnTo = getLocalePrefix(locale) + "/admin/payments/pending";
+  const returnWithStatus = (status: PaymentActionFeedback): never =>
+    redirect(returnTo + "?paymentAction=" + status);
+
+  if (!aal2) return returnWithStatus("unauthorized");
 
   const parsed = z.object({
     paymentId: z.string().uuid(),
@@ -184,7 +233,14 @@ async function reviewPaymentAction(formData: FormData) {
     bankReferenceNormalized: formData.get("bankReferenceNormalized") ?? "",
     reviewNote: formData.get("reviewNote") ?? "",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) return returnWithStatus("invalid");
+
+  if (parsed.data.decision === "confirmed" && !parsed.data.bankReferenceNormalized) {
+    return returnWithStatus("invalid");
+  }
+  if (parsed.data.decision === "rejected" && !parsed.data.reviewNote) {
+    return returnWithStatus("invalid");
+  }
 
   const supabase = await createSupabaseServerClient();
   const { data: payment, error: paymentLookupError } = await supabase
@@ -200,12 +256,10 @@ async function reviewPaymentAction(formData: FormData) {
     console.error("Pending package request lookup failed.", {
       code: paymentLookupError?.code ?? "NOT_FOUND",
     });
-    return;
+    return returnWithStatus("notFound");
   }
 
   if (parsed.data.decision === "confirmed") {
-    if (!parsed.data.bankReferenceNormalized) return;
-
     const { error } = await supabase.rpc("admin_confirm_payment", {
       _confirmation_id: parsed.data.paymentId,
       _bank_reference_normalized: parsed.data.bankReferenceNormalized,
@@ -215,7 +269,9 @@ async function reviewPaymentAction(formData: FormData) {
         code: error.code,
         paymentId: parsed.data.paymentId,
       });
-      return;
+      return returnWithStatus(
+        error.code === "23505" ? "duplicateBankReference" : "confirmFailed",
+      );
     }
 
     const { data: company, error: companyError } = await supabase
@@ -248,8 +304,6 @@ async function reviewPaymentAction(formData: FormData) {
       }
     }
   } else {
-    if (!parsed.data.reviewNote) return;
-
     const { error } = await supabase.rpc("admin_reject_payment_confirmation", {
       _confirmation_id: parsed.data.paymentId,
       _review_note: parsed.data.reviewNote,
@@ -259,11 +313,11 @@ async function reviewPaymentAction(formData: FormData) {
         code: error.code,
         paymentId: parsed.data.paymentId,
       });
-      return;
+      return returnWithStatus("rejectFailed");
     }
   }
 
-  const prefix = getLocalePrefix(user.locale);
-  revalidatePath(`${prefix}/admin/payments/pending`);
-  revalidatePath(`${prefix}/admin/packages`);
+  revalidatePath(returnTo);
+  revalidatePath(getLocalePrefix(locale) + "/admin/packages");
+  return returnWithStatus(parsed.data.decision);
 }
