@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "PAYMENT MANAGEMENT",
     "title": "Pending payments",
-    "description": "נהלו בקשות לתשלום חבילות שהתקבלו דרך WhatsApp או דוא״ל. אמתו את ההעברה הבנקאית מחוץ לאתר והפעילו את החבילה רק לאחר אישור התשלום.",
+    "description": "נהלו בקשות תשלום חיצוניות באמצעות WhatsApp או דוא״ל והפעילו חבילות לאחר אימות ההעברה הבנקאית. התשלום אינו מתבצע באתר; הקבלות נשלחות באמצעות WhatsApp או דוא״ל.",
     "mfaVerified": "Administrator MFA verified",
     "packagesLink": "Package definitions",
     "companyReviewsLink": "Company reviews",
