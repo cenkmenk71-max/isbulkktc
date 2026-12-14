@@ -28,7 +28,7 @@ function dateRange(item: Record<string, unknown>): string | null {
 
 function ExperienceList({
   entries,
-  kind,
+  title,
 }: {
   entries: EmployerTalentPoolProfileItem["experience"];
   title: string;
