@@ -8,6 +8,7 @@ import {
 } from "../../src/server/ai/cv-parser-core";
 
 const output = {
+  phone: null,
   headline: "Инженер-программист",
   location: "Mağusa",
   skills: ["TypeScript"],
@@ -45,6 +46,30 @@ test("CV parsing instructions cover Turkish, English, Russian, and column layout
   assert.match(cvParserSystemPrompt, /Turkish, English, Russian/);
   assert.match(cvParserSystemPrompt, /two-column or table layouts/);
   assert.match(cvParserSystemPrompt, /Never infer or invent information/);
+});
+
+test("AI phone aliases normalize and survive canonical provider parsing", async () => {
+  const normalized = normalizeRawAiCvPayload({
+    phoneNumber: "+90 533 123 45 67",
+  }) as { phone?: string };
+  assert.equal(normalized.phone, "+90 533 123 45 67");
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => geminiResponse({
+    ...output,
+    phone: "+90 533 123 45 67",
+  });
+
+  try {
+    const { draft } = await parseResumeWithFallback(
+      makeFile(),
+      "Alex Example\\nProfessional Title: Product Designer",
+      { geminiApiKey: "test-gemini-key" },
+    );
+    assert.equal(draft?.phone, "+90 533 123 45 67");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("Groq runs when Gemini is not configured and returns the canonical district", async () => {
