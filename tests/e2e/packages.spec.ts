@@ -185,7 +185,7 @@ test("package pricing opens an external request with the selected term when WebG
   expect(draft).toContain("Büyüme");
   expect(draft).toContain("30 gün");
   expect(draft).toContain("₺2.790");
-  expect(draft).toContain("Örnek");
+  expect(draft).toContain("Hesap ve şirket doğrulaması tamamlandıktan sonra oluşturulur");
 });
 
 test("package vending machine remains rendered when label canvas allocation fails", async ({ page }) => {
