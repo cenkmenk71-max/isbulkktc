@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "ZAHLUNGSVERWALTUNG",
     "title": "Ausstehende Zahlungen",
-    "description": "Verwalten Sie Bankanweisungen, IBAN-Überweisungsmeldungen und ältere Paket-Zahlungsbestätigungen.",
+    "description": "Verwalten Sie Paket-Zahlungsanfragen, die Sie über WhatsApp oder E-Mail erhalten. Prüfen Sie die Banküberweisung außerhalb der Website und aktivieren Sie das Paket erst nach bestätigtem Zahlungseingang.",
     "mfaVerified": "Administrator-MFA bestätigt",
     "packagesLink": "Paketdefinitionen",
     "companyReviewsLink": "Unternehmensprüfungen",
