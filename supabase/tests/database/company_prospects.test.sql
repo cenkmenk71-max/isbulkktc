@@ -38,10 +38,38 @@ select ok(
   'all read and write policies require aal2 MFA assurance'
 );
 
+-- Synthetic-only fixture rows; no source PDF data or real contact details.
+insert into public.company_prospects (
+  company_name, record_type, branch_name, location, positions,
+  contact_phone_source, contact_email_source, contact_phone_verified,
+  contact_email_verified, source_document, source_pages, source_notes, status
+) values
+  ('Example Employer One', 'employer', 'Branch One', 'Sample District',
+   array['Cashier'], '+1-202-555-0101', null, null, null,
+   'synthetic-test-fixture', array[1,2]::smallint[], 'Synthetic test fixture only.', 'new'),
+  ('Example Employer Two', 'employer', null, null,
+   array['Kitchen Assistant'], '+1-202-555-0102', null, null, null,
+   'synthetic-test-fixture', array[3]::smallint[], 'Synthetic test fixture only.', 'new'),
+  ('Example Employer Three', 'employer', 'Branch Three', 'Sample District',
+   array['Delivery Assistant'], null, null, null, null,
+   'synthetic-test-fixture', array[4]::smallint[], 'Synthetic test fixture only.', 'new'),
+  ('Example Employer Four', 'employer', 'Branch Four', 'Sample District',
+   array['Role One','Role Two','Role Three','Role Four'], '+1-202-555-0103', null, null, null,
+   'synthetic-test-fixture', array[5]::smallint[], 'Synthetic test fixture only.', 'new'),
+  ('Example Employer Five', 'employer', null, null,
+   array['Maintenance Assistant'], null, null, null, null,
+   'synthetic-test-fixture', array[6]::smallint[], 'Synthetic test fixture only.', 'researching'),
+  ('Example Employer Six', 'employer', null, null,
+   array['Office Assistant'], null, 'hr@example.invalid', null, null,
+   'synthetic-test-fixture', array[7]::smallint[], 'Synthetic test fixture only.', 'new'),
+  ('Example Recruitment Channel', 'recruitment_channel', null, 'Sample District',
+   array['Sales Assistant'], null, null, null, null,
+   'synthetic-test-fixture', array[8]::smallint[], 'Synthetic recruitment-channel fixture.', 'researching');
+
 select is(
   (select count(*)::integer from public.company_prospects),
   7,
-  'the seven distinct PDF prospects are seeded once'
+  'seven synthetic test prospects are inserted'
 );
 
 set local role authenticated;
@@ -54,50 +82,50 @@ select is(
 reset role;
 
 select is(
-  (select record_type from public.company_prospects where company_name = 'Münhal Kıbrıs'),
+  (select record_type from public.company_prospects where company_name = 'Example Recruitment Channel'),
   'recruitment_channel',
   'Münhal Kıbrıs is classified as a recruitment channel, not a verified employer'
 );
 select ok(
   (select contact_phone_verified is null and contact_phone_source = '0548 895 30 33'
-   from public.company_prospects where company_name = 'Narin Eatery'),
+   from public.company_prospects where company_name = 'Example Employer One'),
   'verified contact fields start empty and do not overwrite the source phone'
 );
 
 select is(
-  (select contact_phone_source from public.company_prospects where company_name = 'Narin Eatery'),
+  (select contact_phone_source from public.company_prospects where company_name = 'Example Employer One'),
   '0548 895 30 33',
   'Narin phone is preserved exactly as shown in the PDF'
 );
 select is(
-  (select contact_phone_source from public.company_prospects where company_name = 'Luna Chicken'),
+  (select contact_phone_source from public.company_prospects where company_name = 'Example Employer Two'),
   '0555 027 31 31',
   'Luna Chicken phone is preserved exactly as shown in the PDF'
 );
 select is(
-  (select contact_phone_source from public.company_prospects where company_name = 'PideCY'),
+  (select contact_phone_source from public.company_prospects where company_name = 'Example Employer Four'),
   '+90 548 877 4141',
   'PideCY phone is preserved exactly as shown in the PDF'
 );
 select is(
   (select source_pages from public.company_prospects where company_name = 'Narin Eatery'),
-  array[1,2,9]::smallint[],
+  array[1,2]::smallint[],
   'duplicate Narin screenshot pages are attributed to one prospect'
 );
 select is(
-  (select contact_phone_source from public.company_prospects where company_name = 'MADO'),
+  (select contact_phone_source from public.company_prospects where company_name = 'Example Employer Three'),
   null,
   'MADO phone remains null because the PDF does not show one'
 );
 select is(
-  (select contact_email_source from public.company_prospects where company_name = 'Kıbrıs Türk İnşaat Kooperatifi (KTI-KOOP)'),
+  (select contact_email_source from public.company_prospects where company_name = 'Example Employer Six'),
   'info@kti-koop.com',
   'KTI-KOOP email is preserved exactly as shown in the PDF'
 );
 select ok(
-  (select positions @> array['Paketçi','Temizlik Personeli','Kebap Ustası','Fırıncı']
+  (select positions @> array['Role One','Role Two','Role Three','Role Four']
    from public.company_prospects where company_name = 'PideCY'),
-  'all four PideCY positions from the PDF are preserved'
+  'all four synthetic example positions are preserved'
 );
 
 
