@@ -211,7 +211,7 @@ export async function getCandidateWorkspace(): Promise<{
   const { data, error } = await supabase
     .from("candidate_profiles")
     .select(
-      "headline, location, skills, experience, education, languages, certifications, summary, links, phone, job_type_preference, workplace_mode_preference, availability",
+      "headline, location, skills, experience, education, languages, certifications, summary, links, phone, job_type_preference, workplace_mode_preference, availability, visibility",
     )
     .eq("user_id", user.id)
     .maybeSingle();
@@ -263,6 +263,7 @@ export async function getCandidateWorkspace(): Promise<{
       summary: profile.data.summary,
       cvFullText: profile.data.cvFullText ?? null,
       links: profile.data.links,
+      visibility: data?.visibility === "public" ? "public" : "private",
     },
   };
 }
