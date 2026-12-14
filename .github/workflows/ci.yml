@@ -31,7 +31,7 @@ jobs:
   # the end-to-end suite.
   static:
     name: Static checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -86,7 +86,7 @@ jobs:
   # repeat the ~80s local Supabase boot just to assert the same pgTAP contracts.
   database:
     name: Database
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -152,7 +152,7 @@ jobs:
   # every spec runs in exactly one shard, so coverage is unchanged.
   e2e:
     name: E2E (${{ matrix.shard }}/4)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     env:
       # Cloudflare's always-pass public test site key. The local Supabase/CI
       # Turnstile secret recognizes this key; production secrets are never set here.
@@ -207,18 +207,22 @@ jobs:
           echo "::error::Playwright system dependency install failed after 3 attempts"
           exit 1
 
-      - name: Install Playwright browser
+      # The committed pixel baselines were captured on ubuntu-26.04 with the
+      # official Google Chrome Stable .deb package, not Chrome for Testing.
+      # Match both the exact OS image and exact branded browser build; otherwise
+      # font rasterization changes can fail screenshots on unchanged pages.
+      - name: Install pinned Google Chrome Stable browser
         run: |
-          set -uo pipefail
-          for attempt in 1 2 3; do
-            if bunx playwright install chrome; then
-              exit 0
-            fi
-            echo "::warning::playwright install failed (attempt $attempt), retrying"
-            sleep 15
-          done
-          echo "::error::playwright install failed after 3 attempts"
-          exit 1
+          set -euo pipefail
+          chrome_version="159.0.8154.58"
+          package="$RUNNER_TEMP/google-chrome-stable_${chrome_version}-1_amd64.deb"
+          curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 \
+            "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${chrome_version}-1_amd64.deb" \
+            -o "$package"
+          sudo apt-get install -y --allow-downgrades "$package"
+          chrome_version_output="$(google-chrome --version | sed -E 's/[[:space:]]+$//')"
+          echo "$chrome_version_output"
+          test "$chrome_version_output" = "Google Chrome $chrome_version"
 
       - name: Set up Supabase CLI
         id: supabase_cli
@@ -281,7 +285,7 @@ jobs:
       #
       # This is a real gate. It ran advisory only while the committed baselines
       # were captured on a developer sandbox (Debian 13) and the runner
-      # (ubuntu-24.04) rasterised text differently; the baselines were repinned
+      # (ubuntu-26.04) rasterised text differently; the baselines were repinned
       # to the runner's render (#228), and the step now passes 12/12
       # here, so `continue-on-error` is gone.
       - name: Visual regression against the production build
@@ -389,7 +393,7 @@ jobs:
     name: Quality, database and E2E
     if: always()
     needs: [static, database, e2e]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Fail if any dependency did not succeed
         run: |

@@ -4,6 +4,7 @@ import {
   paymentInstructionsUpdateSchema,
   reconciliationSchema,
 } from "../../src/features/billing/schemas";
+import { resolvePaymentCompany } from "../../src/features/billing/admin-payment-company";
 
 test("payment instruction updates normalize an IBAN and default the payment currency", () => {
   const result = paymentInstructionsUpdateSchema.safeParse({
@@ -88,15 +89,28 @@ test("admin payments page stays on the external WhatsApp/email confirmation flow
     new URL("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx", import.meta.url),
     "utf8",
   );
-  const actionSource = await readFile(
-    new URL("../../src/features/billing/legacy-admin-payment-confirmation-action.ts", import.meta.url),
-    "utf8",
-  );
-
   assert.match(pageSource, /getPendingPayments/);
-  assert.match(actionSource, /admin_confirm_payment/);
+  assert.match(pageSource, /reviewPaymentAction/);
+  assert.match(pageSource, /admin_confirm_payment/);
+  assert.match(pageSource, /admin_reject_payment_confirmation/);
+  assert.match(pageSource, /bankReferenceNormalized/);
+  assert.match(pageSource, /reviewNote/);
   assert.doesNotMatch(
     pageSource,
     /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions/,
   );
+});
+
+
+test("pending payment company relation accepts PostgREST object and array shapes", () => {
+  const company = {
+    name: "Synthetic Company",
+    slug: "synthetic-company",
+    public_email: "billing@example.test",
+  };
+
+  assert.deepEqual(resolvePaymentCompany(company), company);
+  assert.deepEqual(resolvePaymentCompany([company]), company);
+  assert.equal(resolvePaymentCompany([]), null);
+  assert.equal(resolvePaymentCompany(null), null);
 });

@@ -9,9 +9,8 @@ const siteHeader = read("../../src/components/layout/site-header.tsx");
 const adminNav = read("../../src/components/admin/admin-console-nav.tsx");
 const talentImport = read("../../src/features/talent-pool/import-talent-pool.ts");
 const talentAi = read("../../src/features/talent-pool/ai-convert-talent-pool.ts");
-const paymentConfirmationAction = read("../../src/features/billing/legacy-admin-payment-confirmation-action.ts");
 const contentSchemas = read("../../src/features/editorial/admin-content-schemas.ts");
-const adminHardeningMigration = read("../../supabase/migrations/20261214090000_v4_admin_console_hardening.sql");
+const adminHardeningMigration = read("../../supabase/migrations/20261214165043_v4_admin_console_hardening.sql");
 const paymentAdminPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
 const companyAdminPage = read("../../src/app/[locale]/(admin)/admin/company-profiles/page.tsx");
 const talentPoolAdminPage = read("../../src/app/[locale]/(admin)/admin/talent-pool/page.tsx");
@@ -65,11 +64,15 @@ test("all talent-pool mutating actions require current AAL2 and use authenticate
   assert.doesNotMatch(talentAi, /source:\s*"ai_import"/);
 });
 
-test("payment confirmation is AAL2-gated and uses the atomic database RPC", () => {
-  const action = paymentConfirmationAction;
+test("manual IBAN payment review is AAL2-gated and activates entitlements atomically", () => {
+  const action = paymentAdminPage.slice(
+    paymentAdminPage.indexOf("async function reviewPaymentAction"),
+  );
   assert.match(action, /getPlatformAdminMfaStatus\(\)/);
   assert.match(action, /if \(!aal2\)/);
   assert.match(action, /admin_confirm_payment/);
+  assert.match(action, /admin_reject_payment_confirmation/);
+  assert.match(action, /bankReferenceNormalized/);
   assert.doesNotMatch(action, /admin_assign_company_job_package/);
   assert.doesNotMatch(action, /\.from\("payment_confirmations"\)[\s\S]*?\.delete\(/);
   assert.match(action, /z\.string\(\)\.uuid\(\)/);
@@ -155,19 +158,21 @@ test("all seven admin modules enforce AAL2 before reading protected data", () =>
   }
 });
 
-test("manual WhatsApp and email payments use the protected legacy confirmation queue", () => {
+test("pending package requests use the AAL2-protected bank-reference review queue", () => {
   assert.ok(paymentAdminPage.includes("getPlatformAdminMfaStatus()"));
   assert.ok(paymentAdminPage.includes("if (!mfa.aal2)"));
   assert.ok(paymentAdminPage.includes("getPendingPayments()"));
-  assert.ok(paymentConfirmationAction.includes("admin_confirm_payment"));
+  assert.ok(paymentAdminPage.includes("reviewPaymentAction"));
+  assert.ok(paymentAdminPage.includes("bankReferenceNormalized"));
+  assert.ok(paymentAdminPage.includes("admin_reject_payment_confirmation"));
   assert.doesNotMatch(
     paymentAdminPage,
-    /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions|PaymentInstructionsForm|PaymentReconciliationForm/,
+    /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions/,
   );
   assert.ok(
     paymentAdminPage.indexOf("if (!mfa.aal2)") <
       paymentAdminPage.indexOf("getPendingPayments()"),
-    "the external payment queue must not be read before AAL2 verification",
+    "the pending package request queue must not be read before AAL2 verification",
   );
 });
 
@@ -205,8 +210,8 @@ test("admin desktop composer styles are outside the mobile-only block", () => {
 
 
 test("talent-pool database failures are never rendered as an empty candidate pool", () => {
-  const errorGuard = talentPoolAdminPage.indexOf(
-    "importedResult.error ||",
+  const errorGuard = talentPoolAdminPage.search(
+    /importedResult.error\s*\|\|\s*memberResult.error\s*\|\|\s*entriesResult.error/,
   );
   const candidateCountMapping = talentPoolAdminPage.indexOf(
     "const importedCandidates = importedResult.count;",

@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "ZAHLUNGSVERWALTUNG",
     "title": "Ausstehende Zahlungen",
-    "description": "Verwalten Sie externe Zahlungsanfragen über WhatsApp oder E-Mail und aktivieren Sie Pakete nach Prüfung der Banküberweisung. Zahlungen werden nicht auf der Website entgegengenommen; Belege werden per WhatsApp oder E-Mail gesendet.",
+    "description": "Verwalten Sie Paketanfragen über WhatsApp oder E-Mail und weisen Sie Anzeigenrechte zu, nachdem die Banküberweisung bestätigt wurde. Die Zahlung erfolgt außerhalb der Website per IBAN-Überweisung; Bankdaten werden privat ausgetauscht.",
     "mfaVerified": "Administrator-MFA bestätigt",
     "packagesLink": "Paketdefinitionen",
     "companyReviewsLink": "Unternehmensprüfungen",
@@ -158,13 +158,15 @@
     "outreachLink": "Akquise-E-Mail",
     "pendingEyebrow": "AUSSTEHENDE ZAHLUNGEN",
     "pendingTitle": "Zahlungen, die auf Bestätigung warten",
-    "pendingDescription": "Diese Liste zeigt nur Zahlungsanfragen für Pakete, die bereits im System erfasst wurden. WhatsApp-/E-Mail-Gespräche werden nicht automatisch hinzugefügt; bestätigen Sie eine Zahlung erst nach Prüfung der Banküberweisung.",
+    "pendingDescription": "Diese Warteschlange zeigt Paketanfragen von angemeldeten Mitgliedern verifizierter Unternehmen. Gleichen Sie die Anfragenummer mit dem WhatsApp-/E-Mail-Verlauf ab und prüfen Sie den tatsächlichen Zahlungseingang vor der Bestätigung.",
     "table": {
       "company": "Unternehmen",
       "package": "Paket",
       "amount": "Betrag",
       "requestedAt": "Angefragt am",
-      "actions": "Aktion"
+      "actions": "Aktion",
+      "requestReference": "Anfragenummer",
+      "duration": "Anzeigendauer"
     },
     "confirmButton": "Zahlung bestätigen und Paket aktivieren",
     "emptyPayments": "Keine Zahlungen, die auf Bestätigung warten.",
@@ -188,7 +190,7 @@
     "expiresAt": "Ablauf der Bestellung",
     "expectedAmount": "Bestellbetrag",
     "submittedAmount": "Gemeldeter Betrag",
-    "packageCredits": "Anzeigenkontingent",
+    "packageCredits": "gleichzeitig aktive Anzeigenkapazität",
     "packageDuration": "Anzeigendauer",
     "amountMismatch": "Gemeldeter Betrag oder Währung stimmen nicht mit der Bestellung überein. Diese Meldung nicht akzeptieren.",
     "instructionsForm": {
@@ -222,11 +224,17 @@
       "saved": "Die neue Version der Bankanweisungen ist jetzt aktiv.",
       "reviewStarted": "Die Zahlung wurde zur Prüfung weitergeleitet.",
       "reconciled": "Die Abstimmungsentscheidung wurde gespeichert.",
-      "unauthorized": "Für diese Aktion ist eine aktuelle Administrator-MFA-Prüfung erforderlich.",
-      "invalid": "Bitte prüfen Sie die Angaben. Eine Ablehnung benötigt eine Begründung.",
+      "unauthorized": "Für diesen Vorgang ist eine aktuelle Administrator-MFA-Prüfung erforderlich.",
+      "invalid": "Bitte Banktransaktionsreferenz oder Ablehnungsgrund prüfen.",
       "saveFailed": "Die Bankanweisungen konnten nicht gespeichert werden.",
       "reviewFailed": "Die Zahlungsprüfung konnte nicht gestartet werden.",
-      "reconcileFailed": "Die Zahlungsabstimmung konnte nicht gespeichert werden."
+      "reconcileFailed": "Die Zahlungsabstimmung konnte nicht gespeichert werden.",
+      "confirmed": "Die Banküberweisung wurde bestätigt und die Paketberechtigungen wurden dem Unternehmen zugewiesen.",
+      "rejected": "Die Zahlungsanfrage wurde abgelehnt und im Verlauf gespeichert.",
+      "notFound": "Die ausstehende Zahlungsanfrage wurde nicht gefunden. Bitte aktualisieren.",
+      "confirmFailed": "Die Zahlung konnte nicht bestätigt werden. Bitte Bankreferenz und Anfragestatus prüfen.",
+      "rejectFailed": "Die Anfrage konnte nicht abgelehnt werden. Bitte aktualisieren und erneut versuchen.",
+      "duplicateBankReference": "Diese Banktransaktionsreferenz wurde bereits für eine andere Zahlung verwendet."
     },
     "days": "Tage",
     "acceptanceUnavailable": "Die Zahlungsannahme ist deaktiviert, bis erworbene Guthaben mit den Berechtigungen zur Stellenveröffentlichung verknüpft sind.",
@@ -238,7 +246,10 @@
       "invalid": "Der Zahlungseintrag ist ungültig. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
       "notFound": "Diese Zahlung ist nicht mehr offen. Aktualisieren Sie die Liste.",
       "confirmFailed": "Die Zahlung konnte nicht bestätigt werden. Prüfen Sie den Bankumsatz und den Datensatzstatus."
-    }
+    },
+    "bankReferenceLabel": "Transaktions-/Referenznummer des Kontoauszugs",
+    "reviewNoteLabel": "Ablehnungsgrund / Admin-Notiz",
+    "rejectButton": "Anfrage ablehnen"
   },
   "AdminContent": {
     "eyebrow": "INHALTSVERWALTUNG",
@@ -544,7 +555,7 @@
   "PackagesPage": {
     "eyebrow": "STELLENANZEIGEN-PAKETE FÜR ARBEITGEBER UND UNTERNEHMEN",
     "title": "Wählen Sie das passende Stellenanzeigen-Paket für Ihr Unternehmen.",
-    "description": "Wählen Sie aus flexiblen 1-, 7- oder 30-Tage-Paketen; senden Sie Ihre Anfrage per Klick via WhatsApp oder E-Mail, und Ihr Paket wird aktiviert, sobald die IBAN-Zahlung erfolgt ist.",
+    "description": "Wählen Sie eine Anzeigendauer von 1, 7 oder 30 Tagen und senden Sie Ihre Anfrage per WhatsApp oder E-Mail. Die Anzeigenrechte werden Ihrem Unternehmenskonto zugewiesen, sobald die IBAN-Überweisung anhand des Bankkontos bestätigt wurde.",
     "heroLink": "Pakete ansehen",
     "locationLine": "NORDZYPERN · DE / TR",
     "catalog": {
@@ -581,14 +592,15 @@
         "priceSummary": "Gesamtpreis des Pakets",
         "customPrice": "Individueller Umfang · schriftliches Angebot",
         "contactTitle": "Kontaktieren Sie uns zu diesem Stellenanzeigenpaket.",
-        "contactInstructions": "Senden Sie Ihre Anfrage per Klick via WhatsApp oder E-Mail; Ihr Paket wird aktiviert, sobald die IBAN-Zahlung erfolgt ist.",
-        "whatsappAction": "Kaufen über WhatsApp",
-        "emailAction": "Kaufen per E-Mail",
+        "contactInstructions": "Ein WhatsApp- oder E-Mail-Entwurf mit Paket, Laufzeit und Anfragenummer wird geöffnet. Unser Team sendet die IBAN-Daten über einen privaten Kontaktkanal. Ihre Anzeigenrechte werden aktiviert, sobald der Zahlungseingang auf dem Bankkonto bestätigt wurde.",
+        "whatsappAction": "Anfrage über WhatsApp erstellen",
+        "emailAction": "Anfrage per E-Mail erstellen",
         "instagramAction": "Instagram-Profil öffnen",
         "instagramNote": "Instagram unterstützt keine vorausgefüllten Profilnachrichten; senden Sie Ihre Nachricht manuell über das Profil.",
         "inquirySubject": "İşBul KKTC · Anfrage zu Stellenanzeigenpaketen",
-        "inquiryBody": "Guten Tag,\n\nich interessiere mich für das Anzeigenpaket %PACKAGE%.\nGewünschte Laufzeit je Anzeige: %DURATION%\nAngezeigter Paketpreis / Angebot: %PRICE% (nur zur Information; Zahlungen werden nicht auf der Website angenommen).\n\nUnternehmen:\nKontaktdaten:\n\nBitte informieren Sie mich über die Paketbedingungen und die Zahlungsabwicklung außerhalb der Website.",
-        "customDuration": "Wird im Angebot vereinbart"
+        "inquiryBody": "Guten Tag,\n\nUnternehmen: %COMPANY%\nIch interessiere mich für das Anzeigenpaket %PACKAGE%.\nGewünschte Anzeigendauer: %DURATION%\nAngezeigter Paketpreis: %PRICE%\nAnfragenummer: %REFERENCE%\n\nBitte teilen Sie mir die Paketbedingungen und die Schritte zur Zahlung per IBAN mit.",
+        "customDuration": "Wird im Angebot vereinbart",
+        "requestReferencePending": "Unser Team teilt die Anfragenummer mit, sobald die Anfrage erfasst wurde"
       },
       "sound": {
         "button": "Soundmodus",
@@ -2113,7 +2125,11 @@
       "publishFailed": "Die Anzeige konnte nicht veröffentlicht werden.",
       "closed": "Geschlossen",
       "pageCount": "Anzeigen auf dieser Seite",
-      "nextPage": "Nächste 50 Anzeigen"
+      "nextPage": "Nächste 50 Anzeigen",
+      "packageEntitlementTitle": "Aktives Anzeigenpaket",
+      "jobDurationWithDays": "Neue Anzeigen laufen {days} Tage",
+      "packageUnavailable": "Ihr Unternehmen hat kein aktives Anzeigenpaket. Wählen Sie ein Paket, um Stellen zu veröffentlichen.",
+      "viewPackages": "Pakete anzeigen"
     },
     "admin": {
       "title": "Prüfwarteschlange für Stellenanzeigen",

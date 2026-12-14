@@ -15,9 +15,8 @@
  * be a running production build: the dev overlay is a fixed element that lands
  * inside tall crops and is not part of the shipped UI.
  *
- * Wired into the `E2E (1/4)` CI job as an advisory step (`continue-on-error`);
- * it is a required CI gate; missing baselines and pixel or dimension changes fail. See
- * `tests/visual/README.md`.
+ * Wired into the `E2E (1/4)` CI job as a required release gate; missing baselines
+ * and pixel or dimension changes fail. See `tests/visual/README.md`.
  */
 
 import { mkdir } from "node:fs/promises";
@@ -106,23 +105,17 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
 
-    // Fixed launchers and third-party widgets are excluded from pixel comparison
-    // with Playwright's screenshot mask. CSS visibility alone does not reliably
-    // hide provider-rendered challenge UI inside cross-origin iframe documents;
-    // locator masks cover the iframe's rendered box without blocking the request,
-    // changing layout, or altering the widget lifecycle.
-    const maskSelectors = [
-      ".consent-settings-trigger",
-      ...(shot.maskSelectors ?? []),
-    ];
+    // The consent and support launchers are fixed page overlays. Hide them
+    // exactly as in the approved baseline capture; do not let them overlap a
+    // tall element crop or introduce a mask rectangle into unrelated UI.
+    // Provider-owned Turnstile content is masked at the screenshot layer:
+    // this hides its pixels without blocking or changing the iframe lifecycle.
+    const maskSelectors = [...(shot.maskSelectors ?? [])];
     const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
       mask: masks,
       maskColor: "#fbf8f3",
-      // The support chat is a fixed, unrelated page-level overlay. Hide its
-      // wrapper before capture so it cannot cover text inside the target crop.
-      // It is position:fixed, so this does not alter document or target layout.
-      style: ".support-widget { visibility: hidden !important; }",
+      style: ".consent-settings-trigger, .support-widget__launcher { visibility: hidden !important; }",
     });
   } finally {
     await context.close();
