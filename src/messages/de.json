@@ -1565,6 +1565,7 @@
     "verificationEmptyDescription": "Hier erscheinen Unternehmen, deren Verifizierung noch aussteht oder zuvor abgelehnt wurde.",
     "verificationPending": "Verifizierung ausstehend",
     "verificationRejected": "Zuvor abgelehnt",
+    "verificationVerified": "Verifiziert",
     "verifyCompany": "Unternehmen verifizieren",
     "rejectVerification": "Verifizierung ablehnen",
     "verificationMessages": {
