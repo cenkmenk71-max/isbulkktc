@@ -19,6 +19,13 @@ never the final authorization decision.
   candidate application submission and status transitions, employer application
   review/detail, plus server/database operations for job drafts, moderation,
   package entitlement and publication.
+- **billing / manual package requests** — the package catalogue captures the
+  selected 1/7/30-day job duration and hands off to WhatsApp or email. For a
+  signed-in member of a verified company with aligned package configuration,
+  the server records a unique, price-snapshotted request before opening the
+  external contact draft. An AAL2 admin confirms the bank transfer using its
+  statement reference; the same database transaction activates the
+  company_job_package_assignments entitlement and keeps the request history.
 
 ## Important implementation boundaries
 
@@ -28,33 +35,35 @@ queue UI are absent even though their Server Actions, DAL functions and
 PostgreSQL RPCs exist. Do not describe job authoring or moderation screens as
 available until those routes and their E2E coverage ship.
 
-The public package catalogue displays inquiry-oriented package information and
-1/7/30-day price options. It is not checkout, payment processing or
-reconciliation. The separate internal `job_packages` entitlement model is
-managed by administrators; its catalogue has no default rows, and publishing
-is denied until an active package is assigned to a verified company. Confirm
-the commercial duration rule before changing the operational entitlement model:
-the public price matrix offers 1, 7 and 30 days, while an internal package
-assignment snapshots one configured `job_duration_days` value.
+The package request work is being delivered on a feature branch and is not
+production-enabled until its migration, schema-history reconciliation, CI and
+QA proof are complete. It does not add online checkout, card payments, public
+IBAN display, receipt uploads, or a customer credit wallet. Rights are based on
+concurrent active listing capacity plus the selected per-listing duration.
+The public listing_plans code and operational job_packages code must match;
+the migration maps the existing production aliases while preserving package
+UUIDs and fails on ambiguous duplicate codes.
+
+The credit-ledger package path is not used to publish these job listings.
+Publication continues to enforce the existing company_job_package_assignments
+snapshot through the database.
 
 ## Not implemented / placeholder modules
 
-- `billing`, `credit-ledger`, `ministry`, and `resumes` currently contain
-  placeholders rather than complete domain workflows. The `applications/`
-  directory is also a placeholder; application domain code currently lives in
-  `jobs/`.
-- CV file upload/storage, public candidate discovery, external CV-AI processing,
-  online checkout and payment reconciliation are not active product flows.
-- `chat` is a separately gated support integration; its presence does not
-  mean candidate/employer AI chat is enabled.
+- credit-ledger, ministry, and resumes still need separate complete domain
+  workflows. The applications/ directory is also a placeholder; application
+  domain code currently lives in jobs/.
+- Online checkout and card payment processing are intentionally out of scope.
+- chat is a separately gated support integration; its presence does not mean
+  candidate/employer AI chat is enabled.
 
 ## Security rules
 
 - Modules do not mutate another domain's tables directly; use explicit
   server-side interfaces, DAL DTOs and reviewed database functions.
-- Never accept `candidate`, `platform_admin` or employer authority from a
-  client form or mutable Auth metadata. Company access is determined by active
-  membership and permission within the specific `company_id`.
+- Never accept candidate, platform_admin or employer authority from a client
+  form or mutable Auth metadata. Company access is determined by active
+  membership and permission within the specific company_id.
 - Verify package rights, resource ownership, state transitions and idempotency
   on the server and again in PostgreSQL.
 - External services require explicit adapters, timeouts, consent and a reviewed

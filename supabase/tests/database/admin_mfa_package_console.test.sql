@@ -94,9 +94,9 @@ select set_config(
 );
 
 select is(
-  (select count(*)::integer from public.admin_list_job_packages()),
+  (select count(*)::integer from public.admin_list_job_packages() where code = 'console-package'),
   1,
-  'aal2 administrator can list package definitions'
+  'aal2 administrator can list the package definition created by this console test'
 );
 
 select lives_ok(

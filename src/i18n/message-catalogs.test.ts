@@ -819,7 +819,13 @@ test("the privacy policy describes the real account-deletion path", () => {
 });
 
 test("package inquiry messages expose the same placeholders and quote fallbacks in every locale", () => {
-  const expectedPlaceholders = ["DURATION", "PACKAGE", "PRICE"];
+  const expectedPlaceholders = [
+    "COMPANY",
+    "DURATION",
+    "PACKAGE",
+    "PRICE",
+    "REFERENCE",
+  ];
   for (const locale of locales) {
     const messages = flatten(readMessages(locale));
     const body = messages["PackagesPage.showcase.pricing.inquiryBody"];
