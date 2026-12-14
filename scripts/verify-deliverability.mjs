@@ -71,7 +71,9 @@ export function parseSendOptions(argv) {
   const valid = Boolean(
     candidate &&
       candidate.length <= 254 &&
-      /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(candidate),
+      /^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$/i.test(
+        candidate,
+      ),
   );
   return {
     requested: sendIndexes.length > 0,
