@@ -22,6 +22,11 @@ const dalSource = readFileSync(
   path.join(REPO_ROOT, "src/server/dal/content.ts"),
   "utf8",
 );
+const formsSource = readFileSync(
+  path.join(REPO_ROOT, "src/features/editorial/admin-content-forms.tsx"),
+  "utf8",
+);
+
 
 test("the content DAL declares one cache tag per managed content type", () => {
   for (const [key, value] of [
@@ -88,4 +93,18 @@ test("the console route is dynamic and never prerendered", () => {
     "utf8",
   );
   assert.match(pageSource, /export const dynamic = "force-dynamic"/);
+});
+
+
+test("legal content forms can initialize a missing locale document", () => {
+  const start = formsSource.indexOf("export function LegalDocumentForm");
+  const end = formsSource.indexOf("type FaqRow", start);
+  const form = formsSource.slice(start, end);
+
+  assert.match(form, /defaultValue=\{document\?\.title \?\? ""\}/);
+  assert.match(form, /defaultValue=\{document\?\.intro \?\? ""\}/);
+  assert.match(form, /document\?\.sections \?\? \[\{ title: "", paragraphs: \[""\] \}\]/);
+  assert.match(form, /copy\("noContent"\)/);
+  assert.match(form, /copy\("saveContent"\)/);
+  assert.doesNotMatch(form, /\{document \? \([\s\S]*?className="admin-package-fields"[\s\S]*?: null\}/);
 });

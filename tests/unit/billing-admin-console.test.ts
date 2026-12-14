@@ -88,9 +88,13 @@ test("admin payments page stays on the external WhatsApp/email confirmation flow
     new URL("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx", import.meta.url),
     "utf8",
   );
+  const actionSource = await readFile(
+    new URL("../../src/features/billing/legacy-admin-payment-confirmation-action.ts", import.meta.url),
+    "utf8",
+  );
 
   assert.match(pageSource, /getPendingPayments/);
-  assert.match(pageSource, /admin_confirm_payment/);
+  assert.match(actionSource, /admin_confirm_payment/);
   assert.doesNotMatch(
     pageSource,
     /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions/,

@@ -9,7 +9,7 @@ const siteHeader = read("../../src/components/layout/site-header.tsx");
 const adminNav = read("../../src/components/admin/admin-console-nav.tsx");
 const talentImport = read("../../src/features/talent-pool/import-talent-pool.ts");
 const talentAi = read("../../src/features/talent-pool/ai-convert-talent-pool.ts");
-const paymentPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
+const paymentConfirmationAction = read("../../src/features/billing/legacy-admin-payment-confirmation-action.ts");
 const contentSchemas = read("../../src/features/editorial/admin-content-schemas.ts");
 const adminHardeningMigration = read("../../supabase/migrations/20261214090000_v4_admin_console_hardening.sql");
 const paymentAdminPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
@@ -20,6 +20,8 @@ const packageAdminPage = read("../../src/app/[locale]/(admin)/admin/packages/pag
 const contentAdminPage = read("../../src/app/[locale]/(admin)/admin/content/page.tsx");
 const outreachAdminPage = read("../../src/app/[locale]/(admin)/admin/outreach/page.tsx");
 const aiPreCheckAction = read("../../src/features/admin/ai-pre-check.ts");
+const talentPoolClient = read("../../src/features/talent-pool/admin-talent-pool-client.tsx");
+const adminStyles = read("../../src/styles/global.css");
 
 test("the public site header exposes only one admin entry point on desktop and mobile", () => {
   assert.equal((siteHeader.match(/href="\/admin\/company-profiles"/g) ?? []).length, 2);
@@ -58,9 +60,9 @@ test("all talent-pool mutating actions require current AAL2 and use authenticate
 });
 
 test("payment confirmation is AAL2-gated and uses the atomic database RPC", () => {
-  const action = paymentPage.slice(paymentPage.indexOf("async function confirmPaymentAction"));
+  const action = paymentConfirmationAction;
   assert.match(action, /getPlatformAdminMfaStatus\(\)/);
-  assert.match(action, /if \(!aal2\) return/);
+  assert.match(action, /if \(!aal2\)/);
   assert.match(action, /admin_confirm_payment/);
   assert.doesNotMatch(action, /admin_assign_company_job_package/);
   assert.doesNotMatch(action, /\.from\("payment_confirmations"\)[\s\S]*?\.delete\(/);
@@ -151,7 +153,7 @@ test("manual WhatsApp and email payments use the protected legacy confirmation q
   assert.ok(paymentAdminPage.includes("getPlatformAdminMfaStatus()"));
   assert.ok(paymentAdminPage.includes("if (!mfa.aal2)"));
   assert.ok(paymentAdminPage.includes("getPendingPayments()"));
-  assert.ok(paymentAdminPage.includes("admin_confirm_payment"));
+  assert.ok(paymentConfirmationAction.includes("admin_confirm_payment"));
   assert.doesNotMatch(
     paymentAdminPage,
     /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions|PaymentInstructionsForm|PaymentReconciliationForm/,
@@ -168,4 +170,29 @@ test("imported candidate rows are RLS-forced and restricted to AAL2 platform adm
   assert.match(adminHardeningMigration, /talent_pool_entries_read_admin/);
   assert.match(adminHardeningMigration, /using \(\(select public\.has_platform_role\('platform_admin'\)\)\)/i);
   assert.match(adminHardeningMigration, /drop policy if exists talent_pool_entries_read_searchable/i);
+});
+
+
+test("AI-converted talent-pool records can be edited and imported without a second action", () => {
+  assert.ok(talentPoolClient.includes('const currentConvertedJson = convertedJson ?? aiState.json ?? "";'));
+  assert.ok(talentPoolClient.includes("value={currentConvertedJson}"));
+  assert.ok(talentPoolClient.includes("disabled={isImportingConverted || !currentConvertedJson.trim()}"));
+  assert.doesNotMatch(talentPoolClient, /readOnly/);
+});
+
+test("talent-pool deletion does not permanently lock all remaining rows", () => {
+  assert.ok(talentPoolClient.includes("const [deleteState, deleteAction, isDeleting] = useActionState"));
+  assert.ok(talentPoolClient.includes("disabled={isDeleting}"));
+  assert.doesNotMatch(talentPoolClient, /disabled=\{[^}]*deleteState\.status/);
+  assert.ok(talentPoolClient.includes('((entry.skills?.length ?? 0) > 5 ? "…" : "")'));
+});
+
+test("admin desktop composer styles are outside the mobile-only block", () => {
+  const talentStylesIndex = adminStyles.indexOf(".admin-talent-pool-stats {");
+  const precedingMediaIndex = adminStyles.lastIndexOf("@media", talentStylesIndex);
+  const precedingCloseIndex = adminStyles.lastIndexOf("}", talentStylesIndex);
+  assert.ok(talentStylesIndex >= 0);
+  assert.ok(precedingCloseIndex > precedingMediaIndex);
+  assert.ok(adminStyles.includes(".admin-outreach-status-card {"));
+  assert.ok(adminStyles.includes(".admin-payments-table-container {"));
 });

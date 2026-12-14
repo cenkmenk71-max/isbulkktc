@@ -229,7 +229,16 @@
       "reconcileFailed": "לא ניתן לשמור את התאמת התשלום."
     },
     "days": "ימים",
-    "acceptanceUnavailable": "קבלת תשלומים מושבתת עד לחיבור הקרדיטים שנרכשו להרשאות פרסום משרות."
+    "acceptanceUnavailable": "קבלת תשלומים מושבתת עד לחיבור הקרדיטים שנרכשו להרשאות פרסום משרות.",
+    "confirming": "מאשר תשלום…",
+    "confirmDialog": "האם אימתת באופן עצמאי את ההעברה בחשבון הבנק? אישור הפעולה יפעיל את החבילה.",
+    "confirmationMessages": {
+      "confirmed": "התשלום אושר והחבילה הופעלה.",
+      "unauthorized": "נדרש אימות MFA עדכני של מנהל עבור פעולה זו.",
+      "invalid": "רשומת התשלום אינה תקינה. יש לרענן את הדף ולנסות שוב.",
+      "notFound": "התשלום אינו ממתין עוד לאישור. יש לרענן את הרשימה.",
+      "confirmFailed": "לא ניתן לאשר את התשלום. יש לבדוק את תנועת הבנק ואת מצב הרשומה."
+    }
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
@@ -263,7 +272,7 @@
     "sectionsHelp": "Each section is a title and a list of paragraphs. Invalid JSON is never saved.",
     "saveContent": "Save document",
     "savingContent": "Saving…",
-    "noContent": "No managed document exists for this locale yet; the bundled copy is shown.",
+    "noContent": "עדיין אין מסמך מנוהל בשפה זו; עד לשמירה יוצג הטקסט המובנה. מלאו את הטופס שלהלן כדי ליצור את הגרסה הראשונה.",
     "questionLabel": "Question",
     "answerLabel": "Answer",
     "orderLabel": "Order",
@@ -2092,7 +2101,9 @@
     "actions": "Actions",
     "confirmDeleteEntry": "Are you sure you want to delete this candidate record? This cannot be undone.",
     "deleteEntry": "Delete record {name}",
-    "entryDeleted": "Candidate record deleted."
+    "entryDeleted": "Candidate record deleted.",
+    "location": "מיקום",
+    "skills": "מיומנויות"
   },
   "AdminConsole": {
     "ariaLabel": "ניווט במסוף הניהול",

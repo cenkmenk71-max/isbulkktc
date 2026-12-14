@@ -229,7 +229,16 @@
       "reconcileFailed": "Ödeme mutabakatı kaydedilemedi."
     },
     "days": "gün",
-    "acceptanceUnavailable": "Ödeme kabulü geçici olarak kapalı. Satın alınan krediler henüz ilan yayınlama haklarına bağlanmadı."
+    "acceptanceUnavailable": "Ödeme kabulü geçici olarak kapalı. Satın alınan krediler henüz ilan yayınlama haklarına bağlanmadı.",
+    "confirming": "Ödeme doğrulanıyor…",
+    "confirmDialog": "Banka hesabınızdaki gerçek transferi doğruladığınızı onaylıyor musunuz? Bu işlem paketi aktifleştirir.",
+    "confirmationMessages": {
+      "confirmed": "Ödeme onaylandı ve paket aktifleştirildi.",
+      "unauthorized": "Bu işlem için güncel yönetici MFA doğrulaması gereklidir.",
+      "invalid": "Ödeme kaydı geçerli değil. Sayfayı yenileyip tekrar deneyin.",
+      "notFound": "Ödeme kaydı artık bekleyenler arasında değil. Listeyi yenileyin.",
+      "confirmFailed": "Ödeme onaylanamadı. Banka hareketini ve kaydın durumunu kontrol edin."
+    }
   },
   "AdminContent": {
     "eyebrow": "İÇERİK YÖNETİMİ",
@@ -263,7 +272,7 @@
     "sectionsHelp": "Her bölüm bir başlık ve paragraf listesidir. Geçersiz JSON kaydedilmez.",
     "saveContent": "Metni kaydet",
     "savingContent": "Kaydediliyor…",
-    "noContent": "Bu dil için henüz yönetilen bir belge yok; paket içindeki kopya gösteriliyor.",
+    "noContent": "Bu dil için henüz yönetilen bir belge yok; kaydedilene kadar paket içindeki metin gösterilir. Aşağıdaki alanları doldurarak ilk sürümü oluşturabilirsiniz.",
     "questionLabel": "Soru",
     "answerLabel": "Yanıt",
     "orderLabel": "Sıra",
@@ -2092,7 +2101,9 @@
     "actions": "İşlem",
     "confirmDeleteEntry": "Bu aday kaydını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
     "deleteEntry": "{name} adlı kaydı sil",
-    "entryDeleted": "Aday kaydı silindi."
+    "entryDeleted": "Aday kaydı silindi.",
+    "location": "Konum",
+    "skills": "Beceriler"
   },
   "AdminConsole": {
     "ariaLabel": "Yönetim konsolu navigasyonu",

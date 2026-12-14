@@ -84,15 +84,15 @@ export function AdminTalentPoolClient({
   // AI conversion
   const [rawText, setRawText] = useState("");
   const [aiState, aiAction, isConverting] = useActionState(aiConvertTalentPool, initialAiState);
-  const [convertedJson, setConvertedJson] = useState("");
+  const [convertedJson, setConvertedJson] = useState<string | null>(null);
+  const currentConvertedJson = convertedJson ?? aiState.json ?? "";
   const [importState, importAction, isImportingConverted] = useActionState(
     aiImportConvertedTalentPool,
     initialImportState,
   );
 
   // Delete
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [deleteState, deleteAction] = useActionState(deleteTalentPoolEntry, {
+  const [deleteState, deleteAction, isDeleting] = useActionState(deleteTalentPoolEntry, {
     status: "idle",
     message: "idle",
   });
@@ -102,7 +102,7 @@ export function AdminTalentPoolClient({
   }
 
   const entrySkills = (entry: TalentPoolEntry) =>
-    (entry.skills ?? []).slice(0, 5).join(", ") + (entry.skills?.length ?? 0 > 5 ? "…" : "");
+    (entry.skills ?? []).slice(0, 5).join(", ") + ((entry.skills?.length ?? 0) > 5 ? "…" : "");
 
   const dateFormatter = new Intl.DateTimeFormat(_locale, {
     dateStyle: "medium",
@@ -110,7 +110,7 @@ export function AdminTalentPoolClient({
   });
 
   return (
-    <section className="admin-talent-pool page-container">
+    <section className="admin-talent-pool">
       <header className="admin-talent-pool-header">
         <div className="admin-talent-pool-stats">
           <div className="admin-stat-card">
@@ -140,7 +140,7 @@ export function AdminTalentPoolClient({
           </div>
           <Sparkles size={20} aria-hidden="true" />
         </div>
-        <form action={aiAction} className="admin-ai-form">
+        <form action={aiAction} className="admin-ai-form" onSubmit={() => setConvertedJson(null)}>
           <textarea
             name="rawText"
             value={rawText}
@@ -182,20 +182,20 @@ export function AdminTalentPoolClient({
 
         {aiState.status === "success" && aiState.json && (
           <div className="admin-ai-converted">
-            <label>{t("aiConvertedJson")}</label>
+            <label htmlFor="ai-converted-json">{t("aiConvertedJson")}</label>
             <textarea
-              value={convertedJson || aiState.json}
+              id="ai-converted-json"
+              value={currentConvertedJson}
               onChange={(e) => setConvertedJson(e.target.value)}
-              readOnly
               rows={8}
               className="admin-ai-json"
               spellCheck={false}
             />
             <form action={importAction} className="admin-ai-import-form">
-              <input name="jsonData" type="hidden" value={convertedJson || aiState.json} />
+              <input name="jsonData" type="hidden" value={currentConvertedJson} />
               <button
                 type="submit"
-                disabled={isImportingConverted || !convertedJson.trim()}
+                disabled={isImportingConverted || !currentConvertedJson.trim()}
                 className="button button-primary"
               >
                 {isImportingConverted ? <LoaderInline /> : <Plus size={16} aria-hidden="true" />}
@@ -283,8 +283,8 @@ export function AdminTalentPoolClient({
                   <th>{t("candidateName")}</th>
                   <th>{t("candidateEmail")}</th>
                   <th>{t("headline")}</th>
-                  <th>Konum</th>
-                  <th>Beceriler</th>
+                  <th>{t("location")}</th>
+                  <th>{t("skills")}</th>
                   <th>{t("addedAt")}</th>
                   <th>{t("actions")}</th>
                 </tr>
@@ -303,15 +303,14 @@ export function AdminTalentPoolClient({
                         <input name="entryId" type="hidden" value={entry.id} />
                         <button
                           type="submit"
-                          disabled={deletingId === entry.id || deleteState.status !== "idle"}
+                          disabled={isDeleting}
                           className="button button-ghost button-sm delete-btn"
                           aria-label={t("deleteEntry", { name: entry.full_name })}
-                          onClick={(ev) => {
-                            setDeletingId(entry.id);
-                            if (!window.confirm(t("confirmDeleteEntry"))) ev.preventDefault();
+                          onClick={(event) => {
+                            if (!window.confirm(t("confirmDeleteEntry"))) event.preventDefault();
                           }}
                         >
-                          {deletingId === entry.id ? (
+                          {isDeleting ? (
                             <LoaderInline size={14} />
                           ) : (
                             <Trash2 size={14} aria-hidden="true" />

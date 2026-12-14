@@ -229,7 +229,16 @@
       "reconcileFailed": "Die Zahlungsabstimmung konnte nicht gespeichert werden."
     },
     "days": "Tage",
-    "acceptanceUnavailable": "Die Zahlungsannahme ist deaktiviert, bis erworbene Guthaben mit den Berechtigungen zur Stellenveröffentlichung verknüpft sind."
+    "acceptanceUnavailable": "Die Zahlungsannahme ist deaktiviert, bis erworbene Guthaben mit den Berechtigungen zur Stellenveröffentlichung verknüpft sind.",
+    "confirming": "Zahlung wird bestätigt…",
+    "confirmDialog": "Haben Sie den Zahlungseingang unabhängig im Bankkonto überprüft? Durch die Bestätigung wird das Paket aktiviert.",
+    "confirmationMessages": {
+      "confirmed": "Zahlung bestätigt und Paket aktiviert.",
+      "unauthorized": "Für diese Aktion ist eine aktuelle Administrator-MFA-Prüfung erforderlich.",
+      "invalid": "Der Zahlungseintrag ist ungültig. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
+      "notFound": "Diese Zahlung ist nicht mehr offen. Aktualisieren Sie die Liste.",
+      "confirmFailed": "Die Zahlung konnte nicht bestätigt werden. Prüfen Sie den Bankumsatz und den Datensatzstatus."
+    }
   },
   "AdminContent": {
     "eyebrow": "INHALTSVERWALTUNG",
@@ -263,7 +272,7 @@
     "sectionsHelp": "Jeder Abschnitt ist ein Titel und eine Liste von Absätzen. Ungültiges JSON wird nicht gespeichert.",
     "saveContent": "Dokument speichern",
     "savingContent": "Wird gespeichert…",
-    "noContent": "Für diese Sprache liegt noch kein verwaltetes Dokument vor; der mitgelieferte Text wird angezeigt.",
+    "noContent": "Für diese Sprache gibt es noch kein verwaltetes Dokument; bis zum Speichern wird der mitgelieferte Text angezeigt. Mit dem Formular unten können Sie die erste Version erstellen.",
     "questionLabel": "Frage",
     "answerLabel": "Antwort",
     "orderLabel": "Reihenfolge",
@@ -2092,7 +2101,9 @@
     "deleteEntry": "Eintrag {name} löschen",
     "entriesTitle": "Pool-Einträge",
     "entryDeleted": "Kandidaten-Eintrag gelöscht.",
-    "headline": "Überschrift"
+    "headline": "Überschrift",
+    "location": "Standort",
+    "skills": "Fähigkeiten"
   },
   "AdminConsole": {
     "ariaLabel": "Navigation der Admin-Konsole",

@@ -229,7 +229,16 @@
       "reconcileFailed": "The payment reconciliation could not be saved."
     },
     "days": "days",
-    "acceptanceUnavailable": "Payment acceptance is disabled until purchased credits are connected to job-publishing entitlements."
+    "acceptanceUnavailable": "Payment acceptance is disabled until purchased credits are connected to job-publishing entitlements.",
+    "confirming": "Confirming payment…",
+    "confirmDialog": "Have you independently verified the bank transfer in the bank account? Confirming will activate the package.",
+    "confirmationMessages": {
+      "confirmed": "Payment confirmed and package activated.",
+      "unauthorized": "A current administrator MFA verification is required for this action.",
+      "invalid": "The payment record is invalid. Refresh the page and try again.",
+      "notFound": "This payment is no longer pending. Refresh the list.",
+      "confirmFailed": "Payment could not be confirmed. Verify the bank movement and record status."
+    }
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
@@ -263,7 +272,7 @@
     "sectionsHelp": "Each section is a title and a list of paragraphs. Invalid JSON is never saved.",
     "saveContent": "Save document",
     "savingContent": "Saving…",
-    "noContent": "No managed document exists for this locale yet; the bundled copy is shown.",
+    "noContent": "No managed document exists for this language yet; the bundled copy remains visible until you save one. Use the form below to create the first version.",
     "questionLabel": "Question",
     "answerLabel": "Answer",
     "orderLabel": "Order",
@@ -2092,7 +2101,9 @@
     "actions": "Actions",
     "confirmDeleteEntry": "Are you sure you want to delete this candidate record? This cannot be undone.",
     "deleteEntry": "Delete record {name}",
-    "entryDeleted": "Candidate record deleted."
+    "entryDeleted": "Candidate record deleted.",
+    "location": "Location",
+    "skills": "Skills"
   },
   "AdminConsole": {
     "ariaLabel": "Admin console navigation",
