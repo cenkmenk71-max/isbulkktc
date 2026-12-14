@@ -228,7 +228,8 @@
       "reviewFailed": "Ödeme bildirimi incelemeye alınamadı.",
       "reconcileFailed": "Ödeme mutabakatı kaydedilemedi."
     },
-    "days": "gün"
+    "days": "gün",
+    "acceptanceUnavailable": "Ödeme kabulü geçici olarak kapalı. Satın alınan krediler henüz ilan yayınlama haklarına bağlanmadı."
   },
   "AdminContent": {
     "eyebrow": "İÇERİK YÖNETİMİ",
