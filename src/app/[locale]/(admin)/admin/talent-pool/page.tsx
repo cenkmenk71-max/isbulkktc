@@ -76,7 +76,7 @@ export default async function AdminTalentPoolPage({
   const supabase = await createSupabaseServerClient();
   let entriesQuery = supabase
     .from("talent_pool_entries")
-    .select("id, full_name, email, phone, headline, location, skills, summary, created_at", {
+    .select("id, full_name, email, phone, headline, location, skills, summary, is_searchable, consent_confirmed_at, created_at", {
       count: "exact",
     })
     .order("created_at", { ascending: false })
@@ -160,6 +160,8 @@ export default async function AdminTalentPoolPage({
     location: string | null;
     skills: string[];
     summary: string | null;
+    is_searchable: boolean;
+    consent_confirmed_at: string | null;
     created_at: string;
   }>;
 
