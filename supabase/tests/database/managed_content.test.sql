@@ -6,7 +6,7 @@ begin;
 -- first and the transaction rolls the deletion back for the E2E run that
 -- follows.
 
-select plan(38);
+select plan(41);
 
 select is(
   (select count(*)::integer from public.get_public_faq('he')),
@@ -167,12 +167,22 @@ select lives_ok(
 );
 
 select throws_ok(
-  $$select public.admin_upsert_site_content(
+  $select public.admin_upsert_site_content(
       'legal.privacy', 'tr', '{"title":"x"}'::jsonb
-    )$$,
+    )$,
   null,
   null,
   'a malformed legal document is rejected at the write boundary'
+);
+
+select lives_ok(
+  $select public.admin_upsert_site_content(
+      'legal.privacy', 'he',
+      '{"title":"מדיניות פרטיות","intro":"המידע האישי שלך מעובד כדי לספק את השירות.",
+        "updated":"14 בדצמבר 2026",
+        "sections":[{"title":"המידע שאנו אוספים","paragraphs":["אנו אוספים רק מידע הדרוש להפעלת השירות."]}]}'::jsonb
+    )$,
+  'an aal2 administrator can create a Hebrew legal document'
 );
 
 select lives_ok(
@@ -234,8 +244,8 @@ select is(
 
 select is(
   (select count(*)::integer from public.admin_list_site_content()),
-  1,
-  'the administrator sees the managed legal document, drafts included'
+  2,
+  'the administrator sees managed legal documents, including Hebrew'
 );
 
 select is(
@@ -274,7 +284,7 @@ select is(
       'content.site.upsert', 'content.faq.upsert',
       'content.plan.upsert', 'content.directory.upsert'
     )),
-  6,
+  7,
   'each administrative write appends an audit row'
 );
 
@@ -316,6 +326,18 @@ select is(
   (select (document ->> 'title') from public.get_public_site_content('tr', array['legal.privacy'])),
   'Gizlilik',
   'the public site-content RPC returns the managed document'
+);
+
+select is(
+  (select count(*)::integer from public.get_public_site_content('he', array['legal.privacy'])),
+  1,
+  'the public site-content RPC accepts and returns Hebrew legal content'
+);
+
+select is(
+  (select document ->> 'title' from public.get_public_site_content('he', array['legal.privacy'])),
+  'מדיניות פרטיות',
+  'public Hebrew legal content is returned without a Turkish fallback'
 );
 
 select is(
