@@ -228,7 +228,8 @@
       "reviewFailed": "לא ניתן להתחיל את בדיקת התשלום.",
       "reconcileFailed": "לא ניתן לשמור את התאמת התשלום."
     },
-    "days": "ימים"
+    "days": "ימים",
+    "acceptanceUnavailable": "קבלת תשלומים מושבתת עד לחיבור הקרדיטים שנרכשו להרשאות פרסום משרות."
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
