@@ -9,24 +9,39 @@ kendi bankasında tamamlar ve dekontu veya transfer bilgisini WhatsApp/e-posta i
 iletir. Web sitesinde ödeme formu, banka transferi başlatma veya dekont yükleme adımı
 bulunmaz.
 
-Kod akışı:
-- `createPaymentConfirmationAction` / `createPaymentConfirmation`, doğrulanmış
-  şirketin seçili paketine ait `payment_confirmations` kaydını oluşturur ve seçilen
-  kanala göre WhatsApp veya e-posta taslağını açar.
-- Admin Panel > Ödemeler, yalnızca `getPendingPayments()` üzerinden bu talepleri
-  listeler. Bu liste mevcut üretim şeması ve `payment_confirmations` tablosuyla
-  çalışır.
-- Yönetici dekontu tek başına yeterli kanıt saymaz; bankanın hesabında gerçek
-  transferi alıcı, tutar ve para birimi üzerinden doğrular.
-- Doğrulamadan sonra `admin_confirm_payment(_confirmation_id)` tek transaction
-  içinde şirketin paket hakkını atar, bekleyen kaydı kaldırır ve audit kaydı yazar.
-  Bildirim e-postası transaction sonrasında gönderilir; e-posta sağlayıcısı arızası
-  başarılı paket atamasını geri almaz.
+Kodun bugün gerçekten yaptığı:
+- Paket sayfasındaki `WhatsAppButton`, `EmailButton` ve etkileşimli paket paneli
+  yalnızca önceden doldurulmuş WhatsApp / e-posta bağlantısı üretir. Bu tıklamalar
+  veritabanına ödeme talebi yazmaz ve uygulama içinde sipariş oluşturmaz.
+- `createPaymentConfirmationAction` / `createPaymentConfirmation` adlı eski
+  Server Action, doğrulanmış şirket için `payment_confirmations` kaydı oluşturabilir;
+  ancak depo genelinde bu Action'ı çağıran bir UI formu bulunmamaktadır. Bu yüzden
+  mevcut public paket CTA'ları Admin > Ödemeler kuyruğunu otomatik doldurmaz.
+- Admin > Ödemeler sayfası yalnızca `getPendingPayments()` ile önceden
+  `payment_confirmations` tablosuna yazılmış kayıtları gösterir. Dış kanalda
+  konuşulan her talebin kendiliğinden bu listede göründüğü varsayılmamalıdır.
+- Banka hareketi doğrulandıktan sonra, kayıt varsa `admin_confirm_payment` tek
+  transaction içinde paket atamasını, bekleyen kaydın silinmesini ve audit kaydını
+  gerçekleştirir. Kayıt yoksa doğrulanmış şirkete paket ataması Admin > Paketler
+  ekranındaki manuel atama aracıyla yapılabilir; bu işlem ödeme talebi geçmişi
+  oluşturmaz, yalnız paket atamasını audit eder.
+- Aktivasyon e-postası başarılı paket atamasından sonra best-effort gönderilir;
+  e-posta sağlayıcısı arızası başarılı veritabanı transaction'ını geri almaz.
 
-**Önemli:** Ödeme talebinin WhatsApp/e-posta taslağının açılması, paranın alındığı
-anlamına gelmez. Banka hareketi doğrulanmadan yönetici onayı verilmemelidir. IBAN
-bilgileri uygulama loglarına, herkese açık sayfalara veya aday/işveren profil
-alanlarına yazılmamalıdır.
+**Süre uyumsuzluğu:** Paket sayfasındaki 1 / 7 / 30 günlük seçim, şu anda ödeme
+kayıt şemasında saklanmamaktadır. `admin_confirm_payment` paketin kataloğundaki
+`job_duration_days` değerini şirketin atamasına snapshot olarak aktarır. Admin
+> Paketler ekranındaki `durationDays` ise şirket paket atamasının bitiş süresini
+belirler; ilan başına seçilen 1 / 7 / 30 günlük süreyi değiştirmez. Bu nedenle
+farklı süre seçenekleri aynı paket kodu altında satılacaksa, seçilen ilan süresini
+ödeme talebinden paket atamasına kadar atomik biçimde taşıyan ayrı bir uygulama
+gerekir. Bu bağlantı tamamlanmadan seçilen sürenin otomatik tanımlandığı
+söylenmemelidir.
+
+**Önemli:** WhatsApp/e-posta taslağının açılması, veritabanında kayıt oluştuğu veya
+paranın alındığı anlamına gelmez. Banka hareketi doğrulanmadan yönetici onayı
+verilmemelidir. IBAN bilgileri uygulama loglarına, herkese açık sayfalara veya
+aday/işveren profil alanlarına yazılmamalıdır.
 
 ## Üretim veritabanı ve kullanılmayan sipariş/kredi yolu
 
