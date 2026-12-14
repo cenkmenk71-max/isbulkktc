@@ -93,7 +93,7 @@ const baseParserOutputSchema = z.object({
   phone: z.string().max(80).nullish().transform((v) => v?.trim() || null).catch(null),
   headline: z.string().max(140).nullish().transform((v) => v ?? null).catch(null),
   location: z.enum(northernCyprusDistrictValues).nullish().transform((v) => v ?? null).catch(null),
-  skills: z.array(z.string().max(60).catch("")).max(40).catch([]).transform((items) => items.filter(Boolean)),
+  skills: z.array(z.string().max(60).catch("")).transform((items) => items.slice(0, 40).filter(Boolean)),
   experience: z.array(experienceSchema).max(12).catch([]),
   education: z.array(educationSchema).max(12).catch([]),
   languages: z.array(languageSchema).max(12).catch([]),
