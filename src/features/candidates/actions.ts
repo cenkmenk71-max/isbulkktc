@@ -140,21 +140,22 @@ export type CandidateTalentPoolVisibilityState = {
 };
 
 export async function setCandidateTalentPoolVisibility(
-  _previousState: CandidateTalentPoolVisibilityState | null,
+  previousState: CandidateTalentPoolVisibilityState | null,
   formData: FormData,
 ): Promise<CandidateTalentPoolVisibilityState> {
+  const previouslyVisible = previousState?.visible ?? false;
   const user = await getCurrentUser();
   if (!user || user.status !== "active") {
-    return { status: "error", message: "visibilityUnauthorized", visible: false };
+    return { status: "error", message: "visibilityUnauthorized", visible: previouslyVisible };
   }
 
   const requestedVisibility = formData.get("visible");
   if (requestedVisibility !== "true" && requestedVisibility !== "false") {
-    return { status: "error", message: "visibilitySaveFailed", visible: false };
+    return { status: "error", message: "visibilitySaveFailed", visible: previouslyVisible };
   }
   const visible = requestedVisibility === "true";
   if (visible && formData.get("consentConfirmed") !== "on") {
-    return { status: "error", message: "consentRequired", visible: false };
+    return { status: "error", message: "consentRequired", visible: previouslyVisible };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -169,7 +170,7 @@ export async function setCandidateTalentPoolVisibility(
       : error.code === "42501"
         ? "visibilityUnauthorized"
         : "visibilitySaveFailed";
-    return { status: "error", message, visible: false };
+    return { status: "error", message, visible: previouslyVisible };
   }
 
   const actualVisibility = data === "public";
