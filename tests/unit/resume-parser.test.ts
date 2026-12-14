@@ -156,6 +156,8 @@ test("extracts a labeled phone from the candidate contact section, not employer 
       "EXPERIENCE",
       "Acme Ltd - Developer - 2020 - 2024",
       "Phone: +90 392 123 45 67",
+      "REFERENCES",
+      "Phone: +44 7700 900123",
     ].join("\n"),
   );
 
