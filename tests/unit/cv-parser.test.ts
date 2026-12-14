@@ -3,10 +3,10 @@ import test from "node:test";
 import { canImportResume } from "../../src/features/candidates/resume-import-authorization";
 import {
   cvParserSystemPrompt,
-  cvParserOutputSchema,
   normalizeRawAiCvPayload,
   parseResumeWithFallback,
 } from "../../src/server/ai/cv-parser-core";
+import { cvParserOutputSchema } from "../../src/server/ai/cv-zod-schema";
 
 const output = {
   phone: null,
