@@ -49,14 +49,15 @@ test("the admin console retains all seven admin modules, including its talent-po
 });
 
 test("company queue migration uses a valid schema-qualified text search function", () => {
-  assert.equal((companyPaginationMigration.match(/pg_catalog\\.strpos\\(/g) ?? []).length, 2);
-  assert.doesNotMatch(companyPaginationMigration, /pg_catalog\\.position\\s*\\(/);
+  assert.equal(companyPaginationMigration.split("pg_catalog.strpos(").length - 1, 2);
+  assert.equal(companyPaginationMigration.includes("pg_catalog.position("), false);
 });
 
 test("company deletion uses a single form and renders all localized feedback states", () => {
-  assert.match(companyAdminPage, /<DeleteCompanyButton companyId=\\{company\\.id\\} companyName=\\{company\\.name\\} \\/>/);
-  assert.doesNotMatch(companyAdminPage, /deleteCompanyAction|<form action=\\{deleteCompanyAction\\}>/);
-  assert.match(companyDeleteButton, /t\\("deleting"\\)/);
+  assert.ok(companyAdminPage.includes('<DeleteCompanyButton companyId={company.id} companyName={company.name} />'));
+  assert.ok(!companyAdminPage.includes("deleteCompanyAction"));
+  assert.ok(!companyAdminPage.includes("<form action={deleteCompanyAction}>"));
+  assert.ok(companyDeleteButton.includes('t("deleting")'));
   for (const messages of messageFiles) {
     assert.ok(messages.CompanyReview.deleting);
     for (const key of ["unauthorized", "invalid", "notFound", "deleted", "failed"]) {
