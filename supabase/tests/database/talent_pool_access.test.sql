@@ -320,8 +320,8 @@ select is(
    where action = 'candidate.talent_pool.contact_viewed'
      and resource_id = '91000000-0000-4000-8000-000000000001'
      and metadata_redacted->>'company_id' = '90000000-0000-4000-8000-000000000001'),
-  1,
-  'contact detail disclosure creates a company-linked audit event'
+  2,
+  'each contact detail disclosure creates a company-linked audit event'
 );
 
 set local role authenticated;
