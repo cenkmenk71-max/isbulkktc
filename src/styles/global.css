@@ -5306,13 +5306,6 @@ a {
 .home-page .hero-photo-image.home-hero-slide:nth-of-type(6) {
   animation-delay: 39.5s;
 }
-
-/* The first city image is the homepage LCP candidate. Keep the cycle frozen
-   until each later slide has loaded in sequence, so the remaining five images
-   cannot compete with the first viewport on a constrained mobile connection. */
-.home-page .hero-photo[data-slides-ready="false"] .hero-photo-image.home-hero-slide {
-  animation-play-state: paused;
-}
 .home-page .home-hero-rays {
   position: absolute;
   z-index: 1;
@@ -18210,4 +18203,198 @@ body:has(.pwa-update-toast) .support-widget {
 .company-deletion-table form {
   display: flex;
   justify-content: flex-start;
+}
+
+
+/* Admin data navigation: searchable, bounded and accessible list controls. */
+.admin-list-filters {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1.7fr) repeat(2, minmax(10rem, 0.8fr)) auto;
+  align-items: end;
+  gap: 0.8rem;
+  margin: 0 0 1.25rem;
+  padding: clamp(0.9rem, 1.8vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+.admin-list-filters label {
+  display: grid;
+  min-width: 0;
+  gap: 0.42rem;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.admin-list-filters input,
+.admin-list-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.8rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-vanadium-300);
+  border-radius: 0.7rem;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.admin-list-filters input:focus-visible,
+.admin-list-filters select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--green) 25%, transparent);
+  outline-offset: 1px;
+  border-color: var(--green);
+}
+.admin-list-search {
+  min-width: min(100%, 15rem);
+}
+.admin-list-filter-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.admin-list-filter-actions .button {
+  min-height: 2.8rem;
+  white-space: nowrap;
+}
+.admin-list-result-count {
+  margin: 0.45rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.82rem;
+}
+.admin-list-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.15rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.admin-list-pagination > span {
+  color: var(--ink-3);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.admin-list-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.admin-list-pagination .button {
+  min-height: 2.5rem;
+  white-space: nowrap;
+}
+.admin-talent-pool-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+.admin-talent-pool-list-heading h2 {
+  margin: 0;
+}
+.admin-talent-pool-list-heading p {
+  margin: 0.3rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.82rem;
+}
+.company-review-filters {
+  grid-template-columns: minmax(16rem, 1.6fr) minmax(13rem, 0.8fr) auto;
+}
+.company-review-submissions {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.company-delete-action {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  min-width: 8.5rem;
+}
+.company-delete-feedback {
+  max-width: 16rem;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.company-delete-feedback[data-status="success"] {
+  color: var(--color-status-success);
+}
+.company-delete-feedback[data-status="error"] {
+  color: var(--color-status-error);
+}
+.company-delete-action button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.company-deletion-table td {
+  vertical-align: middle;
+}
+.preview-tabs {
+  max-width: 100%;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.preview-tabs button[role="tab"] {
+  flex: 0 0 auto;
+  min-width: 2.5rem;
+}
+@media (max-width: 980px) {
+  .admin-list-filters,
+  .company-review-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-list-search {
+    grid-column: 1 / -1;
+  }
+  .admin-list-filter-actions {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .admin-list-filters,
+  .company-review-filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+  .admin-list-search,
+  .admin-list-filter-actions {
+    grid-column: auto;
+  }
+  .admin-list-filter-actions .button {
+    flex: 1 1 auto;
+  }
+  .admin-list-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .admin-list-pagination > div {
+    width: 100%;
+  }
+  .admin-list-pagination .button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .admin-talent-pool-list-heading {
+    align-items: flex-start;
+  }
+  .company-delete-action {
+    min-width: 0;
+  }
+}
+
+/* The first city image is the homepage LCP candidate. Keep the cycle frozen
+   until each later slide has loaded in sequence, so the remaining five images
+   cannot compete with the first viewport on a constrained mobile connection. */
+.home-page .hero-photo[data-slides-ready="false"] .hero-photo-image.home-hero-slide {
+  animation-play-state: paused;
 }
