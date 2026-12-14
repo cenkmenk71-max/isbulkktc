@@ -15,6 +15,7 @@ import type { AccountAudience } from "@/features/identity/schemas";
 import {
   candidateProfileSchema,
   type CandidateProfileValues,
+  type CandidateProfileWorkspaceValues,
 } from "@/features/candidates/schemas";
 
 export type CurrentUserDTO = {
@@ -204,7 +205,7 @@ export const requireAuthenticatedUser = cache(
 
 export async function getCandidateWorkspace(): Promise<{
   user: CurrentUserDTO;
-  profile: CandidateProfileValues;
+  profile: CandidateProfileWorkspaceValues;
 }> {
   const user = await requireAuthenticatedUser();
   const supabase = await createSupabaseServerClient();
