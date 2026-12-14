@@ -6,6 +6,7 @@ import {
   normalizeRawAiCvPayload,
   parseResumeWithFallback,
 } from "../../src/server/ai/cv-parser-core";
+import { cvParserOutputSchema } from "../../src/server/ai/cv-zod-schema";
 
 const output = {
   phone: null,
@@ -48,6 +49,59 @@ test("CV parsing instructions cover Turkish, English, Russian, and column layout
   assert.match(cvParserSystemPrompt, /Never infer or invent information/);
 });
 
+test("keeps valid skills when one provider skill exceeds the field limit", () => {
+  const parsed = cvParserOutputSchema.parse({
+    phone: null,
+    headline: null,
+    location: null,
+    skills: ["JavaScript", "x".repeat(90), "React", "Python"],
+    experience: [],
+    education: [],
+    languages: [],
+    certifications: [],
+    summary: null,
+    links: [],
+  });
+
+  assert.deepEqual(parsed.skills, ["JavaScript", "React", "Python"]);
+});
+
+test("normalizes skill aliases and nested skill groups into a flat deduplicated list", () => {
+  const normalized = normalizeRawAiCvPayload({
+    skills: [],
+    keySkills: [
+      { category: "Technical", items: ["TypeScript", "React"] },
+      { category: "Data", skills: ["PostgreSQL", "Docker"] },
+    ],
+    technicalCompetencies: ["PostgreSQL", "AWS"],
+    softSkills: [{ name: "Teamwork" }, { label: "Communication" }],
+    technologies: "Kubernetes, Terraform",
+  }) as { skills?: string[] };
+
+  assert.deepEqual(normalized.skills, [
+    "TypeScript",
+    "React",
+    "PostgreSQL",
+    "Docker",
+    "AWS",
+    "Teamwork",
+    "Communication",
+    "Kubernetes",
+    "Terraform",
+  ]);
+});
+
+test("normalizes object-shaped skills collections without leaking category labels", () => {
+  const normalized = normalizeRawAiCvPayload({
+    skills: {
+      technical: ["Python", "FastAPI"],
+      soft: ["Problem solving"],
+    },
+  }) as { skills?: string[] };
+
+  assert.deepEqual(normalized.skills, ["Python", "FastAPI", "Problem solving"]);
+});
+
 test("AI phone aliases normalize and survive canonical provider parsing", async () => {
   const normalized = normalizeRawAiCvPayload({
     phoneNumber: "+90 533 123 45 67",
@@ -72,6 +126,49 @@ test("AI phone aliases normalize and survive canonical provider parsing", async 
       { geminiApiKey: "test-gemini-key" },
     );
     assert.equal(draft?.phone, "+90 533 123 45 67");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("runs a focused vision skills recovery when the broad CV pass misses skills", async () => {
+  const originalFetch = globalThis.fetch;
+  const visionPrompts: string[] = [];
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    if (url.includes("generativelanguage.googleapis.com")) {
+      return geminiResponse({ ...output, skills: [] });
+    }
+
+    const request = JSON.parse(String(init?.body)) as {
+      messages: Array<{ role: string; content: Array<{ type: string; text?: string }> }>;
+    };
+    const userText = request.messages.find((message) => message.role === "user")
+      ?.content.find((part) => part.type === "text")?.text ?? "";
+    visionPrompts.push(userText);
+
+    return groqResponse({
+      ...output,
+      skills: visionPrompts.length === 1 ? [] : ["TypeScript", "React", "PostgreSQL"],
+    });
+  };
+
+  try {
+    const { draft, diagnostics } = await parseResumeWithFallback(
+      makeFile("skills-recovery.pdf"),
+      "",
+      {
+        geminiApiKey: "test-gemini-key",
+        groqApiKey: "test-groq-key",
+        groqVisionModel: "test-vision-model",
+      },
+      ["data:image/jpeg;base64,AAAA"],
+    );
+
+    assert.deepEqual(draft?.skills, ["TypeScript", "React", "PostgreSQL"]);
+    assert.equal(visionPrompts.length, 2);
+    assert.match(visionPrompts[1] ?? "", /FOCUSED SKILLS RECOVERY PASS/);
+    assert.ok(diagnostics.warnings.some((warning) => warning.includes("Skills recovered")));
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -62,13 +62,13 @@ const systemPrompt = `Extract only factual profile details from the supplied CV.
 
 The CV may be written in Turkish, English, Russian, or another language. Reliably identify headings, dates, names, qualifications, and skills across languages and scripts. Preserve names, job titles, organization names, descriptions, and summaries in the language used by the CV; do not translate or rewrite them. Normalize only dates to YYYY or YYYY-MM and a verified Northern Cyprus location to one of the schema's canonical districts.
 
-CRITICAL: You MUST extract ALL 9 fields when evidence exists in the CV. Do not leave any structured section empty if the CV contains matching information.
+CRITICAL: You MUST extract ALL 10 fields when evidence exists in the CV. Do not leave any structured section empty if the CV contains matching information.
 
 SECTION MAPPING (Turkish / English / Russian / German headings):
 - headline: "Mesleki Başlık" / "Uzmanlık Alanı" / "Ünvan" / "Professional Title" / "Headline" / "Position" / "Professionelle Spezialisierung" / "Beruflicher Titel"
 - location: "Konum" / "İkamet" / "Location" / "Standort" / "Местоположение"
 - summary: "Özet" / "Hakkımda" / "Profil" / "Summary" / "Profile" / "About Me" / "Objective" / "Über mich" / "Zusammenfassung" / "О себе" / "Профиль"
-- skills: "Beceriler" / "Yetenekler" / "Yetkinlikler" / "Uzmanlık Alanları" / "Teknik Beceriler" / "Skills" / "Technical Skills" / "Core Competencies" / "Competencies" / "Навыки" / "Ключевые навыки" / "Fähigkeiten" / "Kompetenzen"
+- skills: "Beceriler" / "Yetenekler" / "Yetkinlikler" / "Teknik Yetkinlikler" / "Temel Yetkinlikler" / "Teknik Araçlar" / "Teknolojiler" / "Programlama Dilleri" / "Uzmanlık Alanları" / "Skills" / "Technical Skills" / "Core Competencies" / "Key Skills" / "Tools and Technologies" / "Kenntnisse" / "Technische Kenntnisse" / "Навыки" / "Профессиональные навыки" / "Δεξιότητες" / "Τεχνικές δεξιότητες" / "مهارت‌های فنی" / "توانمندی‌ها" / "כישורים" / "כישורים טכניים"
 - experience: "İş Deneyimi" / "İş Tecrübeleri" / "Deneyim" / "Deneyimler" / "Çalışma Deneyimi" / "Çalışma Hayatı" / "Kariyer" / "Experience" / "Work Experience" / "Professional Experience" / "Employment History" / "Work History" / "Career" / "Опыт работы" / "Профессиональный опыт" / "Επαγγελματική εμπειρία" / "Berufserfahrung" / "Beruflicher Werdegang" / "تجربه کاری" / "سوابق شغلی"
 - education: "Eğitim" / "Eğitim Bilgileri" / "Eğitim Durumu" / "Öğrenim" / "Öğrenim Bilgileri" / "Okullar" / "Education" / "Education History" / "Academic Background" / "Образование" / "Εκπαίδευση" / "Σπουδές" / "Ausbildung" / "Studium" / "تحصیلات" / "آموزش"
 - languages: "Diller" / "Yabancı Diller" / "Dil Bilgisi" / "Languages" / "Language Skills" / "Языки" / "Владение языками" / "Γλώσσες" / "Sprachen" / "Sprachkenntnisse" / "زبان‌ها"
@@ -77,6 +77,7 @@ SECTION MAPPING (Turkish / English / Russian / German headings):
 
 EXTRACTION RULES PER FIELD:
 - phone: Extract only the CV owner's own phone number from the personal/contact block or candidate header. Preserve the country code and number as written, as one string. Recognize labels such as Telefon, Cep, Cep Telefonu, GSM, Phone, Telephone, Mobile, Telefon, Telefonnummer, Телефон, Τηλέφωνο, تلفن, شماره تماس, טלפון. Never use an employer's switchboard, a client/reference/emergency contact number, or a phone number inside job descriptions. Use null when ownership is unclear or no candidate phone is present.
+- skills: Extract EVERY individual skill listed, not a short summary. Include programming languages, frameworks, databases, software, tools, platforms, methods, technical competencies, domain expertise and soft skills. Flatten grouped/category sections into the schema's flat string[]; never return category objects. Preserve each skill's original wording, remove obvious duplicates, and do not infer skills from job titles or descriptions.
 - experience: Extract role, organization, location, startDate (YYYY or YYYY-MM), endDate (YYYY or YYYY-MM or "Present"/"Devam Ediyor"/"Halen"), description. Handle two-column layouts where role/employer/dates are on separate lines.
 - education: Extract institution, qualification (degree), field (major), startDate, endDate, description. Identify institution by keywords like "Üniversite", "University", "College", "Institute".
 - languages: Extract language name and proficiency (A1-C2 or Native). Proficiency must be explicitly stated or clearly native.
@@ -87,7 +88,7 @@ Never infer or invent information. Use null for unknown headline, location, summ
 
 Read the entire CV before returning data. Populate every section with supported evidence, including entries that appear below the first page or outside the opening profile block. Do not return an empty array for a section when the CV contains matching information.
 
-LAYOUT: This resume image may have a 2-column or table layout. Read BOTH left and right columns completely from top to bottom. Extract EVERY work experience entry (role, organization, startDate, endDate, descriptions), EVERY education entry (qualification, fieldOfStudy, institution, startDate, endDate), EVERY language with proficiency level, EVERY certification, ALL technical/soft skills, summary, headline, KKTC location, and ALL URLs/links. Never omit sections. Two-column or table layouts are read as one continuous document; entries in the right column are never dropped.
+LAYOUT: This resume image may have a 2-column or table layout. Read BOTH left and right columns completely from top to bottom. Extract EVERY work experience entry (role, organization, startDate, endDate, descriptions), EVERY education entry (qualification, fieldOfStudy, institution, startDate, endDate), EVERY language with proficiency level, EVERY certification, ALL individual technical/soft skills, summary, headline, KKTC location, and ALL URLs/links. The skills array must contain individual skill names, never a category heading or prose summary. Never omit sections. Two-column or table layouts are read as one continuous document; entries in the right column are never dropped.
 
 ${cvSchemaDescription}`;
 
@@ -460,6 +461,7 @@ async function requestGroqVision(
   pageImages: string[],
   apiKey: string,
   model: string,
+  focus: "all" | "skills" = "all",
 ): Promise<ProviderAttempt> {
   const maxAttempts = 2;
 
@@ -475,7 +477,9 @@ async function requestGroqVision(
           content: [
             {
               type: "text",
-              text: "Extract every supported profile field visible in these CV page images. These may be only selected pages from a longer CV, so do not assume unseen pages are empty. Return all facts visible on the supplied pages, preserve the original language, and do not invent missing information.",
+              text: focus === "skills"
+                ? "FOCUSED SKILLS RECOVERY PASS. Read every supplied page image carefully and extract every individual skill actually printed in the CV: technical skills, software, programming languages, frameworks, tools, platforms, methods, domain expertise and soft skills. Look for headings in Turkish (Beceriler, Yetenekler, Yetkinlikler, Teknik Beceriler, Uzmanlık Alanları), English (Skills, Technical Skills, Core Competencies, Tools, Technologies), German (Fähigkeiten, Kompetenzen), Russian (Навыки), Greek (Δεξιότητες), Persian (مهارت‌ها) and Hebrew (כישורים). Flatten category/group headings into one flat string array named skills. Do not return category objects. Preserve each visible skill as written, deduplicate obvious repeats, and do not infer skills from job titles or descriptions. Return a JSON object with a skills array only; return [] only when no skills are visible on the supplied images."
+                : "Extract every supported profile field visible in these CV page images. Read both columns and all visible sections. Skills are a priority: enumerate every individually printed skill, tool, technology, programming language, framework, platform, method and soft skill. Flatten categories into a flat string array named skills; do not omit a visible skills section. These may be selected pages from a longer CV, so do not assume unseen pages are empty. Return all facts visible on the supplied pages, preserve the original language, and do not invent information.",
             },
             ...pageImages.map((image) => ({
               type: "image_url",
@@ -495,7 +499,7 @@ async function requestGroqVision(
           model,
           messages,
           temperature: 0.1,
-          max_completion_tokens: 4_000,
+          max_completion_tokens: focus === "skills" ? 1_500 : 4_000,
           response_format: { type: "json_object" },
         }),
         signal: AbortSignal.timeout(30_000),
@@ -970,6 +974,29 @@ export async function parseResumeWithFallback(
     if (visionAttempt.ok) {
       draft = mergeDrafts(draft, toDraft(visionAttempt.output, text));
       providersUsed.push("groq-vision");
+
+      // A visually readable CV can still have its skills section omitted by a
+      // broad extraction pass. Run one bounded, skills-only recovery against
+      // the same supplied pages instead of silently accepting skills: [].
+      if ((draft.skills?.length ?? 0) === 0) {
+        const skillsAttempt = await requestGroqVision(
+          pageImages,
+          providers.groqApiKey,
+          providers.groqVisionModel ?? "qwen/qwen3.8-27b",
+          "skills",
+        );
+        if (skillsAttempt.ok) {
+          const recoveredSkills = toDraft(skillsAttempt.output, text);
+          draft = mergeDrafts(draft, recoveredSkills);
+          if ((recoveredSkills.skills?.length ?? 0) > 0) {
+            diagnostics.warnings.push("Skills recovered by the focused vision pass");
+          } else {
+            diagnostics.warnings.push("Focused vision pass found no visible skills on supplied pages");
+          }
+        } else {
+          diagnostics.warnings.push(`Groq Vision skills recovery failed: ${skillsAttempt.reason}`);
+        }
+      }
     } else {
       diagnostics.warnings.push(`Groq Vision failed: ${visionAttempt.reason}`);
     }

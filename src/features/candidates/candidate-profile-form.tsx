@@ -452,35 +452,66 @@ export function CandidateProfileForm({
   }
 
   async function convertPdfToImages(file: File): Promise<string[]> {
+    let destroyTask: (() => Promise<void>) | undefined;
     try {
       const pdfjs = await import("pdfjs-dist");
       pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
       const data = new Uint8Array(await file.arrayBuffer());
       const task = pdfjs.getDocument({ data, enableXfa: false, stopAtErrors: true });
+      destroyTask = () => task.destroy();
       const pdfDocument = await task.promise;
-      const maxPages = Math.min(2, pdfDocument.numPages);
+
+      // Vision must see more than the opening two pages: scanned CVs commonly
+      // place skills on a later page. Keep the serialized action payload below
+      // Vercel's request ceiling by allocating a fixed image budget after the
+      // original PDF bytes have been accounted for.
+      const imageBudget = Math.max(0, 3_600_000 - file.size);
+      if (imageBudget < 180_000) return [];
+      const pageCount = Math.min(
+        4,
+        pdfDocument.numPages,
+        Math.max(1, Math.floor(imageBudget / 180_000)),
+      );
+      const pageNumbers = Array.from({ length: pageCount }, (_, index) =>
+        pageCount === 1
+          ? 1
+          : Math.round((index * (pdfDocument.numPages - 1)) / (pageCount - 1)) + 1,
+      );
+      const perPageBudget = Math.floor(imageBudget / pageCount);
       const images: string[] = [];
 
-      for (let pageNumber = 1; pageNumber <= maxPages; pageNumber += 1) {
+      for (const pageNumber of pageNumbers) {
         const page = await pdfDocument.getPage(pageNumber);
-        const viewport = page.getViewport({ scale: 1.5 });
-        const maxWidth = 1200;
-        const scale = Math.min(1.5, maxWidth / viewport.width);
-        const scaledViewport = page.getViewport({ scale });
+        let scale = Math.min(1.35, 1_100 / page.getViewport({ scale: 1 }).width);
+        let base64 = "";
         const canvas = globalThis.document.createElement("canvas");
-        canvas.width = scaledViewport.width;
-        canvas.height = scaledViewport.height;
         const context = canvas.getContext("2d");
-        if (!context) continue;
-        await page.render({ canvas, viewport: scaledViewport }).promise;
-        const base64 = canvas.toDataURL("image/jpeg", 0.75);
-        images.push(base64);
+        if (!context) {
+          await page.cleanup();
+          continue;
+        }
+
+        // Reduce resolution only as much as required to fit the image budget.
+        // Keep enough pixels for small skill names and two-column text.
+        while (scale >= 0.72) {
+          const viewport = page.getViewport({ scale });
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          await page.render({ canvas, viewport }).promise;
+          base64 = canvas.toDataURL("image/jpeg", 0.58);
+          if (base64.length <= perPageBudget) break;
+          scale *= 0.88;
+        }
+
+        if (base64 && base64.length <= perPageBudget) images.push(base64);
         await page.cleanup();
       }
-      await task.destroy();
+
       return images;
     } catch {
       return [];
+    } finally {
+      await destroyTask?.().catch(() => undefined);
     }
   }
 

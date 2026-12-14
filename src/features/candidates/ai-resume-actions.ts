@@ -65,9 +65,11 @@ export async function importResumeFile(
 
     try {
       const parsed: unknown = JSON.parse(pageImagesRaw);
+      const maxVisionImageChars = Math.max(0, 3_600_000 - file.size);
       if (
         !Array.isArray(parsed) ||
-        parsed.length > 2 ||
+        parsed.length > 4 ||
+        pageImagesRaw.length > maxVisionImageChars ||
         !parsed.every(
           (image): image is string =>
             typeof image === "string" &&

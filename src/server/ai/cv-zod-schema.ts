@@ -93,7 +93,7 @@ const baseParserOutputSchema = z.object({
   phone: z.string().max(80).nullish().transform((v) => v?.trim() || null).catch(null),
   headline: z.string().max(140).nullish().transform((v) => v ?? null).catch(null),
   location: z.enum(northernCyprusDistrictValues).nullish().transform((v) => v ?? null).catch(null),
-  skills: z.array(z.string().max(60)).max(40).catch([]),
+  skills: z.array(z.string().max(60).catch("")).max(40).catch([]).transform((items) => items.filter(Boolean)),
   experience: z.array(experienceSchema).max(12).catch([]),
   education: z.array(educationSchema).max(12).catch([]),
   languages: z.array(languageSchema).max(12).catch([]),
@@ -296,20 +296,107 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
   const summary = pickString(raw, ["summary", "professionalSummary", "professional_summary", "profileSummary", "about", "objective"]);
   if (summary) result.summary = summary;
 
-  const rawSkills = pickPopulatedValue(raw, ["skills", "technicalSkills", "technical_skills", "competencies", "abilities"]);
-  if (typeof rawSkills === "string") {
-    result.skills = rawSkills
-      .split(/[,;،؛|•●▪◦\n]+/)
-      .map((item) => item.trim())
-      .filter(Boolean);
-  } else if (Array.isArray(rawSkills)) {
-    result.skills = rawSkills
-      .map((item) => {
-        if (typeof item === "string") return item.trim();
-        if (isJsonRecord(item)) return pickString(item, ["name", "skill", "title"]);
-        return "";
-      })
-      .filter(Boolean);
+  // AI providers do not consistently use the canonical skills key or a flat
+  // string array. Flatten common aliases and grouped structures without
+  // copying descriptions or arbitrary object values into the skills field.
+  const skillAliasKeys = [
+    "skills",
+    "technicalSkills",
+    "technical_skills",
+    "keySkills",
+    "key_skills",
+    "coreSkills",
+    "core_skills",
+    "coreCompetencies",
+    "core_competencies",
+    "professionalSkills",
+    "professional_skills",
+    "skillSet",
+    "skill_set",
+    "competencies",
+    "technicalCompetencies",
+    "technical_competencies",
+    "softSkills",
+    "soft_skills",
+    "hardSkills",
+    "hard_skills",
+    "areasOfExpertise",
+    "areas_of_expertise",
+    "expertiseAreas",
+    "expertise_areas",
+    "skillsAndTools",
+    "skills_and_tools",
+    "skillCategories",
+    "skill_categories",
+    "relevantSkills",
+    "relevant_skills",
+    "strengths",
+    "capabilities",
+    "abilities",
+    "tools",
+    "technologies",
+    "technologyStack",
+    "technology_stack",
+  ];
+  const skillCandidates: unknown[] = [];
+  for (const key of skillAliasKeys) {
+    const value = raw[key];
+    if (typeof value === "string") {
+      skillCandidates.push(...value.split(/[,;،؛|•●▪◦\n]+/));
+    } else if (Array.isArray(value)) {
+      skillCandidates.push(...value);
+    } else if (isJsonRecord(value)) {
+      // Preserve the complete grouped object. appendSkill below flattens every
+      // supported category, rather than only the first non-empty key.
+      skillCandidates.push(value);
+    }
+  }
+
+  const normalizedSkills: string[] = [];
+  const seenSkills = new Set<string>();
+  const appendSkill = (candidate: unknown) => {
+    const values = typeof candidate === "string"
+      ? candidate.split(/[,;،؛|•●▪◦\n]+/)
+      : isJsonRecord(candidate)
+        ? [
+            pickString(candidate, [
+              "name", "skill", "title", "label", "value",
+              "technology", "tool", "competency", "item",
+            ]),
+            ...[
+              "skills", "items", "values", "list", "names",
+              "tools", "technologies", "competencies", "technical", "soft", "hard",
+            ].flatMap((key) => {
+              const nested = candidate[key];
+              if (typeof nested === "string") return nested.split(/[,;،؛|•●▪◦\n]+/);
+              return Array.isArray(nested) ? nested.flatMap((item) =>
+                typeof item === "string"
+                  ? [item]
+                  : isJsonRecord(item)
+                    ? [pickString(item, ["name", "skill", "title", "label", "value", "technology", "tool"])]
+                    : [],
+              ) : [];
+            }),
+          ]
+        : [];
+
+    for (const value of values) {
+      if (typeof value !== "string") continue;
+      const skill = value.trim().replace(/^\s*(?:[•●▪◦*-]|\d+[.)])\s*/, "").slice(0, 60);
+      const key = skill.normalize("NFKC").toLocaleLowerCase();
+      if (!skill || seenSkills.has(key)) continue;
+      seenSkills.add(key);
+      normalizedSkills.push(skill);
+      if (normalizedSkills.length >= 40) return;
+    }
+  };
+
+  for (const candidate of skillCandidates) {
+    appendSkill(candidate);
+    if (normalizedSkills.length >= 40) break;
+  }
+  if (normalizedSkills.length > 0) {
+    result.skills = normalizedSkills;
   }
 
   const rawExperience = pickPopulatedValue(raw, [
