@@ -62,6 +62,66 @@ test("homepage typography keeps an editorial hierarchy and readable controls acr
     .toBe(true);
 });
 
+test("homepage defers each district photo until the previous photo has loaded", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const expectedDistricts = [
+    "girne",
+    "gazimagusa",
+    "guzelyurt",
+    "iskele",
+    "lefkosa",
+    "lefke",
+  ];
+  const assetNames = [
+    "Girne.",
+    "Gazimağusa.",
+    "güzelyurt.",
+    "iskele.",
+    "lefkoşa.",
+    "lefke.",
+  ];
+  const requestedDistricts: string[] = [];
+
+  page.on("request", (request) => {
+    const requestUrl = new URL(request.url());
+    if (requestUrl.pathname !== "/_next/image") return;
+    const imageSource = requestUrl.searchParams.get("url") ?? "";
+    const index = assetNames.findIndex((assetName) => imageSource.includes(assetName));
+    if (index >= 0) requestedDistricts.push(expectedDistricts[index]);
+  });
+
+  await page.route("**/_next/image**", async (route) => {
+    const imageSource = new URL(route.request().url()).searchParams.get("url") ?? "";
+    if (imageSource.includes(assetNames[0])) {
+      await new Promise((resolve) => setTimeout(resolve, 1_500));
+    }
+    await route.continue();
+  });
+
+  await page.goto("/tr?district=invalid", { waitUntil: "domcontentloaded" });
+
+  const slides = page.locator(".home-hero-slide");
+  await expect(slides).toHaveCount(1);
+  await expect(slides.first()).toHaveAttribute("data-home-hero-photo", "girne");
+  await expect(page.locator(".hero-photo")).toHaveAttribute("data-slides-ready", "false");
+  await expect.poll(() => requestedDistricts.length).toBe(1);
+  expect(requestedDistricts).toEqual(["girne"]);
+
+  await expect(slides).toHaveCount(6, { timeout: 30_000 });
+  await expect
+    .poll(
+      () => slides.evaluateAll((images: HTMLImageElement[]) =>
+        images.every((image) => image.complete && image.naturalWidth > 0),
+      ),
+      { timeout: 30_000, message: "every sequentially loaded district image must decode" },
+    )
+    .toBe(true);
+  expect(requestedDistricts).toEqual(expectedDistricts);
+  await expect(page.locator(".hero-photo")).toHaveAttribute("data-slides-ready", "true");
+});
+
 test("homepage cycles through local district photos with an animated light-ray layer", async ({
   page,
 }) => {
@@ -74,6 +134,7 @@ test("homepage cycles through local district photos with an animated light-ray l
       name: "KKTC iş ilanları, kariyer ve gelişim fırsatları tek yerde.",
     }),
   ).toBeVisible();
+  await expect(page.locator(".home-hero-slide")).toHaveCount(6, { timeout: 30_000 });
   await expect
     .poll(() =>
       page
@@ -187,7 +248,7 @@ test("homepage cycles through local district photos with an animated light-ray l
       quality: "90",
       source: expect.stringMatching(/^\/_next\/static\/media\/.+\.webp$/),
       objectPosition: "50% 78%",
-      loading: "eager",
+      loading: "lazy",
       fetchPriority: "low",
       animationDelay: "7.5s",
       transform: "none",
@@ -266,7 +327,7 @@ test("homepage cycles through local district photos with an animated light-ray l
         page
           .locator('[data-home-hero-photo="gazimagusa"]')
           .evaluate((image) => Number(getComputedStyle(image).opacity)),
-      { timeout: 12_000 },
+      { timeout: 30_000 },
     )
     .toBeGreaterThan(0.9);
 });
@@ -288,7 +349,7 @@ test("mobile homepage hero photos all decode and stay inside the mobile transfer
   await page.goto("/tr?district=invalid");
 
   const slides = page.locator(".home-hero-slide");
-  await expect(slides).toHaveCount(6);
+  await expect(slides).toHaveCount(6, { timeout: 30_000 });
   await expect
     .poll(
       () =>
@@ -356,7 +417,7 @@ test("homepage requests hero image variants for high-density screens", async ({
     const page = await context.newPage();
     await page.goto("/tr?district=invalid");
     const photos = page.locator(".home-hero-slide");
-    await expect(photos).toHaveCount(6);
+    await expect(photos).toHaveCount(6, { timeout: 30_000 });
     await expect
       .poll(() =>
         photos.evaluateAll((images: HTMLImageElement[]) =>
@@ -445,10 +506,8 @@ test("homepage photo and ray animations respect reduced-motion preferences", asy
     "opacity",
     "1",
   );
-  await expect(page.locator('[data-home-hero-photo="gazimagusa"]')).toHaveCSS(
-    "opacity",
-    "0",
-  );
+  await expect(page.locator(".home-hero-slide")).toHaveCount(1);
+  await expect(page.locator(".hero-photo")).toHaveAttribute("data-slides-ready", "true");
   await expect(page.locator(".home-hero-rays")).toHaveCSS(
     "animation-name",
     "none",
