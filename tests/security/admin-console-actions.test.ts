@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const read = (path: string) =>
+  readFileSync(new URL(path, import.meta.url), "utf8");
+
+const siteHeader = read("../../src/components/layout/site-header.tsx");
+const adminNav = read("../../src/components/admin/admin-console-nav.tsx");
+const talentImport = read("../../src/features/talent-pool/import-talent-pool.ts");
+const talentAi = read("../../src/features/talent-pool/ai-convert-talent-pool.ts");
+const paymentPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
+const contentSchemas = read("../../src/features/editorial/admin-content-schemas.ts");
+const adminHardeningMigration = read("../../supabase/migrations/20261214090000_v4_admin_console_hardening.sql");
+
+test("the public site header exposes only one admin entry point on desktop and mobile", () => {
+  assert.equal((siteHeader.match(/href="\/admin\/company-profiles"/g) ?? []).length, 2);
+  assert.doesNotMatch(siteHeader, /href="\/admin\/talent-pool"/);
+  assert.match(siteHeader, /navCopy\('adminPanel'\)/);
+});
+
+test("the admin console retains all seven admin modules, including its talent-pool tab", () => {
+  for (const route of [
+    "/admin/company-profiles",
+    "/admin/talent-pool",
+    "/admin/jobs",
+    "/admin/packages",
+    "/admin/payments/pending",
+    "/admin/content",
+    "/admin/outreach",
+  ]) {
+    assert.ok(adminNav.includes(`href: "${route}"`), `missing admin tab ${route}`);
+  }
+});
+
+test("all talent-pool service-role actions require a current AAL2 administrator first", () => {
+  for (const [source, label] of [
+    [talentImport, "JSON import"],
+    [talentAi, "AI conversion/import and delete"],
+  ] as const) {
+    assert.match(source, /getPlatformAdminMfaStatus\(\)/, `${label}: MFA check missing`);
+    assert.match(source, /if \(!mfa\.aal2\)/, `${label}: AAL2 result is not enforced`);
+    const mfaIndex = source.indexOf("if (!mfa.aal2)");
+    const serviceIndex = source.indexOf("createSupabaseServiceClient()");
+    assert.ok(serviceIndex < 0 || mfaIndex < serviceIndex, `${label}: service client created before MFA`);
+  }
+  assert.doesNotMatch(talentAi, /source:\s*"ai_import"/);
+});
+
+test("payment confirmation is AAL2-gated and uses the atomic database RPC", () => {
+  const action = paymentPage.slice(paymentPage.indexOf("async function confirmPaymentAction"));
+  assert.match(action, /getPlatformAdminMfaStatus\(\)/);
+  assert.match(action, /if \(!aal2\) return/);
+  assert.match(action, /admin_confirm_payment/);
+  assert.doesNotMatch(action, /admin_assign_company_job_package/);
+  assert.doesNotMatch(action, /\.from\("payment_confirmations"\)[\s\S]*?\.delete\(/);
+  assert.match(action, /z\.string\(\)\.uuid\(\)/);
+});
+
+test("the managed-content editor accepts Hebrew while SQL read and write guards accept it", () => {
+  assert.match(contentSchemas, /"he"/);
+  assert.match(adminHardeningMigration, /site_content_locale_check/);
+  assert.match(adminHardeningMigration, /admin_upsert_site_content[\s\S]*?'he'/);
+  assert.match(adminHardeningMigration, /get_public_site_content[\s\S]*?'he'/);
+});
+
+test("imported candidate rows are RLS-forced and restricted to AAL2 platform admins", () => {
+  assert.match(adminHardeningMigration, /force row level security/i);
+  assert.match(adminHardeningMigration, /talent_pool_entries_read_admin/);
+  assert.match(adminHardeningMigration, /using \(public\.has_platform_role\('platform_admin'\)\)/i);
+  assert.match(adminHardeningMigration, /drop policy if exists talent_pool_entries_read_searchable/i);
+});
