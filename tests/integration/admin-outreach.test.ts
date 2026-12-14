@@ -102,6 +102,26 @@ test("suppression lookup errors fail closed and never call the mail provider", a
     },
   });
 
+  const previousSecret = process.env.ENGAGEMENT_UNSUBSCRIBE_SECRET;
+  process.env.ENGAGEMENT_UNSUBSCRIBE_SECRET = "test-only-unsubscribe-signing-secret-2026";
+  try {
+    const { sendOutreachEmails } = await import("../../src/features/admin/outreach-actions");
+    const result = await sendOutreachEmails({ recipients: [], testMode: true });
+
+    assert.equal(result.success, false);
+    assert.match(result.results[0]?.message ?? "", /suppression status could not be verified/);
+    assert.equal(hasSuppressionRead(), true);
+    assert.deepEqual(recorded.marketingMail, []);
+  } finally {
+    if (previousSecret === undefined) {
+      delete process.env.ENGAGEMENT_UNSUBSCRIBE_SECRET;
+    } else {
+      process.env.ENGAGEMENT_UNSUBSCRIBE_SECRET = previousSecret;
+    }
+  }
+});
+
+
   const { sendOutreachEmails } = await import("../../src/features/admin/outreach-actions");
   const result = await sendOutreachEmails({ recipients: [], testMode: true });
 
