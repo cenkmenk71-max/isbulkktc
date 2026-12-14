@@ -63,7 +63,7 @@ test("AI phone aliases normalize and survive canonical provider parsing", async 
   try {
     const { draft } = await parseResumeWithFallback(
       makeFile(),
-      "Alex Example\\nProfessional Title: Product Designer",
+      "Alex Example\nProfessional Title: Product Designer",
       { geminiApiKey: "test-gemini-key" },
     );
     assert.equal(draft?.phone, "+90 533 123 45 67");
