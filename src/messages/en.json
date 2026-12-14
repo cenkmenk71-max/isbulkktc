@@ -272,7 +272,7 @@
     "sectionsHelp": "Each section is a title and a list of paragraphs. Invalid JSON is never saved.",
     "saveContent": "Save document",
     "savingContent": "Saving…",
-    "noContent": "No managed document exists for this locale yet; the bundled copy is shown.",
+    "noContent": "No managed document exists for this language yet; the bundled copy remains visible until you save one. Use the form below to create the first version.",
     "questionLabel": "Question",
     "answerLabel": "Answer",
     "orderLabel": "Order",
