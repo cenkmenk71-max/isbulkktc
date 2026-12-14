@@ -20,7 +20,7 @@
  * Usage:
  *   node scripts/verify-deliverability.mjs
  *   node scripts/verify-deliverability.mjs --domain example.com
- *   node scripts/verify-deliverability.mjs --send you@example.com
+ *   node scripts/verify-deliverability.mjs --send you@example.com --confirm-send
  *
  * Exit code is non-zero only on a real `fail`. `warn` and `skip` are notes.
  */
@@ -47,21 +47,17 @@ const DOMAIN = argValue("--domain") ?? "isbulkktc.com";
 
 /**
  * The owner-supplied mailboxes for the human-confirmed placement check.
- * `--send` alone uses these; `--send a@b` overrides.
+ * A test message is sent only to one explicitly supplied address and only with
+ * the separate `--confirm-send` flag. No recipient addresses are stored here.
  */
-const DEFAULT_SEND_TO = [
-  "muhammedali.kahraman@outlook.com",
-  "m.ali.kahraman@outlook.com",
-  "letgodeneme97@outlook.com",
-];
-
 const sendIndex = args.indexOf("--send");
-const SEND_TO =
-  sendIndex === -1
-    ? []
-    : args[sendIndex + 1] && !args[sendIndex + 1].startsWith("--")
-      ? [args[sendIndex + 1]]
-      : DEFAULT_SEND_TO;
+const requestedRecipient =
+  sendIndex !== -1 && args[sendIndex + 1] && !args[sendIndex + 1].startsWith("--")
+    ? args[sendIndex + 1].trim()
+    : null;
+const SEND_TO = requestedRecipient ? [requestedRecipient] : [];
+const CONFIRM_SEND = args.includes("--confirm-send");
+const EMAIL_PATTERN = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/;
 
 /** The From domain end users see; the DMARC identity is aligned against it. */
 const FROM_DOMAIN = DOMAIN;
@@ -879,7 +875,17 @@ async function main() {
   await checkMtaStsPolicy();
   await checkBlocklists();
   await checkResend();
-  for (const to of SEND_TO) await sendTestEmail(to);
+  if (sendIndex !== -1) {
+    if (!CONFIRM_SEND || SEND_TO.length !== 1 || !EMAIL_PATTERN.test(SEND_TO[0])) {
+      record(
+        "Send",
+        "fail",
+        "no message sent: provide exactly one valid --send address and the separate --confirm-send flag",
+      );
+    } else {
+      await sendTestEmail(SEND_TO[0]);
+    }
+  }
 
   for (const r of results) {
     console.log(`  ${ICON[r.status].padEnd(4)} ${r.area.padEnd(15)} ${r.detail}`);
