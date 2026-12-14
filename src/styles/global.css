@@ -5306,6 +5306,13 @@ a {
 .home-page .hero-photo-image.home-hero-slide:nth-of-type(6) {
   animation-delay: 39.5s;
 }
+
+/* The first city image is the homepage LCP candidate. Keep the cycle frozen
+   until each later slide has loaded in sequence, so the remaining five images
+   cannot compete with the first viewport on a constrained mobile connection. */
+.home-page .hero-photo[data-slides-ready="false"] .hero-photo-image.home-hero-slide {
+  animation-play-state: paused;
+}
 .home-page .home-hero-rays {
   position: absolute;
   z-index: 1;
