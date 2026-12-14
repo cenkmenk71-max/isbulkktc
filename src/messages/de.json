@@ -571,7 +571,7 @@
         "inquirySubject": "İşBul KKTC · Anfrage zu Stellenanzeigenpaketen",
         "inquiryBody": "Guten Tag,\n\nUnternehmen: %COMPANY%\nIch interessiere mich für das Anzeigenpaket %PACKAGE%.\nGewünschte Anzeigendauer: %DURATION%\nAngezeigter Paketpreis: %PRICE%\nAnfragenummer: %REFERENCE%\n\nBitte teilen Sie mir die Paketbedingungen und die Schritte zur Zahlung per IBAN mit.",
         "customDuration": "Wird im Angebot vereinbart",
-        "requestReferencePending": "Wird nach Konto- und Unternehmensprüfung erstellt"
+        "requestReferencePending": "Unser Team teilt die Anfragenummer mit, sobald die Anfrage erfasst wurde"
       },
       "sound": {
         "button": "Soundmodus",

@@ -469,7 +469,7 @@
         "inquirySubject": "İşBul KKTC · İlan paketi talebi",
         "inquiryBody": "Merhaba,\n\nŞirket: %COMPANY%\n%PACKAGE% ilan paketiyle ilgileniyorum.\nTercih edilen ilan süresi: %DURATION%\nGösterilen paket tutarı: %PRICE%\nTalep referansı: %REFERENCE%\n\nLütfen paket koşullarını ve IBAN üzerinden ödeme adımlarını paylaşın.",
         "customDuration": "Teklif aşamasında belirlenecek",
-        "requestReferencePending": "Hesap ve şirket doğrulaması tamamlandıktan sonra oluşturulur"
+        "requestReferencePending": "Talep numarası ekip tarafından süreç başlatılırken paylaşılacak"
       },
       "sound": {
         "button": "Ses modu",

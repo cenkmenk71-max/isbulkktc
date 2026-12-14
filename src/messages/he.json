@@ -469,7 +469,7 @@
         "inquirySubject": "İşBul KKTC · Listing package inquiry",
         "inquiryBody": "שלום,\n\nשם החברה: %COMPANY%\nאני מעוניין/ת בחבילת הפרסום %PACKAGE%.\nמשך הפרסום המבוקש: %DURATION%\nמחיר החבילה: %PRICE%\nמספר בקשה: %REFERENCE%\n\nאנא שלחו את תנאי החבילה ואת שלבי התשלום באמצעות IBAN.",
         "customDuration": "ייקבע במסגרת ההצעה",
-        "requestReferencePending": "ייווצר לאחר אימות החשבון והחברה"
+        "requestReferencePending": "Our team will provide a request reference when the request is registered"
       },
       "sound": {
         "button": "Sound mode",

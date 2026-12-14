@@ -571,7 +571,7 @@
         "inquirySubject": "İşBul KKTC · درخواست بسته آگهی",
         "inquiryBody": "سلام،\n\nشرکت: %COMPANY%\nبه بسته آگهی %PACKAGE% علاقه‌مندم.\nمدت انتشار دلخواه: %DURATION%\nقیمت بسته: %PRICE%\nشماره درخواست: %REFERENCE%\n\nلطفاً شرایط بسته و مراحل پرداخت از طریق IBAN را اعلام کنید.",
         "customDuration": "در پیشنهاد توافق خواهد شد",
-        "requestReferencePending": "پس از تأیید حساب و شرکت ایجاد می‌شود"
+        "requestReferencePending": "شماره درخواست پس از ثبت درخواست توسط تیم ما اعلام می‌شود"
       },
       "sound": {
         "button": "حالت صدا",

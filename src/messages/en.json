@@ -469,7 +469,7 @@
         "inquirySubject": "İşBul KKTC · Listing package inquiry",
         "inquiryBody": "Hello,\n\nCompany: %COMPANY%\nI am interested in the %PACKAGE% listing package.\nPreferred listing duration: %DURATION%\nDisplayed package price: %PRICE%\nRequest reference: %REFERENCE%\n\nPlease share the package terms and the steps for payment by IBAN.",
         "customDuration": "To be agreed in the quote",
-        "requestReferencePending": "Created after account and company verification"
+        "requestReferencePending": "Our team will provide a request reference when the request is registered"
       },
       "sound": {
         "button": "Sound mode",
