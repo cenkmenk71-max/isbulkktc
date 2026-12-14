@@ -1673,7 +1673,15 @@
     "actions": "Aktionen",
     "deleteCompany": "Unternehmen {name} löschen",
     "confirmDelete": "Sind Sie sicher, dass Sie das Unternehmen {name} löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "deleting": "Wird gelöscht…",
+    "deletionMessages": {
+      "unauthorized": "Sie sind nicht berechtigt, dieses Unternehmen zu löschen.",
+      "invalid": "Der Unternehmenseintrag ist ungültig.",
+      "notFound": "Das Unternehmen wurde nicht gefunden oder existiert nicht mehr.",
+      "failed": "Das Unternehmen konnte nicht gelöscht werden. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
+      "deleted": "Das Unternehmen wurde erfolgreich gelöscht."
+    }
   },
   "Freelance": {
     "eyebrow": "FÜR SELBSTSTÄNDIGE FACHKRÄFTE",
@@ -2119,7 +2127,24 @@
     "entryDeleted": "Kandidaten-Eintrag gelöscht.",
     "headline": "Überschrift",
     "location": "Standort",
-    "skills": "Fähigkeiten"
+    "skills": "Fähigkeiten",
+    "filteredCount": "{count} Einträge gefunden.",
+    "searchLabel": "Kandidaten suchen",
+    "searchPlaceholder": "Nach Name, E-Mail oder Überschrift suchen",
+    "locationFilter": "Standort",
+    "allLocations": "Alle Standorte",
+    "sourceFilter": "Quelle",
+    "allSources": "Alle Quellen",
+    "sourceBulkImport": "Massenimport",
+    "sourceDirectory": "Firmenverzeichnis",
+    "sourcePartner": "Partner",
+    "searchButton": "Filter anwenden",
+    "resetFilters": "Filter zurücksetzen",
+    "noMatches": "Keine Kandidaten entsprechen diesen Filtern.",
+    "paginationLabel": "Seiten des Talentpools",
+    "pageOf": "Seite {current} von {total}",
+    "previousPage": "Zurück",
+    "nextPage": "Weiter"
   },
   "AdminConsole": {
     "ariaLabel": "Navigation der Admin-Konsole",
