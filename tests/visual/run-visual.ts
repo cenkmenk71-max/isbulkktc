@@ -145,7 +145,9 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       const correction = -geometry.top;
       if (Math.abs(correction) > 0.001) {
         await target.evaluate((element, offset) => {
-          element.style.translate = "0 " + offset + "px";
+          // Relative positioning shifts paint without creating a transformed layer.
+          element.style.position = "relative";
+          element.style.top = offset + "px";
         }, correction);
       }
       const alignedGeometry = await target.evaluate((element) => {
