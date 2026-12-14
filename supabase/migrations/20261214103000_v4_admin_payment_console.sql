@@ -315,7 +315,7 @@ begin
       using errcode = '55000';
   end if;
 
-  if _decision <> 'rejected' then
+  if _decision is distinct from 'rejected' then
     raise exception 'The reconciliation decision is invalid.'
       using errcode = '22023';
   end if;
