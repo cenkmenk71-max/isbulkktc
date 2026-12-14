@@ -14,6 +14,11 @@ const contentSchemas = read("../../src/features/editorial/admin-content-schemas.
 const adminHardeningMigration = read("../../supabase/migrations/20261214090000_v4_admin_console_hardening.sql");
 const paymentAdminPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
 const companyAdminPage = read("../../src/app/[locale]/(admin)/admin/company-profiles/page.tsx");
+const companyPaginationMigration = read("../../supabase/migrations/20261214140000_v4_admin_company_queue_pagination.sql");
+const companyDeleteButton = read("../../src/app/[locale]/(admin)/admin/company-profiles/delete-company-button.tsx");
+const messageFiles = ["tr", "en", "ru", "el", "fa", "de", "he"].map((locale) =>
+  JSON.parse(read(`../../src/messages/${locale}.json`)),
+);
 const talentPoolAdminPage = read("../../src/app/[locale]/(admin)/admin/talent-pool/page.tsx");
 const jobAdminPage = read("../../src/app/[locale]/(admin)/admin/jobs/page.tsx");
 const packageAdminPage = read("../../src/app/[locale]/(admin)/admin/packages/page.tsx");
@@ -40,6 +45,37 @@ test("the admin console retains all seven admin modules, including its talent-po
     "/admin/outreach",
   ]) {
     assert.ok(adminNav.includes(`href: "${route}"`), `missing admin tab ${route}`);
+  }
+});
+
+test("company queue migration uses a valid schema-qualified text search function", () => {
+  assert.equal((companyPaginationMigration.match(/pg_catalog\\.strpos\\(/g) ?? []).length, 2);
+  assert.doesNotMatch(companyPaginationMigration, /pg_catalog\\.position\\s*\\(/);
+});
+
+test("company deletion uses a single form and renders all localized feedback states", () => {
+  assert.match(companyAdminPage, /<DeleteCompanyButton companyId=\\{company\\.id\\} companyName=\\{company\\.name\\} \\/>/);
+  assert.doesNotMatch(companyAdminPage, /deleteCompanyAction|<form action=\\{deleteCompanyAction\\}>/);
+  assert.match(companyDeleteButton, /t\\("deleting"\\)/);
+  for (const messages of messageFiles) {
+    assert.ok(messages.CompanyReview.deleting);
+    for (const key of ["unauthorized", "invalid", "notFound", "deleted", "failed"]) {
+      assert.ok(messages.CompanyReview.deletionMessages?.[key], `missing localized company deletion message: ${key}`);
+    }
+  }
+});
+
+test("every locale includes the talent-pool filter and pagination labels used by the admin client", () => {
+  const keys = [
+    "filteredCount", "searchLabel", "searchPlaceholder", "locationFilter",
+    "allLocations", "sourceFilter", "allSources", "sourceBulkImport",
+    "sourceDirectory", "sourcePartner", "searchButton", "resetFilters",
+    "noMatches", "paginationLabel", "pageOf", "previousPage", "nextPage",
+  ];
+  for (const messages of messageFiles) {
+    for (const key of keys) {
+      assert.ok(messages.TalentPool?.[key], `missing TalentPool.${key}`);
+    }
   }
 });
 
