@@ -90,6 +90,7 @@ const linkSchema = z
   }));
 
 const baseParserOutputSchema = z.object({
+  phone: z.string().max(80).nullish().transform((v) => v?.trim() || null).catch(null),
   headline: z.string().max(140).nullish().transform((v) => v ?? null).catch(null),
   location: z.enum(northernCyprusDistrictValues).nullish().transform((v) => v ?? null).catch(null),
   skills: z.array(z.string().max(60)).max(40).catch([]),
@@ -102,6 +103,7 @@ const baseParserOutputSchema = z.object({
 }).catchall(z.unknown());
 
 export const cvParserOutputSchema = baseParserOutputSchema.transform((obj) => ({
+  phone: obj.phone ?? null,
   headline: obj.headline ?? null,
   location: obj.location ?? null,
   skills: obj.skills ?? [],
@@ -118,6 +120,7 @@ const baseResumeDraftSchema = baseParserOutputSchema.extend({
 });
 
 export const cvResumeDraftSchema = baseResumeDraftSchema.transform((obj) => ({
+  phone: obj.phone ?? null,
   headline: obj.headline ?? null,
   location: obj.location ?? null,
   skills: obj.skills ?? [],
@@ -132,6 +135,7 @@ export const cvResumeDraftSchema = baseResumeDraftSchema.transform((obj) => ({
 
 // JSON schema for Gemini API - use the base schema without transforms
 const jsonSchemaBase = z.object({
+  phone: z.string().max(80).nullable(),
   headline: z.string().max(140).nullable(),
   location: z.enum(northernCyprusDistrictValues).nullable(),
   skills: z.array(z.string().max(60)).max(40),
@@ -256,6 +260,24 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
   if (!isJsonRecord(raw)) return raw;
 
   const result: JsonRecord = { ...raw };
+
+  // Phone aliases vary between providers. Accept only explicit phone fields;
+  // a generic `mobile` key is intentionally excluded because it can describe
+  // a job specialty rather than contact information.
+  const contactObject = [raw.contactInfo, raw.contact_info, raw.contact]
+    .find(isJsonRecord);
+  const rawPhone = pickPopulatedValue(raw, [
+    "phone", "phoneNumber", "phone_number", "telephone", "telephoneNumber",
+    "telephone_number", "tel", "gsm", "mobileNumber", "mobile_number",
+    "cellPhone", "cell_phone", "contactNumber", "contact_number",
+  ]) ?? (isJsonRecord(contactObject)
+    ? pickPopulatedValue(contactObject, ["phone", "phoneNumber", "telephone", "mobileNumber", "number", "value"])
+    : undefined);
+  if (typeof rawPhone === "string" || typeof rawPhone === "number") {
+    result.phone = String(rawPhone).trim() || null;
+  } else if (isJsonRecord(rawPhone)) {
+    result.phone = pickString(rawPhone, ["number", "value", "phone", "phoneNumber"]) || null;
+  }
 
   // Normalize common top-level synonyms before schema validation. Provider
   // responses vary even when the prompt requests a strict canonical shape.
