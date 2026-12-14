@@ -19,7 +19,7 @@ export function getAdminMarketingPreviewHtml(): Record<EmailLocale, string> {
       locale,
       renderMarketingEmail({
         locale,
-        siteUrl: "https://isbulkktc.com/",
+        siteUrl: new URL(locale === "tr" ? "/" : `/${locale}/`, "https://isbulkktc.com").toString(),
         unsubscribeUrl: previewUrl,
       }).html,
     ]),
