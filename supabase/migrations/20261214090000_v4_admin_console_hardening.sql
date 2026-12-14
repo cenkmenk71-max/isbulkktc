@@ -16,7 +16,7 @@ create policy talent_pool_entries_read_admin
   on public.talent_pool_entries
   for select
   to authenticated
-  using (public.has_platform_role('platform_admin'));
+  using ((select public.has_platform_role('platform_admin')));
 
 -- FAQ management already supported Hebrew; legal-document administration
 -- accidentally stopped at six locales even though routing and account locales
