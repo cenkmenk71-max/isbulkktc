@@ -274,6 +274,8 @@ jobs:
       - name: Diagnose Tailwind CSS output
         if: matrix.shard == 1
         continue-on-error: true
+        env:
+          NODE_ENV: production
         run: bun run scripts/check-tailwind-css.mjs
 
       - name: Build production standalone server
