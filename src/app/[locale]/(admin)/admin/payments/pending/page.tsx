@@ -37,9 +37,10 @@ export default async function AdminPaymentsPendingPage({
     );
   }
 
-  // Employers request IBAN details through WhatsApp or email. The request is
-  // recorded in payment_confirmations; admins verify the bank transfer outside
-  // the website before activating the corresponding package here.
+  // This page processes existing payment_confirmations records only.
+  // The public package CTAs open WhatsApp/email drafts; they do not initiate an
+  // online payment or upload a receipt. Verify the actual bank movement outside
+  // the website before activating a package here.
   const payments = await getPendingPayments();
 
   return (
