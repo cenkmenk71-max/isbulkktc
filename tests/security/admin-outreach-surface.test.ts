@@ -7,6 +7,7 @@ const read = (path: string) =>
 const outreachPage = read("../../src/app/[locale]/(admin)/admin/outreach/page.tsx");
 const outreachActions = read("../../src/features/admin/outreach-actions.ts");
 const outreachComposer = read("../../src/features/admin/outreach-composer.tsx");
+const marketingReadiness = read("../../src/server/email/marketing-readiness.ts");
 const trMessages = JSON.parse(read("../../src/messages/tr.json"));
 const enMessages = JSON.parse(read("../../src/messages/en.json"));
 
@@ -73,9 +74,28 @@ test("the visible composer blocks bulk sending while keeping preview separate", 
   assert.match(outreachComposer, /bulkSendDisabled/);
   assert.match(outreachComposer, /disabled=\{true\}/);
   assert.match(outreachComposer, /sendOutreachEmails\(\{ recipients: validRecipients, testMode: false \}\)/);
-  assert.match(outreachComposer, /MARKETING_PREVIEW_HTML/);
+  assert.match(outreachPage, /getAdminMarketingPreviewHtml\(\)/);
+  assert.match(outreachComposer, /previewHtmlByLocale\[previewLocale\]/);
+  assert.ok(!outreachComposer.includes("MARKETING_PREVIEW_HTML"), "no duplicate static preview remains");
+  assert.match(outreachComposer, /sandbox=""/);
   assert.match(trMessages.AdminOutreach.bulkSendDisabled, /devre dışı|kullanmayın|gönder/i);
   assert.ok(enMessages.AdminOutreach.bulkSendDisabled);
+});
+
+test("marketing campaign readiness is read-only and fail-closed behind the admin MFA gate", () => {
+  assert.match(marketingReadiness, /MARKETING_CAMPAIGN_CONSENT_READY === "true"/);
+  assert.match(marketingReadiness, /MARKETING_CRON_SECRET/);
+  assert.match(marketingReadiness, /isUnsubscribeSigningConfigured\(\)/);
+  assert.match(marketingReadiness, /marketing_consent_requested_at/);
+  assert.match(marketingReadiness, /list_marketing_recipients/);
+  assert.match(marketingReadiness, /ffffffff-ffff-ffff-ffff-ffffffffffff/);
+  assert.match(marketingReadiness, /email_engagement_optouts/);
+  assert.doesNotMatch(marketingReadiness, /sendMarketingEmail|resend\.emails\.send/);
+  const gateIndex = outreachPage.indexOf("if (!mfa.aal2)");
+  const probeIndex = outreachPage.indexOf("getMarketingCampaignReadiness()");
+  assert.ok(gateIndex >= 0 && probeIndex > gateIndex, "service-role probes must run after AAL2 validation");
+  assert.match(outreachPage, /readiness\.ready/);
+  assert.match(outreachPage, /campaignBlockedTitle/);
 });
 
 test("legacy recipient lists, send logs, and direct-send scripts are absent from the tree", () => {
