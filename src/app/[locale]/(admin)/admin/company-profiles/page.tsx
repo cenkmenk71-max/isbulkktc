@@ -7,7 +7,6 @@ import { CompanyVerificationReviewForm } from "@/features/companies/company-veri
 import {
   getAdminCompanyProfileReviewQueues,
 } from "@/server/dal/companies";
-import { deleteCompany } from "@/features/companies/actions";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
@@ -53,11 +52,6 @@ export default async function CompanyProfileReviewPage({
       : status === "verified"
         ? copy("verificationVerified")
         : copy("verificationRejected");
-
-  async function deleteCompanyAction(formData: FormData) {
-    "use server";
-    await deleteCompany(null, formData);
-  }
 
   return (
     <main className="company-review-page page-container">
