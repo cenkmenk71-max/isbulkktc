@@ -267,6 +267,60 @@ test("Groq Vision retries a 429 after the provider Retry-After interval", async 
   }
 });
 
+test("Gemini partial output falls through to Groq text when CV evidence is missing", async () => {
+  const originalFetch = globalThis.fetch;
+  const requests: string[] = [];
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    requests.push(url);
+
+    if (url.includes("generativelanguage.googleapis.com")) {
+      return geminiResponse({
+        ...output,
+        headline: "Product Designer",
+        location: null,
+        certifications: [],
+      });
+    }
+
+    return groqResponse({
+      ...output,
+      headline: "Product Designer",
+      certifications: [
+        {
+          name: "Google UX Design Certificate",
+          issuer: "Google",
+          issueDate: "2022",
+          expiryDate: "",
+        },
+      ],
+    });
+  };
+
+  try {
+    const { draft, diagnostics } = await parseResumeWithFallback(
+      makeFile("resume.pdf"),
+      "PROFESSIONAL TITLE: Product Designer\nCERTIFICATIONS\nGoogle UX Design Certificate - Google - 2022",
+      {
+        geminiApiKey: "test-gemini-key",
+        geminiModel: "gemini-3.8-flash",
+        groqApiKey: "test-groq-key",
+      },
+    );
+
+    assert.equal(requests.length, 2);
+    assert.match(requests[0] ?? "", /generativelanguage\.googleapis\.com/);
+    assert.match(requests[1] ?? "", /api\.groq\.com/);
+    assert.equal(draft?.headline, "Product Designer");
+    assert.equal(draft?.certifications?.length, 1);
+    assert.equal(draft?.certifications?.[0]?.name, "Google UX Design Certificate");
+    assert.equal(draft?.certifications?.[0]?.issuer, "Google");
+    assert.deepEqual(diagnostics.providersUsed, ["gemini", "groq"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("Gemini is tried first and Groq Vision enriches an image-only PDF result", async () => {
   const originalFetch = globalThis.fetch;
   const requests: string[] = [];
