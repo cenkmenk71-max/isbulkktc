@@ -18204,3 +18204,292 @@ body:has(.pwa-update-toast) .support-widget {
   display: flex;
   justify-content: flex-start;
 }
+
+
+/* Package requests preserve the selected 1/7/30-day term before opening the external contact channel. */
+.package-catalog-purchase-form {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.package-request-duration {
+  display: grid;
+  gap: 6px;
+  color: var(--color-vanadium-700);
+  font-size: 11px;
+  font-weight: 650;
+}
+.package-request-duration select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(21, 47, 36, 0.18);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--color-vanadium-950);
+  font: inherit;
+}
+.package-catalog-contact-actions button {
+  width: 100%;
+}
+.vend-panel-package-request {
+  display: grid;
+  gap: 8px;
+}
+.vend-panel-package-request .vend-panel-contact-actions {
+  margin-bottom: 12px;
+}
+.vend-panel-package-request button {
+  cursor: pointer;
+}
+
+
+.employer-jobs-entitlement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2.5vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.employer-jobs-entitlement-package,
+.employer-jobs-entitlement-capacity {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.employer-jobs-entitlement-package p,
+.employer-jobs-entitlement--empty p {
+  margin: 0;
+  color: var(--ink-4);
+  font-size: var(--type-caption);
+}
+
+.employer-jobs-entitlement-package strong,
+.employer-jobs-entitlement-capacity strong {
+  color: var(--ink-1);
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+}
+
+.employer-jobs-entitlement-package span,
+.employer-jobs-entitlement-capacity span {
+  color: var(--ink-4);
+  font-size: var(--type-caption);
+}
+
+.employer-jobs-entitlement-capacity {
+  justify-items: end;
+  text-align: end;
+}
+
+.employer-jobs-entitlement--empty a {
+  width: fit-content;
+  color: var(--green-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 560px) {
+  .employer-jobs-entitlement {
+    grid-template-columns: 1fr;
+  }
+
+  .employer-jobs-entitlement-capacity {
+    justify-items: start;
+    text-align: start;
+  }
+}
+
+
+/* Manual IBAN payment request review */
+.admin-payments-page {
+  display: grid;
+  gap: clamp(24px, 4vw, 42px);
+  padding-block: clamp(96px, 9vw, 126px) clamp(56px, 7vw, 88px);
+}
+.admin-payments-heading {
+  max-width: 860px;
+  display: grid;
+  gap: 12px;
+}
+.admin-payments-heading h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(34px, 4.8vw, 54px);
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+}
+.admin-payments-heading > p:last-child {
+  max-width: 720px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.admin-payments-section {
+  display: grid;
+  gap: 18px;
+}
+.admin-payments-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+.admin-payments-section-heading h2 {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.045em;
+}
+.admin-payments-section-heading > div > p:last-child {
+  max-width: 720px;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.admin-payments-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.admin-payments-table {
+  width: 100%;
+  min-width: 1080px;
+  border-collapse: collapse;
+  text-align: start;
+}
+.admin-payments-table th,
+.admin-payments-table td {
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.admin-payments-table th {
+  background: var(--surface-raised);
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: start;
+  text-transform: uppercase;
+}
+.admin-payments-table td {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.admin-payments-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.payment-company,
+.payment-package {
+  display: grid;
+  gap: 4px;
+  min-width: 130px;
+}
+.payment-company strong,
+.payment-package strong {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.payment-slug,
+.payment-code,
+.payment-date {
+  color: var(--ink-4);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.payment-code {
+  font-family: var(--font-geist-mono), monospace;
+}
+.payment-amount {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.admin-payment-review-stack {
+  display: grid;
+  gap: 10px;
+  min-width: 220px;
+}
+.admin-payment-review-form {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface-raised);
+}
+.admin-payment-review-field {
+  display: grid;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 700;
+}
+.admin-payment-review-field input,
+.admin-payment-review-field textarea {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-vanadium-300);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+.admin-payment-review-field textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+.admin-payment-review-form .button {
+  width: 100%;
+  min-height: 38px;
+  justify-content: center;
+  font-size: 11px;
+}
+.admin-payment-feedback {
+  margin: 0;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.admin-payment-feedback[data-state="success"] {
+  border-color: var(--border-green);
+  color: var(--green);
+}
+.admin-payment-feedback[data-state="error"] {
+  border-color: rgba(165, 64, 55, 0.3);
+  color: var(--color-status-error);
+}
+.admin-payments-empty {
+  margin: 0;
+  padding: 24px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+@media (max-width: 640px) {
+  .admin-payments-section-heading {
+    flex-direction: column;
+  }
+  .admin-payment-review-stack {
+    min-width: 0;
+  }
+}

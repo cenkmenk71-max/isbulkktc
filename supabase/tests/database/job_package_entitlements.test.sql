@@ -64,8 +64,8 @@ set local "request.jwt.claims" =
 
 select is(
   (select count(*)::integer from public.job_packages),
-  0,
-  'no guessed package tiers are seeded'
+  4,
+  'the aligned operational package catalogue is seeded for a fresh environment'
 );
 
 select throws_ok(
@@ -262,8 +262,8 @@ set local role anon;
 
 select is(
   (select count(*)::integer from public.job_packages),
-  0,
-  'anonymous visitors cannot see deactivated packages'
+  4,
+  'anonymous visitors see only the four still-active operational packages'
 );
 
 select is(

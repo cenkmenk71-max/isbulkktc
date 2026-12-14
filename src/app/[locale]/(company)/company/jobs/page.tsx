@@ -72,10 +72,23 @@ export default async function EmployerJobsPage({
         </div>
         {jobs.length > 0 ? <p className="employer-jobs-capacity">{copy("pageCount")}: {jobs.length}</p> : null}
         {entitlement ? (
-          <p className="employer-jobs-capacity">
-            {copy("activeJobs")}: {copy("activeJobCount", { count: entitlement.active_jobs })} / {entitlement.max_active_jobs}
-          </p>
-        ) : null}
+          <section className="employer-jobs-entitlement" aria-label={copy("packageEntitlementTitle")}>
+            <div className="employer-jobs-entitlement-package">
+              <p>{copy("packageEntitlementTitle")}</p>
+              <strong>{entitlement.package_name}</strong>
+              <span>{copy("jobDurationWithDays", { days: entitlement.job_duration_days })}</span>
+            </div>
+            <div className="employer-jobs-entitlement-capacity">
+              <span>{copy("activeJobs")}</span>
+              <strong>{entitlement.active_jobs} / {entitlement.max_active_jobs}</strong>
+            </div>
+          </section>
+        ) : (
+          <section className="employer-jobs-entitlement employer-jobs-entitlement--empty" aria-label={copy("packageEntitlementTitle")}>
+            <p>{copy("packageUnavailable")}</p>
+            <Link href="/packages">{copy("viewPackages")}</Link>
+          </section>
+        )}
       </header>
 
       {jobs.length > 0 ? (
