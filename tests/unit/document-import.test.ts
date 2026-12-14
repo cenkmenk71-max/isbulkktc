@@ -48,10 +48,10 @@ test("retains two-column PDF coordinates so the CV parser sees both skill column
   const text = formatPdfTextItems([
     item("Skills", 20, 700, 28),
     item("YAPAY ZEKA ARAÇLARI", 320, 700, 125),
+    item("Metin üretimi ve içerik geliştirme", 320, 690, 160),
     item("Programlama ve Web Geliştirme", 20, 680, 150),
-    item("Metin üretimi ve içerik geliştirme", 320, 680, 160),
+    item("ChatGPT-Claude-Gemini", 320, 680, 132),
     item("HTML", 20, 660, 23),
-    item("ChatGPT-Claude-Gemini", 320, 660, 132),
     item("JavaScript", 20, 640, 45),
     item("Görsel üretim ve tasarım", 320, 640, 120),
     item("PHP", 20, 620, 18),
