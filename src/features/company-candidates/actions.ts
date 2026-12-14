@@ -8,7 +8,7 @@ const uuidSchema = z.string().uuid();
 
 export type TalentPoolContactState = {
   status: "idle" | "error" | "success";
-  message: "idle" | "contactFailed" | "contactUnavailable";
+  message: "contactFailed" | "contactUnavailable";
   email?: string | null;
   phone?: string | null;
 };
@@ -61,7 +61,7 @@ export async function revealTalentPoolCandidateContact(
 
   return {
     status: "success",
-    message: "idle",
+    message: "contactFailed",
     email: contact.email,
     phone: contact.phone,
   };
