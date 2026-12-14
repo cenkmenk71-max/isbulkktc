@@ -378,7 +378,8 @@
     "removeRecipient": "Empfänger entfernen: {email}",
     "actionsTitle": "Aktionen",
     "dismissToast": "Schließen",
-    "bulkSendDisabled": "Der Massenversand von Werbe-E-Mails ist aus Sicherheitsgründen deaktiviert. Externe Kampagnen dürfen nur über den Ablauf mit bestätigter ausdrücklicher Marketingeinwilligung versendet werden."
+    "bulkSendDisabled": "Der Massenversand von Werbe-E-Mails ist aus Sicherheitsgründen deaktiviert. Externe Kampagnen dürfen nur über den Ablauf mit bestätigter ausdrücklicher Marketingeinwilligung versendet werden.",
+    "bulkInvalidLocaleWarning": "{count} Zeile(n) wurden wegen eines ungültigen Sprachcodes übersprungen. Gültig sind: tr, en, ru, el, fa, de und he."
   },
   "AdminTalentPool": {
     "eyebrow": "TALENT-POOL",
