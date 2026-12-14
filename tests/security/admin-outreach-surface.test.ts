@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = (path: string) =>
@@ -76,6 +76,17 @@ test("the visible composer blocks bulk sending while keeping preview separate", 
   assert.match(outreachComposer, /MARKETING_PREVIEW_HTML/);
   assert.match(trMessages.AdminOutreach.bulkSendDisabled, /devre dışı|kullanmayın|gönder/i);
   assert.ok(enMessages.AdminOutreach.bulkSendDisabled);
+});
+
+test("legacy recipient lists, send logs, and direct-send scripts are absent from the tree", () => {
+  for (const path of [
+    "../../firmalar.txt",
+    "../../outreach-sent.log",
+    "../../scripts/send-outreach-batch.ts",
+    "../../send-test-emails.ts",
+  ]) {
+    assert.equal(existsSync(new URL(path, import.meta.url)), false, path + " must not be tracked");
+  }
 });
 
 test("composer uses the server action and never exposes a direct provider client", () => {
