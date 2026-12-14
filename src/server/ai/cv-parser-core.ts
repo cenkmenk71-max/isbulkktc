@@ -344,13 +344,13 @@ async function requestGroq(
         method: "POST",
         headers: {
           "content-type": "application/json",
-          authorization: \`Bearer \${apiKey}\`,
+          authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model,
           messages: [
             { role: "system", content: systemPrompt },
-            { role: "user", content: \`CV text:\\n\${text}\` },
+            { role: "user", content: `CV text:\\n${text}` },
           ],
           temperature: 0.1,
           max_tokens: 4_000,
@@ -436,7 +436,7 @@ async function requestGroqVision(
         method: "POST",
         headers: {
           "content-type": "application/json",
-          authorization: \`Bearer \${apiKey}\`,
+          authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model,
@@ -848,7 +848,7 @@ export async function parseResumeWithFallback(
       draft = mergeDrafts(draft, toDraft(geminiAttempt.output, text));
       providersUsed.push("gemini");
     } else {
-      diagnostics.warnings.push(\`Gemini failed: \${geminiAttempt.reason}\`);
+      diagnostics.warnings.push(`Gemini failed: ${geminiAttempt.reason}`);
     }
   } else {
     diagnostics.warnings.push("Gemini API key not configured");
@@ -880,7 +880,7 @@ export async function parseResumeWithFallback(
       draft = mergeDrafts(draft, toDraft(groqAttempt.output, text));
       providersUsed.push("groq");
     } else {
-      diagnostics.warnings.push(\`Groq failed: \${groqAttempt.reason}\`);
+      diagnostics.warnings.push(`Groq failed: ${groqAttempt.reason}`);
     }
   } else if (!providers.groqApiKey) {
     diagnostics.warnings.push("Groq API key not configured");
@@ -905,7 +905,7 @@ export async function parseResumeWithFallback(
       draft = mergeDrafts(draft, toDraft(visionAttempt.output, text));
       providersUsed.push("groq-vision");
     } else {
-      diagnostics.warnings.push(\`Groq Vision failed: \${visionAttempt.reason}\`);
+      diagnostics.warnings.push(`Groq Vision failed: ${visionAttempt.reason}`);
     }
   }
 
@@ -957,9 +957,9 @@ export async function parseResumeWithFallback(
       providersUsed: uniqueProviders,
       fallbackReason:
         uniqueProviders.length > 1
-          ? \`Merged complementary results from: \${uniqueProviders.join(", ")}\`
+          ? `Merged complementary results from: ${uniqueProviders.join(", ")}`
           : emptyFields.length > 0
-            ? \`Some profile sections were not present in the extracted content: \${emptyFields.join(", ")}\`
+            ? `Some profile sections were not present in the extracted content: ${emptyFields.join(", ")}`
             : undefined,
     }),
   };
