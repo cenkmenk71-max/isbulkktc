@@ -94,7 +94,7 @@ export async function createPackagePaymentRequestAction(
   const user = await getCurrentUser();
 
   if (!user || user.status !== "active") {
-    await contactTeam({ locale, channel, packageCode, durationDays });
+    return contactTeam({ locale, channel, packageCode, durationDays });
   }
 
   const supabase = await createSupabaseServerClient();
@@ -110,7 +110,7 @@ export async function createPackagePaymentRequestAction(
     console.error("Package request company lookup failed.", {
       code: membershipError.code,
     });
-    await contactTeam({ locale, channel, packageCode, durationDays });
+    return contactTeam({ locale, channel, packageCode, durationDays });
   }
 
   const companyIds = (memberships ?? []).map((membership) => membership.company_id);
@@ -126,12 +126,13 @@ export async function createPackagePaymentRequestAction(
     console.error("Verified company lookup for package request failed.", {
       code: companyLookupError.code,
     });
-    await contactTeam({ locale, channel, packageCode, durationDays });
+    return contactTeam({ locale, channel, packageCode, durationDays });
   }
 
   const verifiedCompanyRows = verifiedCompanies ?? [];
-  if (verifiedCompanyRows.length !== 1) {
-    await contactTeam({
+  const company = verifiedCompanyRows[0];
+  if (verifiedCompanyRows.length !== 1 || !company) {
+    return contactTeam({
       locale,
       channel,
       packageCode,
@@ -139,16 +140,15 @@ export async function createPackagePaymentRequestAction(
       companyName: verifiedCompanyRows.length ? null : undefined,
     });
   }
-  const company = verifiedCompanyRows[0];
 
-  let operationalPackage: Awaited<ReturnType<typeof getPackageByCode>>;
+  let operationalPackage: Awaited<ReturnType<typeof getPackageByCode>> = null;
   try {
     operationalPackage = await getPackageByCode(packageCode);
   } catch (error) {
     console.error("Operational package lookup failed for package request.", {
       error: error instanceof Error ? error.name : "unknown_error",
     });
-    await contactTeam({
+    return contactTeam({
       locale,
       channel,
       packageCode,
@@ -158,7 +158,7 @@ export async function createPackagePaymentRequestAction(
   }
 
   if (!operationalPackage || !operationalPackage.is_active) {
-    await contactTeam({
+    return contactTeam({
       locale,
       channel,
       packageCode,
@@ -185,7 +185,7 @@ export async function createPackagePaymentRequestAction(
     selectedListingCount === null ||
     selectedListingCount !== operationalPackage.max_active_jobs
   ) {
-    await contactTeam({
+    return contactTeam({
       locale,
       channel,
       packageCode,
@@ -208,7 +208,7 @@ export async function createPackagePaymentRequestAction(
     console.error("Package payment request could not be recorded.", {
       code: requestError?.code ?? "NO_ID",
     });
-    await contactTeam({
+    return contactTeam({
       locale,
       channel,
       packageCode,
@@ -228,7 +228,7 @@ export async function createPackagePaymentRequestAction(
     console.error("Created package request could not be reloaded.", {
       code: confirmationLookupError?.code ?? "NOT_FOUND",
     });
-    await contactTeam({
+    return contactTeam({
       locale,
       channel,
       packageCode,
@@ -238,7 +238,7 @@ export async function createPackagePaymentRequestAction(
     });
   }
 
-  await contactTeam({
+  return contactTeam({
     locale,
     channel,
     packageCode,
