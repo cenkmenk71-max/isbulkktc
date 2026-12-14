@@ -272,7 +272,7 @@
     "sectionsHelp": "Her bölüm bir başlık ve paragraf listesidir. Geçersiz JSON kaydedilmez.",
     "saveContent": "Metni kaydet",
     "savingContent": "Kaydediliyor…",
-    "noContent": "Bu dil için henüz yönetilen bir belge yok; paket içindeki kopya gösteriliyor.",
+    "noContent": "Bu dil için henüz yönetilen bir belge yok; kaydedilene kadar paket içindeki metin gösterilir. Aşağıdaki alanları doldurarak ilk sürümü oluşturabilirsiniz.",
     "questionLabel": "Soru",
     "answerLabel": "Yanıt",
     "orderLabel": "Sıra",
