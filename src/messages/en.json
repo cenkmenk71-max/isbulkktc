@@ -228,7 +228,8 @@
       "reviewFailed": "The payment submission could not enter review.",
       "reconcileFailed": "The payment reconciliation could not be saved."
     },
-    "days": "days"
+    "days": "days",
+    "acceptanceUnavailable": "Payment acceptance is disabled until purchased credits are connected to job-publishing entitlements."
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
