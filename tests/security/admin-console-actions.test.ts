@@ -141,7 +141,7 @@ test("all seven admin modules enforce AAL2 before reading protected data", () =>
     {
       name: "outreach emails",
       source: outreachAdminPage,
-      data: "const campaignReadiness",
+      data: "const readiness",
     },
   ] as const;
 
