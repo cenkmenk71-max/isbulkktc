@@ -271,6 +271,11 @@ jobs:
             printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SERVICE_ROLE_KEY"
           } >> "$GITHUB_ENV"
 
+      - name: Diagnose Tailwind CSS output
+        if: matrix.shard == 1
+        continue-on-error: true
+        run: bun run scripts/check-tailwind-css.mjs
+
       - name: Build production standalone server
         run: |
           bun run build
