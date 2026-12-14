@@ -150,7 +150,6 @@ function normalizeAdminCompanySearch(value: string): string {
     .trim()
     .slice(0, 80);
 }
-
 type AdminCompanyQueuePayload = {
   totalCount: number;
   items: CompanyVerificationQueue;
