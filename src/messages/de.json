@@ -1676,7 +1676,15 @@
     "actions": "Aktionen",
     "deleteCompany": "Unternehmen {name} löschen",
     "confirmDelete": "Sind Sie sicher, dass Sie das Unternehmen {name} löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "deleting": "Wird gelöscht …",
+    "deletionMessages": {
+      "unauthorized": "Sie sind nicht berechtigt, dieses Unternehmen zu löschen.",
+      "invalid": "Die Unternehmens-ID ist ungültig. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
+      "notFound": "Das Unternehmen wurde nicht gefunden oder bereits gelöscht.",
+      "deleted": "Das Unternehmen wurde erfolgreich gelöscht.",
+      "failed": "Das Unternehmen konnte nicht gelöscht werden. Aktualisieren Sie die Seite und versuchen Sie es erneut."
+    }
   },
   "Freelance": {
     "eyebrow": "FÜR SELBSTSTÄNDIGE FACHKRÄFTE",
@@ -2118,7 +2126,24 @@
     "entryDeleted": "Kandidaten-Eintrag gelöscht.",
     "headline": "Überschrift",
     "location": "Standort",
-    "skills": "Fähigkeiten"
+    "skills": "Fähigkeiten",
+    "filteredCount": "{count} passende Kandidateneinträge",
+    "searchLabel": "Kandidaten suchen",
+    "searchPlaceholder": "Name, E-Mail, Berufsbezeichnung oder Zusammenfassung",
+    "locationFilter": "Nach Standort filtern",
+    "allLocations": "Alle Standorte",
+    "sourceFilter": "Eintragsquelle",
+    "allSources": "Alle Quellen",
+    "sourceBulkImport": "Massenimport",
+    "sourceDirectory": "Unternehmensverzeichnis",
+    "sourcePartner": "Partner",
+    "searchButton": "Filter anwenden",
+    "resetFilters": "Filter zurücksetzen",
+    "noMatches": "Keine Kandidaten entsprechen den Filtern.",
+    "paginationLabel": "Seiten der Kandidateneinträge",
+    "pageOf": "Seite {current} von {total}",
+    "previousPage": "Zurück",
+    "nextPage": "Weiter"
   },
   "AdminConsole": {
     "ariaLabel": "Navigation der Admin-Konsole",
