@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "PAYMENT MANAGEMENT",
     "title": "Pending payments",
-    "description": "Manage package payment requests received via WhatsApp or email. Verify each bank transfer outside the website before activating the package.",
+    "description": "Manage external payment requests handled through WhatsApp or email and activate packages after verifying the bank transfer. Payments are not collected on the website; receipts are sent by WhatsApp or email.",
     "mfaVerified": "Administrator MFA verified",
     "packagesLink": "Package definitions",
     "companyReviewsLink": "Company reviews",
