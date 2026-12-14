@@ -197,4 +197,124 @@ revoke all on function public.admin_delete_talent_pool_entry(uuid)
 grant execute on function public.admin_delete_talent_pool_entry(uuid)
   to authenticated;
 
+
+-- Correct JSONB skills extraction in the imported-candidate RPC and keep the
+-- maximum batch size consistent with the server-side import schema.
+create or replace function public.admin_bulk_import_talent_pool(_entries jsonb)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_role text := (select auth.role());
+  v_count integer := 0;
+  v_entry record;
+begin
+  if v_role = 'service_role' then
+    null;
+  elsif v_role = 'authenticated' then
+    if v_actor is null
+       or not exists (
+         select 1 from public.profiles as p
+         where p.id = v_actor and p.status = 'active'
+       )
+       or not public.has_platform_role('platform_admin') then
+      raise exception 'An active platform administrator is required.'
+        using errcode = '42501';
+    end if;
+  else
+    raise exception 'The service role or an authenticated platform administrator is required.'
+      using errcode = '42501';
+  end if;
+
+  if _entries is null or pg_catalog.jsonb_typeof(_entries) <> 'array'
+     or pg_catalog.jsonb_array_length(_entries) not between 1 and 100 then
+    raise exception 'The candidate import must contain between 1 and 100 records.'
+      using errcode = '22023';
+  end if;
+
+  for v_entry in
+    select payload.entry
+    from pg_catalog.jsonb_array_elements(_entries) as payload(entry)
+  loop
+    if pg_catalog.jsonb_typeof(v_entry.entry) <> 'object' then
+      raise exception 'Each candidate import item must be an object.'
+        using errcode = '22023';
+    end if;
+
+    if coalesce(pg_catalog.jsonb_typeof(v_entry.entry -> 'skills'), 'array') <> 'array'
+       or coalesce(pg_catalog.jsonb_typeof(v_entry.entry -> 'experience'), 'array') <> 'array'
+       or coalesce(pg_catalog.jsonb_typeof(v_entry.entry -> 'education'), 'array') <> 'array'
+       or coalesce(pg_catalog.jsonb_typeof(v_entry.entry -> 'languages'), 'array') <> 'array'
+       or coalesce(pg_catalog.jsonb_typeof(v_entry.entry -> 'certifications'), 'array') <> 'array'
+       or coalesce(pg_catalog.jsonb_typeof(v_entry.entry -> 'links'), 'array') <> 'array' then
+      raise exception 'Candidate profile sections must be JSON arrays.'
+        using errcode = '22023';
+    end if;
+
+    insert into public.talent_pool_entries (
+      email, full_name, phone, headline, location, summary, skills,
+      experience, education, languages, certifications, links,
+      source, source_ref, is_searchable
+    ) values (
+      (v_entry.entry ->> 'email')::text,
+      (v_entry.entry ->> 'full_name')::text,
+      (v_entry.entry ->> 'phone')::text,
+      (v_entry.entry ->> 'headline')::text,
+      (v_entry.entry ->> 'location')::text,
+      (v_entry.entry ->> 'summary')::text,
+      case
+        when pg_catalog.jsonb_typeof(v_entry.entry -> 'skills') = 'array'
+          then array(
+            select pg_catalog.jsonb_array_elements_text(v_entry.entry -> 'skills')
+          )
+        else '{}'::text[]
+      end,
+      coalesce(v_entry.entry -> 'experience', '[]'::jsonb),
+      coalesce(v_entry.entry -> 'education', '[]'::jsonb),
+      coalesce(v_entry.entry -> 'languages', '[]'::jsonb),
+      coalesce(v_entry.entry -> 'certifications', '[]'::jsonb),
+      coalesce(v_entry.entry -> 'links', '[]'::jsonb),
+      coalesce(v_entry.entry ->> 'source', 'bulk_import'),
+      v_entry.entry ->> 'source_ref',
+      coalesce((v_entry.entry ->> 'is_searchable')::boolean, true)
+    )
+    on conflict (email) do update set
+      full_name = excluded.full_name,
+      phone = excluded.phone,
+      headline = excluded.headline,
+      location = excluded.location,
+      summary = excluded.summary,
+      skills = excluded.skills,
+      experience = excluded.experience,
+      education = excluded.education,
+      languages = excluded.languages,
+      certifications = excluded.certifications,
+      links = excluded.links,
+      source = excluded.source,
+      source_ref = excluded.source_ref,
+      is_searchable = excluded.is_searchable,
+      updated_at = pg_catalog.now();
+
+    v_count := v_count + 1;
+  end loop;
+
+  insert into public.audit_logs (
+    actor_id, action, resource_type, resource_id, metadata_redacted
+  ) values (
+    v_actor, 'talent_pool.bulk_import', 'talent_pool_entries', null,
+    pg_catalog.jsonb_build_object('count', v_count)
+  );
+
+  return v_count;
+end;
+$function$;
+
+revoke all on function public.admin_bulk_import_talent_pool(jsonb)
+  from public, anon, authenticated;
+grant execute on function public.admin_bulk_import_talent_pool(jsonb)
+  to authenticated;
+
 commit;
