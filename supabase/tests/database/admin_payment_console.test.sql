@@ -1,6 +1,6 @@
 begin;
 
-select plan(15);
+select plan(17);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -168,22 +168,42 @@ select is(
   'the review queue reflects the under-review submission state'
 );
 
-select lives_ok(
-  $$select public.admin_reconcile_payment(
+select throws_ok(
+  $select public.admin_reconcile_payment(
       'b3400000-0000-4000-8000-000000000001',
       'b3500000-0000-4000-8000-000000000001',
       'accepted',
       'BANK-STATEMENT-001',
       'Synthetic statement verified',
       null
-    )$$,
-  'an AAL2 administrator can reconcile the transfer and grant credits atomically'
+    )$,
+  '55000',
+  null,
+  'even an AAL2 administrator cannot accept payment before entitlement fulfillment is wired'
+);
+
+select is(
+  (select count(*)::integer from public.admin_list_payment_review_queue()),
+  1,
+  'a blocked acceptance leaves the transfer visible in the review queue'
+);
+
+select lives_ok(
+  $select public.admin_reconcile_payment(
+      'b3400000-0000-4000-8000-000000000001',
+      'b3500000-0000-4000-8000-000000000001',
+      'rejected',
+      'BANK-STATEMENT-001',
+      'Synthetic rejection reason',
+      null
+    )$,
+  'an AAL2 administrator can reject a transfer with a documented reason'
 );
 
 select is(
   (select count(*)::integer from public.admin_list_payment_review_queue()),
   0,
-  'a reconciled transfer leaves the pending-review queue'
+  'a rejected transfer leaves the pending-review queue'
 );
 
 reset role;
