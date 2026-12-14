@@ -1,6 +1,6 @@
 begin;
 
-select plan(9);
+select plan(14);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -50,6 +50,12 @@ select is(
   0,
   'an AAL1 administrator cannot read imported candidate contact data'
 );
+select throws_ok(
+  $select public.admin_bulk_import_talent_pool('[{"email":"pool-aal1-import@example.test","full_name":"AAL1 Import","source":"bulk_import"}]'::jsonb)$,
+  '42501',
+  null,
+  'an AAL1 administrator cannot invoke the talent-pool import RPC'
+);
 
 set local "request.jwt.claims" =
   '{"sub":"82000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}';
@@ -58,6 +64,12 @@ select is(
   (select count(*)::integer from public.talent_pool_entries where email = 'pool-privacy-fixture@example.test'),
   0,
   'a non-admin authenticated user cannot read imported candidate contact data'
+);
+select throws_ok(
+  $select public.admin_bulk_import_talent_pool('[{"email":"pool-nonadmin-import@example.test","full_name":"Non Admin Import","source":"bulk_import"}]'::jsonb)$,
+  '42501',
+  null,
+  'an AAL2 non-admin cannot invoke the talent-pool import RPC'
 );
 
 set local "request.jwt.claims" =
@@ -68,6 +80,17 @@ select is(
   1,
   'an AAL2 platform administrator can read imported candidate records'
 );
+select lives_ok(
+  $select public.admin_bulk_import_talent_pool('[{"email":"pool-admin-import@example.test","full_name":"AAL2 Admin Import","source":"bulk_import"}]'::jsonb)$,
+  'an AAL2 platform administrator can invoke the talent-pool import RPC'
+);
+
+select is(
+  (select count(*)::integer from public.talent_pool_entries where email = 'pool-admin-import@example.test'),
+  1,
+  'the AAL2 import RPC persists a validated candidate record'
+);
+
 
 
 set local "request.jwt.claims" =
