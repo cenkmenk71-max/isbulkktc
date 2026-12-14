@@ -1,6 +1,6 @@
 begin;
 
-select plan(35);
+select plan(36);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -169,6 +169,17 @@ select is(
   )->>'totalCount')::integer,
   1,
   'the limited preview counts only candidates with current consent'
+);
+
+select is(
+  (public.list_company_talent_pool(
+    '90000000-0000-4000-8000-000000000001',
+    'React',
+    'Lefkoşa',
+    'React'
+  )->>'totalCount')::integer,
+  1,
+  'the masked preview also applies search, district and skill filters without disclosing identity'
 );
 
 reset role;
