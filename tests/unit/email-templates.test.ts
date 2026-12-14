@@ -740,7 +740,7 @@ test("marketing email has functional links for every package and contact action 
     assert.ok(email.html.includes("https://wa.me/905391316421?text="), `${locale}: working WhatsApp deep link`);
     assert.ok(email.html.includes("mailto:info@isbulkktc.com"), `${locale}: canonical mail address`);
     assert.ok(email.html.includes('href="tel:+905391316421"'), `${locale}: working telephone link`);
-    assert.ok(email.html.includes("+90 539 131 64 21"), `${locale}: displayed telephone`);
+    assert.ok(email.html.includes("0539 131 64 21"), `${locale}: displayed telephone`);
     assert.ok(email.html.includes(copy.whatsappCta), `${locale}: visible WhatsApp CTA`);
     assert.ok(email.html.includes(copy.contactLabels.whatsapp), `${locale}: WhatsApp contact row`);
     assert.ok(email.text.includes("https://wa.me/905391316421?text="), `${locale}: text WhatsApp action`);
@@ -754,7 +754,7 @@ test("marketing email has functional links for every package and contact action 
     assert.ok(email.text.includes(`${SITE}api/email/unsubscribe?e=x&s=y`), `${locale}: text opt-out URL`);
     assert.ok(email.text.includes("https://isbulkktc.com/packages#package-buyume"), `${locale}: text package links`);
     assert.ok(email.text.includes(MARKETING_CONTACTS.email), `${locale}: text support email`);
-    assert.ok(email.text.includes("+90 539 131 64 21"), `${locale}: text phone (plain text)`);
+    assert.ok(email.text.includes("0539 131 64 21"), `${locale}: text phone (plain text)`);
     assert.ok(email.text.includes(copy.primaryCta), `${locale}: text primary CTA`);
     assert.ok(!email.html.includes("₺1.290") && !email.html.includes("₺2.790") && !email.html.includes("₺3.990"), `${locale}: no stale hard-coded prices`);
   }
