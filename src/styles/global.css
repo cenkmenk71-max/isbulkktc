@@ -16142,6 +16142,66 @@ body:has(.pwa-update-toast) .support-widget {
   font-size: var(--type-caption);
 }
 
+.employer-jobs-entitlement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2.5vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.employer-jobs-entitlement-package,
+.employer-jobs-entitlement-capacity {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.employer-jobs-entitlement-package p,
+.employer-jobs-entitlement--empty p {
+  margin: 0;
+  color: var(--ink-4);
+  font-size: var(--type-caption);
+}
+
+.employer-jobs-entitlement-package strong,
+.employer-jobs-entitlement-capacity strong {
+  color: var(--ink-1);
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+}
+
+.employer-jobs-entitlement-package span,
+.employer-jobs-entitlement-capacity span {
+  color: var(--ink-4);
+  font-size: var(--type-caption);
+}
+
+.employer-jobs-entitlement-capacity {
+  justify-items: end;
+  text-align: end;
+}
+
+.employer-jobs-entitlement--empty a {
+  width: fit-content;
+  color: var(--green-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 560px) {
+  .employer-jobs-entitlement {
+    grid-template-columns: 1fr;
+  }
+
+  .employer-jobs-entitlement-capacity {
+    justify-items: start;
+    text-align: start;
+  }
+}
+
 .employer-job-list,
 .admin-job-review-list {
   display: grid;
