@@ -160,7 +160,7 @@ export async function setCandidateTalentPoolVisibility(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc(
     "set_candidate_talent_pool_visibility",
-    { _visible: visible },
+    { _visible: visible, _consent_confirmed: visible },
   );
 
   if (error) {
