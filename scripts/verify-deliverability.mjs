@@ -20,7 +20,7 @@
  * Usage:
  *   node scripts/verify-deliverability.mjs
  *   node scripts/verify-deliverability.mjs --domain example.com
- *   node scripts/verify-deliverability.mjs --send you@example.com
+ *   node scripts/verify-deliverability.mjs --send you@example.com --confirm-send
  *
  * Exit code is non-zero only on a real `fail`. `warn` and `skip` are notes.
  */
@@ -46,22 +46,42 @@ function argValue(flag) {
 const DOMAIN = argValue("--domain") ?? "isbulkktc.com";
 
 /**
- * The owner-supplied mailboxes for the human-confirmed placement check.
- * `--send` alone uses these; `--send a@b` overrides.
+ * An explicitly supplied mailbox for the human-confirmed placement check.
+ * A test message is sent only to one explicitly supplied address and only with
+ * the separate `--confirm-send` flag. No recipient addresses are stored here.
  */
-const DEFAULT_SEND_TO = [
-  "muhammedali.kahraman@outlook.com",
-  "m.ali.kahraman@outlook.com",
-  "letgodeneme97@outlook.com",
-];
+export function parseSendOptions(argv) {
+  const sendIndexes = argv.reduce((indexes, value, index) => {
+    if (value === "--send") indexes.push(index);
+    return indexes;
+  }, []);
+  const confirmIndexes = argv.reduce((indexes, value, index) => {
+    if (value === "--confirm-send") indexes.push(index);
+    return indexes;
+  }, []);
+  const sendIndex = sendIndexes[0];
+  const candidate =
+    sendIndexes.length === 1 &&
+    sendIndex !== undefined &&
+    argv[sendIndex + 1] &&
+    !argv[sendIndex + 1].startsWith("--")
+      ? argv[sendIndex + 1].trim()
+      : null;
+  const confirmed = confirmIndexes.length === 1;
+  const valid = Boolean(
+    candidate &&
+      candidate.length <= 254 &&
+      /^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$/i.test(
+        candidate,
+      ),
+  );
+  return {
+    requested: sendIndexes.length > 0,
+    recipient: confirmed && valid ? candidate : null,
+  };
+}
 
-const sendIndex = args.indexOf("--send");
-const SEND_TO =
-  sendIndex === -1
-    ? []
-    : args[sendIndex + 1] && !args[sendIndex + 1].startsWith("--")
-      ? [args[sendIndex + 1]]
-      : DEFAULT_SEND_TO;
+const { requested: sendRequested, recipient: sendRecipient } = parseSendOptions(args);
 
 /** The From domain end users see; the DMARC identity is aligned against it. */
 const FROM_DOMAIN = DOMAIN;
@@ -879,7 +899,17 @@ async function main() {
   await checkMtaStsPolicy();
   await checkBlocklists();
   await checkResend();
-  for (const to of SEND_TO) await sendTestEmail(to);
+  if (sendRequested) {
+    if (!sendRecipient) {
+      record(
+        "Send",
+        "fail",
+        "no message sent: provide exactly one valid --send address and the separate --confirm-send flag",
+      );
+    } else {
+      await sendTestEmail(sendRecipient);
+    }
+  }
 
   for (const r of results) {
     console.log(`  ${ICON[r.status].padEnd(4)} ${r.area.padEnd(15)} ${r.detail}`);
@@ -891,7 +921,7 @@ async function main() {
   console.log(`\n${failed} failure(s), ${warned} warning(s), ${skipped} skipped`);
   console.log(
     "\nInbox placement (spam vs inbox) cannot be checked here — it needs a real\n" +
-      "mailbox. Send to the owner-supplied addresses above to confirm placement.",
+      "mailbox. Use one explicitly supplied test address with --send and --confirm-send to confirm placement.",
   );
   process.exit(failed > 0 ? 1 : 0);
 }
