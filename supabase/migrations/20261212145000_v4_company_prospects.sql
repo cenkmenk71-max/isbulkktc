@@ -1,6 +1,5 @@
--- Private, admin-managed employer prospect pipeline sourced from the supplied
--- "güncel aday arayan firmalar.pdf". These are leads, not verified companies or
--- published jobs. Source contact details are preserved verbatim.
+-- Private, admin-managed employer prospect pipeline schema.
+-- Real-world prospects and contact details are not seeded by this migration.
 begin;
 
 create table public.company_prospects (
@@ -116,47 +115,6 @@ comment on column public.company_prospects.contact_phone_verified is
 comment on column public.company_prospects.source_pages is
   'One-based page numbers in the source PDF supporting this prospect.';
 
-insert into public.company_prospects (
-  company_name, record_type, branch_name, location, positions,
-  contact_phone_source, contact_email_source, contact_phone_verified,
-  contact_email_verified, source_document, source_pages, source_notes, status
-) values
-  ('Narin Eatery', 'employer', 'Lefkoşa Şubesi', 'Lefkoşa',
-    array['Kasiyer / Ön Satış Sorumlusu'], '0548 895 30 33', null, null, null,
-    'güncel aday arayan firmalar.pdf', array[1,2,9]::smallint[],
-    'Sayfa 1-2 aynı paylaşımın tekrarıdır. Sayfa 9 ikinci paylaşım olup pozisyonu açıkça Kasiyer / Ön Satış Sorumlusu olarak belirtir. İlk paylaşımda ekip üyelerinin kasa, satış, servis ve operasyon süreçlerinde destekleştiği yazılıdır. İlan metninde lojman ve ulaşım desteği olmadığı, günde bir öğün yemek, asgari ücret ve yasal haklar, eğitim ve gelişim fırsatları bulunduğu belirtilir.',
-    'new'),
-  ('Luna Chicken', 'employer', null, null,
-    array['Komi'], '0555 027 31 31', null, null, null,
-    'güncel aday arayan firmalar.pdf', array[3]::smallint[],
-    'Görselde açıkça Komi pozisyonu ve Luna Chicken adı yer alır.', 'new'),
-  ('MADO', 'employer', 'Lefkoşa Dereboyu Şubesi', 'Lefkoşa – Dereboyu',
-    array['Paket Servis Elemanı'], null, null, null, null,
-    'güncel aday arayan firmalar.pdf', array[4]::smallint[],
-    'İlan görseli Lefkoşa Dereboyu şubesini ve paket servis elemanı pozisyonunu açıkça belirtir. Motor ehliyeti ve esnek çalışma saatleri aranır; KKTC vatandaşı olmak avantaj olarak belirtilir. Kaynak PDF üzerinde telefon numarası görünmüyor; harici bulunan numaralar kaynak telefon alanına yazılmamıştır.',
-    'new'),
-  ('PideCY', 'employer', 'Girne Şubesi', 'Girne – Öğretmenevi yakını, Milli Arşiv karşısı',
-    array['Paketçi', 'Temizlik Personeli', 'Kebap Ustası', 'Fırıncı'], '+90 548 877 4141', null, null, null,
-    'güncel aday arayan firmalar.pdf', array[5]::smallint[],
-    'Görselde dört pozisyon, Girne konumu ve iletişim numarası yer alır. Deneyimli veya öğrenmeye istekli, sorumluluk sahibi ve yoğun tempoya uyum sağlayabilen adaylar aranır.', 'new'),
-  ('Taşkın Homes', 'employer', null, null,
-    array['Konut tipi yapıların bakım ve onarım personeli'], null, null, null, null,
-    'güncel aday arayan firmalar.pdf', array[6]::smallint[],
-    'Görselde bakım ve onarım alanında istihdam ifadesi vardır; ekran görüntüsünde pozisyonun devamı ve iletişim bilgisi görünmüyor. Harici kaynaklardan bulunan telefon PDF kaynağıymış gibi kaydedilmemiştir.',
-    'researching'),
-  ('Kıbrıs Türk İnşaat Kooperatifi (KTI-KOOP)', 'employer', null, null,
-    array['Sekreter'], null, 'info@kti-koop.com', null, null,
-    'güncel aday arayan firmalar.pdf', array[7]::smallint[],
-    'Özgür Gazete paylaşımındaki ilan görselinde sekreter pozisyonu ve info@kti-koop.com e-posta adresi yer alır. Başvurular için son tarih 22 Aralık 2026 saat 17.00 olarak belirtilmiştir.', 'new'),
-  ('Münhal Kıbrıs', 'recruitment_channel', null, 'Lefkoşa – Dereboyu',
-    array['Bayan Satış Danışmanı'], '0533 887 00 99', null, null, null,
-    'güncel aday arayan firmalar.pdf', array[8]::smallint[],
-    'Görselde Lefkoşa Dereboyu mağazasında tam zamanlı satış danışmanı arandığı; Nebim programı bilgisi, tekstil veya benzeri sektörlerde en az iki yıl satış deneyimi, güçlü iletişim ve tam zamanlı çalışma gibi nitelikler belirtildiği görülür. Bu kayıt işverenin adı değil, ilanı yayımlayan Münhal Kıbrıs kanalı olabilir; işveren eşleştirmesi ayrıca doğrulanmalıdır.',
-    'researching')
-on conflict (
-  lower(company_name),
-  (coalesce(lower(branch_name), '')),
-  (coalesce(lower(location), ''))
-) do nothing;
+-- Real-world prospect/contact rows are intentionally not seeded here.
 
 commit;
