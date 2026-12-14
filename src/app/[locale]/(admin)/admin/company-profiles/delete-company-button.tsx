@@ -20,16 +20,16 @@ export function DeleteCompanyButton({
   const t = useTranslations("CompanyReview");
   const [state, action, pending] = useActionState(deleteCompany, initialState);
 
-  const feedbackKey =
+  const feedbackMessage =
     state.message === "deleted"
-      ? "deleted"
+      ? t("deletionMessages.deleted")
       : state.message === "unauthorized"
-        ? "unauthorized"
+        ? t("deletionMessages.unauthorized")
         : state.message === "invalid"
-          ? "invalid"
+          ? t("deletionMessages.invalid")
           : state.message === "notFound"
-            ? "notFound"
-            : "failed";
+            ? t("deletionMessages.notFound")
+            : t("deletionMessages.failed");
 
   return (
     <form
@@ -62,7 +62,7 @@ export function DeleteCompanyButton({
           role={state.status === "error" ? "alert" : "status"}
           aria-live="polite"
         >
-          {t(`deletionMessages.${feedbackKey}`)}
+          {feedbackMessage}
         </p>
       ) : null}
     </form>
