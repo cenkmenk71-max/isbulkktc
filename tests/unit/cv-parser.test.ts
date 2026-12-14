@@ -216,28 +216,29 @@ test("scanned PDFs use Groq Vision with a valid model", async () => {
   }
 });
 
-test("pageImages bypasses Gemini entirely; Groq Vision single-step JSON fills all 9 fields", async () => {
+test("Gemini is tried first and Groq Vision enriches an image-only PDF result", async () => {
   const originalFetch = globalThis.fetch;
   const requests: string[] = [];
-  globalThis.fetch = async (_input, init) => {
-    const url = String(_input);
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
     requests.push(url);
+
     if (url.includes("generativelanguage.googleapis.com")) {
-      // Gemini must never be consulted when page images + Groq key exist
-      throw new Error("Gemini must not be called for page-images parsing");
+      return geminiResponse(output);
     }
+
     const payload = JSON.parse(String(init?.body)) as {
       model: string;
       response_format: { type: string };
       messages: { content: unknown[] }[];
     };
-    if (payload.model !== "qwen/qwen3.8-27b") {
-      return new Response("{}", { status: 404 });
-    }
+    assert.equal(payload.model, "qwen/qwen3.8-27b");
     assert.equal(payload.response_format.type, "json_object");
+
     const userContent = payload.messages[1]?.content;
     const imageItem = userContent?.[1] as { image_url?: { url: string } } | undefined;
     assert.equal(imageItem?.image_url?.url, "data:image/jpeg;base64,dGVzdA==");
+
     return groqResponse({
       headline: "Yazılım Geliştirici",
       location: "Lefkoşa",
@@ -272,7 +273,7 @@ test("pageImages bypasses Gemini entirely; Groq Vision single-step JSON fills al
   try {
     const { draft, diagnostics } = await parseResumeWithFallback(
       makeFile("resume.pdf"),
-      "Professional Title: Yazılım Geliştirici",
+      "",
       {
         geminiApiKey: "test-gemini-key",
         geminiModel: "gemini-3.8-flash",
@@ -282,10 +283,11 @@ test("pageImages bypasses Gemini entirely; Groq Vision single-step JSON fills al
       ["data:image/jpeg;base64,dGVzdA=="],
     );
 
-    assert.equal(requests.length, 1);
-    assert.match(requests[0] ?? "", /api\.groq\.com/);
-    assert.ok(!requests.some((url) => url.includes("generativelanguage.googleapis.com")));
+    assert.equal(requests.length, 2);
+    assert.match(requests[0] ?? "", /generativelanguage\.googleapis\.com/);
+    assert.match(requests[1] ?? "", /api\.groq\.com/);
     assert.equal(diagnostics.providerUsed, "groq-vision");
+    assert.deepEqual(diagnostics.providersUsed, ["gemini", "groq-vision"]);
     assert.equal(draft?.headline, "Yazılım Geliştirici");
     assert.equal(draft?.location, "Lefkoşa");
     assert.deepEqual(draft?.skills, ["TypeScript", "React", "AWS"]);
@@ -455,7 +457,7 @@ test("partial text draft + pageImages triggers Groq Vision merge filling all arr
   try {
     const { draft } = await parseResumeWithFallback(
       makeFile("resume.pdf"),
-      "Professional Title: Yazılım Geliştirici",
+      "",
       {
         geminiApiKey: "test-gemini-key",
         geminiModel: "gemini-3.8-flash",
