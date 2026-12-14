@@ -17,7 +17,7 @@ test("payment instruction updates normalize an IBAN and default the payment curr
   assert.equal(result.success, true);
   if (!result.success) return;
 
-  assert.equal(result.data.ibanRestrictedValue, "TR00000000000000000000000000");
+  assert.equal(result.data.ibanRestrictedValue, "TR000000000000000000000000");
   assert.equal(result.data.currency, "TRY");
 });
 
