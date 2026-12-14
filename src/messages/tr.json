@@ -149,7 +149,7 @@
   "AdminPayments": {
     "eyebrow": "ÖDEME YÖNETİMİ",
     "title": "Bekleyen ödemeler",
-    "description": "Bu alan banka talimatlarını, IBAN transfer bildirimlerini ve eski dönemden kalan paket ödeme onaylarını yönetir.",
+    "description": "WhatsApp veya e-posta üzerinden iletilen IBAN ödeme taleplerini yönetin. Banka transferini site dışında doğrulayın; yalnızca doğrulanan ödemelerde paketi etkinleştirin.",
     "mfaVerified": "Yönetici MFA doğrulandı",
     "packagesLink": "Paket tanımları",
     "companyReviewsLink": "Şirket incelemeleri",
