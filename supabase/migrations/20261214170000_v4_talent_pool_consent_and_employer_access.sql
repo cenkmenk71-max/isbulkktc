@@ -50,6 +50,11 @@ where is_searchable = true
 alter table public.talent_pool_entries
   alter column is_searchable set default false;
 
+-- Admin pages can read consent evidence only through the existing
+-- talent_pool_entries_read_admin policy, which requires an active AAL2 admin.
+grant select (consent_confirmed_at, consent_confirmed_by, consent_confirmed_version)
+  on public.talent_pool_entries to authenticated;
+
 alter table public.talent_pool_entries
   drop constraint if exists talent_pool_entries_searchable_requires_consent;
 
