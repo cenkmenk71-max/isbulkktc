@@ -228,7 +228,7 @@ test("extracts technical skills from the real CV skills block and stops at Proje
   const draft = parseResumeText(realCvSkillsPage);
   const skills = draft.skills ?? [];
 
-  assert.ok(skills.length >= 30, \`expected a substantive skills list, received \${skills.length}: \${JSON.stringify(skills)}\`);
+  assert.ok(skills.length >= 30, "expected a substantive skills list, received " + skills.length + ": " + JSON.stringify(skills));
   for (const expected of [
     "JavaScript (ES6+)",
     "TypeScript",
@@ -245,7 +245,7 @@ test("extracts technical skills from the real CV skills block and stops at Proje
     "GitHub Actions",
     "ChatGPT",
   ]) {
-    assert.ok(skills.some((skill) => skill.startsWith(expected)), \`missing CV skill: \${expected}\`);
+    assert.ok(skills.some((skill) => skill.startsWith(expected)), "missing CV skill: " + expected);
   }
   assert.equal(skills.some((skill) => /PROJELER|aksdegerleme\.com|Full-Stack Geliştirici/i.test(skill)), false);
 });
