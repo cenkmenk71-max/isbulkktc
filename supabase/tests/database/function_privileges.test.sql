@@ -469,7 +469,7 @@ select is(
     'search_public_job_companies()',
     'search_public_job_previews(_query text, _district text, _job_type text, _workplace_mode text, _page integer)',
     'search_public_jobs(_query text, _district text, _job_type text, _workplace_mode text, _page integer)',
-    'set_candidate_talent_pool_visibility(_visible boolean)',
+    'set_candidate_talent_pool_visibility(_visible boolean, _consent_confirmed boolean)',
     'send_message(_conversation_id uuid, _body text, _message_type text, _metadata jsonb)',
     'set_push_notification_preferences(_application_updates boolean, _job_alerts boolean, _employer_applications boolean, _messages boolean, _marketing boolean)',
     'start_conversation(_participant_ids uuid[], _subject text)',
