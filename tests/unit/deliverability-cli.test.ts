@@ -38,3 +38,17 @@ test("an option cannot be mistaken for the recipient", () => {
     recipient: null,
   });
 });
+
+test("duplicate send flags are rejected", () => {
+  assert.deepEqual(
+    parseSendOptions(["--send", "qa@example.invalid", "--send", "other@example.invalid", "--confirm-send"]),
+    { requested: true, recipient: null },
+  );
+});
+
+test("duplicate confirmation flags are rejected", () => {
+  assert.deepEqual(
+    parseSendOptions(["--send", "qa@example.invalid", "--confirm-send", "--confirm-send"]),
+    { requested: true, recipient: null },
+  );
+});
