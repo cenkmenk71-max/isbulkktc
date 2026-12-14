@@ -21,6 +21,7 @@ const jobAdminPage = read("../../src/app/[locale]/(admin)/admin/jobs/page.tsx");
 const packageAdminPage = read("../../src/app/[locale]/(admin)/admin/packages/page.tsx");
 const contentAdminPage = read("../../src/app/[locale]/(admin)/admin/content/page.tsx");
 const outreachAdminPage = read("../../src/app/[locale]/(admin)/admin/outreach/page.tsx");
+const aiPreCheckAction = read("../../src/features/admin/ai-pre-check.ts");
 
 test("the public site header exposes only one admin entry point on desktop and mobile", () => {
   assert.equal((siteHeader.match(/href="\/admin\/company-profiles"/g) ?? []).length, 2);
@@ -85,6 +86,18 @@ test("verified companies show their true status and no impossible verification a
       `${locale}: verified company status label is missing`,
     );
   }
+});
+
+test("company and job AI pre-check server action independently enforces AAL2 and bounded input", () => {
+  assert.match(aiPreCheckAction, /getPlatformAdminMfaStatus\(\)/);
+  assert.match(aiPreCheckAction, /if \(!aal2\)/);
+  assert.doesNotMatch(aiPreCheckAction, /hasAssignedPlatformRole/);
+  assert.match(aiPreCheckAction, /MAX_AI_PRECHECK_INPUT_LENGTH = 30_000/);
+  assert.match(aiPreCheckAction, /JobPreCheckDataSchema/);
+  assert.match(aiPreCheckAction, /CompanyPreCheckDataSchema/);
+  const mfaGate = aiPreCheckAction.indexOf("if (!aal2)");
+  const aiProvider = aiPreCheckAction.indexOf("requestGeminiPreCheck(payload");
+  assert.ok(mfaGate >= 0 && aiProvider > mfaGate, "provider calls must follow the AAL2 check");
 });
 
 test("all seven admin modules enforce AAL2 before reading protected data", () => {
