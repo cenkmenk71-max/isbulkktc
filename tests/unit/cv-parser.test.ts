@@ -53,6 +53,11 @@ test("AI phone aliases normalize and survive canonical provider parsing", async 
     phoneNumber: "+90 533 123 45 67",
   }) as { phone?: string };
   assert.equal(normalized.phone, "+90 533 123 45 67");
+  const nested = normalizeRawAiCvPayload({
+    phone: "",
+    contactInfo: { mobileNumber: "+357 99 123456" },
+  }) as { phone?: string };
+  assert.equal(nested.phone, "+357 99 123456");
 
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => geminiResponse({
