@@ -111,8 +111,8 @@ test("the selected package, duration and contact channel are posted to the reque
   assert.match(markup, /name="packageCode"[^>]*value="buyume"/);
   assert.match(markup, /name="durationDays"[^>]*value="30"/);
   assert.match(markup, /name="locale"[^>]*value="tr"/);
-  assert.match(markup, /name="channel"[^>]*value="whatsapp"/);
-  assert.match(markup, /name="channel"[^>]*value="email"/);
+  assert.match(markup, /<button(?=[^>]*name="channel")(?=[^>]*value="whatsapp")[^>]*>/);
+  assert.match(markup, /<button(?=[^>]*name="channel")(?=[^>]*value="email")[^>]*>/);
   assert.match(markup, /type="submit"/);
   assert.equal(instagramHref, "https://instagram.com/isbulkktc");
   assert.match(markup, /پیام را دستی ارسال کنید/);
