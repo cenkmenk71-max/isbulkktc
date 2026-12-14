@@ -8,7 +8,7 @@ const isLocalApp = /^(http:\/\/)?(127\.0\.0\.1|localhost)(:\d+)?\/?$/i.test(appU
 
 const serviceHeaders = {
   apikey: serviceRoleKey,
-  Authorization: \`Bearer \${serviceRoleKey}\`,
+  Authorization: `Bearer ${serviceRoleKey}`,
   "Content-Type": "application/json",
   Prefer: "return=representation",
 };
@@ -19,7 +19,7 @@ type IdRow = { id: string };
 
 function restUrl(table: string, query: Record<string, string> = {}) {
   const search = new URLSearchParams(query);
-  return \`\${supabaseUrl}/rest/v1/\${table}\${search.size ? \`?\${search}\` : ""}\`;
+  return `${supabaseUrl}/rest/v1/${table}${search.size ? `?${search}` : ""}`;
 }
 
 async function createConfirmedUser(
@@ -27,7 +27,7 @@ async function createConfirmedUser(
   email: string,
   displayName: string,
 ): Promise<string> {
-  const response = await request.post(\`\${supabaseUrl}/auth/v1/admin/users\`, {
+  const response = await request.post(`${supabaseUrl}/auth/v1/admin/users`, {
     headers: serviceHeaders,
     data: {
       email,
@@ -36,7 +36,7 @@ async function createConfirmedUser(
       user_metadata: { locale: "en", display_name: displayName },
     },
   });
-  if (!response.ok()) throw new Error(\`Local test user creation failed: \${response.status()}\`);
+  if (!response.ok()) throw new Error(`Local test user creation failed: ${response.status()}`);
   const user = (await response.json()) as { id: string };
   return user.id;
 }
@@ -50,7 +50,7 @@ async function insertRow<T extends IdRow>(
     headers: serviceHeaders,
     data: row,
   });
-  if (!response.ok()) throw new Error(\`Local fixture insert failed for \${table}: \${response.status()}\`);
+  if (!response.ok()) throw new Error(`Local fixture insert failed for ${table}: ${response.status()}`);
   const rows = (await response.json()) as T[];
   return rows[0];
 }
@@ -62,17 +62,17 @@ async function deleteRows(
 ): Promise<void> {
   const response = await request.delete(restUrl(table, query), { headers: serviceHeaders });
   if (!response.ok() && response.status() !== 404) {
-    throw new Error(\`Local fixture cleanup failed for \${table}: \${response.status()}\`);
+    throw new Error(`Local fixture cleanup failed for ${table}: ${response.status()}`);
   }
 }
 
 async function deleteTestUser(request: APIRequestContext, userId: string): Promise<void> {
   const response = await request.delete(
-    \`\${supabaseUrl}/auth/v1/admin/users/\${encodeURIComponent(userId)}\`,
+    `${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`,
     { headers: serviceHeaders },
   );
   if (!response.ok() && response.status() !== 404) {
-    throw new Error(\`Local test user cleanup failed: \${response.status()}\`);
+    throw new Error(`Local test user cleanup failed: ${response.status()}`);
   }
 }
 
@@ -83,7 +83,7 @@ async function signIn(
   email: string,
   buttonName: string,
 ) {
-  await page.goto(\`/en/login?audience=\${audience}\`);
+  await page.goto(`/en/login?audience=${audience}`);
   await page.getByLabel(emailLabel).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   const captchaResponse = page.locator(
@@ -111,10 +111,10 @@ test("candidate consent controls the employer masked preview and withdrawal remo
   test.setTimeout(120_000);
 
   const stamp = Date.now();
-  const candidateEmail = \`e2e-talent-candidate-\${stamp}@example.test\`;
-  const employerEmail = \`e2e-talent-employer-\${stamp}@example.test\`;
-  const companySlug = \`e2e-talent-company-\${stamp}\`;
-  const candidateName = \`E2E Talent Candidate \${stamp}\`;
+  const candidateEmail = `e2e-talent-candidate-${stamp}@example.test`;
+  const employerEmail = `e2e-talent-employer-${stamp}@example.test`;
+  const companySlug = `e2e-talent-company-${stamp}`;
+  const candidateName = `E2E Talent Candidate ${stamp}`;
   const headline = "E2E Talent Pool Engineer";
   let candidateId: string | null = null;
   let employerId: string | null = null;
@@ -124,7 +124,7 @@ test("candidate consent controls the employer masked preview and withdrawal remo
 
   try {
     candidateId = await createConfirmedUser(request, candidateEmail, candidateName);
-    employerId = await createConfirmedUser(request, employerEmail, \`E2E Talent Employer \${stamp}\`);
+    employerId = await createConfirmedUser(request, employerEmail, `E2E Talent Employer ${stamp}`);
 
     await insertRow<IdRow>(request, "candidate_profiles", {
       user_id: candidateId,
@@ -143,7 +143,7 @@ test("candidate consent controls the employer masked preview and withdrawal remo
     });
 
     const company = await insertRow<IdRow>(request, "companies", {
-      name: \`E2E Talent Company \${stamp}\`,
+      name: `E2E Talent Company ${stamp}`,
       slug: companySlug,
       verification_status: "verified",
     });
@@ -193,7 +193,7 @@ test("candidate consent controls the employer masked preview and withdrawal remo
       "Employer sign in",
     );
     await expect(employerPage).toHaveURL(/\/en\/company\/(dashboard|new)/, { timeout: 20_000 });
-    await employerPage.goto(\`/en/company/talent-pool?company=\${companyId}\`);
+    await employerPage.goto(`/en/company/talent-pool?company=${companyId}`);
 
     const maskedCard = employerPage.locator(".company-candidate-card--masked");
     await expect(employerPage.getByRole("heading", { name: "Search Talent in the Candidate Pool" })).toBeVisible();
@@ -221,8 +221,8 @@ test("candidate consent controls the employer masked preview and withdrawal remo
     await candidateContext?.close();
     await employerContext?.close();
     if (companyId) {
-      await deleteRows(request, "company_members", { company_id: \`eq.\${companyId}\` });
-      await deleteRows(request, "companies", { id: \`eq.\${companyId}\` });
+      await deleteRows(request, "company_members", { company_id: `eq.${companyId}` });
+      await deleteRows(request, "companies", { id: `eq.${companyId}` });
     }
     if (candidateId) await deleteTestUser(request, candidateId);
     if (employerId) await deleteTestUser(request, employerId);
