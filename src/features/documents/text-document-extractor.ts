@@ -50,21 +50,46 @@ async function extractPdfText(file: File): Promise<string> {
     }
 
     const pages: string[] = [];
+    const failedPageNumbers: number[] = [];
+    let totalExtractedCharacters = 0;
+
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
-      const page = await document.getPage(pageNumber);
-      const content = await page.getTextContent();
-      let pageText = "";
+      let page: Awaited<ReturnType<typeof document.getPage>> | undefined;
+      try {
+        page = await document.getPage(pageNumber);
+        const content = await page.getTextContent();
+        let pageText = "";
 
-      for (const item of content.items) {
-        if (!("str" in item) || typeof item.str !== "string") continue;
-        pageText += `${item.str}${"hasEOL" in item && item.hasEOL ? "\n" : " "}`;
-        if (pageText.length > maxExtractedCharacters) {
-          throw new DocumentImportError("tooLarge");
+        for (const item of content.items) {
+          if (!("str" in item) || typeof item.str !== "string") continue;
+          pageText += `${item.str}${"hasEOL" in item && item.hasEOL ? "\n" : " "}`;
+          if (totalExtractedCharacters + pageText.length > maxExtractedCharacters) {
+            throw new DocumentImportError("tooLarge");
+          }
         }
-      }
 
-      pages.push(pageText);
-      await page.cleanup();
+        pages.push(pageText);
+        totalExtractedCharacters += pageText.length;
+      } catch (error) {
+        if (error instanceof DocumentImportError) throw error;
+        failedPageNumbers.push(pageNumber);
+        console.warn("[document-text-extractor] Skipping unreadable PDF page", {
+          pageNumber,
+          errorName: error instanceof Error ? error.name : "UnknownError",
+          errorMessage: error instanceof Error ? error.message.slice(0, 240) : String(error).slice(0, 240),
+        });
+      } finally {
+        await page?.cleanup().catch(() => undefined);
+      }
+    }
+
+    if (failedPageNumbers.length > 0) {
+      console.warn("[document-text-extractor] PDF text extraction was partial", {
+        totalPages: document.numPages,
+        extractedPages: document.numPages - failedPageNumbers.length,
+        failedPageNumbers,
+        extractedTextCharacters: totalExtractedCharacters,
+      });
     }
 
     const extractedText = pages.join("\n").slice(0, maxExtractedCharacters);
