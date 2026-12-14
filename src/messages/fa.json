@@ -2128,7 +2128,7 @@
     "headline": "عنوان",
     "location": "مکان",
     "skills": "مهارت‌ها",
-    "filteredCount": "{count} مورد پیدا شد.",
+    "filteredCount": "{count, number} مورد پیدا شد.",
     "searchLabel": "جستجوی متقاضیان",
     "searchPlaceholder": "جستجو بر اساس نام، ایمیل یا عنوان شغلی",
     "locationFilter": "موقعیت مکانی",
@@ -2142,7 +2142,7 @@
     "resetFilters": "پاک کردن فیلترها",
     "noMatches": "متقاضی‌ای با این فیلترها پیدا نشد.",
     "paginationLabel": "صفحات مخزن متقاضیان",
-    "pageOf": "صفحه {current} از {total}",
+    "pageOf": "صفحه {current, number} از {total, number}",
     "previousPage": "قبلی",
     "nextPage": "بعدی"
   },
