@@ -37,13 +37,16 @@ npx tsx tests/visual/run-visual.ts --update   # write baselines/<name>.png
 A failing run writes `test-results/visual/<name>.actual.png` and
 `<name>.diff.png` (changed pixels in red over a dimmed baseline).
 
-> **Baseline discipline.** CI uses the branded Google Chrome Stable build
+> **Baseline discipline.** CI uses branded Google Chrome Stable
 > `159.0.8154.58`, matching the successful 14/14 baseline verification in PR #800.
-> Captures run on Ubuntu 26.04 with the same screenshot-control path used when
-> those baselines were verified: web-font/image readiness, a hidden consent
-> settings trigger, and a hidden support launcher. Keep the browser and capture
-> controls aligned with that approved environment; changes require a reviewed
-> baseline refresh. Regenerate baselines **from CI**, never from a local workstation.
+> The tall packages lead shot uses a 1200px viewport and anchors the full section
+> at viewport y=0 before capture. If page-flow rounding leaves a fractional CSS-pixel
+> residual, the runner applies a screenshot-context-only relative-position offset
+> (not a transform) to the captured section; application styles and normal flow are
+> untouched. Width and crop dimensions remain unchanged. Consent and support
+> launchers remain hidden; provider-owned Turnstile UI is screenshot-masked without
+> blocking its iframe. Regenerate baselines **from CI** only after visual review,
+> never from a local workstation.
 
 > **Required CI gate.** The visual regression step runs on `E2E (1/4)` against the
 > production standalone build and seeded database. A missing baseline, pixel

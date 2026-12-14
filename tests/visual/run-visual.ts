@@ -60,7 +60,7 @@ const decidedConsentCookie = {
 
 async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   const context = await browser.newContext({
-    viewport,
+    viewport: shot.captureViewport ?? viewport,
     deviceScaleFactor,
     // The reveal/tilt layer and the hero photo cycle all defer to this, so the
     // captured frame is the static one the accessibility suite also asserts.
@@ -103,7 +103,75 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
 
     const target = page.locator(shot.selector).first();
     await target.waitFor({ state: "visible", timeout: 30_000 });
-    await target.scrollIntoViewIfNeeded();
+    if (shot.captureViewport) {
+      // The section now fits in the declared viewport. Pin its top edge at
+      // viewport y=0 so changes above it cannot shift glyphs onto half pixels.
+      const documentTop = await target.evaluate(
+        (element) => element.getBoundingClientRect().top + window.scrollY,
+      );
+      await page.evaluate(
+        (top) => window.scrollTo({ top, behavior: "instant" }),
+        documentTop,
+      );
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => resolve()),
+            ),
+          ),
+      );
+      const geometry = await target.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          top: rect.top,
+          bottom: rect.bottom,
+          viewportHeight: window.innerHeight,
+        };
+      });
+      if (geometry.bottom - geometry.top > geometry.viewportHeight) {
+        throw new Error(
+          `capture viewport is too short for ${shot.name}: ${JSON.stringify(geometry)}`,
+        );
+      }
+
+      // The page's preceding content can leave this section at a fractional
+      // CSS-pixel origin even after scrollTo(documentTop): Chromium quantizes
+      // the scroll position to layout units. Text antialiasing then changes
+      // across the entire crop. Translate only the captured section by the
+      // exact residual so its top edge lands at viewport y=0. This is a
+      // screenshot-context adjustment; it does not touch application CSS or
+      // the layout of any other element.
+      const correction = -geometry.top;
+      if (Math.abs(correction) > 0.001) {
+        await target.evaluate((element, offset) => {
+          // Relative positioning shifts paint without creating a transformed layer.
+          element.style.position = "relative";
+          element.style.top = offset + "px";
+        }, correction);
+      }
+      const alignedGeometry = await target.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          top: rect.top,
+          bottom: rect.bottom,
+          viewportHeight: window.innerHeight,
+        };
+      });
+      if (
+        Math.abs(alignedGeometry.top) > 0.01 ||
+        alignedGeometry.bottom > alignedGeometry.viewportHeight
+      ) {
+        throw new Error(
+          `capture origin could not be aligned for ${shot.name}: ${JSON.stringify(alignedGeometry)}`,
+        );
+      }
+      console.log(
+        `[visual-capture] ${shot.name}: originY=${alignedGeometry.top}, height=${alignedGeometry.bottom - alignedGeometry.top}, viewportHeight=${alignedGeometry.viewportHeight}, correctionY=${correction}`,
+      );
+    } else {
+      await target.scrollIntoViewIfNeeded();
+    }
 
     // The consent and support launchers are fixed page overlays. Hide them
     // exactly as in the approved baseline capture; do not let them overlap a

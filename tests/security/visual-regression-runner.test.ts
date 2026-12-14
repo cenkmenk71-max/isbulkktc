@@ -6,6 +6,10 @@ const runner = readFileSync(
   new URL("../visual/run-visual.ts", import.meta.url),
   "utf8",
 );
+const shots = readFileSync(
+  new URL("../visual/support/shots.ts", import.meta.url),
+  "utf8",
+);
 const workflow = readFileSync(
   new URL("../../.github/workflows/ci.yml", import.meta.url),
   "utf8",
@@ -35,4 +39,17 @@ test("visual captures await web fonts and decoded images without host-specific S
   assert.match(runner, /Promise\.all\(\[document\.fonts\.ready, \.\.\.ready\]\)/);
   assert.doesNotMatch(runner, /disable-skia-runtime-opts/);
   assert.doesNotMatch(runner, /active\.blur\(\)/);
+});
+test("tall visual shots align fractional crop origins without transforms", () => {
+  assert.match(
+    shots,
+    /name: "packages-lead"[\s\S]*?captureViewport: \{ width: 1280, height: 1200 \}/,
+  );
+  assert.match(runner, /viewport: shot\.captureViewport \?\? viewport/);
+  assert.match(runner, /window\.scrollTo\(\{ top, behavior: "instant" \}\)/);
+  assert.match(runner, /element\.style\.position = "relative"/);
+  assert.match(runner, /element\.style\.top = offset \+ "px"/);
+  assert.doesNotMatch(runner, /element\.style\.translate/);
+  assert.match(runner, /Math\.abs\(alignedGeometry\.top\) > 0\.01/);
+  assert.match(runner, /alignedGeometry\.bottom > alignedGeometry\.viewportHeight/);
 });
