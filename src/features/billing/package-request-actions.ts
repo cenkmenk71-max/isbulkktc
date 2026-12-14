@@ -35,16 +35,20 @@ async function contactTeam(input: {
     locale,
     namespace: "PackagesPage.showcase.pricing",
   });
+  const cards = await getTranslations({
+    locale,
+    namespace: "PackagesPage.showcase.cards",
+  });
   const defaults = packagePricingDefaults[input.packageCode];
   const price = input.price ?? defaults.prices?.[input.durationDays] ?? 0;
   const message = buildPackageInquiryMessage({
     template: copy("inquiryBody"),
     locale,
     packageName: input.packageCode === "tek-ilan"
-      ? "Tek İlan"
+      ? cards("singleListing.title")
       : input.packageCode === "buyume"
-        ? "Büyüme"
-        : "Profesyonel",
+        ? cards("growth.title")
+        : cards("professional.title"),
     companyName: input.companyName ?? "",
     durationDays: input.durationDays,
     price: price > 0
