@@ -692,6 +692,61 @@ test("provider field aliases normalize skills, summary, education majors, and UR
   ]);
 });
 
+test("normalizeRawAiCvPayload accepts alternate top-level section keys", () => {
+  const normalized = normalizeRawAiCvPayload({
+    professional_title: "Senior Architect",
+    current_location: "Girne",
+    professional_summary: "Architect with ten years of experience.",
+    technicalSkills: ["Revit", "AutoCAD"],
+    workExperience: [
+      {
+        jobTitle: "Senior Architect",
+        companyName: "Example Studio",
+        start_date: "2018",
+        end_date: "2024",
+        responsibilities: ["Project leadership", "Design reviews"],
+      },
+    ],
+    educationHistory: [
+      {
+        college: "Cyprus University",
+        degree: "Bachelor",
+        field_of_study: "Architecture",
+        graduation_year: "2017",
+      },
+    ],
+    languageSkills: [{ language: "English", fluency: "C1" }],
+    certificates: [{ certification: "LEED AP", issuingOrganization: "USGBC", year: "2021" }],
+    profileLinks: [{ platform: "Portfolio", website: "https://example.com" }],
+  }) as {
+    headline: string;
+    location: string;
+    summary: string;
+    skills: string[];
+    experience: Array<{ role: string; organization: string; description: string }>;
+    education: Array<{ institution: string; field: string; endDate: string }>;
+    languages: Array<{ name: string; proficiency: string }>;
+    certifications: Array<{ name: string; issuer: string }>;
+    links: Array<{ label: string; url: string }>;
+  };
+
+  assert.equal(normalized.headline, "Senior Architect");
+  assert.equal(normalized.location, "Girne");
+  assert.equal(normalized.summary, "Architect with ten years of experience.");
+  assert.deepEqual(normalized.skills, ["Revit", "AutoCAD"]);
+  assert.equal(normalized.experience[0]?.role, "Senior Architect");
+  assert.equal(normalized.experience[0]?.organization, "Example Studio");
+  assert.match(normalized.experience[0]?.description ?? "", /Project leadership/);
+  assert.equal(normalized.education[0]?.institution, "Cyprus University");
+  assert.equal(normalized.education[0]?.field, "Architecture");
+  assert.equal(normalized.education[0]?.endDate, "2017");
+  assert.equal(normalized.languages[0]?.name, "English");
+  assert.equal(normalized.languages[0]?.proficiency, "C1");
+  assert.equal(normalized.certifications[0]?.name, "LEED AP");
+  assert.equal(normalized.certifications[0]?.issuer, "USGBC");
+  assert.deepEqual(normalized.links, [{ label: "Portfolio", url: "https://example.com" }]);
+});
+
 test("scanned PDFs default to the supported Qwen vision model when no override is configured", async () => {
   const originalFetch = globalThis.fetch;
   const models: string[] = [];
