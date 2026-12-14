@@ -103,7 +103,6 @@ export function SiteHeader() {
             {session.signedIn && session.isPlatformAdmin && (
               <>
                 <Link href="/admin/company-profiles">{navCopy('adminPanel')}</Link>
-                <Link href="/admin/talent-pool">{navCopy('talentPool')}</Link>
               </>
             )}
           </nav>
@@ -175,7 +174,6 @@ export function SiteHeader() {
                 {session.signedIn && session.isPlatformAdmin && (
                   <>
                     <Link href="/admin/company-profiles" onClick={closeMenu}>{navCopy('adminPanel')}<ArrowRight size={15} aria-hidden="true"/></Link>
-                    <Link href="/admin/talent-pool" onClick={closeMenu}>{navCopy('talentPool')}<ArrowRight size={15} aria-hidden="true"/></Link>
                   </>
                 )}
                 <form action={signOut} className="mobile-nav-primary-form">

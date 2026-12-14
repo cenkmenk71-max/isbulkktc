@@ -161,7 +161,7 @@ select lives_ok(
   'an MFA-verified platform administrator can begin payment review'
 );
 
-select lives_ok(
+select throws_ok(
   $$select public.admin_reconcile_payment(
       current_setting('test.billing_order_id')::uuid,
       current_setting('test.billing_submission_id')::uuid,
@@ -169,7 +169,9 @@ select lives_ok(
       'BANK-REFERENCE-001',
       null
     )$$,
-  'a verified payment reconciliation records the order and credit grant atomically'
+  '55000',
+  null,
+  'payment acceptance stays disabled until job-publishing entitlements can redeem credits'
 );
 
 set local "request.jwt.claims" =
@@ -178,23 +180,23 @@ set local "request.jwt.claims" =
 select is(
   (select status::text from public.orders
    where id = current_setting('test.billing_order_id')::uuid),
-  'paid',
-  'a reconciled payment moves the order to paid'
+  'payment_under_review',
+  'a blocked payment acceptance leaves the order under review'
 );
 
 select is(
   (select available_balance from public.credit_accounts
    where company_id = 'b2000000-0000-4000-8000-000000000001'),
-  3,
-  'the paid order grants its snapshotted credits exactly once'
+  0,
+  'a blocked payment acceptance grants no credits'
 );
 
 select is(
-  (select entry_type::text || ':' || quantity_delta::text
+  (select count(*)::integer
    from public.credit_ledger_entries
    where order_id = current_setting('test.billing_order_id')::uuid),
-  'purchase_grant:3',
-  'the credit grant is recorded in the ledger'
+  0,
+  'a blocked payment acceptance writes no credit ledger entry'
 );
 
 set local "request.jwt.claims" =
@@ -208,9 +210,9 @@ select throws_ok(
       'BANK-REFERENCE-001',
       null
     )$$,
-  '22023',
+  '55000',
   null,
-  'a paid order cannot be reconciled or credited a second time'
+  'a repeated acceptance request remains blocked until fulfillment is implemented'
 );
 
 select throws_ok(

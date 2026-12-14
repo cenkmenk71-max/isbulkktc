@@ -28,6 +28,7 @@ const localeLabelKeys = {
   el: "localeEl",
   fa: "localeFa",
   de: "localeDe",
+  he: "localeHe",
 } as const satisfies Record<(typeof adminContentLocales)[number], string>;
 
 function localeLabel(copy: AdminCopy, locale: string): string {

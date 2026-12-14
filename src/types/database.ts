@@ -1668,6 +1668,48 @@ export type Database = {
           expires_at: string;
         }[];
       };
+      admin_list_payment_review_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          order_id: string;
+          submission_id: string;
+          company_id: string;
+          company_name: string;
+          company_slug: string;
+          order_status: OrderStatus;
+          submission_status: PaymentSubmissionStatus;
+          order_total_minor: number;
+          order_currency: string;
+          order_reference_code: string;
+          package_name: string;
+          plan_code: string;
+          job_credits: number;
+          duration_days: number;
+          submitted_amount_minor: number;
+          submission_currency: string;
+          sender_name: string;
+          transfer_reference: string;
+          transferred_at: string;
+          submitted_at: string;
+          expires_at: string;
+        }[];
+      };
+      admin_list_payment_instruction_versions: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          beneficiary_name: string;
+          bank_name: string;
+          iban_restricted_value: string;
+          currency: string;
+          instructions: string | null;
+          active_from: string;
+          active_to: string | null;
+          created_by: string;
+          created_at: string;
+          is_active: boolean;
+        }[];
+      };
       admin_save_payment_instructions: {
         Args: {
           _beneficiary_name: string;
