@@ -29,7 +29,10 @@ Büyüme paketi “ömür boyu üç kredi” anlamına gelmez; aynı anda en faz
 
 - Admin > Paketler altında şu operasyonel kayıtların aktif ve doğru kapasitede olduğunu doğrulayın: tek-ilan = 1, buyume = 3, profesyonel = 5. Migration mevcut job_packages kayıtlarını isim olarak eşleştirir; eksik operasyonel paketleri kendi kendine uydurmaz.
 - Public yönetilen katalogdaki fiyatlar listing_plans satırlarından okunur. Aynı kodda kapasite uyuşmazlığı varsa sipariş RPC'si fail-closed davranır; şirket için otomatik talep oluşturulmaz.
-- Production migration ledger şu anda repo'nun normal sıralı geçmişinden farklıdır. Production'da 20261214090000 ile ilişkilendirilen bazı nesnelerin ledger kaydı eksik olabileceği ve 20261214103000 bulunmadığı önceden raporlanmıştır. Yeni migration'dan önce nesne bazında inceleme ve kontrollü ledger uzlaştırması yapılmalıdır. supabase migration repair veya toplu migration deploy körlemesine çalıştırılmamalıdır.
+- Production'da admin hardening nesneleri incelendi; eksik kalan toplu aday içe aktarma doğrulamaları kontrollü migration ile tamamlandı. Uygulanan migration production ledger'da `20261214165043_v4_admin_console_hardening` olarak kayıtlıdır ve repo dosyası aynı sürüm numarasını kullanır.
+- Önceki `v4_remove_ambiguous_apply_to_job_overload` migration'ı production'da `20261212112550` sürümünde zaten uygulanmıştı; repo dosya adı bu sürümle hizalanmıştır.
+- `20261214103000_v4_admin_payment_console` sipariş/dekont ekranına aittir ve mevcut WhatsApp/e-posta IBAN akışı tarafından kullanılmaz. Bu migration production'a uygulanmamalıdır; admin ödeme sayfası `payment_confirmations` kuyruğunu kullanır.
+- `20261214133000_v4_manual_package_request_flow` production'da henüz uygulanmamıştır. Merge ve CI sonrasında yalnız bu migration kontrollü uygulanmalı, migration ledger dosya sürümüyle birebir hizalanmalı; toplu `db push` çalıştırılmamalıdır.
 - Önce izole QA projesinde migration, pgTAP, typecheck, unit ve E2E kontrolleri çalıştırılmalıdır. QA'nın şema/migration seti production ile birebir aynı kabul edilmemelidir.
 - Gerçek banka hareketi doğrulanmadan onay verilmemelidir. Admin işlemleri elle SQL ile değil, AAL2 korumalı admin ekranından yürütülmelidir.
 
