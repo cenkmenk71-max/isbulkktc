@@ -272,7 +272,7 @@
     "sectionsHelp": "Jeder Abschnitt ist ein Titel und eine Liste von Absätzen. Ungültiges JSON wird nicht gespeichert.",
     "saveContent": "Dokument speichern",
     "savingContent": "Wird gespeichert…",
-    "noContent": "Für diese Sprache liegt noch kein verwaltetes Dokument vor; der mitgelieferte Text wird angezeigt.",
+    "noContent": "Für diese Sprache gibt es noch kein verwaltetes Dokument; bis zum Speichern wird der mitgelieferte Text angezeigt. Mit dem Formular unten können Sie die erste Version erstellen.",
     "questionLabel": "Frage",
     "answerLabel": "Antwort",
     "orderLabel": "Reihenfolge",
