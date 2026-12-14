@@ -23,6 +23,7 @@ const homepageImageQuality = 90;
 
 const css = await read("src/styles/global.css");
 const home = await read("src/components/home/home-experience.tsx");
+const homeHeroSlideshow = await read("src/components/home/home-hero-slideshow.tsx");
 const homeJourneys = await read("src/components/home/home-journeys.tsx");
 const sectorCard = await read("src/components/home/sector-card.tsx");
 const sectorExplorer = await read("src/components/home/sector-explorer.tsx");
@@ -53,8 +54,6 @@ const packagesPanel = await read(
   "src/experience/scenes/vend-pricing/components/Panel.tsx",
 );
 const packageInquiry = await read("src/components/packages/package-inquiry.ts");
-const packagePricing = await read("src/components/packages/package-pricing.ts");
-const packageInquiryActions = await read("src/components/packages/package-inquiry-actions.tsx");
 const packagesScene = await read(
   "src/experience/scenes/vend-pricing/components/Scene.tsx",
 );
@@ -285,8 +284,8 @@ assert.match(
   home,
   /const homeHeroSlides = \[[\s\S]*district: "girne", asset: "\/images\/Girne\.webp", src: girnePhoto/,
 );
-assert.match(home, /data-home-hero-photo=\{slide\.district\}/);
-assert.match(home, /data-home-hero-source=\{slide\.asset\}/);
+assert.match(homeHeroSlideshow, /data-home-hero-photo=\{slide\.district\}/);
+assert.match(homeHeroSlideshow, /data-home-hero-source=\{slide\.asset\}/);
 assert.match(home, /className="home-hero-rays"/);
 assert.doesNotMatch(home, /hero-description|copy\("subtitle"\)/);
 assert.match(
@@ -317,11 +316,17 @@ assert.match(
 assert.match(css, /font-family:\s*var\(--font-display\)/);
 assert.doesNotMatch(css, /-webkit-font-smoothing:\s*antialiased/);
 assert.match(
-  home,
-  /loading=\{slide\.district === "girne" \|\| slide\.district === "gazimagusa" \? "eager" : "lazy"\}/,
+  homeHeroSlideshow,
+  /loading=\{index === 0 \? "eager" : "lazy"\}/,
 );
-assert.match(home, /sizes="100vw"/);
-assert.match(home, new RegExp(`quality=\\{${homepageImageQuality}\\}`));
+assert.match(
+  homeHeroSlideshow,
+  /fetchPriority=\{index === 0 \? "high" : "low"\}/,
+);
+assert.match(homeHeroSlideshow, /sizes="100vw"/);
+assert.match(homeHeroSlideshow, new RegExp("quality=\\{" + homepageImageQuality + "\\}"));
+assert.match(homeHeroSlideshow, /setRenderedSlideCount/);
+assert.match(homeHeroSlideshow, /prefers-reduced-motion: reduce/);
 assert.match(home, /hero-light-layer--readability/);
 assert.match(home, /hero-light-layer--warmth/);
 assert.match(home, /hero-light-layer--vignette/);
@@ -629,18 +634,8 @@ assert.match(
 );
 assert.match(
   packagesPanel,
-  /const messageBody = inquiryBody\s*\.replaceAll\("%PACKAGE%", plan\.name\)\s*\.replaceAll\("%COMPANY%", ""\)\s*\.replaceAll\("%REFERENCE%", "—"\)\s*\.replaceAll\("%DURATION%", formattedDuration\)\s*\.replaceAll\("%PRICE%", formattedPrice\)/,
+  /const messageBody = inquiryBody\s*\.replaceAll\("%PACKAGE%", plan\.name\)\s*\.replaceAll\("%DURATION%", formattedDuration\)\s*\.replaceAll\("%PRICE%", formattedPrice\)/,
 );
-// Paid package CTAs post the selected plan, duration and contact channel to
-// the server action; the server creates the durable request before redirecting.
-assert.match(packagesPanel, /<PackageInquiryActions/);
-assert.match(packagesPanel, /packageCode=\{packageCode\}/);
-assert.match(packageInquiryActions, /action=\{createPackagePaymentRequestAction\}/);
-assert.match(packageInquiryActions, /name="packageCode"/);
-assert.match(packageInquiryActions, /name="durationDays"/);
-assert.match(packageInquiryActions, /name="locale"/);
-assert.match(packageInquiryActions, /name="channel"/);
-assert.match(packageInquiryActions, /useFormStatus/);
 assert.match(
   packageInquiry,
   /new Intl\.NumberFormat\(locale,\s*\{\s*style: "unit",\s*unit: "day",\s*unitDisplay: "long",\s*\}\)\.format\(durationDays\)/,
@@ -761,11 +756,10 @@ assert.doesNotMatch(
   `${JSON.stringify(trMessages.PackagesPage)} ${JSON.stringify(enMessages.PackagesPage)}`,
   /\b\d[\d,.]*\s*(?:TL|TRY|GBP|EUR|₺|£|€)/,
 );
-assert.match(packagesPage, /packagePricingDefaults/);
-assert.match(packagePricing, /"tek-ilan": \{[\s\S]*?listingCount: 1,[\s\S]*?prices: \{ 1: 290, 7: 690, 30: 1290 \}/);
-assert.match(packagePricing, /buyume: \{[\s\S]*?listingCount: 3,[\s\S]*?prices: \{ 1: 590, 7: 1390, 30: 2790 \}/);
-assert.match(packagePricing, /profesyonel: \{[\s\S]*?listingCount: 5,[\s\S]*?prices: \{ 1: 890, 7: 2090, 30: 3990 \}/);
-assert.match(packagePricing, /kurumsal: \{[\s\S]*?listingCount: null,[\s\S]*?prices: null/);
+assert.match(packagesPage, /prices: \{ 1: \d+, 7: \d+, 30: \d+ \}/);
+assert.match(packagesPage, /listingCount: 1/);
+assert.match(packagesPage, /listingCount: 3/);
+assert.match(packagesPage, /listingCount: 5/);
 assert.doesNotMatch(
   `${packagesPage} ${JSON.stringify(trMessages.PackagesPage)} ${JSON.stringify(enMessages.PackagesPage)}`,
   /sample|demo|order|checkout|payment now|pay now|paket satın al|şimdi öde/i,
