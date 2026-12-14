@@ -19,6 +19,163 @@ export class DocumentImportError extends Error {
   }
 }
 
+type PositionedPdfTextItem = {
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+  direction: "ltr" | "rtl";
+  order: number;
+  hasEOL: boolean;
+};
+
+/**
+ * Reconstructs visual PDF rows from PDF.js text-item coordinates. A wide gap
+ * between same-baseline items is preserved as a column separator so the CV
+ * parser can distinguish parallel columns instead of flattening them together.
+ * Mixed-direction pages fall back to PDF.js source order to avoid reordering RTL.
+ */
+export function formatPdfTextItems(items: readonly unknown[]): string {
+  const textItems: Array<{
+    text: string;
+    x: number | null;
+    y: number | null;
+    width: number | null;
+    direction: string | null;
+    order: number;
+    hasEOL: boolean;
+  }> = [];
+
+  for (const [order, value] of items.entries()) {
+    if (typeof value !== "object" || value === null || !("str" in value)) continue;
+    const item = value as {
+      str?: unknown;
+      transform?: unknown;
+      width?: unknown;
+      dir?: unknown;
+      hasEOL?: unknown;
+    };
+    if (typeof item.str !== "string" || !item.str.trim()) continue;
+
+    const transform = Array.isArray(item.transform) ? item.transform : null;
+    const x = transform && typeof transform[4] === "number" ? transform[4] : null;
+    const y = transform && typeof transform[5] === "number" ? transform[5] : null;
+    const width = typeof item.width === "number" ? item.width : null;
+    const direction =
+      item.dir === "ltr" || item.dir === "rtl" ? item.dir : null;
+
+    textItems.push({
+      text: item.str.trim(),
+      x,
+      y,
+      width,
+      direction,
+      order,
+      hasEOL: item.hasEOL === true,
+    });
+  }
+
+  if (textItems.length === 0) return "";
+
+  const direction = textItems[0].direction;
+  const canUseCoordinates =
+    direction !== null &&
+    textItems.every(
+      (item) =>
+        item.direction === direction &&
+        typeof item.x === "number" &&
+        Number.isFinite(item.x) &&
+        typeof item.y === "number" &&
+        Number.isFinite(item.y) &&
+        typeof item.width === "number" &&
+        Number.isFinite(item.width),
+    );
+
+  if (!canUseCoordinates) {
+    return textItems
+      .map((item) => item.text + (item.hasEOL ? "\n" : " "))
+      .join("")
+      .trim();
+  }
+
+  const positioned = textItems as PositionedPdfTextItem[];
+  const byBaseline = [...positioned].sort(
+    (left, right) => right.y - left.y || left.order - right.order,
+  );
+  const rows: Array<{ baseline: number; items: PositionedPdfTextItem[] }> = [];
+
+  for (const item of byBaseline) {
+    const currentRow = rows[rows.length - 1];
+    if (currentRow && Math.abs(currentRow.baseline - item.y) <= 2.25) {
+      currentRow.items.push(item);
+      currentRow.baseline =
+        (currentRow.baseline * (currentRow.items.length - 1) + item.y) /
+        currentRow.items.length;
+    } else {
+      rows.push({ baseline: item.y, items: [item] });
+    }
+  }
+
+  let columnSplitX: number | null = null;
+  let largestColumnGap = 72;
+  for (const row of rows) {
+    const ordered =
+      direction === "rtl"
+        ? [...row.items].sort((a, b) => b.x - a.x || a.order - b.order)
+        : [...row.items].sort((a, b) => a.x - b.x || a.order - b.order);
+
+    for (let index = 1; index < ordered.length; index += 1) {
+      const previous = ordered[index - 1];
+      const current = ordered[index];
+      const gap =
+        direction === "rtl"
+          ? previous.x - (current.x + current.width)
+          : current.x - (previous.x + previous.width);
+      if (gap > largestColumnGap) {
+        largestColumnGap = gap;
+        columnSplitX =
+          direction === "rtl"
+            ? (previous.x + current.x + current.width) / 2
+            : (previous.x + previous.width + current.x) / 2;
+      }
+    }
+  }
+
+  return rows
+    .map((row) => {
+      const ordered =
+        direction === "rtl"
+          ? [...row.items].sort((a, b) => b.x - a.x || a.order - b.order)
+          : [...row.items].sort((a, b) => a.x - b.x || a.order - b.order);
+
+      let line = "";
+      let previous: PositionedPdfTextItem | null = null;
+      for (const item of ordered) {
+        if (!previous) {
+          const startsInSecondColumn =
+            columnSplitX !== null &&
+            (direction === "rtl" ? item.x < columnSplitX : item.x > columnSplitX);
+          if (startsInSecondColumn) line += " ".repeat(32);
+          line += item.text;
+          previous = item;
+          continue;
+        }
+
+        const gap =
+          direction === "rtl"
+            ? previous.x - (item.x + item.width)
+            : item.x - (previous.x + previous.width);
+        line += gap >= 72 ? "    " : gap >= -6 ? " " : "";
+        line += item.text;
+        previous = item;
+      }
+
+      return line.trimEnd();
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
 async function extractPdfText(file: File): Promise<string> {
   const data = new Uint8Array(await file.arrayBuffer());
   const header = new TextDecoder().decode(data.subarray(0, 1_024));
@@ -58,19 +215,13 @@ async function extractPdfText(file: File): Promise<string> {
       try {
         page = await document.getPage(pageNumber);
         const content = await page.getTextContent();
-        let pageText = "";
-
-        for (const item of content.items) {
-          if (!("str" in item) || typeof item.str !== "string") continue;
-          pageText += `${item.str}${"hasEOL" in item && item.hasEOL ? "\n" : " "}`;
-          if (totalExtractedCharacters + pageText.length > maxExtractedCharacters) {
-            throw new DocumentImportError("tooLarge");
-          }
+        const pageText = formatPdfTextItems(content.items);
+        if (totalExtractedCharacters + pageText.length > maxExtractedCharacters) {
+          throw new DocumentImportError("tooLarge");
         }
 
         pages.push(pageText);
-        totalExtractedCharacters += pageText.length;
-      } catch (error) {
+        totalExtractedCharacters += pageText.length;      } catch (error) {
         if (error instanceof DocumentImportError) throw error;
         failedPageNumbers.push(pageNumber);
         console.warn("[document-text-extractor] Skipping unreadable PDF page", {
