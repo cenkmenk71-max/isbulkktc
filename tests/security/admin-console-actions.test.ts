@@ -100,7 +100,10 @@ test("IBAN admin actions re-check MFA and the payment page uses the protected re
   assert.match(paymentAdminPage, /getAdminPaymentConsoleData\(\)/);
   assert.match(paymentAdminPage, /PaymentInstructionsForm/);
   assert.match(paymentAdminPage, /PaymentReconciliationForm/);
-  assert.match(paymentAdminPage, /allowAccept=!amountMismatch/);
+  assert.match(paymentAdminPage, /allowAccept=\{false\}/);
+  assert.match(paymentAdminPage, /acceptanceUnavailable/);
+  assert.match(paymentAdminActions, /result\.data\.decision === "accepted"/);
+  assert.match(paymentAdminActions, /actionError\("acceptanceUnavailable"\)/);
   assert.match(paymentBillingSchema, /value\.decision === "rejected" && !value\.notes\?\.trim\(\)/);
 });
 
