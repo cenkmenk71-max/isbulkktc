@@ -256,8 +256,12 @@ async function main(): Promise<void> {
       "--use-gl=angle",
       "--use-angle=swiftshader",
       "--enable-unsafe-swiftshader",
-      // Force a consistent glyph-rasterization path across hosted-runner CPUs.
+      // Keep Skia glyph rasterization independent from host CPU capabilities.
       "--disable-skia-runtime-opts",
+      // Disable hinting/subpixel positioning and LCD text: hosted Linux runners
+      // can otherwise produce different edge pixels for the same self-hosted font.
+      "--font-render-hinting=none",
+      "--disable-lcd-text",
     ],
   });
 

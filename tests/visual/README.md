@@ -41,8 +41,9 @@ A failing run writes `test-results/visual/<name>.actual.png` and
 > `159.0.8154.58`, matching the successful 14/14 baseline verification in PR #800.
 > Captures run on Ubuntu 26.04 with branded Chrome `159.0.8154.58`. Fonts settle
 > before and after scrolling; image decoding is bounded independently. Skia
-> runtime CPU selection is disabled to keep glyph rasterization consistent
-> across hosted-runner CPUs. Consent and support launchers remain hidden, and
+> runtime CPU selection is disabled, font hinting/subpixel positioning is set
+> to `none`, and LCD text is disabled to keep glyph edges stable across hosted
+> Linux CPUs. Consent and support launchers remain hidden, and
 > provider-owned Turnstile UI is screenshot-masked without blocking its iframe.
 > Keep these controls pinned to the approved environment; any changes require a
 > reviewed baseline refresh. Regenerate baselines **from CI**, never locally.
