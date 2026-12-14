@@ -175,13 +175,13 @@ function assessTextQuality(text: string): {
       "επαγγελματικός τίτλος", "عنوان حرفه‌ای", "תואר מקצועי",
     ]),
     hasLocation: containsAny([
-      "location", "konum", "ikamet", "standort", "мecтоположение",
+      "location", "konum", "ikamet", "standort", "местоположение",
       "τοποθεσία", "موقعیت", "מיקום", "כתובת",
     ]),
     hasSkills: containsAny([
       "skills", "technical skills", "core competencies", "competencies",
       "beceriler", "yetenekler", "yetkinlikler", "fahigkeiten", "kompetenzen",
-      "нав навыки", "навыки", "δεξιότητες", "مهارت‌ها", "כישורים",
+      "навыки", "δεξιότητες", "مهارت‌ها", "כישורים",
     ]),
     hasExperience: containsAny([
       "iş deneyimi", "iş tecrübeleri", "deneyim", "experience", "work experience",
