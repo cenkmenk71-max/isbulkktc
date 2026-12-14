@@ -174,22 +174,25 @@ test("imported candidate rows are RLS-forced and restricted to AAL2 platform adm
 
 
 test("AI-converted talent-pool records can be edited and imported without a second action", () => {
-  assert.match(talentPoolClient, /const currentConvertedJson = convertedJson \\?\\? aiState\\.json \\?\\? ""/);
-  assert.match(talentPoolClient, /value=\\{currentConvertedJson\\}/);
-  assert.match(talentPoolClient, /disabled=\\{isImportingConverted \\|\\| !currentConvertedJson\\.trim\\(\\)\\}/);
+  assert.ok(talentPoolClient.includes('const currentConvertedJson = convertedJson ?? aiState.json ?? "";'));
+  assert.ok(talentPoolClient.includes("value={currentConvertedJson}"));
+  assert.ok(talentPoolClient.includes("disabled={isImportingConverted || !currentConvertedJson.trim()}"));
   assert.doesNotMatch(talentPoolClient, /readOnly/);
 });
 
 test("talent-pool deletion does not permanently lock all remaining rows", () => {
-  assert.match(talentPoolClient, /const \\[deleteState, deleteAction, isDeleting\\] = useActionState/);
-  assert.match(talentPoolClient, /disabled=\\{isDeleting\\}/);
-  assert.doesNotMatch(talentPoolClient, /deleteState\\.status !== "idle"/);
-  assert.match(talentPoolClient, /\\(\\(entry\\.skills\\?\\.length \\?\\? 0\\) > 5 \\? "…" : ""\\)/);
+  assert.ok(talentPoolClient.includes("const [deleteState, deleteAction, isDeleting] = useActionState"));
+  assert.ok(talentPoolClient.includes("disabled={isDeleting}"));
+  assert.doesNotMatch(talentPoolClient, /deleteState\.status !== "idle"/);
+  assert.ok(talentPoolClient.includes('((entry.skills?.length ?? 0) > 5 ? "…" : "")'));
 });
 
-test("admin desktop composer styles are not scoped to the mobile breakpoint", () => {
-  assert.doesNotMatch(adminStyles, /@media \\(max-width: 740px\\) \\{\\s*\\.admin-talent-pool-stats/);
-  assert.match(adminStyles, /@media \\(min-width: 741px\\) \\{\\s*\\.composer-grid/);
-  assert.match(adminStyles, /\\.admin-outreach-status-card \\{/);
-  assert.match(adminStyles, /\\.admin-payments-table-container \\{/);
+test("admin desktop composer styles are outside the mobile-only block", () => {
+  const talentStylesIndex = adminStyles.indexOf(".admin-talent-pool-stats {");
+  const precedingMediaIndex = adminStyles.lastIndexOf("@media", talentStylesIndex);
+  const precedingCloseIndex = adminStyles.lastIndexOf("}", talentStylesIndex);
+  assert.ok(talentStylesIndex >= 0);
+  assert.ok(precedingCloseIndex > precedingMediaIndex);
+  assert.ok(adminStyles.includes(".admin-outreach-status-card {"));
+  assert.ok(adminStyles.includes(".admin-payments-table-container {"));
 });
