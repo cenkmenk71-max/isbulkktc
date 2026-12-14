@@ -1980,6 +1980,7 @@
     "phone": "Phone",
     "contactFailed": "Contact details could not be retrieved right now.",
     "contactUnavailable": "This candidate is no longer visible in the pool or has withdrawn contact permission.",
+    "links": "Links",
     "pageSummary": "{count} matching candidates",
     "packageLink": "View job packages",
     "searchPlaceholder": "Search name, title, skill or keyword…",
