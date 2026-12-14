@@ -5,6 +5,7 @@ import test from "node:test";
 
 import {
   EMAIL_PREVIEW_LOCALES,
+  MARKETING_PREVIEW_LOCALES,
   NATIVE_GOTRUE_TEMPLATES,
   PREVIEW_ONLY_TEMPLATES,
   PREVIEW_SIGNATURE,
@@ -116,6 +117,36 @@ test("preview catalog uses each locale for routes and auth subjects", async () =
     const emailChange = templates["auth-source-email-change"]();
     assert.equal(emailChange.subject, "email_change-" + locale, locale + ": email-change title locale");
   }
+});
+
+
+test("the preview matrix includes Hebrew marketing without claiming Hebrew native auth templates", async () => {
+  assert.deepEqual(MARKETING_PREVIEW_LOCALES, [...EMAIL_PREVIEW_LOCALES, "he"]);
+  assert.equal(EMAIL_PREVIEW_LOCALES.includes("he"), false);
+
+  const renderer = await render();
+  const companyProfileRenderer = await import("../src/server/email/company-profile-render.ts");
+  const heTemplates = buildTemplates(
+    renderer,
+    { locale: "he", siteUrl: SITE_URL + "/he/" },
+    companyProfileRenderer,
+    {},
+  );
+  const heMarketing = renderTemplate(
+    heTemplates,
+    "marketing",
+    previewUnsubscribeUrl("marketing"),
+  );
+
+  assert.ok(heMarketing.subject.length > 0);
+  assert.match(heMarketing.html, /<html lang="he" dir="rtl">/);
+  assert.match(heMarketing.html, /https:\/\/isbulkktc\.com\/he\/packages/);
+  assert.match(heMarketing.html, /https:\/\/wa\.me\/905391316421\?text=/);
+  assert.ok(heMarketing.text.length > 0);
+  assert.throws(
+    () => renderGoTrueTemplatePreview("<!doctype html><html></html>", "he"),
+    /unsupported_email_preview_locale/,
+  );
 });
 
 test("all auth previews with sample data are blocked from sending", () => {
