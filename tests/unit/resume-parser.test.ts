@@ -156,13 +156,30 @@ test("extracts a labeled phone from the candidate contact section, not employer 
       "EXPERIENCE",
       "Acme Ltd - Developer - 2020 - 2024",
       "Phone: +90 392 123 45 67",
-    ].join("\\n"),
+    ].join("\n"),
   );
 
   assert.equal(draft.phone, "+90 (533) 123 45 67");
   assert.equal(draft.experience?.[0]?.role, "Developer");
   assert.equal(JSON.stringify(draft.experience).includes("392 123 45 67"), false);
   assert.equal(hasResumeDraftContent(parseResumeText("Phone: +90 533 123 45 67")), true);
+});
+
+test("extracts labelled candidate phones across supported CV languages", () => {
+  const cases = [
+    ["Telefon: +90 533 123 45 67", "+90 533 123 45 67"],
+    ["Mobile: +44 7700 900123", "+44 7700 900123"],
+    ["Телефон: +7 916 123-45-67", "+7 916 123-45-67"],
+    ["Τηλέφωνο: +30 691 234 5678", "+30 691 234 5678"],
+    ["تلفن: +98 912 345 6789", "+98 912 345 6789"],
+    ["Telefonnummer: +49 151 23456789", "+49 151 23456789"],
+    ["טלפון: +972 50 123 4567", "+972 50 123 4567"],
+  ] as const;
+
+  for (const [line, expected] of cases) {
+    const draft = parseResumeText(["Alex Example", line].join("\n"));
+    assert.equal(draft.phone, expected, \`failed to extract \${line}\`);
+  }
 });
 
 test("infers sections from an English CV that has no headings", () => {
