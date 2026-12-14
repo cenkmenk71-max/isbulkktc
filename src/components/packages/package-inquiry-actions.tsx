@@ -1,9 +1,59 @@
 "use client";
 
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { createPackagePaymentRequestAction } from "@/features/billing/package-request-actions";
 import type { ListingDuration } from "@/experience/scenes/vend-pricing/lib/plans";
+
+function PackageRequestButtons({
+  variant,
+  whatsappLabel,
+  emailLabel,
+}: {
+  variant: "catalog" | "panel";
+  whatsappLabel: string;
+  emailLabel: string;
+}) {
+  const { pending } = useFormStatus();
+
+  return (
+    <div
+      className={
+        variant === "panel"
+          ? "vend-panel-contact-actions"
+          : "package-catalog-contact-actions"
+      }
+    >
+      <button
+        className={
+          variant === "panel"
+            ? "vend-panel-link vend-panel-whatsapp"
+            : "package-buy-button whatsapp-buy-button pulse-buy-button"
+        }
+        disabled={pending}
+        name="channel"
+        type="submit"
+        value="whatsapp"
+      >
+        <span>{whatsappLabel}</span>
+      </button>
+      <button
+        className={
+          variant === "panel"
+            ? "vend-panel-link vend-panel-email"
+            : "package-buy-button email-buy-button pulse-buy-button"
+        }
+        disabled={pending}
+        name="channel"
+        type="submit"
+        value="email"
+      >
+        <span>{emailLabel}</span>
+      </button>
+    </div>
+  );
+}
 
 type Props = {
   packageCode: string;
@@ -28,6 +78,8 @@ export function PackageInquiryActions({
     7: copy("sevenDays"),
     30: copy("thirtyDays"),
   } satisfies Record<ListingDuration, string>;
+  const effectiveDuration =
+    variant === "panel" && durationDays ? durationDays : selectedDuration;
   const formattedPrice = (value: number) =>
     new Intl.NumberFormat(locale, {
       style: "currency",
@@ -45,7 +97,7 @@ export function PackageInquiryActions({
       }
     >
       <input name="packageCode" type="hidden" value={packageCode} />
-      <input name="durationDays" type="hidden" value={selectedDuration} />
+      <input name="durationDays" type="hidden" value={effectiveDuration} />
       <input name="locale" type="hidden" value={locale} />
 
       {variant === "catalog" ? (
@@ -66,38 +118,11 @@ export function PackageInquiryActions({
         </label>
       ) : null}
 
-      <div
-        className={
-          variant === "panel"
-            ? "vend-panel-contact-actions"
-            : "package-catalog-contact-actions"
-        }
-      >
-        <button
-          className={
-            variant === "panel"
-              ? "vend-panel-link vend-panel-whatsapp"
-              : "package-buy-button whatsapp-buy-button pulse-buy-button"
-          }
-          name="channel"
-          type="submit"
-          value="whatsapp"
-        >
-          <span>{copy("whatsappAction")}</span>
-        </button>
-        <button
-          className={
-            variant === "panel"
-              ? "vend-panel-link vend-panel-email"
-              : "package-buy-button email-buy-button pulse-buy-button"
-          }
-          name="channel"
-          type="submit"
-          value="email"
-        >
-          <span>{copy("emailAction")}</span>
-        </button>
-      </div>
+      <PackageRequestButtons
+        variant={variant}
+        whatsappLabel={copy("whatsappAction")}
+        emailLabel={copy("emailAction")}
+      />
     </form>
   );
 }
