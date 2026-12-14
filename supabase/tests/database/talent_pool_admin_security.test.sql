@@ -1,6 +1,6 @@
 begin;
 
-select plan(5);
+select plan(9);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -12,8 +12,14 @@ insert into public.user_roles (user_id, role)
 values ('82000000-0000-4000-8000-000000000001', 'platform_admin'),
        ('82000000-0000-4000-8000-000000000003', 'platform_admin');
 
-insert into public.talent_pool_entries (email, full_name, source, is_searchable)
-values ('pool-privacy-fixture@example.test', 'Privacy Fixture', 'bulk_import', true);
+insert into public.talent_pool_entries (id, email, full_name, source, is_searchable)
+values (
+  '82000000-0000-4000-8000-000000000099',
+  'pool-privacy-fixture@example.test',
+  'Privacy Fixture',
+  'bulk_import',
+  true
+);
 
 select ok(
   (
@@ -61,6 +67,27 @@ select is(
   (select count(*)::integer from public.talent_pool_entries where email = 'pool-privacy-fixture@example.test'),
   1,
   'an AAL2 platform administrator can read imported candidate records'
+);
+
+select throws_ok(
+  $select public.admin_delete_talent_pool_entry('82000000-0000-4000-8000-000000000099'::uuid)$,
+  '42501',
+  null,
+  'an AAL2 check is still required for direct candidate deletion'
+);
+
+set local "request.jwt.claims" =
+  '{"sub":"82000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}';
+
+select lives_ok(
+  $select public.admin_delete_talent_pool_entry('82000000-0000-4000-8000-000000000099'::uuid)$,
+  'an AAL2 platform administrator can delete an imported candidate through the audited RPC'
+);
+
+select is(
+  (select count(*)::integer from public.talent_pool_entries where email = 'pool-privacy-fixture@example.test'),
+  0,
+  'the audited delete RPC removes only the requested candidate record'
 );
 
 reset role;
