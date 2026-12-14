@@ -847,8 +847,9 @@ test("the text alternative keeps entity decoding, paragraph breaks and contact d
   const email = renderMarketing("tr");
   assert.ok(!email.text.includes("<"), "marketing copy has no markup-like text");
   assert.ok(email.text.includes(MARKETING_CONTACTS.email));
-  assert.ok(email.text.includes("+90 539 131 64 21"));
-  assert.ok(!email.text.includes(MARKETING_CONTACTS.whatsapp));
+  assert.ok(email.text.includes(MARKETING_CONTACTS.phoneDisplay));
+  assert.ok(email.text.includes("https://wa.me/905391316421?text="));
+  assert.ok(email.text.includes("tel:+905391316421"));
   assert.ok(email.text.includes(MARKETING_COPY.tr.primaryCta));
   assert.ok(email.text.includes(MARKETING_COPY.tr.secondaryCta));
 
