@@ -269,4 +269,129 @@ grant execute on function public.admin_save_payment_instructions(
   text, text, text, text, text, timestamptz, timestamptz, uuid
 ) to authenticated;
 
+
+-- Fail closed for money acceptance until purchased credits are actually
+-- redeemable by the production job-publication path. The current publishing
+-- transaction still checks legacy company_job_package_assignments; granting
+-- credit_accounts alone must never be treated as completed fulfillment.
+create or replace function public.admin_reconcile_payment(
+  _order_id uuid,
+  _submission_id uuid,
+  _decision public.reconciliation_decision,
+  _bank_reference_normalized text,
+  _notes text default null,
+  _reviewed_by uuid default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  actor_id uuid := (select auth.uid());
+  effective_actor uuid;
+  order_row public.orders%rowtype;
+  submission_row public.payment_submissions%rowtype;
+begin
+  if (select auth.role()) = 'service_role' then
+    effective_actor := _reviewed_by;
+  elsif (select auth.role()) = 'authenticated'
+        and public.has_platform_role('platform_admin') then
+    effective_actor := actor_id;
+  else
+    raise exception 'An MFA-verified payment operator is required.'
+      using errcode = '42501';
+  end if;
+
+  if effective_actor is null or not exists (
+    select 1 from auth.users where id = effective_actor
+  ) then
+    raise exception 'A valid reconciliation actor is required.'
+      using errcode = '22023';
+  end if;
+
+  if _decision = 'accepted' then
+    raise exception 'Payment acceptance is disabled until purchased credits are connected to job-publishing entitlements.'
+      using errcode = '55000';
+  end if;
+
+  if _decision <> 'rejected' then
+    raise exception 'The reconciliation decision is invalid.'
+      using errcode = '22023';
+  end if;
+
+  if nullif(pg_catalog.btrim(coalesce(_bank_reference_normalized, '')), '') is null
+     or pg_catalog.char_length(_bank_reference_normalized) > 128
+     or nullif(pg_catalog.btrim(coalesce(_notes, '')), '') is null
+     or pg_catalog.char_length(_notes) > 2000 then
+    raise exception 'A rejection reason and bank reference are required.'
+      using errcode = '22023';
+  end if;
+
+  select * into order_row
+  from public.orders
+  where id = _order_id
+  for update;
+
+  select * into submission_row
+  from public.payment_submissions
+  where id = _submission_id and order_id = _order_id
+  for update;
+
+  if order_row.id is null
+     or submission_row.id is null
+     or order_row.status <> 'payment_under_review'
+     or submission_row.status <> 'under_review'
+  then
+    raise exception 'The payment is not available for reconciliation.'
+      using errcode = '22023';
+  end if;
+
+  insert into public.payment_reconciliations (
+    order_id, submission_id, reviewed_by, decision,
+    bank_reference_normalized, notes
+  )
+  values (
+    _order_id, _submission_id, effective_actor, _decision,
+    pg_catalog.upper(pg_catalog.btrim(_bank_reference_normalized)),
+    nullif(pg_catalog.btrim(_notes), '')
+  );
+
+  update public.orders set status = 'rejected' where id = _order_id;
+  update public.payment_submissions set status = 'rejected'
+  where id = _submission_id;
+
+  insert into public.audit_logs (
+    actor_id, action, resource_type, resource_id, metadata_redacted
+  )
+  values (
+    effective_actor,
+    'payment.reconciled',
+    'order',
+    _order_id,
+    pg_catalog.jsonb_build_object(
+      'decision', _decision,
+      'submission_id', _submission_id
+    )
+  );
+
+  insert into public.outbox_events (event_type, aggregate_id, payload_minimal)
+  values (
+    'billing.payment_reconciled',
+    _order_id,
+    pg_catalog.jsonb_build_object(
+      'decision', _decision,
+      'company_id', order_row.company_id
+    )
+  );
+end;
+$function$;
+
+revoke all on function public.admin_reconcile_payment(
+  uuid, uuid, public.reconciliation_decision, text, text, uuid
+) from public, anon, authenticated;
+grant execute on function public.admin_reconcile_payment(
+  uuid, uuid, public.reconciliation_decision, text, text, uuid
+) to authenticated;
+
 commit;
