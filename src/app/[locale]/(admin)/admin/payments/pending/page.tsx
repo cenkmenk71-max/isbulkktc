@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import type { Database } from "@/types/database";
 import { AdminMfaGate } from "@/features/identity/admin-mfa-gate";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
@@ -19,6 +20,9 @@ import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
+
+type AdminPaymentSubmission =
+  Database["public"]["Functions"]["admin_list_payment_review_queue"]["Returns"][number];
 
 type AdminPaymentsPendingPageProps = {
   params: Promise<{ locale: string }>;
@@ -99,7 +103,7 @@ export default async function AdminPaymentsPendingPage({
 
         {submissions.length ? (
           <div className="admin-company-list">
-            {submissions.map((payment) => {
+            {submissions.map((payment: AdminPaymentSubmission) => {
               const amountMismatch =
                 payment.order_total_minor !== payment.submitted_amount_minor ||
                 payment.order_currency !== payment.submission_currency;
@@ -269,7 +273,7 @@ function formatMinorAmount(amountMinor: number, currency: string, locale: string
     style: "currency",
     currency,
   });
-  const fractionDigits = formatter.resolvedOptions().maximumFractionDigits;
+  const fractionDigits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
   return formatter.format(amountMinor / 10 ** fractionDigits);
 }
 
