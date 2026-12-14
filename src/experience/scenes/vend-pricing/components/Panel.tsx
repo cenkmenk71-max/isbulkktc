@@ -2,11 +2,13 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Ref } from "react";
 import { accentInk } from "@/components/packages/package-tiers";
+import { PackageInquiryActions } from "@/components/packages/package-inquiry-actions";
 import type { AppLocale } from "@/i18n/routing";
 import type { ListingDuration, Plan } from "../lib/plans";
 
 type Props = {
   plan: Plan;
+  packageCode: string;
   locale: AppLocale;
   packageContentsLabel: string;
   durationLabel: string;
@@ -39,6 +41,7 @@ type Props = {
 
 export function Panel({
   plan,
+  packageCode,
   locale,
   packageContentsLabel,
   durationLabel,
@@ -79,6 +82,8 @@ export function Panel({
   }).format(selectedDuration);
   const messageBody = inquiryBody
     .replaceAll("%PACKAGE%", plan.name)
+    .replaceAll("%COMPANY%", "")
+    .replaceAll("%REFERENCE%", "—")
     .replaceAll("%DURATION%", formattedDuration)
     .replaceAll("%PRICE%", formattedPrice);
   const whatsappHref = `${whatsappUrl}?text=${encodeURIComponent(messageBody)}`;
@@ -146,29 +151,36 @@ export function Panel({
       <div className="vend-panel-action">
         <p>{contactTitle}</p>
         <p className="vend-panel-contact-instructions">{contactInstructions}</p>
-        <div className="vend-panel-contact-actions">
-          <a
-            className="vend-panel-link vend-panel-whatsapp"
-            href={whatsappHref}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {contactLabels.whatsapp}
-          </a>
-          <a className="vend-panel-link vend-panel-email" href={emailHref}>
-            {contactLabels.email}
-          </a>
-          {instagramUrl ? (
+        {plan.prices ? (
+          <PackageInquiryActions
+            packageCode={packageCode}
+            prices={plan.prices}
+            durationDays={selectedDuration}
+            variant="panel"
+          />
+        ) : (
+          <div className="vend-panel-contact-actions">
             <a
-              className="vend-panel-link vend-panel-instagram"
-              href={instagramUrl}
+              className="vend-panel-link vend-panel-whatsapp"
+              href={whatsappHref}
               rel="noopener noreferrer"
               target="_blank"
             >
+              {contactLabels.whatsapp}
+            </a>
+            <a className="vend-panel-link vend-panel-email" href={emailHref}>
+              {contactLabels.email}
+            </a>
+          </div>
+        )}
+        {instagramUrl ? (
+          <p className="vend-panel-contact-note">
+            {contactLabels.instagramNote}{" "}
+            <a href={instagramUrl} rel="noopener noreferrer" target="_blank">
               {contactLabels.instagram}
             </a>
-          ) : null}
-        </div>
+          </p>
+        ) : null}
         {instagramUrl ? (
           <p className="vend-panel-contact-note">
             {contactLabels.instagramNote}

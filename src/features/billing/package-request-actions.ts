@@ -29,7 +29,7 @@ async function contactTeam(input: {
   companyName?: string | null;
   requestReference?: string;
   price?: number;
-}) {
+}): Promise<never> {
   const locale = isAppLocale(input.locale) ? input.locale : "tr";
   const copy = await getTranslations({
     locale,
@@ -40,11 +40,11 @@ async function contactTeam(input: {
   const message = buildPackageInquiryMessage({
     template: copy("inquiryBody"),
     locale,
-    packageName: copy(
-      `packageNames.${input.packageCode}` as "packageNames.tek-ilan" |
-        "packageNames.buyume" |
-        "packageNames.profesyonel",
-    ),
+    packageName: input.packageCode === "tek-ilan"
+      ? "Tek İlan"
+      : input.packageCode === "buyume"
+        ? "Büyüme"
+        : "Profesyonel",
     companyName: input.companyName ?? "",
     durationDays: input.durationDays,
     price: price > 0
@@ -59,7 +59,7 @@ async function contactTeam(input: {
     customPrice: copy("customPrice"),
   });
   const subject = copy("inquirySubject");
-  redirect(
+  return redirect(
     input.channel === "whatsapp"
       ? `${getWhatsAppUrl()}?text=${encodeURIComponent(message)}`
       : getSupportMailto(subject, message),

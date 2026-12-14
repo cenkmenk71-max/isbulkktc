@@ -16,6 +16,7 @@ const VendMachine = dynamic(
 
 type PackageProfile = {
   id: "singleListing" | "growth" | "professional" | "enterprise";
+  code: string;
   color: string;
   listingCount: number | null;
   prices: Record<ListingDuration, number> | null;
@@ -331,6 +332,7 @@ export function PackagesInteractiveShowcase({
           selectedDuration={selectedDuration}
           onDurationChange={setSelectedDuration}
           plan={plans[selectedIndex]}
+          packageCode={profiles[selectedIndex].code}
           quiet={!panelOpen}
         />
 
