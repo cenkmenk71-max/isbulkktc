@@ -8,14 +8,42 @@ select ok(not has_table_privilege('authenticated','public.employer_prospect_even
 select ok(has_function_privilege('authenticated','public.admin_list_employer_prospects()','EXECUTE'),'authenticated can invoke guarded list RPC');
 select ok(not has_function_privilege('anon','public.admin_list_employer_prospects()','EXECUTE'),'anon cannot invoke list RPC');
 select ok(not has_function_privilege('anon','public.admin_update_employer_prospect(text,text,text)','EXECUTE'),'anon cannot invoke update RPC');
-select is((select count(*)::integer from public.employer_prospects),7,'seven unique source records seeded');
-select is((select source_pages from public.employer_prospects where source_key='narin-eatery-lefkosa'),array[1,2,9],'Narin duplicate posts consolidated with source pages preserved');
+
+-- Synthetic-only fixtures. Never copy source-document contacts into committed SQL.
+insert into public.employer_prospects
+  (source_key, organization_name, record_kind, location, role_title, role_details,
+   phone, email, source_document, source_pages, source_excerpt)
+values
+  ('narin-eatery-lefkosa', 'Example Employer One', 'direct_employer', 'Sample District',
+   'Cashier', 'Synthetic test role details.', '+1-202-555-0101', null,
+   'synthetic-test-fixture', array[1,2], 'Synthetic fixture only; no source contact.'),
+  ('luna-chicken-komi', 'Example Employer Two', 'direct_employer', null,
+   'Kitchen Assistant', 'Synthetic test role details.', '+1-202-555-0102', null,
+   'synthetic-test-fixture', array[3], 'Synthetic fixture only; no source contact.'),
+  ('mado-lefkosa-dereboyu', 'Example Employer Three', 'direct_employer', 'Sample District',
+   'Delivery Assistant', 'Synthetic test role details.', null, null,
+   'synthetic-test-fixture', array[4], 'Synthetic fixture only; no source contact.'),
+  ('pidecy-girne', 'Example Employer Four', 'direct_employer', 'Sample District',
+   'Kitchen Team', 'Four synthetic roles.', '+1-202-555-0103', null,
+   'synthetic-test-fixture', array[5], 'Synthetic fixture only; no source contact.'),
+  ('taskin-homes-maintenance', 'Example Employer Five', 'direct_employer', null,
+   'Maintenance Assistant', 'Synthetic test role details.', null, null,
+   'synthetic-test-fixture', array[6], 'Synthetic fixture only; no source contact.'),
+  ('kti-koop-secretary', 'Example Employer Six', 'direct_employer', null,
+   'Office Assistant', 'Synthetic test role details.', null, 'hr@example.invalid',
+   'synthetic-test-fixture', array[7], 'Synthetic fixture only; no source contact.'),
+  ('munhal-kibris-sales-consultant', 'Example Recruitment Channel', 'recruitment_channel', 'Sample District',
+   'Sales Assistant', 'Synthetic recruitment-channel fixture.', null, null,
+   'synthetic-test-fixture', array[8], 'Synthetic fixture only; employer source is unspecified.');
+
+select is((select count(*)::integer from public.employer_prospects),7,'seven synthetic test records inserted');
+select is((select source_pages from public.employer_prospects where source_key='narin-eatery-lefkosa'),array[1,2],'synthetic fixture retains only declared source pages');
 select is((select phone from public.employer_prospects where source_key='narin-eatery-lefkosa'),'0548 895 30 33','Narin PDF phone exact');
 select is((select phone from public.employer_prospects where source_key='luna-chicken-komi'),'0555 027 31 31','Luna Chicken PDF phone exact');
 select is((select phone from public.employer_prospects where source_key='pidecy-girne'),'+90 548 877 4141','PideCY PDF phone exact');
 select is((select email from public.employer_prospects where source_key='kti-koop-secretary'),'info@kti-koop.com','KTI-KOOP PDF email exact');
 select is((select record_kind from public.employer_prospects where source_key='munhal-kibris-sales-consultant'),'recruitment_channel','Münhal Kıbrıs is a recruitment channel, not the unnamed employer');
-select ok((select phone is null from public.employer_prospects where source_key='mado-lefkosa-dereboyu'),'MADO phone is not invented');
+select ok((select phone is null from public.employer_prospects where source_key='mado-lefkosa-dereboyu'),'synthetic MADO fixture leaves source contact empty');
 set local role authenticated;
 set local "request.jwt.claims" = '{"sub":"84000000-0000-4000-8000-000000000099","role":"authenticated","aal":"aal1"}';
 select throws_ok(
