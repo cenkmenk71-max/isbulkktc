@@ -53,6 +53,7 @@ const packagesPanel = await read(
   "src/experience/scenes/vend-pricing/components/Panel.tsx",
 );
 const packageInquiry = await read("src/components/packages/package-inquiry.ts");
+const packageInquiryActions = await read("src/components/packages/package-inquiry-actions.tsx");
 const packagesScene = await read(
   "src/experience/scenes/vend-pricing/components/Scene.tsx",
 );
@@ -627,8 +628,18 @@ assert.match(
 );
 assert.match(
   packagesPanel,
-  /const messageBody = inquiryBody\s*\.replaceAll\("%PACKAGE%", plan\.name\)\s*\.replaceAll\("%DURATION%", formattedDuration\)\s*\.replaceAll\("%PRICE%", formattedPrice\)/,
+  /const messageBody = inquiryBody\s*\.replaceAll\("%PACKAGE%", plan\.name\)\s*\.replaceAll\("%COMPANY%", ""\)\s*\.replaceAll\("%REFERENCE%", "—"\)\s*\.replaceAll\("%DURATION%", formattedDuration\)\s*\.replaceAll\("%PRICE%", formattedPrice\)/,
 );
+// Paid package CTAs post the selected plan, duration and contact channel to
+// the server action; the server creates the durable request before redirecting.
+assert.match(packagesPanel, /<PackageInquiryActions/);
+assert.match(packagesPanel, /packageCode=\{packageCode\}/);
+assert.match(packageInquiryActions, /action=\{createPackagePaymentRequestAction\}/);
+assert.match(packageInquiryActions, /name="packageCode"/);
+assert.match(packageInquiryActions, /name="durationDays"/);
+assert.match(packageInquiryActions, /name="locale"/);
+assert.match(packageInquiryActions, /name="channel"/);
+assert.match(packageInquiryActions, /useFormStatus/);
 assert.match(
   packageInquiry,
   /new Intl\.NumberFormat\(locale,\s*\{\s*style: "unit",\s*unit: "day",\s*unitDisplay: "long",\s*\}\)\.format\(durationDays\)/,
