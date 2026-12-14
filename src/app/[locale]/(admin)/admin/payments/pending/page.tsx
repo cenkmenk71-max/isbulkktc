@@ -121,7 +121,7 @@ export default async function AdminPaymentsPendingPage({
                       </div>
                       <div>
                         <dt>{copy("packageDuration")}</dt>
-                        <dd>{copy("table.requestedAt")}: {payment.duration_days}</dd>
+                        <dd>{payment.duration_days} {copy("days")}</dd>
                       </div>
                       <div>
                         <dt>{copy("transferReference")}</dt>
