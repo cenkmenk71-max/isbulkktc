@@ -184,6 +184,72 @@ test("extracts labelled candidate phones across supported CV languages", () => {
   }
 });
 
+test("extracts technical skills from the real CV skills block and stops at Projects", () => {
+  // Sanitized text extracted from the uploaded three-page CV. Personal name,
+  // phone, e-mail, location and photograph are deliberately excluded.
+  const realCvSkillsPage = [
+    "TEKNİK BECERİLER",
+    "Programlama Dilleri",
+    "JavaScript (ES6+), TypeScript, Python, PHP, C#, C, C++, Ruby, SQL, Assembly",
+    "Web Framework & Kütüphaneleri",
+    "Next.js 14 (App Router), React.js, ASP.NET, Django, Ruby on Rails",
+    "Backend Mimari Yaklaşımları",
+    "Framework'süz Düz HTML + PHP Şablonlama (Template Engine-Free), Sayfa Bazlı Klasik PHP Mimarisi, Include Tabanlı Bileşen Sistemi Mimarisi, Array-Based / Config-Driven İçerik Yönetimi (Headless CMS Mantığında Merkezi Yapılandırma)",
+    "Frontend / Ön Yüz Teknolojileri",
+    "HTML5, CSS3, Tailwind CSS, Vanilla JavaScript (Özel Debounce/Throttle, Mobil Menü ve Sayaç Animasyonları), Sürükle-Bırak Destekli Before/After Karşılaştırma Sürgüsü, Kütüphanesiz Saf Tasarım, AOS, Font Awesome, Google Fonts",
+    "Veritabanları",
+    "Supabase (PostgreSQL), MySQL",
+    "API & Entegrasyonlar",
+    "REST APIs, SMTP Services, WhatsApp Business API, PHP mail() Fonksiyonu, readfile()",
+    "Ağ ve Bilgi Güvenliği",
+    "SNMP Protokolü, Şifreleme Yöntemleri ve Protokolleri, Wireshark, Rate Limiting, CSP, HSTS, X-Frame-Options",
+    "İçerik Yönetim Sistemleri (CMS)",
+    "WordPress, Joomla, Drupal, Craft CMS, DotNetNuke (DNN)",
+    "Runtime / Sunucu Ortamları",
+    "Node.js, PHP 8.x, Apache",
+    "Deploy & Otomasyon",
+    "Vercel, cPanel, GitHub Actions",
+    "Yapay Zeka & Otomasyon",
+    "Groq AI, AI Agent-Based Systems, Task-Based Automation, Autonomous Task Chains",
+    "AI İş Akışları",
+    "Idea-to-Content Pipeline, Text-to-Visual Pipeline, Visual-to-Video Pipeline",
+    "Üretken Yapay Zeka Araçları",
+    "ChatGPT, Claude, Gemini, Midjourney, DALL-E, Leonardo AI, Krea AI",
+    "Tasarım & Multimedya",
+    "Adobe Photoshop, Illustrator, InDesign, CorelDRAW, Canva, CapCut",
+    "Ofis & Verimlilik Araçları",
+    "MS Office, Adobe Acrobat Reader, Outlook Yönetimi",
+    "PROJELER",
+    "aksdegerleme.com — Gayrimenkul Değerleme Platformu",
+    "Full-Stack Geliştirici",
+    "Teknolojiler: Next.js 14, TypeScript, Tailwind CSS, Supabase",
+  ].join("\n");
+
+  const draft = parseResumeText(realCvSkillsPage);
+  const skills = draft.skills ?? [];
+
+  assert.ok(skills.length >= 30, \`expected a substantive skills list, received \${skills.length}: \${JSON.stringify(skills)}\`);
+  for (const expected of [
+    "JavaScript (ES6+)",
+    "TypeScript",
+    "Python",
+    "PHP",
+    "Next.js 14 (App Router)",
+    "React.js",
+    "Tailwind CSS",
+    "Supabase (PostgreSQL)",
+    "WhatsApp Business API",
+    "Wireshark",
+    "WordPress",
+    "Node.js",
+    "GitHub Actions",
+    "ChatGPT",
+  ]) {
+    assert.ok(skills.some((skill) => skill.startsWith(expected)), \`missing CV skill: \${expected}\`);
+  }
+  assert.equal(skills.some((skill) => /PROJELER|aksdegerleme\.com|Full-Stack Geliştirici/i.test(skill)), false);
+});
+
 test("infers sections from an English CV that has no headings", () => {
   const draft = parseResumeText(
     [
