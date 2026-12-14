@@ -80,7 +80,11 @@ test("visual capture masks provider-rendered Turnstile UI without blocking the i
   assert.match(runner, /maskColor:\s*"#fbf8f3"/);
   assert.match(runner, /page\.locator\(selector\)/);
   assert.doesNotMatch(runner, /route\.abort\(["']blockedbyclient["']\)/);
-  assert.doesNotMatch(runner, /context\.route\(["']https:\/\/challenges\.cloudflare\.com/);
+  assert.doesNotMatch(
+    runner,
+    /context\.route\(["']https:\/\/challenges\.cloudflare\.com[^\n]*route\.abort\(/,
+    "the visual runner must not block the provider request",
+  );
 });
 
 test("every shot is complete and its locale is one the site ships", () => {
