@@ -91,6 +91,19 @@ test("normalizes skill aliases and nested skill groups into a flat deduplicated 
   ]);
 });
 
+test("normalizes more than 40 distinct skills to the storage-safe first 40", () => {
+  const sourceSkills = Array.from({ length: 45 }, (_, index) => `Skill ${index + 1}`);
+  const normalized = normalizeRawAiCvPayload({
+    skills: sourceSkills,
+  }) as { skills?: string[] };
+
+  assert.deepEqual(normalized.skills, sourceSkills.slice(0, 40));
+  assert.equal(cvParserOutputSchema.parse({
+    ...output,
+    skills: normalized.skills,
+  }).skills.length, 40);
+});
+
 test("normalizes object-shaped skills collections without leaking category labels", () => {
   const normalized = normalizeRawAiCvPayload({
     skills: {
