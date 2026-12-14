@@ -1980,6 +1980,7 @@
     "phone": "Telefon",
     "contactFailed": "Kontaktdaten konnten derzeit nicht abgerufen werden.",
     "contactUnavailable": "Dieser Bewerber ist nicht mehr im Pool sichtbar oder hat die Kontaktfreigabe widerrufen.",
+    "links": "Links",
     "pageSummary": "{count} passende Kandidaten",
     "packageLink": "Stellenpakete ansehen",
     "searchPlaceholder": "Nach Name, Titel, Fähigkeit oder Stichwort suchen…",
