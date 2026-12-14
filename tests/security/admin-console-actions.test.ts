@@ -22,6 +22,12 @@ const outreachAdminPage = read("../../src/app/[locale]/(admin)/admin/outreach/pa
 const aiPreCheckAction = read("../../src/features/admin/ai-pre-check.ts");
 const talentPoolClient = read("../../src/features/talent-pool/admin-talent-pool-client.tsx");
 const adminStyles = read("../../src/styles/global.css");
+const companyQueueMigration = read("../../supabase/migrations/20261214140000_v4_admin_company_queue_pagination.sql");
+const companyQueueDal = read("../../src/server/dal/companies.ts");
+const companyDeleteButton = read("../../src/app/[locale]/(admin)/admin/company-profiles/delete-company-button.tsx");
+const marketingPreview = read("../../src/server/email/marketing-preview.ts");
+const outreachComposer = read("../../src/features/admin/outreach-composer.tsx");
+
 
 test("the public site header exposes only one admin entry point on desktop and mobile", () => {
   assert.equal((siteHeader.match(/href="\/admin\/company-profiles"/g) ?? []).length, 2);
@@ -200,10 +206,10 @@ test("admin desktop composer styles are outside the mobile-only block", () => {
 
 test("talent-pool database failures are never rendered as an empty candidate pool", () => {
   const errorGuard = talentPoolAdminPage.indexOf(
-    "if (importedResult.error || memberResult.error || entriesResult.error)",
+    "importedResult.error || memberResult.error || entriesResult.error",
   );
   const candidateCountMapping = talentPoolAdminPage.indexOf(
-    "const importedCandidates = importedResult.count ?? 0;",
+    "const importedCandidates = importedResult.count;",
   );
 
   assert.ok(errorGuard >= 0, "all three database query errors must be checked");
@@ -215,4 +221,69 @@ test("talent-pool database failures are never rendered as an empty candidate poo
   assert.match(talentPoolAdminPage, /memberCode: memberResult\.error\?\.code/);
   assert.match(talentPoolAdminPage, /entriesCode: entriesResult\.error\?\.code/);
   assert.match(talentPoolAdminPage, /throw new Error\("Talent-pool counts and records could not be loaded\."/);
+});
+
+
+test("talent-pool records use server-side search, filters and stable 25-row pagination", () => {
+  assert.match(talentPoolAdminPage, /TALENT_POOL_PAGE_SIZE = 25/);
+  assert.match(talentPoolAdminPage, /count: "exact"/);
+  assert.match(talentPoolAdminPage, /entriesQuery\.range\(/);
+  assert.match(talentPoolAdminPage, /\.order\("created_at", \{ ascending: false \}\)/);
+  assert.match(talentPoolAdminPage, /\.order\("id", \{ ascending: false \}\)/);
+  assert.match(talentPoolAdminPage, /\.eq\("location", locationFilter\)/);
+  assert.match(talentPoolAdminPage, /\.eq\("source", sourceFilter\)/);
+  assert.match(talentPoolClient, /pageCount/);
+  assert.match(talentPoolClient, /previousPage/);
+  assert.match(talentPoolClient, /nextPage/);
+});
+
+test("company review and verification queues are searchable, paginated and MFA-gated in SQL", () => {
+  assert.match(companyQueueMigration, /security definer/i);
+  assert.match(companyQueueMigration, /has_platform_role\('platform_admin'\)/);
+  assert.match(companyQueueMigration, /revoke all on function public\.admin_list_company_records_page/);
+  assert.match(companyQueueMigration, /grant execute on function public\.admin_list_company_records_page[\s\S]*to authenticated/);
+  assert.match(companyQueueMigration, /pg_catalog\.strpos/);
+  assert.match(companyQueueDal, /ADMIN_COMPANY_PAGE_SIZE = 25/);
+  assert.match(companyQueueDal, /admin_list_company_records_page/);
+  assert.match(companyQueueDal, /buildSubmissionQuery/);
+  assert.match(companyAdminPage, /searchParams: Promise/);
+  assert.match(companyAdminPage, /verificationStatus/);
+  assert.match(companyAdminPage, /submissionPageHref/);
+  assert.match(companyAdminPage, /companyPageHref/);
+  assert.match(companyAdminPage, /<DeleteCompanyButton[\s\S]*companyId=\{company\.id\}/);
+  assert.doesNotMatch(companyAdminPage, /<form action=\{deleteCompanyAction\}/);
+});
+
+test("company deletion is validated, single-flight and returns visible success or failure feedback", () => {
+  const deleteAction = read("../../src/features/companies/actions.ts");
+  assert.match(deleteAction, /z\.string\(\)\.uuid\(\)\.safeParse\(formData\.get\("companyId"\)\)/);
+  assert.match(deleteAction, /message: "notFound"/);
+  assert.match(companyDeleteButton, /useActionState\(deleteCompany, initialState\)/);
+  assert.match(companyDeleteButton, /disabled=\{pending\}/);
+  assert.match(companyDeleteButton, /window\.confirm/);
+  assert.match(companyDeleteButton, /deletionMessages\.\$\{feedbackKey\}/);
+});
+
+test("admin outreach previews use the production marketing renderer in all seven locales", () => {
+  assert.match(marketingPreview, /EMAIL_LOCALES/);
+  assert.match(marketingPreview, /renderMarketingEmail\(/);
+  assert.match(marketingPreview, /https:\/\/isbulkktc\.com\/api\/email\/unsubscribe\?preview=admin-console/);
+  assert.match(outreachComposer, /previewHtmlByLocale\[previewLocale\]/);
+  assert.match(outreachComposer, /type OutreachLocale = "tr" \| "en" \| "ru" \| "el" \| "fa" \| "de" \| "he"/);
+  assert.doesNotMatch(outreachComposer, /MARKETING_PREVIEW_HTML/);
+  assert.match(outreachComposer, /sandbox=""/);
+  for (const locale of ["tr", "en", "ru", "el", "fa", "de", "he"]) {
+    assert.ok(outreachComposer.includes(`code: "${locale}"`), `${locale}: recipient selector missing`);
+  }
+});
+
+test("outreach keeps explicit language codes optional and preserves fail-closed bulk sending", () => {
+  assert.match(outreachComposer, /requestedLocale = parts\[2\]/);
+  assert.match(outreachComposer, /bulkLocaleErrors/);
+  assert.match(outreachComposer, /disabled=\{true\}/);
+  const outreachAction = read("../../src/features/admin/outreach-actions.ts");
+  assert.match(outreachAction, /if \(!testMode\)/);
+  assert.match(outreachAction, /recipients\.length > 0/);
+  assert.match(outreachAction, /getPlatformAdminMfaStatus\(\)/);
+  assert.match(outreachAction, /emailConfirmed/);
 });
