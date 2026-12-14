@@ -148,20 +148,70 @@ function hasOutputContent(output: CVParserOutput): boolean {
   );
 }
 
-function assessTextQuality(text: string): { hasExperience: boolean; hasEducation: boolean; hasLanguages: boolean; hasCertifications: boolean; totalLines: number } {
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const lowerText = text.toLowerCase();
-  
-  const experienceKeywords = ["iş deneyimi", "iş tecrübeleri", "deneyim", "experience", "work experience", "employment history", "опыт работы", "berufserfahrung"];
-  const educationKeywords = ["eğitim", "eğitim bilgileri", "öğrenim", "okullar", "education", "education history", "academic background", "образование", "ausbildung"];
-  const languageKeywords = ["diller", "yabancı diller", "dil bilgisi", "languages", "language skills", "языки", "sprachen", "sprachkenntnisse"];
-  const certKeywords = ["sertifikalar", "sertifika", "kurslar", "belgeler", "certifications", "certificates", "licenses", "сертификаты", "zertifikate"];
-  
+function assessTextQuality(text: string): {
+  hasHeadline: boolean;
+  hasLocation: boolean;
+  hasSkills: boolean;
+  hasExperience: boolean;
+  hasEducation: boolean;
+  hasLanguages: boolean;
+  hasCertifications: boolean;
+  hasSummary: boolean;
+  hasLinks: boolean;
+  totalLines: number;
+} {
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const normalizedText = normalizeMergeValue(text);
+  const containsAny = (keywords: string[]) =>
+    keywords.some((keyword) => normalizedText.includes(normalizeMergeValue(keyword)));
+
+  const hasLinks = /(?:https?:\/\/|www\.|linkedin\.com\/|github\.com\/|gitlab\.com\/)/i.test(text);
+
   return {
-    hasExperience: experienceKeywords.some(k => lowerText.includes(k)),
-    hasEducation: educationKeywords.some(k => lowerText.includes(k)),
-    hasLanguages: languageKeywords.some(k => lowerText.includes(k)),
-    hasCertifications: certKeywords.some(k => lowerText.includes(k)),
+    hasHeadline: containsAny([
+      "professional title", "professional headline", "headline", "mesleki baslik",
+      "uzmanlik alani", "unvan", "beruflicher titel", "berufliches profil",
+      "профессиональная специализация", "профессиональная должность",
+      "επαγγελματικός τίτλος", "عنوان حرفه‌ای", "תואר מקצועי",
+    ]),
+    hasLocation: containsAny([
+      "location", "konum", "ikamet", "standort", "мecтоположение",
+      "τοποθεσία", "موقعیت", "מיקום", "כתובת",
+    ]),
+    hasSkills: containsAny([
+      "skills", "technical skills", "core competencies", "competencies",
+      "beceriler", "yetenekler", "yetkinlikler", "fahigkeiten", "kompetenzen",
+      "нав навыки", "навыки", "δεξιότητες", "مهارت‌ها", "כישורים",
+    ]),
+    hasExperience: containsAny([
+      "iş deneyimi", "iş tecrübeleri", "deneyim", "experience", "work experience",
+      "professional experience", "employment history", "опыт работы",
+      "профессиональный опыт", "επαγγελματική εμπειρία", "berufserfahrung",
+      "beruflicher werdegang", "تجربه کاری", "سوابق شغلی", "ניסיון תעסוקתי",
+      "ניסיון עבודה",
+    ]),
+    hasEducation: containsAny([
+      "eğitim", "eğitim bilgileri", "öğrenim", "okullar", "education",
+      "education history", "academic background", "образование", "ausbildung",
+      "σπουδές", "εκπαίδευση", "تحصیلات", "آموزش", "השכלה", "לימודים",
+    ]),
+    hasLanguages: containsAny([
+      "diller", "yabancı diller", "dil bilgisi", "languages", "language skills",
+      "языки", "владение языками", "γλώσσες", "sprachen", "sprachkenntnisse",
+      "زبان‌ها", "زبانها", "שפות", "שפות זרות",
+    ]),
+    hasCertifications: containsAny([
+      "sertifikalar", "sertifika", "kurslar", "belgeler", "certifications",
+      "certificates", "licenses", "сертификаты", "πιστοποιήσεις",
+      "σεμινάρια", "zertifikate", "zertifizierungen", "گواهینامه‌ها",
+      "گواهی‌نامه‌ها", "مدارک", "תעודות", "הסמכות",
+    ]),
+    hasSummary: containsAny([
+      "summary", "profile", "about me", "objective", "özet", "hakkımda",
+      "berufliches profil", "über mich", "zusammenfassung", "о себе",
+      "профиль", "σχετικά με εμένα", "پروفایل", "درباره من", "אודות",
+    ]),
+    hasLinks,
     totalLines: lines.length,
   };
 }
@@ -782,10 +832,15 @@ function hasEvidenceGap(
   );
 
   const sectionEvidence =
+    (textQuality.hasHeadline && fieldEntryCount(draft, "headline") === 0) ||
+    (textQuality.hasLocation && fieldEntryCount(draft, "location") === 0) ||
+    (textQuality.hasSkills && fieldEntryCount(draft, "skills") === 0) ||
     (textQuality.hasExperience && fieldEntryCount(draft, "experience") === 0) ||
     (textQuality.hasEducation && fieldEntryCount(draft, "education") === 0) ||
     (textQuality.hasLanguages && fieldEntryCount(draft, "languages") === 0) ||
-    (textQuality.hasCertifications && fieldEntryCount(draft, "certifications") === 0);
+    (textQuality.hasCertifications && fieldEntryCount(draft, "certifications") === 0) ||
+    (textQuality.hasSummary && fieldEntryCount(draft, "summary") === 0) ||
+    (textQuality.hasLinks && fieldEntryCount(draft, "links") === 0);
 
   return localEvidence || sectionEvidence;
 }
@@ -808,10 +863,15 @@ function createDiagnostics(partial: Partial<ParseDiagnostics>): ParseDiagnostics
     providerUsed: "none",
     providersUsed: [],
     textQuality: {
+      hasHeadline: false,
+      hasLocation: false,
+      hasSkills: false,
       hasExperience: false,
       hasEducation: false,
       hasLanguages: false,
       hasCertifications: false,
+      hasSummary: false,
+      hasLinks: false,
       totalLines: 0,
     },
     aiKeysPresent: { gemini: false, groq: false },
