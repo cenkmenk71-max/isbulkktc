@@ -26,6 +26,19 @@ set code = case code
 end
 where code in ('single-listing', 'growth', 'enterprise');
 
+-- Ensure a fresh/empty environment has the same operational package catalogue.
+-- Existing production package rows are kept untouched because their UUIDs and
+-- names may already be referenced by active company assignments.
+insert into public.job_packages (
+  code, display_name, description, max_active_jobs, job_duration_days, is_active
+)
+values
+  ('tek-ilan', 'Tek İlan Paketi', 'Bir açık pozisyon için ilan paketi.', 1, 30, true),
+  ('buyume', 'Büyüme Paketi', 'Aynı anda üç açık pozisyona kadar ilan paketi.', 3, 30, true),
+  ('profesyonel', 'Profesyonel Paket', 'Aynı anda beş açık pozisyona kadar ilan paketi.', 5, 30, true),
+  ('kurumsal', 'Kurumsal Çözüm', 'Özel kapsamlı kurumsal ilan paketi.', 20, 60, true)
+on conflict (code) do nothing;
+
 -- Keep the existing manual WhatsApp/email payment channel, but make every
 -- package request traceable and preserve the exact entitlement terms selected.
 alter table public.payment_confirmations
