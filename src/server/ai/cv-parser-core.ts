@@ -845,10 +845,6 @@ function hasEvidenceGap(
   return localEvidence || sectionEvidence;
 }
 
-function hasAnyMissingField(draft: CandidateResumeDraft | null): boolean {
-  return !draft || resumeDraftFields.some((field) => fieldEntryCount(draft, field) === 0);
-}
-
 export interface ParseDiagnostics {
   providerUsed: "gemini" | "groq" | "groq-vision" | "local" | "none";
   providersUsed: Array<"gemini" | "groq" | "groq-vision" | "local">;
