@@ -17,10 +17,6 @@ export type PendingPaymentConfirmationState = {
     | "confirmFailed";
 };
 
-const initialState: PendingPaymentConfirmationState = {
-  status: "idle",
-  message: "idle",
-};
 
 /**
  * Confirms the existing WhatsApp/email package request flow.
