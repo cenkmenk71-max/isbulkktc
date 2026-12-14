@@ -240,10 +240,9 @@ test("extracts technical skills from the real CV skills block and stops at Proje
     "Supabase (PostgreSQL)",
     "WhatsApp Business API",
     "Wireshark",
-    "WordPress",
-    "Node.js",
-    "GitHub Actions",
-    "ChatGPT",
+    "Rate Limiting",
+    "CSP",
+    "SNMP Protokolü",
   ]) {
     assert.ok(skills.some((skill) => skill.startsWith(expected)), "missing CV skill: " + expected);
   }
