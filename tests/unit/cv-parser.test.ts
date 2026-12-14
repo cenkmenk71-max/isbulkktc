@@ -216,6 +216,57 @@ test("scanned PDFs use Groq Vision with a valid model", async () => {
   }
 });
 
+test("Groq Vision retries a 429 after the provider Retry-After interval", async () => {
+  const originalFetch = globalThis.fetch;
+  let visionRequests = 0;
+
+  globalThis.fetch = async (input, init) => {
+    assert.match(String(input), /api\.groq\.com/);
+    const payload = JSON.parse(String(init?.body)) as {
+      model: string;
+      messages: { content: unknown[] }[];
+    };
+    assert.equal(payload.model, "qwen/qwen3.8-27b");
+    assert.ok(payload.messages[1]?.content?.length);
+
+    visionRequests += 1;
+    if (visionRequests === 1) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            message: "Rate limit reached. Please try again in 0s.",
+            type: "tokens",
+            code: "rate_limit_exceeded",
+          },
+        }),
+        {
+          status: 429,
+          headers: { "retry-after": "0" },
+        },
+      );
+    }
+    return groqResponse(output);
+  };
+
+  try {
+    const { draft, diagnostics } = await parseResumeWithFallback(
+      makeFile("resume.pdf"),
+      "",
+      {
+        groqApiKey: "test-groq-key",
+        groqVisionModel: "qwen/qwen3.8-27b",
+      },
+      ["data:image/jpeg;base64,dGVzdA=="],
+    );
+
+    assert.equal(visionRequests, 2);
+    assert.equal(draft?.headline, "Инженер-программист");
+    assert.deepEqual(diagnostics.providersUsed, ["groq-vision"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("Gemini is tried first and Groq Vision enriches an image-only PDF result", async () => {
   const originalFetch = globalThis.fetch;
   const requests: string[] = [];
