@@ -166,7 +166,10 @@ declare
   effective_actor uuid;
   created_id uuid;
   normalized_iban text := pg_catalog.upper(
-    pg_catalog.regexp_replace(pg_catalog.btrim(coalesce(_iban_restricted_value, '')), '[[:space:]]', '', 'g')
+    pg_catalog.regexp_replace(
+      pg_catalog.btrim(coalesce(_iban_restricted_value, '')),
+      '[[:space:]]', '', 'g'
+    )
   );
   normalized_beneficiary text := pg_catalog.btrim(coalesce(_beneficiary_name, ''));
   normalized_bank text := pg_catalog.btrim(coalesce(_bank_name, ''));
@@ -197,7 +200,45 @@ begin
 
   if pg_catalog.char_length(normalized_beneficiary) not between 2 and 120
      or pg_catalog.char_length(normalized_bank) not between 2 and 120
-     or normalized_iban !~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}
+     or normalized_iban !~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$'
+     or normalized_currency !~ '^[A-Z]{3}$'
+     or pg_catalog.char_length(coalesce(normalized_instructions, '')) > 5000
+     or _active_from is null
+     or (_active_to is not null and _active_to <= _active_from) then
+    raise exception 'The payment instruction details are invalid.'
+      using errcode = '22023';
+  end if;
+
+  -- Validate the IBAN mod-97 checksum without converting the complete
+  -- alphanumeric number to a potentially overflowing integer.
+  rearranged_iban := pg_catalog.substr(normalized_iban, 5)
+    || pg_catalog.substr(normalized_iban, 1, 4);
+
+  for iban_index in 1..pg_catalog.char_length(rearranged_iban) loop
+    iban_character := pg_catalog.substr(rearranged_iban, iban_index, 1);
+
+    if iban_character between '0' and '9' then
+      iban_value := pg_catalog.ascii(iban_character) - pg_catalog.ascii('0');
+    elsif iban_character between 'A' and 'Z' then
+      iban_value := pg_catalog.ascii(iban_character) - pg_catalog.ascii('A') + 10;
+    else
+      raise exception 'The payment IBAN contains an invalid character.'
+        using errcode = '22023';
+    end if;
+
+    if iban_value >= 10 then
+      iban_remainder := pg_catalog.mod((iban_remainder * 100) + iban_value, 97);
+    else
+      iban_remainder := pg_catalog.mod((iban_remainder * 10) + iban_value, 97);
+    end if;
+  end loop;
+
+  if iban_remainder <> 1 then
+    raise exception 'The payment IBAN checksum is invalid.'
+      using errcode = '22023';
+  end if;
+
+  lock table public.payment_instruction_versions in share row exclusive mode;
 
   -- A new version may replace the currently active version, but it may not
   -- overlap a future-scheduled version.
