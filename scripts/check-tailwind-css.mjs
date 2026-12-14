@@ -52,6 +52,14 @@ try {
     rawCssParses,
     withoutAnimateImportParses,
     inputKeys: Object.keys(error?.input ?? {}),
+    inputFile: error?.input?.file,
+    inputLine: error?.input?.line,
+    inputColumn: error?.input?.column,
+    inputOffset: error?.input?.offset,
+    inputSourceLength: error?.input?.source?.length ?? -1,
+    inputSourceContext: typeof error?.input?.source === "string"
+      ? error.input.source.slice(Math.max(0, (error.input.offset ?? 0) - 240), (error.input.offset ?? 0) + 240)
+      : undefined,
     originalLine: error?.originalLine,
     originalColumn: error?.originalColumn,
     sourceURL: error?.sourceURL,
