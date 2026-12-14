@@ -123,7 +123,7 @@ test("all seven admin modules enforce AAL2 before reading protected data", () =>
     {
       name: "pending payments",
       source: paymentAdminPage,
-      data: "getAdminPaymentConsoleData()",
+      data: "getPendingPayments()",
     },
     {
       name: "content management",
