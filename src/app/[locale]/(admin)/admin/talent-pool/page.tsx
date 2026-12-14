@@ -51,6 +51,19 @@ export default async function AdminTalentPoolPage({
       .limit(100),
   ]);
 
+  if (importedResult.error || memberResult.error || entriesResult.error) {
+    // A failed query is not an empty candidate pool. Stop the page so the
+    // localized retry boundary is shown instead of misleading zero counts.
+    console.error("Admin talent-pool data could not be loaded.", {
+      importedCode: importedResult.error?.code,
+      memberCode: memberResult.error?.code,
+      entriesCode: entriesResult.error?.code,
+    });
+    throw new Error("Talent-pool counts and records could not be loaded.", {
+      cause: importedResult.error ?? memberResult.error ?? entriesResult.error,
+    });
+  }
+
   const importedCandidates = importedResult.count ?? 0;
   const memberCandidates = memberResult.count ?? 0;
   const totalCandidates = importedCandidates + memberCandidates;

@@ -201,3 +201,23 @@ test("admin desktop composer styles are outside the mobile-only block", () => {
   assert.ok(adminStyles.includes(".admin-outreach-status-card {"));
   assert.ok(adminStyles.includes(".admin-payments-table-container {"));
 });
+
+
+test("talent-pool database failures are never rendered as an empty candidate pool", () => {
+  const errorGuard = talentPoolAdminPage.indexOf(
+    "if (importedResult.error || memberResult.error || entriesResult.error)",
+  );
+  const candidateCountMapping = talentPoolAdminPage.indexOf(
+    "const importedCandidates = importedResult.count ?? 0;",
+  );
+
+  assert.ok(errorGuard >= 0, "all three database query errors must be checked");
+  assert.ok(
+    candidateCountMapping > errorGuard,
+    "candidate counts must only be mapped after successful database queries",
+  );
+  assert.match(talentPoolAdminPage, /importedCode: importedResult\\.error\\?\\.code/);
+  assert.match(talentPoolAdminPage, /memberCode: memberResult\\.error\\?\\.code/);
+  assert.match(talentPoolAdminPage, /entriesCode: entriesResult\\.error\\?\\.code/);
+  assert.match(talentPoolAdminPage, /throw new Error\\("Talent-pool counts and records could not be loaded\\."/);
+});
