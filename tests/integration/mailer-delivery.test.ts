@@ -468,11 +468,14 @@ test("the acquisition email sends from info@ with the one-click unsubscribe pair
       payload.headers?.["List-Unsubscribe-Post"],
       "List-Unsubscribe=One-Click",
     );
-// The owner's verbatim Turkish copy reaches the body; the external WhatsApp
-    // link was removed to keep every <a> on the sending domain.
+    // The owner's verbatim Turkish copy reaches the body, and the localized
+    // WhatsApp, phone and email actions are present alongside the opt-out headers.
     // HTML escapes apostrophes as '
     assert.ok(payload.html?.includes("Sayın Yetkili,"));
-    assert.ok(!payload.html?.includes(MARKETING_COPY.tr.whatsappCta), "no external WhatsApp link");
+    assert.ok(payload.html?.includes(MARKETING_COPY.tr.whatsappCta), "localized WhatsApp CTA");
+    assert.match(payload.html ?? "", /href="https:\/\/wa\.me\/905391316421\?text=/);
+    assert.match(payload.html ?? "", /href="tel:\+905391316421"/);
+    assert.ok(payload.html?.includes("mailto:info@isbulkktc.com"));
     assert.ok(payload.html?.includes(MARKETING_COPY.tr.secondaryCta));
   } finally {
     restoreInbox();

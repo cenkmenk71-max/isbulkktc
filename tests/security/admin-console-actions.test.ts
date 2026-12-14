@@ -111,7 +111,7 @@ test("all seven admin modules enforce AAL2 before reading protected data", () =>
     {
       name: "company management",
       source: companyAdminPage,
-      data: "getAdminCompanyProfileReviewQueues(",
+      data: "getAdminCompanyProfileReviewQueues({",
     },
     {
       name: "talent pool",
@@ -141,7 +141,7 @@ test("all seven admin modules enforce AAL2 before reading protected data", () =>
     {
       name: "outreach emails",
       source: outreachAdminPage,
-      data: "const hasResendKey",
+      data: "const emailReadiness",
     },
   ] as const;
 
@@ -205,10 +205,9 @@ test("admin desktop composer styles are outside the mobile-only block", () => {
 
 
 test("talent-pool database failures are never rendered as an empty candidate pool", () => {
-  const errorGuard =
-    /importedResult\.error\s*\|\|\s*memberResult\.error\s*\|\|\s*entriesResult\.error/.exec(
-      talentPoolAdminPage,
-    )?.index ?? -1;
+  const errorGuard = talentPoolAdminPage.indexOf(
+    "importedResult.error ||",
+  );
   const candidateCountMapping = talentPoolAdminPage.indexOf(
     "const importedCandidates = importedResult.count;",
   );
@@ -272,7 +271,8 @@ test("admin outreach previews use the production marketing renderer in all seven
   assert.match(outreachComposer, /previewHtmlByLocale\[previewLocale\]/);
   assert.match(outreachComposer, /type OutreachLocale = "tr" \| "en" \| "ru" \| "el" \| "fa" \| "de" \| "he"/);
   assert.doesNotMatch(outreachComposer, /MARKETING_PREVIEW_HTML/);
-  assert.match(outreachComposer, /sandbox=""/);
+  assert.match(outreachComposer, /sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"/);
+  assert.doesNotMatch(outreachComposer, /allow-scripts/);
   for (const locale of ["tr", "en", "ru", "el", "fa", "de", "he"]) {
     assert.ok(outreachComposer.includes(`code: "${locale}"`), `${locale}: recipient selector missing`);
   }

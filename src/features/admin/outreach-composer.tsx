@@ -4,6 +4,7 @@ import { useState, useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Mail, Plus, Trash2, Eye, Send, Loader2, AlertTriangle, CheckCircle, FileText } from "lucide-react";
 import { sendOutreachEmails } from "./outreach-actions";
+import { prepareAdminOutreachPreviewHtml } from "./outreach-preview";
 
 type OutreachLocale = "tr" | "en" | "ru" | "el" | "fa" | "de" | "he";
 
@@ -186,7 +187,7 @@ export function OutreachComposer({
   }, [validRecipients, invalidCount, t]);
 
   const getPreviewHtml = useCallback(
-    () => previewHtmlByLocale[previewLocale],
+    () => prepareAdminOutreachPreviewHtml(previewHtmlByLocale[previewLocale]),
     [previewHtmlByLocale, previewLocale],
   );
 
@@ -394,7 +395,8 @@ export function OutreachComposer({
             <iframe
               id="admin-outreach-preview"
               srcDoc={getPreviewHtml()}
-              sandbox=""
+              sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+              referrerPolicy="no-referrer"
               title={t("previewFrameTitle", { locale: previewLocale })}
               loading="lazy"
             />
