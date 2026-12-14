@@ -106,7 +106,7 @@ test("the vend panel price and step markers use the page locale's numerals", () 
 
 test("the selected package, duration and contact channel are posted to the request action", () => {
   const markup = render("tr");
-  const instagramHref = markup.match(/class="vend-panel-link vend-panel-instagram" href="([^"]+)"/)?.[1];
+  const instagramHref = markup.match(/<a href="([^"]+)" rel="noopener noreferrer" target="_blank">/)?.[1];
 
   assert.match(markup, /name="packageCode"[^>]*value="buyume"/);
   assert.match(markup, /name="durationDays"[^>]*value="30"/);
