@@ -148,20 +148,70 @@ function hasOutputContent(output: CVParserOutput): boolean {
   );
 }
 
-function assessTextQuality(text: string): { hasExperience: boolean; hasEducation: boolean; hasLanguages: boolean; hasCertifications: boolean; totalLines: number } {
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const lowerText = text.toLowerCase();
-  
-  const experienceKeywords = ["iş deneyimi", "iş tecrübeleri", "deneyim", "experience", "work experience", "employment history", "опыт работы", "berufserfahrung"];
-  const educationKeywords = ["eğitim", "eğitim bilgileri", "öğrenim", "okullar", "education", "education history", "academic background", "образование", "ausbildung"];
-  const languageKeywords = ["diller", "yabancı diller", "dil bilgisi", "languages", "language skills", "языки", "sprachen", "sprachkenntnisse"];
-  const certKeywords = ["sertifikalar", "sertifika", "kurslar", "belgeler", "certifications", "certificates", "licenses", "сертификаты", "zertifikate"];
-  
+function assessTextQuality(text: string): {
+  hasHeadline: boolean;
+  hasLocation: boolean;
+  hasSkills: boolean;
+  hasExperience: boolean;
+  hasEducation: boolean;
+  hasLanguages: boolean;
+  hasCertifications: boolean;
+  hasSummary: boolean;
+  hasLinks: boolean;
+  totalLines: number;
+} {
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const normalizedText = normalizeMergeValue(text);
+  const containsAny = (keywords: string[]) =>
+    keywords.some((keyword) => normalizedText.includes(normalizeMergeValue(keyword)));
+
+  const hasLinks = /(?:https?:\/\/|www\.|linkedin\.com\/|github\.com\/|gitlab\.com\/)/i.test(text);
+
   return {
-    hasExperience: experienceKeywords.some(k => lowerText.includes(k)),
-    hasEducation: educationKeywords.some(k => lowerText.includes(k)),
-    hasLanguages: languageKeywords.some(k => lowerText.includes(k)),
-    hasCertifications: certKeywords.some(k => lowerText.includes(k)),
+    hasHeadline: containsAny([
+      "professional title", "professional headline", "headline", "mesleki baslik",
+      "uzmanlik alani", "unvan", "beruflicher titel", "berufliches profil",
+      "профессиональная специализация", "профессиональная должность",
+      "επαγγελματικός τίτλος", "عنوان حرفه‌ای", "תואר מקצועי",
+    ]),
+    hasLocation: containsAny([
+      "location", "konum", "ikamet", "standort", "местоположение",
+      "τοποθεσία", "موقعیت", "מיקום", "כתובת",
+    ]),
+    hasSkills: containsAny([
+      "skills", "technical skills", "core competencies", "competencies",
+      "beceriler", "yetenekler", "yetkinlikler", "fahigkeiten", "kompetenzen",
+      "навыки", "δεξιότητες", "مهارت‌ها", "כישורים",
+    ]),
+    hasExperience: containsAny([
+      "iş deneyimi", "iş tecrübeleri", "deneyim", "experience", "work experience",
+      "professional experience", "employment history", "опыт работы",
+      "профессиональный опыт", "επαγγελματική εμπειρία", "berufserfahrung",
+      "beruflicher werdegang", "تجربه کاری", "سوابق شغلی", "ניסיון תעסוקתי",
+      "ניסיון עבודה",
+    ]),
+    hasEducation: containsAny([
+      "eğitim", "eğitim bilgileri", "öğrenim", "okullar", "education",
+      "education history", "academic background", "образование", "ausbildung",
+      "σπουδές", "εκπαίδευση", "تحصیلات", "آموزش", "השכלה", "לימודים",
+    ]),
+    hasLanguages: containsAny([
+      "diller", "yabancı diller", "dil bilgisi", "languages", "language skills",
+      "языки", "владение языками", "γλώσσες", "sprachen", "sprachkenntnisse",
+      "زبان‌ها", "زبانها", "שפות", "שפות זרות",
+    ]),
+    hasCertifications: containsAny([
+      "sertifikalar", "sertifika", "kurslar", "belgeler", "certifications",
+      "certificates", "licenses", "сертификаты", "πιστοποιήσεις",
+      "σεμινάρια", "zertifikate", "zertifizierungen", "گواهینامه‌ها",
+      "گواهی‌نامه‌ها", "مدارک", "תעודות", "הסמכות",
+    ]),
+    hasSummary: containsAny([
+      "summary", "profile", "about me", "objective", "özet", "hakkımda",
+      "berufliches profil", "über mich", "zusammenfassung", "о себе",
+      "профиль", "σχετικά με εμένα", "پروفایل", "درباره من", "אודות",
+    ]),
+    hasLinks,
     totalLines: lines.length,
   };
 }
@@ -256,7 +306,7 @@ async function requestGemini(
               temperature: 0.1,
             },
           }),
-          signal: AbortSignal.timeout(8_000),
+          signal: AbortSignal.timeout(20_000),
         },
       );
       if (!response.ok) {
@@ -271,7 +321,7 @@ async function requestGemini(
           modelIndex < models.length - 1
         ) {
           if (retryableStatus.has(response.status)) {
-            await new Promise((resolve) => setTimeout(resolve, 1_200));
+            await waitBeforeProviderRetry(response, errorBody, 1_200);
           }
           continue;
         }
@@ -294,54 +344,113 @@ async function requestGemini(
   return { ok: false, reason: "network_error" };
 }
 
+function providerRetryDelayMs(response: Response, errorBody: string, fallbackMs = 1_500): number {
+  const retryAfter = response.headers.get("retry-after")?.trim();
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(10_000, Math.max(250, Math.ceil(seconds * 1_000) + 250));
+    }
+    const retryAt = Date.parse(retryAfter);
+    if (Number.isFinite(retryAt)) {
+      return Math.min(10_000, Math.max(250, retryAt - Date.now() + 250));
+    }
+  }
+
+  const messageDelay = errorBody.match(/try again in\s+([\d.]+)\s*s/i);
+  if (messageDelay?.[1]) {
+    const seconds = Number(messageDelay[1]);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(10_000, Math.max(250, Math.ceil(seconds * 1_000) + 250));
+    }
+  }
+
+  return fallbackMs;
+}
+
+async function waitBeforeProviderRetry(
+  response: Response,
+  errorBody: string,
+  fallbackMs = 1_500,
+): Promise<void> {
+  const delayMs = providerRetryDelayMs(response, errorBody, fallbackMs);
+  console.warn("[cv-parser] Provider retry scheduled", {
+    status: response.status,
+    delayMs,
+  });
+  await new Promise((resolve) => setTimeout(resolve, delayMs));
+}
+
 async function requestGroq(
   text: string,
   apiKey: string,
   model: string,
 ): Promise<ProviderAttempt> {
-  try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: `CV text:\n${text}` },
-        ],
-        temperature: 0.1,
-        max_tokens: 4_000,
-        response_format: {
-          type: "json_schema",
-          json_schema: {
-            name: "candidate_cv",
-            strict: true,
-            schema: cvParserJsonSchema,
-          },
+  const maxAttempts = 2;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${apiKey}`,
         },
-      }),
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (!response.ok) {
-      const errorBody = await response.text().catch(() => "<unreadable>");
-      console.error("[cv-parser] Groq HTTP error", {
-        status: response.status,
-        model,
-        error: errorBody.slice(0, 500),
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: `CV text:\\n${text}` },
+          ],
+          temperature: 0.1,
+          max_tokens: 4_000,
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "candidate_cv",
+              strict: true,
+              schema: cvParserJsonSchema,
+            },
+          },
+        }),
+        signal: AbortSignal.timeout(20_000),
       });
-      return { ok: false, reason: "http_error" };
+
+      if (!response.ok) {
+        const errorBody = await response.text().catch(() => "<unreadable>");
+        console.error("[cv-parser] Groq HTTP error", {
+          status: response.status,
+          model,
+          attempt,
+          error: errorBody.slice(0, 500),
+        });
+
+        if (
+          (response.status === 429 || response.status === 503) &&
+          attempt < maxAttempts
+        ) {
+          await waitBeforeProviderRetry(response, errorBody);
+          continue;
+        }
+        return { ok: false, reason: "http_error" };
+      }
+
+      return parseJSONContent(groqResponseText(await response.json()));
+    } catch (error) {
+      console.error("[cv-parser] Groq network error", {
+        model,
+        attempt,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 750));
+        continue;
+      }
+      return { ok: false, reason: "network_error" };
     }
-    return parseJSONContent(groqResponseText(await response.json()));
-  } catch (error) {
-    console.error("[cv-parser] Groq network error", {
-      model,
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return { ok: false, reason: "network_error" };
   }
+
+  return { ok: false, reason: "network_error" };
 }
 
 async function requestGroqVision(
@@ -349,11 +458,9 @@ async function requestGroqVision(
   apiKey: string,
   model: string,
 ): Promise<ProviderAttempt> {
-  const models = Array.from(new Set([model]));
-  const retryableStatus = new Set([429, 503]);
+  const maxAttempts = 2;
 
-  for (let modelIndex = 0; modelIndex < models.length; modelIndex++) {
-    const currentModel = models[modelIndex];
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       const messages = [
         {
@@ -363,7 +470,10 @@ async function requestGroqVision(
         {
           role: "user",
           content: [
-            { type: "text", text: "Extract ALL 9 CV fields (headline, location, summary, skills, experience, education, languages, certifications, links) from the CV image(s) below as a single JSON object. The CV may have a 2-column or table layout; read both columns completely and never omit a section." },
+            {
+              type: "text",
+              text: "Extract every supported profile field visible in these CV page images. These may be only selected pages from a longer CV, so do not assume unseen pages are empty. Return all facts visible on the supplied pages, preserve the original language, and do not invent missing information.",
+            },
             ...pageImages.map((image) => ({
               type: "image_url",
               image_url: { url: image },
@@ -379,7 +489,7 @@ async function requestGroqVision(
           authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: currentModel,
+          model,
           messages,
           temperature: 0.1,
           max_completion_tokens: 4_000,
@@ -387,32 +497,35 @@ async function requestGroqVision(
         }),
         signal: AbortSignal.timeout(30_000),
       });
+
       if (!response.ok) {
         const errorBody = await response.text().catch(() => "<unreadable>");
         console.error("[cv-parser] Groq Vision HTTP error", {
           status: response.status,
-          model: currentModel,
+          model,
+          attempt,
           error: errorBody.slice(0, 500),
         });
+
         if (
-          (response.status === 404 || retryableStatus.has(response.status)) &&
-          modelIndex < models.length - 1
+          (response.status === 429 || response.status === 503) &&
+          attempt < maxAttempts
         ) {
-          if (retryableStatus.has(response.status)) {
-            await new Promise((resolve) => setTimeout(resolve, 1_200));
-          }
+          await waitBeforeProviderRetry(response, errorBody);
           continue;
         }
         return { ok: false, reason: "http_error" };
       }
+
       return parseJSONContent(groqResponseText(await response.json()));
     } catch (error) {
       console.error("[cv-parser] Groq Vision network error", {
-        model: currentModel,
+        model,
+        attempt,
         error: error instanceof Error ? error.message : String(error),
       });
-      if (modelIndex < models.length - 1) {
-        await new Promise((resolve) => setTimeout(resolve, 1_200));
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 750));
         continue;
       }
       return { ok: false, reason: "network_error" };
@@ -523,77 +636,218 @@ function toDraft(output: CVParserOutput, text: string): CandidateResumeDraft {
   };
 }
 
-function draftIsIncomplete(draft: CandidateResumeDraft): boolean {
-  return (
-    draft.experience?.length === 0 ||
-    draft.education?.length === 0 ||
-    draft.languages?.length === 0 ||
-    draft.certifications?.length === 0
-  );
+type ResumeDraftField =
+  | "headline"
+  | "location"
+  | "skills"
+  | "experience"
+  | "education"
+  | "languages"
+  | "certifications"
+  | "summary"
+  | "links";
+
+const resumeDraftFields: ResumeDraftField[] = [
+  "headline",
+  "location",
+  "skills",
+  "experience",
+  "education",
+  "languages",
+  "certifications",
+  "summary",
+  "links",
+];
+
+function fieldEntryCount(draft: CandidateResumeDraft, field: ResumeDraftField): number {
+  switch (field) {
+    case "headline":
+      return draft.headline?.trim() ? 1 : 0;
+    case "location":
+      return draft.location?.trim() ? 1 : 0;
+    case "skills":
+      return draft.skills?.filter((item) => item.trim()).length ?? 0;
+    case "experience":
+      return draft.experience?.filter((entry) => Object.values(entry).some((value) => typeof value === "string" && value.trim())).length ?? 0;
+    case "education":
+      return draft.education?.filter((entry) => Object.values(entry).some((value) => typeof value === "string" && value.trim())).length ?? 0;
+    case "languages":
+      return draft.languages?.filter((entry) => entry.name.trim()).length ?? 0;
+    case "certifications":
+      return draft.certifications?.filter((entry) => Object.values(entry).some((value) => typeof value === "string" && value.trim())).length ?? 0;
+    case "summary":
+      return draft.summary?.trim() ? 1 : 0;
+    case "links":
+      return draft.links?.filter((entry) => entry.url.trim()).length ?? 0;
+  }
 }
 
-/**
- * Merges a text-layer draft with a vision draft. Per structured section, the
- * draft that returns more entries wins; ties keep the text layer, which is the
- * authoritative source when it could be extracted.
- */
-function mergeDrafts(
-  primary: CandidateResumeDraft,
-  secondary: CandidateResumeDraft,
-): CandidateResumeDraft {
-  const pickSection = <T>(
-    a: T[] | undefined,
-    b: T[] | undefined,
-  ): T[] | undefined => {
-    const aLen = (a ?? []).length;
-    const bLen = (b ?? []).length;
-    if (aLen > 0 && aLen >= bLen) return a;
-    if (bLen > 0) return b;
-    return a;
-  };
-
-  return {
-    ...primary,
-    experience: pickSection(primary.experience, secondary.experience),
-    education: pickSection(primary.education, secondary.education),
-    languages: pickSection(primary.languages, secondary.languages),
-    certifications: pickSection(primary.certifications, secondary.certifications),
-  };
+function normalizeMergeValue(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value
+    .normalize("NFKC")
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[ıİ]/g, "i")
+    .normalize("NFKD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-/**
- * When a text-layer provider returned a draft but at least one of the four
- * structured arrays is empty and page images exist, run Groq Vision and merge
- * the results so two-column / image-heavy CVs are not returned with empty
- * experience, education, languages, or certifications.
- */
-async function tryVisionMerge(
-  draft: CandidateResumeDraft,
-  pageImages: string[] | undefined,
-  providers: ProviderConfiguration,
-): Promise<{ draft: CandidateResumeDraft; merged: boolean }> {
-  if (
-    !providers.groqApiKey ||
-    !pageImages ||
-    pageImages.length === 0 ||
-    !draftIsIncomplete(draft)
-  ) {
-    return { draft, merged: false };
+function mergeStringArrays(primary: string[] | undefined, secondary: string[] | undefined): string[] {
+  const result = [...(primary ?? [])];
+  const seen = new Set(result.map(normalizeMergeValue).filter(Boolean));
+
+  for (const value of secondary ?? []) {
+    const key = normalizeMergeValue(value);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push(value);
   }
 
-  const visionAttempt = await requestGroqVision(
-    pageImages,
-    providers.groqApiKey,
-    providers.groqVisionModel ?? "qwen/qwen3.8-27b",
-  );
-  if (!visionAttempt.ok) return { draft, merged: false };
+  return result;
+}
 
-  const visionDraft = toDraft(visionAttempt.output, "");
-  return { draft: mergeDrafts(draft, visionDraft), merged: true };
+function mergeRecordArrays<T extends Record<string, string | undefined>>(
+  primary: T[] | undefined,
+  secondary: T[] | undefined,
+  identityFields: (keyof T)[],
+): T[] {
+  const result = [...(primary ?? [])];
+
+  for (const candidate of secondary ?? []) {
+    if (!Object.values(candidate).some((value) => typeof value === "string" && value.trim())) continue;
+
+    const matchingIndex = result.findIndex((existing) => {
+      const sharedFields = identityFields.filter(
+        (field) =>
+          normalizeMergeValue(existing[field]) &&
+          normalizeMergeValue(candidate[field]),
+      );
+      return (
+        sharedFields.length > 0 &&
+        sharedFields.every(
+          (field) =>
+            normalizeMergeValue(existing[field]) ===
+            normalizeMergeValue(candidate[field]),
+        )
+      );
+    });
+
+    if (matchingIndex >= 0) {
+      const existing = result[matchingIndex]!;
+      const merged = { ...existing } as Record<string, unknown>;
+
+      for (const [field, value] of Object.entries(candidate)) {
+        const currentValue = typeof merged[field] === "string" ? merged[field] as string : "";
+        const nextValue = typeof value === "string" ? value : "";
+        if (!currentValue.trim() && nextValue.trim()) {
+          merged[field] = nextValue;
+        } else if (field === "description" && nextValue.length > currentValue.length) {
+          merged[field] = nextValue;
+        }
+      }
+
+      result[matchingIndex] = merged as T;
+      continue;
+    }
+
+    const candidateKey = Object.values(candidate)
+      .map(normalizeMergeValue)
+      .filter(Boolean)
+      .join("|");
+    const isExactDuplicate = result.some(
+      (existing) =>
+        Object.values(existing)
+          .map(normalizeMergeValue)
+          .filter(Boolean)
+          .join("|") === candidateKey,
+    );
+
+    if (!isExactDuplicate) result.push(candidate);
+  }
+
+  return result;
+}
+
+/**
+ * Merge complementary provider results field-by-field. A provider returning an
+ * empty section must never erase information already extracted by another
+ * provider. Entries are unioned and duplicate records are enriched in place.
+ */
+function mergeDrafts(
+  primary: CandidateResumeDraft | null,
+  secondary: CandidateResumeDraft | null,
+): CandidateResumeDraft {
+  const first = primary ?? {};
+  const second = secondary ?? {};
+
+  return {
+    headline: first.headline?.trim() ? first.headline : second.headline,
+    location: first.location?.trim() ? first.location : second.location,
+    skills: mergeStringArrays(first.skills, second.skills).slice(0, 40),
+    experience: mergeRecordArrays(
+      first.experience,
+      second.experience,
+      ["role", "organization"],
+    ).slice(0, 12),
+    education: mergeRecordArrays(
+      first.education,
+      second.education,
+      ["institution", "qualification", "field"],
+    ).slice(0, 12),
+    languages: mergeRecordArrays(
+      first.languages,
+      second.languages,
+      ["name"],
+    ).slice(0, 12),
+    certifications: mergeRecordArrays(
+      first.certifications,
+      second.certifications,
+      ["name", "issuer"],
+    ).slice(0, 12),
+    summary:
+      first.summary?.trim() && first.summary.length >= (second.summary?.length ?? 0)
+        ? first.summary
+        : second.summary ?? first.summary,
+    links: mergeRecordArrays(first.links, second.links, ["url"]).slice(0, 12),
+    cvFullText: first.cvFullText ?? second.cvFullText,
+  };
+}
+
+function draftHasAnyContent(draft: CandidateResumeDraft | null): boolean {
+  if (!draft) return false;
+  return resumeDraftFields.some((field) => fieldEntryCount(draft, field) > 0);
+}
+
+function hasEvidenceGap(
+  draft: CandidateResumeDraft | null,
+  localDraft: CandidateResumeDraft,
+  textQuality: ReturnType<typeof assessTextQuality>,
+): boolean {
+  if (!draft) return true;
+
+  const localEvidence = resumeDraftFields.some(
+    (field) => fieldEntryCount(localDraft, field) > fieldEntryCount(draft, field),
+  );
+
+  const sectionEvidence =
+    (textQuality.hasHeadline && fieldEntryCount(draft, "headline") === 0) ||
+    (textQuality.hasLocation && fieldEntryCount(draft, "location") === 0) ||
+    (textQuality.hasSkills && fieldEntryCount(draft, "skills") === 0) ||
+    (textQuality.hasExperience && fieldEntryCount(draft, "experience") === 0) ||
+    (textQuality.hasEducation && fieldEntryCount(draft, "education") === 0) ||
+    (textQuality.hasLanguages && fieldEntryCount(draft, "languages") === 0) ||
+    (textQuality.hasCertifications && fieldEntryCount(draft, "certifications") === 0) ||
+    (textQuality.hasSummary && fieldEntryCount(draft, "summary") === 0) ||
+    (textQuality.hasLinks && fieldEntryCount(draft, "links") === 0);
+
+  return localEvidence || sectionEvidence;
 }
 
 export interface ParseDiagnostics {
   providerUsed: "gemini" | "groq" | "groq-vision" | "local" | "none";
+  providersUsed: Array<"gemini" | "groq" | "groq-vision" | "local">;
   textQuality: ReturnType<typeof assessTextQuality>;
   aiKeysPresent: { gemini: boolean; groq: boolean };
   fallbackReason?: string;
@@ -603,7 +857,19 @@ export interface ParseDiagnostics {
 function createDiagnostics(partial: Partial<ParseDiagnostics>): ParseDiagnostics {
   return {
     providerUsed: "none",
-    textQuality: { hasExperience: false, hasEducation: false, hasLanguages: false, hasCertifications: false, totalLines: 0 },
+    providersUsed: [],
+    textQuality: {
+      hasHeadline: false,
+      hasLocation: false,
+      hasSkills: false,
+      hasExperience: false,
+      hasEducation: false,
+      hasLanguages: false,
+      hasCertifications: false,
+      hasSummary: false,
+      hasLinks: false,
+      totalLines: 0,
+    },
     aiKeysPresent: { gemini: false, groq: false },
     warnings: [],
     ...partial,
@@ -620,130 +886,138 @@ export async function parseResumeWithFallback(
     aiKeysPresent: { gemini: !!providers.geminiApiKey, groq: !!providers.groqApiKey },
     textQuality: assessTextQuality(text),
   });
+  const providersUsed: ParseDiagnostics["providersUsed"] = [];
+  let draft: CandidateResumeDraft | null = null;
 
-  let visionWasAttempted = false;
-
-  // 1. Page images present + Groq configured: run the single-step Groq Vision
-  //    9-field JSON engine FIRST. Do not wait for Gemini's text/PDF timeout.
-  if (pageImages && pageImages.length > 0 && providers.groqApiKey) {
-    visionWasAttempted = true;
-    const visionAttempt = await requestGroqVision(
-      pageImages,
-      providers.groqApiKey,
-      providers.groqVisionModel ?? "qwen/qwen3.8-27b",
-    );
-    if (visionAttempt.ok) {
-      const visionDraft = toDraft(visionAttempt.output, text);
-      if (draftIsIncomplete(visionDraft) && providers.geminiApiKey) {
-        const geminiAttempt = await requestGemini(
-          file,
-          text,
-          providers.geminiApiKey,
-          providers.geminiModel ?? "gemini-3.8-flash",
-          providers.geminiFallbackModel,
-        );
-        if (geminiAttempt.ok) {
-          const geminiDraft = toDraft(geminiAttempt.output, text);
-          return {
-            draft: mergeDrafts(visionDraft, geminiDraft),
-            diagnostics: createDiagnostics({
-              ...diagnostics,
-              providerUsed: "groq-vision",
-              fallbackReason: "Vision left sections empty; filled gaps from Gemini text layer",
-            }),
-          };
-        }
-      }
-      return {
-        draft: visionDraft,
-        diagnostics: createDiagnostics({
-          ...diagnostics,
-          providerUsed: "groq-vision",
-        }),
-      };
-    }
-    diagnostics.warnings.push(`Groq Vision failed: ${visionAttempt.reason}`);
-  }
-
-  // 2. Try Gemini first (supports both text and PDF bytes)
+  // Restore the proven text-first ordering: Gemini reads the complete PDF
+  // (not just the browser-rendered preview pages) before any visual fallback.
   if (providers.geminiApiKey) {
-    const attempt = await requestGemini(
+    const geminiAttempt = await requestGemini(
       file,
       text,
       providers.geminiApiKey,
       providers.geminiModel ?? "gemini-3.8-flash",
       providers.geminiFallbackModel,
     );
-    if (attempt.ok) {
-      const draft = toDraft(attempt.output, text);
-      const merged = visionWasAttempted
-        ? { draft, merged: false }
-        : await tryVisionMerge(draft, pageImages, providers);
-      return { 
-        draft: merged.draft, 
-        diagnostics: createDiagnostics({ 
-          ...diagnostics, 
-          providerUsed: "gemini",
-          ...(merged.merged
-            ? { fallbackReason: "Text layer missed structured sections; merged with Groq Vision result" }
-            : {}),
-        }) 
-      };
+
+    if (geminiAttempt.ok) {
+      draft = mergeDrafts(draft, toDraft(geminiAttempt.output, text));
+      providersUsed.push("gemini");
+    } else {
+      diagnostics.warnings.push(`Gemini failed: ${geminiAttempt.reason}`);
     }
-    diagnostics.warnings.push(`Gemini failed: ${attempt.reason}`);
   } else {
     diagnostics.warnings.push("Gemini API key not configured");
   }
 
-  // Try Groq (text-only)
-  if (providers.groqApiKey) {
-    const attempt = await requestGroq(
+  const localDraft = parseResumeText(text);
+  const localParsed = cvParserOutputSchema.safeParse(localParserOutput(localDraft));
+  const usableLocalDraft =
+    localParsed.success && hasOutputContent(localParsed.data)
+      ? toDraft(localParsed.data, text)
+      : null;
+
+  // A second independent text-model pass is useful only when the primary
+  // provider failed or returned fewer sections than the extracted CV text
+  // supports. Do not spend tokens merely because a CV legitimately omits a
+  // section such as certificates or external links.
+  if (
+    providers.groqApiKey &&
+    text.trim() &&
+    (draft === null || hasEvidenceGap(draft, localDraft, diagnostics.textQuality))
+  ) {
+    const groqAttempt = await requestGroq(
       text,
       providers.groqApiKey,
       providers.groqModel ?? "openai/gpt-oss-20b",
     );
-    if (attempt.ok) {
-      const draft = toDraft(attempt.output, text);
-      const merged = await tryVisionMerge(draft, pageImages, providers);
-      return { 
-        draft: merged.draft, 
-        diagnostics: createDiagnostics({ 
-          ...diagnostics, 
-          providerUsed: "groq",
-          ...(merged.merged
-            ? { fallbackReason: "Text layer missed structured sections; merged with Groq Vision result" }
-            : {}),
-        }) 
-      };
+
+    if (groqAttempt.ok) {
+      draft = mergeDrafts(draft, toDraft(groqAttempt.output, text));
+      providersUsed.push("groq");
+    } else {
+      diagnostics.warnings.push(`Groq failed: ${groqAttempt.reason}`);
     }
-    diagnostics.warnings.push(`Groq failed: ${attempt.reason}`);
-  } else {
+  } else if (!providers.groqApiKey) {
     diagnostics.warnings.push("Groq API key not configured");
   }
 
-  // Fallback to local parser
-  const localDraft = parseResumeText(text);
-  const local = cvParserOutputSchema.safeParse(localParserOutput(localDraft));
-  if (!local.success || !hasOutputContent(local.data)) {
-    diagnostics.warnings.push("Local parser produced no usable content");
-    return { 
-      draft: null, 
-      diagnostics: createDiagnostics({ 
-        ...diagnostics, 
-        providerUsed: "local",
-        fallbackReason: "All AI providers failed or unavailable; local parser produced no usable content"
-      }) 
+  // Vision is a targeted fallback for scanned PDFs and text-layer evidence
+  // gaps. Keep the existing bounded page-image input: Vercel Functions have a
+  // 4.5 MB request ceiling and this Groq model's ITPM can be only 7k/minute.
+  // The full PDF remains available to Gemini and the all-page PDF text layer.
+  const requiresVision =
+    Boolean(pageImages?.length) &&
+    (!text.trim() || hasEvidenceGap(draft, localDraft, diagnostics.textQuality));
+
+  if (requiresVision && providers.groqApiKey && pageImages) {
+    const visionAttempt = await requestGroqVision(
+      pageImages,
+      providers.groqApiKey,
+      providers.groqVisionModel ?? "qwen/qwen3.8-27b",
+    );
+
+    if (visionAttempt.ok) {
+      draft = mergeDrafts(draft, toDraft(visionAttempt.output, text));
+      providersUsed.push("groq-vision");
+    } else {
+      diagnostics.warnings.push(`Groq Vision failed: ${visionAttempt.reason}`);
+    }
+  }
+
+  // The local parser is a final independent source, not a replacement for an
+  // AI result. Merge it last so it can fill factual links, labels, dates, and
+  // other text that a model omitted without deleting richer provider output.
+  if (usableLocalDraft) {
+    const beforeLocal = draft;
+    draft = mergeDrafts(draft, usableLocalDraft);
+    if (!beforeLocal || resumeDraftFields.some(
+      (field) => fieldEntryCount(draft!, field) > fieldEntryCount(beforeLocal, field),
+    )) {
+      providersUsed.push("local");
+    }
+  }
+
+  if (!draftHasAnyContent(draft)) {
+    diagnostics.warnings.push("No provider or local parser returned usable profile fields");
+    return {
+      draft: null,
+      diagnostics: createDiagnostics({
+        ...diagnostics,
+        providerUsed: "none",
+        providersUsed,
+        fallbackReason: "All providers failed or no supported profile data was found",
+      }),
     };
   }
-  
-  const draft = toDraft(local.data, text);
-  return { 
-    draft, 
-    diagnostics: createDiagnostics({ 
-      ...diagnostics, 
-      providerUsed: "local",
-      fallbackReason: "All AI providers failed or unavailable; used local parser"
-    }) 
+
+  const uniqueProviders = [...new Set(providersUsed)];
+  const providerUsed =
+    uniqueProviders.includes("groq-vision")
+      ? "groq-vision"
+      : uniqueProviders.includes("groq")
+        ? "groq"
+        : uniqueProviders.includes("gemini")
+          ? "gemini"
+          : "local";
+
+  const emptyFields = resumeDraftFields.filter(
+    (field) => fieldEntryCount(draft!, field) === 0,
+  );
+
+  return {
+    draft,
+    diagnostics: createDiagnostics({
+      ...diagnostics,
+      providerUsed,
+      providersUsed: uniqueProviders,
+      fallbackReason:
+        uniqueProviders.length > 1
+          ? `Merged complementary results from: ${uniqueProviders.join(", ")}`
+          : emptyFields.length > 0
+            ? `Provider results left these sections empty; verify against the source CV: ${emptyFields.join(", ")}`
+            : undefined,
+    }),
   };
 }
 

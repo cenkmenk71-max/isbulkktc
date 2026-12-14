@@ -35,15 +35,33 @@ export async function parseResumeFile(file: File, pageImages?: string[]) {
     return null;
   }
 
-  // Log successful parse with diagnostics
-  console.info("[cv-parser] Parse successful", {
+  // Log all nine profile fields; an HTTP/model success alone is not proof
+  // that every supported CV section was extracted.
+  const fieldCounts = {
+    headline: Number(Boolean(draft.headline?.trim())),
+    location: Number(Boolean(draft.location?.trim())),
+    skills: draft.skills?.length ?? 0,
+    experience: draft.experience?.length ?? 0,
+    education: draft.education?.length ?? 0,
+    languages: draft.languages?.length ?? 0,
+    certifications: draft.certifications?.length ?? 0,
+    summary: Number(Boolean(draft.summary?.trim())),
+    links: draft.links?.length ?? 0,
+  };
+  const emptyFields = Object.entries(fieldCounts)
+    .filter(([, count]) => count === 0)
+    .map(([field]) => field);
+
+  console.info("[cv-parser] Parse completed", {
     providerUsed: diagnostics.providerUsed,
+    providersUsed: diagnostics.providersUsed,
     fallbackReason: diagnostics.fallbackReason,
     warnings: diagnostics.warnings,
-    hasExperience: draft.experience?.length ?? 0,
-    hasEducation: draft.education?.length ?? 0,
-    hasLanguages: draft.languages?.length ?? 0,
-    hasCertifications: draft.certifications?.length ?? 0,
+    extractedTextCharacters: text.length,
+    extractedTextLines: diagnostics.textQuality.totalLines,
+    visionPageCount: pageImages?.length ?? 0,
+    fieldCounts,
+    emptyFields,
   });
 
   return draft;
