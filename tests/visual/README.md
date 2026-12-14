@@ -40,9 +40,11 @@ A failing run writes `test-results/visual/<name>.actual.png` and
 > **Baseline discipline.** CI uses branded Google Chrome Stable
 > `159.0.8154.58`, matching the successful 14/14 baseline verification in PR #800.
 > The tall packages lead shot uses a 1200px viewport and anchors the full section
-> at viewport y=0 before capture. Its width and screenshot crop dimensions remain
-> unchanged. Consent and support launchers remain hidden; provider-owned Turnstile
-> UI is screenshot-masked without blocking its iframe. Regenerate baselines
+> at viewport y=0 before capture. If page-flow rounding leaves a fractional CSS-pixel
+> residual, the runner applies a screenshot-context-only translation to the captured
+> section; application styles and layout are untouched. Width and crop dimensions
+> remain unchanged. Consent and support launchers remain hidden; provider-owned
+> Turnstile UI is screenshot-masked without blocking its iframe. Regenerate baselines
 > **from CI** only after visual review, never from a local workstation.
 
 > **Required CI gate.** The visual regression step runs on `E2E (1/4)` against the

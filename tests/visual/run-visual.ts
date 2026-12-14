@@ -129,13 +129,43 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
           viewportHeight: window.innerHeight,
         };
       });
-      if (geometry.top < 0 || geometry.bottom > geometry.viewportHeight) {
+      if (geometry.bottom - geometry.top > geometry.viewportHeight) {
         throw new Error(
-          `capture viewport does not contain ${shot.name}: ${JSON.stringify(geometry)}`,
+          `capture viewport is too short for ${shot.name}: ${JSON.stringify(geometry)}`,
+        );
+      }
+
+      // The page's preceding content can leave this section at a fractional
+      // CSS-pixel origin even after scrollTo(documentTop): Chromium quantizes
+      // the scroll position to layout units. Text antialiasing then changes
+      // across the entire crop. Translate only the captured section by the
+      // exact residual so its top edge lands at viewport y=0. This is a
+      // screenshot-context adjustment; it does not touch application CSS or
+      // the layout of any other element.
+      const correction = -geometry.top;
+      if (Math.abs(correction) > 0.001) {
+        await target.evaluate((element, offset) => {
+          element.style.translate = "0 " + offset + "px";
+        }, correction);
+      }
+      const alignedGeometry = await target.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          top: rect.top,
+          bottom: rect.bottom,
+          viewportHeight: window.innerHeight,
+        };
+      });
+      if (
+        Math.abs(alignedGeometry.top) > 0.01 ||
+        alignedGeometry.bottom > alignedGeometry.viewportHeight
+      ) {
+        throw new Error(
+          `capture origin could not be aligned for ${shot.name}: ${JSON.stringify(alignedGeometry)}`,
         );
       }
       console.log(
-        `[visual-capture] ${shot.name}: originY=${geometry.top}, height=${geometry.bottom - geometry.top}, viewportHeight=${geometry.viewportHeight}`,
+        `[visual-capture] ${shot.name}: originY=${alignedGeometry.top}, height=${alignedGeometry.bottom - alignedGeometry.top}, viewportHeight=${alignedGeometry.viewportHeight}, correctionY=${correction}`,
       );
     } else {
       await target.scrollIntoViewIfNeeded();

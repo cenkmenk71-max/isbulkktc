@@ -40,12 +40,14 @@ test("visual captures await web fonts and decoded images without host-specific S
   assert.doesNotMatch(runner, /disable-skia-runtime-opts/);
   assert.doesNotMatch(runner, /active\.blur\(\)/);
 });
-test("tall visual shots declare a containing viewport and align the crop at viewport origin", () => {
+test("tall visual shots declare a containing viewport and align fractional crop origins", () => {
   assert.match(
     shots,
     /name: "packages-lead"[\s\S]*?captureViewport: \{ width: 1280, height: 1200 \}/,
   );
   assert.match(runner, /viewport: shot\.captureViewport \?\? viewport/);
   assert.match(runner, /window\.scrollTo\(\{ top, behavior: "instant" \}\)/);
-  assert.match(runner, /geometry\.bottom > geometry\.viewportHeight/);
-});
+  assert.match(runner, /element\.style\.translate = "0 " \+ offset \+ "px"/);
+  assert.match(runner, /Math\.abs\(alignedGeometry\.top\) > 0\.01/);
+  assert.match(runner, /alignedGeometry\.bottom > alignedGeometry\.viewportHeight/);
+});;
