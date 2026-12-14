@@ -197,6 +197,15 @@ jobs:
       # Both the apt-based system dependency install and browser download can
       # fail transiently. Keep each command in the foreground so retries never
       # have to kill Playwright's sudo child (the failure mode from #192).
+      - name: Remove unavailable Microsoft apt feed on hosted runner
+        run: |
+          # The hosted Ubuntu image may include a Microsoft feed that responds
+          # 403 from GitHub-hosted runner egress. Playwright needs Ubuntu runtime
+          # libraries, not this optional feed. Remove only files declaring that
+          # exact feed, then refresh the Ubuntu package indexes.
+          sudo grep -rlZ 'packages.microsoft.com' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | xargs -0 -r sudo rm -f
+          sudo apt-get update
+
       - name: Install Playwright system dependencies
         run: |
           set -uo pipefail
