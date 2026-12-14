@@ -959,7 +959,7 @@ export async function parseResumeWithFallback(
         uniqueProviders.length > 1
           ? `Merged complementary results from: ${uniqueProviders.join(", ")}`
           : emptyFields.length > 0
-            ? `Some profile sections were not present in the extracted content: ${emptyFields.join(", ")}`
+            ? `Provider results left these sections empty; verify against the source CV: ${emptyFields.join(", ")}`
             : undefined,
     }),
   };
