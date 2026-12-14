@@ -65,6 +65,7 @@ type TalentPoolEntry = {
   summary: string | null;
   is_searchable: boolean;
   consent_confirmed_at: string | null;
+  consent_confirmed_version: string | null;
   created_at: string;
 };
 
