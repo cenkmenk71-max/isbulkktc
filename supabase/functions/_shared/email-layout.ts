@@ -193,6 +193,8 @@ export type EmailLayoutOptions = {
   siteUrl: string;
   unsubscribeUrl?: string;
   unsubscribeLabel?: string;
+  /** Hide the generic footer contact line when the campaign renders actionable contact rows. */
+  footerContactLine?: boolean;
   /** Marketing-specific: hero section with hook, features, packages */
   hero?: {
     eyebrow?: string;
@@ -465,9 +467,12 @@ function footerBlock(options: EmailLayoutOptions): string {
         options.unsubscribeLabel ?? "Abonelikten çık",
       )}</a>`
     : "";
+  const contactLine = options.footerContactLine === false
+    ? ""
+    : `<p style="margin:0 0 ${SPACE.sm}px;"><a href="mailto:info@isbulkktc.com" style="color:${BRAND.green};text-decoration:none;font-weight:600;">info@isbulkktc.com</a> <span aria-hidden="true">·</span> Telefon & WhatsApp: +90 539 131 64 21</p>`;
   return `<tr><td class="ibk-foot" style="padding:${SPACE.xl}px ${SPACE.xl}px;background:${BRAND.footer};border-top:1px solid ${BRAND.line};text-align:center;font-size:${TYPE.micro}px;line-height:${LEADING.loose};color:${BRAND.inkSoft};">
 <p style="margin:0 0 ${SPACE.sm}px;">${escapeHtml(options.footerNote)}</p>
-<p style="margin:0 0 ${SPACE.sm}px;"><a href="mailto:info@isbulkktc.com" style="color:${BRAND.green};text-decoration:none;font-weight:600;">info@isbulkktc.com</a> <span aria-hidden="true">·</span> Telefon & WhatsApp: +90 539 131 64 21</p>
+${contactLine}
 <p style="margin:0 0 ${SPACE.sm}px;">${escapeHtml(formatPostalAddress())}</p>
 <p style="margin:0;">© ${new Date().getUTCFullYear()} ${BRAND.name} · <a href="${escapeHtml(
     options.siteUrl,
@@ -678,8 +683,10 @@ export function renderEmailText(options: EmailLayoutOptions): string {
   }
   if ((options.contacts ?? []).length) lines.push("");
   lines.push(options.footerNote);
-  lines.push("E-posta: info@isbulkktc.com (mailto:info@isbulkktc.com)");
-  lines.push("Telefon & WhatsApp: +90 539 131 64 21");
+  if (options.footerContactLine !== false) {
+    lines.push("E-posta: info@isbulkktc.com (mailto:info@isbulkktc.com)");
+    lines.push("Telefon & WhatsApp: +90 539 131 64 21");
+  }
   lines.push(formatPostalAddress(), BRAND.domain);
   if (options.unsubscribeUrl && isSafeUrl(options.unsubscribeUrl)) {
     lines.push(`${options.unsubscribeLabel ?? "Abonelikten çık"}: ${options.unsubscribeUrl}`);
