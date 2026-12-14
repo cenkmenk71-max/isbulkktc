@@ -64,6 +64,7 @@ test("sensitive admin pages require AAL2 before loading protected data", () => {
   );
   const content = source("src/app/[locale]/(admin)/admin/content/page.tsx");
   const adminMfa = source("src/server/dal/user.ts");
+  const adminMfaAction = source("src/features/identity/admin-mfa-actions.ts");
 
   for (const page of [companyReviews, talentPool, pendingPayments]) {
     assert.match(page, /getPlatformAdminMfaStatus/);
@@ -84,7 +85,21 @@ test("sensitive admin pages require AAL2 before loading protected data", () => {
       pendingPayments.indexOf("getPendingPayments()"),
   );
   assert.match(adminMfa, /hasAssignedPlatformRole\("platform_admin"\)/);
-  assert.match(adminMfa, /assurance\.currentLevel === "aal2"/);
+  assert.match(adminMfa, /supabase\.auth\.getClaims\(\)/);
+  assert.match(
+    adminMfa,
+    /hasVerifiedAal2Claim\(claimsData\?\.claims, user\.id\)/,
+  );
+  assert.match(adminMfaAction, /supabase\.auth\.getClaims\(\)/);
+  assert.match(
+    adminMfaAction,
+    /hasVerifiedAal2Claim\(claimsData\?\.claims, user\.id\)/,
+  );
+  assert.doesNotMatch(
+    adminMfa + adminMfaAction,
+    /getAuthenticatorAssuranceLevel\(/,
+    "server admin MFA checks must not read the unverified session assurance helper",
+  );
 
   assert.match(content, /getPlatformAdminMfaStatus/);
   assert.match(content, /if \(!mfa\.aal2\)/);
