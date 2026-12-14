@@ -134,6 +134,20 @@ const COPY: Record<EmailLocale, PackageActivationEmailCopy> = {
     ctaUrl: "/company/jobs/new",
     supportNote: "Bei Fragen kontaktieren Sie uns unter info@isbulkktc.com.",
   },
+  he: {
+    subject: "חבילת הפרסום שלך פעילה — İşBul KKTC",
+    heading: "חבילת הפרסום שלך הופעלה",
+    lead: "התשלום אושר וחבילת הפרסום שלך מוכנה כעת לשימוש.",
+    detailsHeading: "פרטי החבילה",
+    packageLabel: "חבילה",
+    jobsLabel: "מכסת משרות פעילה",
+    durationLabel: "משך פרסום",
+    stepsHeading: "מה אפשר לעשות עכשיו?",
+    steps: ["ליצור ולפרסם מודעות דרושים", "לעקוב אחר מועמדויות דרך לוח המעסיק", "לנהל את המודעות עד לתום תוקף החבילה"],
+    cta: "יצירת מודעה",
+    ctaUrl: "/company/jobs/new",
+    supportNote: "לשאלות ניתן לפנות אלינו בכתובת info@isbulkktc.com.",
+  },
 };
 
 export function getPackageActivationCopy(

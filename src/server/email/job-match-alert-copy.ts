@@ -74,6 +74,17 @@ const fa: JobMatchAlertCopy = {
   footerReason: "این ایمیل به دلیل اعلان‌های تطابق شغلی در حساب İşBul KKTC شما ارسال شد.",
 };
 
+const he: JobMatchAlertCopy = {
+  subject: "משרות חדשות שמתאימות לפרופיל שלך",
+  heading: "נמצאו משרות חדשות עבורך",
+  lead: "ריכזנו משרות שפורסמו לאחרונה ומתאימות לפרופיל שלך. אפשר להגיש מועמדות כבר עכשיו.",
+  jobsHeading: "משרות מתאימות",
+  jobRow: "{title} · {company}",
+  cta: "צפייה במשרות",
+  unsubscribeLabel: "ביטול ההתראות האלה",
+  footerReason: "קיבלת הודעה זו בעקבות התראות התאמת משרות בחשבון İşBul KKTC שלך.",
+};
+
 const de: JobMatchAlertCopy = {
   subject: "Neue Stellen, die zu Ihrem Profil passen",
   heading: "Neue Stellen, die zu Ihnen passen",
@@ -92,6 +103,7 @@ export const JOB_MATCH_ALERT_COPY: Record<EmailLocale, JobMatchAlertCopy> = {
   el,
   fa,
   de,
+  he,
 };
 
 export function getJobMatchAlertCopy(
