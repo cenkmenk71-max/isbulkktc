@@ -157,7 +157,13 @@ check rather than a hope.
 The system-monospace optimization for non-critical code labels intentionally
 changes the `KKTC` wordmark suffix and locale-code glyphs in the seven header
 crops. Those seven baselines were refreshed from reviewed CI artifact run
-49114153433; no other visual baselines were changed.
+49114153433.
+
+The login-form baseline was refreshed from reviewed CI artifact run
+49244253881 after the Turnstile screenshot harness was made deterministic.
+The application source for the login form was unchanged; the new capture was
+byte-identical across independent CI runs. Only `login-form.png` changed,
+and the pixel threshold was not widened.
 
 ## Files
 
