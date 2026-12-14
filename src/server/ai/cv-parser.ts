@@ -35,9 +35,10 @@ export async function parseResumeFile(file: File, pageImages?: string[]) {
     return null;
   }
 
-  // Log all nine profile fields; an HTTP/model success alone is not proof
+  // Log every supported profile field; an HTTP/model success alone is not proof
   // that every supported CV section was extracted.
   const fieldCounts = {
+    phone: Number(Boolean(draft.phone?.trim())),
     headline: Number(Boolean(draft.headline?.trim())),
     location: Number(Boolean(draft.location?.trim())),
     skills: draft.skills?.length ?? 0,
