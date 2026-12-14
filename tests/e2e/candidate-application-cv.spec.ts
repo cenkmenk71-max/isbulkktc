@@ -167,7 +167,7 @@ async function signIn(
   // Wait for the local Turnstile test widget to finish populating its hidden
   // field before replacing the token. Setting it while the widget is still
   // initializing lets the late callback overwrite the deterministic test token.
-  await expect(captchaResponse).toHaveValue(/\S+, { timeout: 15_000 });
+  await expect(captchaResponse).toHaveValue(/\S+/, { timeout: 15_000 });
   await captchaResponse.evaluate((input) => {
     if (!(input instanceof HTMLInputElement)) {
       throw new Error("The local Turnstile response field was not an input.");
