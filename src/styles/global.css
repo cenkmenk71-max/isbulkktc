@@ -17328,6 +17328,7 @@ body:has(.pwa-update-toast) .support-widget {
 .admin-packages-page,
 .admin-payments-page,
 .admin-outreach-page {
+  display: grid;
   width: min(calc(100% - 2 * var(--page-gutter)), var(--page-max));
   margin-inline: auto;
   padding-block: clamp(2rem, 4vw, 3.75rem) clamp(3rem, 6vw, 5.5rem);
@@ -18138,4 +18139,69 @@ body:has(.pwa-update-toast) .support-widget {
   .admin-ai-textarea {
     transition: none;
   }
+}
+
+
+/* Company directory maintenance is part of the same review workflow. */
+.company-deletion-section {
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.1rem, 2.2vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+.company-deletion-heading {
+  display: grid;
+  gap: 0.55rem;
+}
+.company-deletion-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+  letter-spacing: -0.045em;
+}
+.company-deletion-heading > p:last-child {
+  max-width: 48rem;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+.company-deletion-table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+}
+.company-deletion-table table {
+  width: 100%;
+  min-width: 38rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.82rem;
+}
+.company-deletion-table th {
+  padding: 0.8rem 1rem;
+  background: var(--surface-raised);
+  color: var(--ink-3);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-align: start;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.company-deletion-table td {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.company-deletion-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--green-pale) 30%, transparent);
+}
+.company-deletion-table form {
+  display: flex;
+  justify-content: flex-start;
 }
