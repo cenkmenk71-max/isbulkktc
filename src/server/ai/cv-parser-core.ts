@@ -460,6 +460,7 @@ async function requestGroqVision(
   pageImages: string[],
   apiKey: string,
   model: string,
+  focus: "all" | "skills" = "all",
 ): Promise<ProviderAttempt> {
   const maxAttempts = 2;
 
@@ -475,7 +476,9 @@ async function requestGroqVision(
           content: [
             {
               type: "text",
-              text: "Extract every supported profile field visible in these CV page images. These may be only selected pages from a longer CV, so do not assume unseen pages are empty. Return all facts visible on the supplied pages, preserve the original language, and do not invent missing information.",
+              text: focus === "skills"
+                ? "FOCUSED SKILLS RECOVERY PASS. Read every supplied page image carefully and extract every individual skill actually printed in the CV: technical skills, software, programming languages, frameworks, tools, platforms, methods, domain expertise and soft skills. Look for headings in Turkish (Beceriler, Yetenekler, Yetkinlikler, Teknik Beceriler, Uzmanlık Alanları), English (Skills, Technical Skills, Core Competencies, Tools, Technologies), German (Fähigkeiten, Kompetenzen), Russian (Навыки), Greek (Δεξιότητες), Persian (مهارت‌ها) and Hebrew (כישורים). Flatten category/group headings into one flat string array named skills. Do not return category objects. Preserve each visible skill as written, deduplicate obvious repeats, and do not infer skills from job titles or descriptions. Return a JSON object with a skills array only; return [] only when no skills are visible on the supplied images."
+                : "Extract every supported profile field visible in these CV page images. Read both columns and all visible sections. Skills are a priority: enumerate every individually printed skill, tool, technology, programming language, framework, platform, method and soft skill. Flatten categories into a flat string array named skills; do not omit a visible skills section. These may be selected pages from a longer CV, so do not assume unseen pages are empty. Return all facts visible on the supplied pages, preserve the original language, and do not invent information.",
             },
             ...pageImages.map((image) => ({
               type: "image_url",
@@ -495,7 +498,7 @@ async function requestGroqVision(
           model,
           messages,
           temperature: 0.1,
-          max_completion_tokens: 4_000,
+          max_completion_tokens: focus === "skills" ? 1_500 : 4_000,
           response_format: { type: "json_object" },
         }),
         signal: AbortSignal.timeout(30_000),
@@ -970,6 +973,29 @@ export async function parseResumeWithFallback(
     if (visionAttempt.ok) {
       draft = mergeDrafts(draft, toDraft(visionAttempt.output, text));
       providersUsed.push("groq-vision");
+
+      // A visually readable CV can still have its skills section omitted by a
+      // broad extraction pass. Run one bounded, skills-only recovery against
+      // the same supplied pages instead of silently accepting skills: [].
+      if ((draft.skills?.length ?? 0) === 0) {
+        const skillsAttempt = await requestGroqVision(
+          pageImages,
+          providers.groqApiKey,
+          providers.groqVisionModel ?? "qwen/qwen3.8-27b",
+          "skills",
+        );
+        if (skillsAttempt.ok) {
+          const recoveredSkills = toDraft(skillsAttempt.output, text);
+          draft = mergeDrafts(draft, recoveredSkills);
+          if ((recoveredSkills.skills?.length ?? 0) > 0) {
+            diagnostics.warnings.push("Skills recovered by the focused vision pass");
+          } else {
+            diagnostics.warnings.push("Focused vision pass found no visible skills on supplied pages");
+          }
+        } else {
+          diagnostics.warnings.push(`Groq Vision skills recovery failed: ${skillsAttempt.reason}`);
+        }
+      }
     } else {
       diagnostics.warnings.push(`Groq Vision failed: ${visionAttempt.reason}`);
     }
