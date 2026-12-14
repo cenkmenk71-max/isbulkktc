@@ -2101,7 +2101,9 @@
     "deleteEntry": "Eintrag {name} löschen",
     "entriesTitle": "Pool-Einträge",
     "entryDeleted": "Kandidaten-Eintrag gelöscht.",
-    "headline": "Überschrift"
+    "headline": "Überschrift",
+    "location": "Standort",
+    "skills": "Fähigkeiten"
   },
   "AdminConsole": {
     "ariaLabel": "Navigation der Admin-Konsole",
