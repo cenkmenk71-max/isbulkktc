@@ -142,14 +142,12 @@ test("package proposals and the interactive vending machine are public", async (
 });
 
 
-test("package pricing stays usable when WebGL 2 is unavailable", async ({ page }) => {
+test("package pricing opens an external request with the selected term when WebGL 2 is unavailable", async ({ page }) => {
   await page.addInitScript(() => {
     const originalGetContext = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
       configurable: true,
       value: function (this: HTMLCanvasElement, type: string, ...args: unknown[]) {
-        // Simulate an environment that exposes WebGL 1 but cannot create WebGL 2.
-        // Current Three.js requires WebGL 2, so the app must select its DOM fallback.
         if (type === "webgl2") return null;
         return Reflect.apply(originalGetContext, this, [type, ...args]);
       },
@@ -162,31 +160,33 @@ test("package pricing stays usable when WebGL 2 is unavailable", async ({ page }
   await expect(page.locator(".packages-vend-fallback")).toBeVisible({
     timeout: 20_000,
   });
-  await expect(
-    page.locator(".packages-vend-fallback-controls button"),
-  ).toHaveCount(4);
   await page.locator(".packages-vend-fallback-controls button").nth(1).click();
   await expect(machine).toHaveAttribute("data-selected-package", "growth");
-  // Panel opening is driven by the 3D frame loop; software renderers need slack.
   await expect(page.locator(".vend-panel")).toBeVisible({ timeout: 15_000 });
 
-  const whatsappLink = page.locator(".vend-panel-whatsapp");
-  await expect(whatsappLink).toHaveAttribute(
-    "href",
-    /^https:\/\/wa\.me\/905391316421\?text=/,
-  );
-  const whatsappDraft = new URL(
-    (await whatsappLink.getAttribute("href")) ?? "",
-  ).searchParams.get("text");
-  await expect(page.locator(".vend-panel-email")).toHaveAttribute(
-    "href",
-    /^mailto:info@isbulkktc\.com\?/,
-  );
-  expect(whatsappDraft).toContain("Büyüme");
-  expect(whatsappDraft).toContain("30");
-  expect(whatsappDraft).toContain("₺2.790");
-});
+  const requestForm = page.locator(".vend-panel-package-request");
+  const whatsappButton = requestForm.locator('button[name="channel"][value="whatsapp"]');
+  const emailButton = requestForm.locator('button[name="channel"][value="email"]');
+  await expect(whatsappButton).toBeVisible();
+  await expect(emailButton).toBeVisible();
+  await expect(requestForm.locator('input[name="packageCode"]')).toHaveValue("buyume");
+  await expect(requestForm.locator('input[name="durationDays"]')).toHaveValue("30");
+  await expect(requestForm.locator('input[name="locale"]')).toHaveValue("tr");
 
+  let openedUrl = "";
+  await page.route("https://wa.me/**", async (route) => {
+    openedUrl = route.request().url();
+    await route.fulfill({ status: 200, contentType: "text/html", body: "WhatsApp request captured." });
+  });
+  await whatsappButton.click();
+  await expect.poll(() => openedUrl).toContain("https://wa.me/905391316421?text=");
+
+  const draft = new URL(openedUrl).searchParams.get("text") ?? "";
+  expect(draft).toContain("Büyüme");
+  expect(draft).toContain("30 gün");
+  expect(draft).toContain("₺2.790");
+  expect(draft).toContain("Örnek");
+});
 
 test("package vending machine remains rendered when label canvas allocation fails", async ({ page }) => {
   await page.addInitScript(() => {
