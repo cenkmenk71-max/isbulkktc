@@ -33,6 +33,14 @@ test("talent-pool import normalizes email and fills database defaults", () => {
   assert.equal(result.data.is_searchable, true);
 });
 
+test("talent-pool imports default to private when no consent was provided", () => {
+  const { is_searchable: _visibility, ...withoutVisibility } = validEntry;
+  const result = talentPoolEntryImportSchema.safeParse(withoutVisibility);
+  assert.equal(result.success, true);
+  if (!result.success) return;
+  assert.equal(result.data.is_searchable, false);
+});
+
 test("talent-pool import rejects records missing required database columns", () => {
   const { email: _email, ...withoutEmail } = validEntry;
   const { full_name: _name, ...withoutName } = validEntry;
