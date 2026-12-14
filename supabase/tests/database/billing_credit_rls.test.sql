@@ -210,9 +210,9 @@ select throws_ok(
       'BANK-REFERENCE-001',
       null
     )$$,
-  '22023',
+  '55000',
   null,
-  'a paid order cannot be reconciled or credited a second time'
+  'a repeated acceptance request remains blocked until fulfillment is implemented'
 );
 
 select throws_ok(
