@@ -100,7 +100,7 @@ select is(
 select is(
   (select contact_phone_source from public.company_prospects where company_name = 'Example Employer Two'),
   '+1-202-555-0102',
-  'Luna Chicken phone is preserved exactly as shown in the PDF'
+  'Luna synthetic fixture uses a reserved fictional phone'
 );
 select is(
   (select contact_phone_source from public.company_prospects where company_name = 'Example Employer Four'),
@@ -110,12 +110,12 @@ select is(
 select is(
   (select source_pages from public.company_prospects where company_name = 'Example Employer One'),
   array[1,2]::smallint[],
-  'duplicate Narin screenshot pages are attributed to one prospect'
+  'synthetic fixture retains the declared test page array'
 );
 select is(
   (select contact_phone_source from public.company_prospects where company_name = 'Example Employer Three'),
   null,
-  'MADO phone remains null because the PDF does not show one'
+  'synthetic MADO fixture leaves source contact empty'
 );
 select is(
   (select contact_email_source from public.company_prospects where company_name = 'Example Employer Six'),
