@@ -120,13 +120,3 @@ test("suppression lookup errors fail closed and never call the mail provider", a
     }
   }
 });
-
-
-  const { sendOutreachEmails } = await import("../../src/features/admin/outreach-actions");
-  const result = await sendOutreachEmails({ recipients: [], testMode: true });
-
-  assert.equal(result.success, false);
-  assert.match(result.results[0]?.message ?? "", /suppression status could not be verified/);
-  assert.equal(hasSuppressionRead(), true);
-  assert.deepEqual(recorded.marketingMail, []);
-});
