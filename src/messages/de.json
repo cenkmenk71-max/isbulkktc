@@ -305,7 +305,8 @@
     "summaryErrors": "Fehler: {count}",
     "removeRecipient": "Empfänger entfernen: {email}",
     "actionsTitle": "Aktionen",
-    "dismissToast": "Schließen"
+    "dismissToast": "Schließen",
+    "bulkSendDisabled": "Der Massenversand von Werbe-E-Mails ist aus Sicherheitsgründen deaktiviert. Externe Kampagnen dürfen nur über den Ablauf mit bestätigter ausdrücklicher Marketingeinwilligung versendet werden."
   },
   "AdminTalentPool": {
     "eyebrow": "TALENT-POOL",

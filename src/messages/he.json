@@ -305,7 +305,8 @@
     "summaryErrors": "Errors: {count}",
     "removeRecipient": "Remove recipient: {email}",
     "actionsTitle": "Actions",
-    "dismissToast": "Dismiss"
+    "dismissToast": "Dismiss",
+    "bulkSendDisabled": "שליחה פרסומית המונית מושבתת מטעמי אבטחה. קמפיינים חיצוניים יכולים להישלח רק דרך תהליך המאמת הסכמה מפורשת לשיווק."
   },
   "AdminTalentPool": {
     "eyebrow": "TALENT POOL",

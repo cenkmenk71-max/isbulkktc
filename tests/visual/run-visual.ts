@@ -162,17 +162,17 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
       'iframe[title*="Cloudflare"]',
       ...(shot.maskSelectors ?? []),
     ];
+    const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
-      // Do not paint Playwright's default magenta mask over the UI. These are
-      // external widgets / fixed launchers, not part of the component under
-      // test; hide them for the capture so the screenshot remains reviewable.
+      // Mask provider-owned and fixed page-level UI without changing the target layout.
+      mask: masks,
+      maskColor: "#fbf8f3",
       style: [
         ...maskSelectors.map(
           (selector) => `${selector} { visibility: hidden !important; }`,
         ),
-        // The screenshot contract is the static idle state, not a transition
-        // frame. Reduced motion already covers animated scenes; this also
-        // freezes component transitions and hides the text caret deterministically.
+        ".support-widget { visibility: hidden !important; }",
+        // Capture a neutral idle state, independent of pointer, focus, or animation timing.
         `*, *::before, *::after {
           animation: none !important;
           transition: none !important;

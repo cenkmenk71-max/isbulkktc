@@ -305,7 +305,8 @@
     "summaryErrors": "خطا: {count, number}",
     "removeRecipient": "حذف گیرنده: {email}",
     "actionsTitle": "عملیات",
-    "dismissToast": "بستن"
+    "dismissToast": "بستن",
+    "bulkSendDisabled": "ارسال تبلیغاتی انبوه برای امنیت غیرفعال است. کمپین‌های خارجی فقط از مسیر تأیید رضایت صریح بازاریابی قابل ارسال هستند."
   },
   "AdminTalentPool": {
     "eyebrow": "حوزه استعدادها",
