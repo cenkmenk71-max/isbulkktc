@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getCurrentUser, getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { getLocalePrefix } from "@/i18n/routing";
+import { parseTalentPoolCsv } from "./csv-parser";
 import {
   talentPoolEntryIdSchema,
   talentPoolEntryImportBatchSchema,
@@ -230,90 +231,6 @@ async function requestGroqConvert(
   }
 }
 
-/**
- * Local smart CSV / line parser fallback when no AI key is configured.
- * Handles:
- *   - CSV with header: full_name,email,phone,headline,location,skills,summary
- *   - CSV without header: same column order per line
- *   - Pipe/semicolon separated lines
- *   - Free "Name <email>" style lines
- */
-function localCsvParse(rawText: string): Array<{
-  full_name?: string;
-  email?: string;
-  phone?: string;
-  headline?: string;
-  location?: string;
-  skills?: string[];
-  summary?: string;
-}> {
-  const EMAIL = /([^\s@]+@[^\s@]+\.[^\s@]+)/;
-  const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (lines.length === 0) return [];
-
-  const out: Array<{
-    full_name?: string;
-    email?: string;
-    phone?: string;
-    headline?: string;
-    location?: string;
-    skills?: string[];
-    summary?: string;
-  }> = [];
-  const seen = new Set<string>();
-  let startIndex = 0;
-
-  const firstFields = lines[0].split(/[,;|]/).map((f) => f.trim().toLowerCase());
-  const looksLikeHeader = firstFields.some((f) =>
-    ["full_name", "email", "phone", "headline", "location", "skills", "summary", "ad soyad", "e-posta", "email", "telefon", "başlık", "konum", "beceriler", "özet"].includes(f),
-  );
-  if (looksLikeHeader) startIndex = 1;
-
-  for (let i = startIndex; i < lines.length && out.length < 50; i += 1) {
-    const line = lines[i];
-    if (!line) continue;
-
-    const parts = line.split(/[,;|]/).map((p) => p.trim()).filter(Boolean);
-    let fullName: string | undefined;
-    let email: string | undefined;
-    let phone: string | undefined;
-    let headline: string | undefined;
-    let location: string | undefined;
-    let skills: string[] = [];
-    let summary: string | undefined;
-
-    if (parts.length >= 2) {
-      // CSV-style column mapping
-      fullName = parts[0] || undefined;
-      const maybeEmail = parts[1];
-      if (EMAIL.test(maybeEmail)) email = maybeEmail;
-      else { fullName = `${fullName ?? ""} ${maybeEmail}`.trim() || undefined; }
-      phone = parts[2] || undefined;
-      headline = parts[3] || undefined;
-      location = parts[4] || undefined;
-      if (parts[5]) skills = parts[5].split(/[,;]/).map((s) => s.trim()).filter(Boolean);
-      summary = parts.slice(6).join(" ") || undefined;
-    } else {
-      // Single field: try to extract name + email
-      const emailMatch = line.match(EMAIL);
-      if (emailMatch) email = emailMatch[1];
-      const beforeEmail = line.replace(EMAIL, "").replace(/[<>()]/g, " ").replace(/\s+/g, " ").trim();
-      fullName = beforeEmail || undefined;
-    }
-
-    if (email) {
-      const norm = email.toLowerCase();
-      if (seen.has(norm)) continue;
-      seen.add(norm);
-    }
-    if (!fullName && !email) continue;
-
-    out.push({ full_name: fullName, email, phone, headline, location, skills, summary });
-  }
-
-  return out;
-}
-
 export async function aiConvertTalentPool(
   _previousState: AiConvertTalentPoolState | null,
   formData: FormData,
@@ -364,7 +281,7 @@ export async function aiConvertTalentPool(
 
   if (!rawOutput) {
     providerUsed = "local";
-    rawOutput = localCsvParse(rawText);
+    rawOutput = parseTalentPoolCsv(rawText);
   }
 
   const normalized = normalizeAiOutput(rawOutput);
@@ -430,15 +347,17 @@ export async function aiImportConvertedTalentPool(
 
   const supabase = await createSupabaseServerClient();
 
+  const consentConfirmed = formData.get("consentConfirmed") === "on";
   const normalizedEntries = parsedEntries.data.map((entry, index) => ({
     ...entry,
     source: "bulk_import" as const,
     source_ref: entry.source_ref ?? `ai-${Date.now()}-${index}`,
-    is_searchable: true,
+    is_searchable: consentConfirmed,
   }));
 
   const { data: importedCount, error } = await supabase.rpc("admin_bulk_import_talent_pool", {
     _entries: normalizedEntries as unknown as Json,
+    _consent_confirmed: consentConfirmed,
   });
 
   if (error) {
