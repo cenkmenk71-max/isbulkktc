@@ -12,9 +12,7 @@ const talentAi = read("../../src/features/talent-pool/ai-convert-talent-pool.ts"
 const paymentPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
 const contentSchemas = read("../../src/features/editorial/admin-content-schemas.ts");
 const adminHardeningMigration = read("../../supabase/migrations/20261214090000_v4_admin_console_hardening.sql");
-const paymentAdminActions = read("../../src/features/billing/admin-payment-actions.ts");
 const paymentAdminPage = read("../../src/app/[locale]/(admin)/admin/payments/pending/page.tsx");
-const paymentBillingSchema = read("../../src/features/billing/schemas.ts");
 const companyAdminPage = read("../../src/app/[locale]/(admin)/admin/company-profiles/page.tsx");
 const talentPoolAdminPage = read("../../src/app/[locale]/(admin)/admin/talent-pool/page.tsx");
 const jobAdminPage = read("../../src/app/[locale]/(admin)/admin/jobs/page.tsx");
@@ -149,29 +147,20 @@ test("all seven admin modules enforce AAL2 before reading protected data", () =>
   }
 });
 
-test("IBAN admin actions re-check MFA and the payment page uses the protected review read models", () => {
-  for (const action of [
-    "savePaymentInstructionsAction",
-    "reviewPaymentSubmissionAction",
-    "reconcilePaymentAction",
-  ]) {
-    assert.ok(paymentAdminActions.includes(`export async function ${action}`), `${action} is missing`);
-  }
-  assert.equal(
-    (paymentAdminActions.match(/getPlatformAdminMfaStatus\(\)/g) ?? []).length,
-    1,
-    "all mutation actions share the same current-admin MFA guard",
+test("manual WhatsApp and email payments use the protected legacy confirmation queue", () => {
+  assert.match(paymentAdminPage, /getPlatformAdminMfaStatus\\(\\)/);
+  assert.match(paymentAdminPage, /if \\(!mfa\\.aal2\\)/);
+  assert.match(paymentAdminPage, /getPendingPayments\\(\\)/);
+  assert.match(paymentAdminPage, /admin_confirm_payment/);
+  assert.doesNotMatch(
+    paymentAdminPage,
+    /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions|PaymentInstructionsForm|PaymentReconciliationForm/,
   );
-  assert.match(paymentAdminActions, /if \(!user\) return actionError\("unauthorized"\)/);
-  assert.doesNotMatch(paymentAdminActions, /createSupabaseServiceClient/);
-  assert.match(paymentAdminPage, /getAdminPaymentConsoleData\(\)/);
-  assert.match(paymentAdminPage, /PaymentInstructionsForm/);
-  assert.match(paymentAdminPage, /PaymentReconciliationForm/);
-  assert.match(paymentAdminPage, /allowAccept=\{false\}/);
-  assert.match(paymentAdminPage, /acceptanceUnavailable/);
-  assert.match(paymentAdminActions, /result\.data\.decision === "accepted"/);
-  assert.match(paymentAdminActions, /actionError\("acceptanceUnavailable"\)/);
-  assert.match(paymentBillingSchema, /value\.decision === "rejected" && !value\.notes\?\.trim\(\)/);
+  assert.ok(
+    paymentAdminPage.indexOf("if (!mfa.aal2)") <
+      paymentAdminPage.indexOf("getPendingPayments()"),
+    "the external payment queue must not be read before AAL2 verification",
+  );
 });
 
 test("imported candidate rows are RLS-forced and restricted to AAL2 platform admins", () => {
