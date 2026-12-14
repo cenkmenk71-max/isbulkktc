@@ -334,10 +334,16 @@ begin
     with candidate_entries as (
       select
         cp.user_id as candidate_id,
+        profile_row.display_name as full_name,
         cp.updated_at,
         cp.headline,
         cp.location,
-        cp.skills
+        cp.summary,
+        cp.skills,
+        cp.experience,
+        cp.education,
+        cp.languages,
+        cp.certifications
       from public.candidate_profiles as cp
       join public.profiles as profile_row on profile_row.id = cp.user_id
       where cp.visibility = 'public'
@@ -348,10 +354,16 @@ begin
       union all
       select
         entry_row.id as candidate_id,
+        entry_row.full_name,
         entry_row.updated_at,
         entry_row.headline,
         entry_row.location,
-        entry_row.skills
+        entry_row.summary,
+        entry_row.skills,
+        entry_row.experience,
+        entry_row.education,
+        entry_row.languages,
+        entry_row.certifications
       from public.talent_pool_entries as entry_row
       where entry_row.is_searchable
         and entry_row.consent_confirmed_at is not null
@@ -361,9 +373,51 @@ begin
           select 1 from auth.users as auth_user
           where pg_catalog.lower(auth_user.email) = pg_catalog.lower(entry_row.email)
         )
+    ),
+    filtered_candidates as (
+      select *
+      from candidate_entries
+      where (
+        v_search = ''
+        or pg_catalog.strpos(
+          pg_catalog.lower(pg_catalog.concat_ws(
+            ' ',
+            full_name,
+            headline,
+            location,
+            summary,
+            pg_catalog.array_to_string(skills, ' '),
+            experience::text,
+            education::text,
+            languages::text,
+            certifications::text
+          )),
+          pg_catalog.lower(v_search)
+        ) > 0
+      )
+        and (v_location is null or location = v_location)
+        and (
+          v_skill = ''
+          or pg_catalog.strpos(
+            pg_catalog.lower(pg_catalog.array_to_string(skills, ' ')),
+            pg_catalog.lower(v_skill)
+          ) > 0
+        )
+        and (
+          v_language = ''
+          or pg_catalog.strpos(pg_catalog.lower(languages::text), pg_catalog.lower(v_language)) > 0
+        )
+        and (
+          v_education = ''
+          or pg_catalog.strpos(pg_catalog.lower(education::text), pg_catalog.lower(v_education)) > 0
+        )
+        and (
+          v_license = ''
+          or pg_catalog.strpos(pg_catalog.lower(certifications::text), pg_catalog.lower(v_license)) > 0
+        )
     )
     select
-      (select pg_catalog.count(*)::bigint from candidate_entries),
+      (select pg_catalog.count(*)::bigint from filtered_candidates),
       coalesce(
         (
           select pg_catalog.jsonb_agg(
@@ -378,7 +432,7 @@ begin
           )
           from (
             select candidate_id, updated_at, headline, location, skills
-            from candidate_entries
+            from filtered_candidates
             order by updated_at desc, candidate_id desc
             limit 3
           ) as preview_rows
