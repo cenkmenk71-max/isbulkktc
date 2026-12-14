@@ -3,6 +3,7 @@ import test from "node:test";
 import { canImportResume } from "../../src/features/candidates/resume-import-authorization";
 import {
   cvParserSystemPrompt,
+  cvParserOutputSchema,
   normalizeRawAiCvPayload,
   parseResumeWithFallback,
 } from "../../src/server/ai/cv-parser-core";
@@ -46,6 +47,23 @@ test("CV parsing instructions cover Turkish, English, Russian, and column layout
   assert.match(cvParserSystemPrompt, /Turkish, English, Russian/);
   assert.match(cvParserSystemPrompt, /two-column or table layouts/);
   assert.match(cvParserSystemPrompt, /Never infer or invent information/);
+});
+
+test("keeps valid skills when one provider skill exceeds the field limit", () => {
+  const parsed = cvParserOutputSchema.parse({
+    phone: null,
+    headline: null,
+    location: null,
+    skills: ["JavaScript", "x".repeat(90), "React", "Python"],
+    experience: [],
+    education: [],
+    languages: [],
+    certifications: [],
+    summary: null,
+    links: [],
+  });
+
+  assert.deepEqual(parsed.skills, ["JavaScript", "React", "Python"]);
 });
 
 test("normalizes skill aliases and nested skill groups into a flat deduplicated list", () => {
