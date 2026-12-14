@@ -402,7 +402,7 @@ set expires_at = pg_catalog.now() + interval '30 days'
 where id = '97000000-0000-4000-8000-000000000001';
 
 update public.company_members
-set status = 'inactive'
+set status = 'suspended'
 where company_id = '90000000-0000-4000-8000-000000000001'
   and user_id = '92000000-0000-4000-8000-000000000001';
 
