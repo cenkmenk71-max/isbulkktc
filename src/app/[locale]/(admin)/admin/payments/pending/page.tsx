@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { z } from "zod";
 import { AdminMfaGate } from "@/features/identity/admin-mfa-gate";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
@@ -99,8 +100,6 @@ export default async function AdminPaymentsPendingPage({
                     <td>
                       <form action={confirmPaymentAction} className="payment-confirm-form">
                         <input type="hidden" name="paymentId" value={payment.id} />
-                        <input type="hidden" name="companyId" value={payment.company_id} />
-                        <input type="hidden" name="packageId" value={payment.package_id} />
                         <button
                           className="button button-dark payment-confirm-button"
                           type="submit"
@@ -127,79 +126,87 @@ export default async function AdminPaymentsPendingPage({
 async function confirmPaymentAction(formData: FormData) {
   "use server";
   const { revalidatePath } = await import("next/cache");
-  const { redirect } = await import("next/navigation");
-  const { getCurrentUser } = await import("@/server/dal/user");
-  const { hasPlatformRole } = await import("@/server/dal/jobs");
+  const { getPlatformAdminMfaStatus } = await import("@/server/dal/user");
   const { createSupabaseServerClient } = await import("@/server/db/supabase-server");
   const { getLocalePrefix } = await import("@/i18n/routing");
 
-  const user = await getCurrentUser();
-  if (!user || user.status !== "active") {
-    redirect("/login");
-  }
+  // The page gate is presentation only. Re-verify the administrator's current
+  // AAL2 session inside the Server Action before reading or mutating payment data.
+  const { user, aal2 } = await getPlatformAdminMfaStatus();
+  if (!aal2) return;
 
-  if (!(await hasPlatformRole("platform_admin"))) {
-    return;
-  }
-
-  const paymentId = formData.get("paymentId") as string;
-  const companyId = formData.get("companyId") as string;
-  const packageId = formData.get("packageId") as string;
-
-  if (!paymentId || !companyId || !packageId) {
-    return;
-  }
+  const paymentId = z.string().uuid().safeParse(formData.get("paymentId"));
+  if (!paymentId.success) return;
 
   const supabase = await createSupabaseServerClient();
+  const { data: payment, error: paymentLookupError } = await supabase
+    .from("payment_confirmations")
+    .select("company_id, package_id")
+    .eq("id", paymentId.data)
+    .maybeSingle();
 
-  const { error: assignError } = await supabase.rpc("admin_assign_company_job_package", {
-    _company_id: companyId,
-    _package_id: packageId,
-    _expires_at: null,
-  });
-
-  if (assignError) {
-    console.error("Package assignment failed.", { code: assignError.code, paymentId });
+  if (paymentLookupError || !payment) {
+    console.error("Pending payment lookup failed.", {
+      code: paymentLookupError?.code ?? "NOT_FOUND",
+    });
     return;
   }
 
-  const { error: deleteError } = await supabase
-    .from("payment_confirmations")
-    .delete()
-    .eq("id", paymentId);
+  // This RPC assigns the package, removes the pending confirmation and writes
+  // its audit event in one PostgreSQL transaction. Never split these writes.
+  const { error: confirmationError } = await supabase.rpc("admin_confirm_payment", {
+    _confirmation_id: paymentId.data,
+  });
 
-  if (deleteError) {
-    console.error("Payment confirmation cleanup failed.", { code: deleteError.code, paymentId });
+  if (confirmationError) {
+    console.error("Payment confirmation failed.", {
+      code: confirmationError.code,
+      paymentId: paymentId.data,
+    });
+    return;
   }
 
-  const { data: company } = await supabase
-    .from("companies")
-    .select("name, public_email")
-    .eq("id", companyId)
-    .maybeSingle();
+  // Notification is deliberately outside the database transaction: a mail
+  // provider outage must not undo a successful payment reconciliation.
+  const [{ data: company, error: companyError }, { data: jobPackage, error: packageError }] =
+    await Promise.all([
+      supabase
+        .from("companies")
+        .select("name, public_email")
+        .eq("id", payment.company_id)
+        .maybeSingle(),
+      supabase
+        .from("job_packages")
+        .select("display_name, max_active_jobs")
+        .eq("id", payment.package_id)
+        .maybeSingle(),
+    ]);
 
-  const { data: jobPackage } = await supabase
-    .from("job_packages")
-    .select("display_name, max_active_jobs")
-    .eq("id", packageId)
-    .maybeSingle();
-
-  if (company?.public_email && jobPackage) {
+  if (companyError || packageError) {
+    console.error("Confirmed payment email context could not be loaded.", {
+      companyCode: companyError?.code,
+      packageCode: packageError?.code,
+      paymentId: paymentId.data,
+    });
+  } else if (company?.public_email && jobPackage) {
     try {
       const { sendPackageActivatedEmail } = await import("@/server/email/mailer");
       await sendPackageActivatedEmail({
         to: company.public_email,
-        locale: "tr",
+        locale: user.locale,
         companyName: company.name,
         packageName: jobPackage.display_name,
         maxJobs: jobPackage.max_active_jobs,
         expiresAt: null,
       });
     } catch (mailError) {
-      console.error("Package activation email failed.", { error: mailError });
+      console.error("Package activation email failed.", {
+        error: mailError instanceof Error ? mailError.name : "unknown_error",
+      });
     }
   }
 
-revalidatePath(`${getLocalePrefix(user?.locale ?? "tr")}/admin/payments/pending`);
-  revalidatePath(`${getLocalePrefix(user?.locale ?? "tr")}/admin/packages`);
+  const prefix = getLocalePrefix(user.locale);
+  revalidatePath(`${prefix}/admin/payments/pending`);
+  revalidatePath(`${prefix}/admin/packages`);
 }
