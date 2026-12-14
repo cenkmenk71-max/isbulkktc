@@ -1980,7 +1980,7 @@
     "contactFailed": "دریافت اطلاعات تماس ممکن نشد.",
     "contactUnavailable": "این نامزد دیگر در استخر قابل مشاهده نیست یا اجازه تماس را لغو کرده است.",
     "links": "پیوندها",
-    "pageSummary": "نامزدهای منطبق: {count}",
+    "pageSummary": "نامزدهای منطبق: {count, number}",
     "packageLink": "مشاهده بسته‌های آگهی",
     "searchPlaceholder": "جستجوی نام، عنوان، مهارت یا واژه کلیدی…",
     "districtFilter": "شهرستان",
