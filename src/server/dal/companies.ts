@@ -146,11 +146,10 @@ const ADMIN_COMPANY_PAGE_SIZE = 25;
 
 function normalizeAdminCompanySearch(value: string): string {
   return value
-    .replace(/[^\\p{L}\\p{N}\\s@.+_-]/gu, "")
+    .replace(/[^\p{L}\p{N}\s@.+_-]/gu, "")
     .trim()
     .slice(0, 80);
 }
-
 type AdminCompanyQueuePayload = {
   totalCount: number;
   items: CompanyVerificationQueue;

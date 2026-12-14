@@ -47,9 +47,8 @@ begin
     )
     and (
       v_search = ''
-      or pg_catalog.position(
-        pg_catalog.lower(v_search)
-        in pg_catalog.lower(pg_catalog.concat_ws(
+      or pg_catalog.strpos(
+        pg_catalog.lower(pg_catalog.concat_ws(
           ' ',
           company.name,
           company.slug,
@@ -58,7 +57,8 @@ begin
           company.public_email,
           company.address,
           company.municipality
-        ))
+        )),
+        pg_catalog.lower(v_search)
       ) > 0
     );
 
@@ -94,9 +94,8 @@ begin
       )
       and (
         v_search = ''
-        or pg_catalog.position(
-          pg_catalog.lower(v_search)
-          in pg_catalog.lower(pg_catalog.concat_ws(
+        or pg_catalog.strpos(
+          pg_catalog.lower(pg_catalog.concat_ws(
             ' ',
             company.name,
             company.slug,
@@ -105,7 +104,8 @@ begin
             company.public_email,
             company.address,
             company.municipality
-          ))
+          )),
+          pg_catalog.lower(v_search)
         ) > 0
       )
     order by company.created_at asc, company.id asc
