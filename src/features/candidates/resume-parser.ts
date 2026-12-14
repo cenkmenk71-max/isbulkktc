@@ -1607,16 +1607,21 @@ const phoneLabelNames = new Set(
   [
     "phone",
     "phone number",
+    "phone no",
     "telephone",
     "telephone number",
+    "telephone no",
     "tel",
     "tel number",
     "mobile",
     "mobile phone",
     "mobile number",
+    "mobile no",
     "cell",
     "cell phone",
+    "cell number",
     "cellular",
+    "handy",
     "gsm",
     "gsm number",
     "telefon",
@@ -1661,8 +1666,10 @@ function phoneValueFromLine(line: string, allowUnlabelled: boolean): string | un
   }
 
   if (candidateText === null && allowUnlabelled) {
-    const segments = line.split(/[|•·;\/]|\s+-\s+/u).map((part) => part.trim());
-    candidateText = segments.find((part) => /^\+?[\d\s().-]+$/u.test(part)) ?? null;
+    const standalone = line.trim();
+    if (/^\+?[\d\s().-]+$/u.test(standalone)) {
+      candidateText = standalone;
+    }
   }
 
   if (candidateText === null) return undefined;
