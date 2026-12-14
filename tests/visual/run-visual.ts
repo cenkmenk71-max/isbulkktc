@@ -84,7 +84,10 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // flat backdrop and moves ~2% of the header's pixels. Awaiting decode pins
     // the bitmap before the screenshot.
     await page.evaluate(async () => {
-      const ready = Array.from(document.images).map(async (image) => {
+      // Resolve the web-font set independently. Lazy images below the fold can
+      // time out, but they must never race or cancel font readiness.
+      await document.fonts.ready;
+      const images = Array.from(document.images).map(async (image) => {
         if (!image.complete) {
           await new Promise<void>((resolve) => {
             image.addEventListener("load", () => resolve(), { once: true });
@@ -96,7 +99,7 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
         }
       });
       await Promise.race([
-        Promise.all([document.fonts.ready, ...ready]),
+        Promise.all(images),
         new Promise<void>((resolve) => setTimeout(resolve, 3_000)),
       ]);
     });
@@ -104,6 +107,14 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     const target = page.locator(shot.selector).first();
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
+
+    // A below-the-fold crop may activate a font face after the initial page
+    // load. Wait for that face and two paint frames before reading glyph pixels.
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    });
 
     // The consent and support launchers are fixed page overlays. Hide them
     // exactly as in the approved baseline capture; do not let them overlap a
@@ -245,6 +256,8 @@ async function main(): Promise<void> {
       "--use-gl=angle",
       "--use-angle=swiftshader",
       "--enable-unsafe-swiftshader",
+      // Force a consistent glyph-rasterization path across hosted-runner CPUs.
+      "--disable-skia-runtime-opts",
     ],
   });
 

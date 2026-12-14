@@ -31,8 +31,9 @@ test("CI pins the branded Chrome Stable build used to verify committed baselines
   assert.match(workflow, /test "\$chrome_version_output" = "Google Chrome \$chrome_version"/);
 });
 
-test("visual captures await web fonts and decoded images without host-specific Skia overrides", () => {
-  assert.match(runner, /Promise\.all\(\[document\.fonts\.ready, \.\.\.ready\]\)/);
-  assert.doesNotMatch(runner, /disable-skia-runtime-opts/);
+test("visual captures settle fonts before and after scroll and pin Skia rasterization", () => {
+  assert.match(runner, /await document\.fonts\.ready;/);
+  assert.match(runner, /requestAnimationFrame\(\(\) => resolve\(\)\)/);
+  assert.match(runner, /"--disable-skia-runtime-opts"/);
   assert.doesNotMatch(runner, /active\.blur\(\)/);
 });

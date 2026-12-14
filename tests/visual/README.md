@@ -39,11 +39,13 @@ A failing run writes `test-results/visual/<name>.actual.png` and
 
 > **Baseline discipline.** CI uses the branded Google Chrome Stable build
 > `159.0.8154.58`, matching the successful 14/14 baseline verification in PR #800.
-> Captures run on Ubuntu 26.04 with the same screenshot-control path used when
-> those baselines were verified: web-font/image readiness, a hidden consent
-> settings trigger, and a hidden support launcher. Keep the browser and capture
-> controls aligned with that approved environment; changes require a reviewed
-> baseline refresh. Regenerate baselines **from CI**, never from a local workstation.
+> Captures run on Ubuntu 26.04 with branded Chrome `159.0.8154.58`. Fonts settle
+> before and after scrolling; image decoding is bounded independently. Skia
+> runtime CPU selection is disabled to keep glyph rasterization consistent
+> across hosted-runner CPUs. Consent and support launchers remain hidden, and
+> provider-owned Turnstile UI is screenshot-masked without blocking its iframe.
+> Keep these controls pinned to the approved environment; any changes require a
+> reviewed baseline refresh. Regenerate baselines **from CI**, never locally.
 
 > **Required CI gate.** The visual regression step runs on `E2E (1/4)` against the
 > production standalone build and seeded database. A missing baseline, pixel
