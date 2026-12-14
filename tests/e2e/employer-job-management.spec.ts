@@ -77,6 +77,7 @@ test("an employer can create and submit a listing using the current form values"
   const jobTitle = `E2E Operations Manager ${stamp}`;
   let userId: string | null = null;
   let companyId: string | null = null;
+  let packageId: string | null = null;
 
   try {
     userId = await createConfirmedEmployer(request, email);
@@ -111,6 +112,51 @@ test("an employer can create and submit a listing using the current form values"
     expect(verification.ok(), await verification.text()).toBeTruthy();
 
     await page.goto(`/en/company/jobs?company=${companyId}`);
+    await expect(page.locator(".employer-jobs-entitlement--empty")).toContainText(
+      "does not have an active listing package",
+    );
+
+    const packageCode = `e2e-package-${stamp}`;
+    const packageName = `E2E Package ${stamp}`;
+    const packageResponse = await request.post(
+      `${supabaseUrl}/rest/v1/job_packages?select=id`,
+      {
+        headers: { ...serviceHeaders, Prefer: "return=representation" },
+        data: {
+          code: packageCode,
+          display_name: packageName,
+          description: "Synthetic employer entitlement fixture.",
+          max_active_jobs: 3,
+          job_duration_days: 7,
+          is_active: true,
+        },
+      },
+    );
+    expect(packageResponse.ok(), await packageResponse.text()).toBeTruthy();
+    packageId = ((await packageResponse.json()) as { id: string }[])[0]?.id ?? null;
+    expect(packageId).toMatch(/^[0-9a-f-]{36}$/i);
+
+    const assignmentResponse = await request.post(
+      `${supabaseUrl}/rest/v1/company_job_package_assignments`,
+      {
+        headers: serviceHeaders,
+        data: {
+          company_id: companyId,
+          package_id: packageId,
+          max_active_jobs_snapshot: 3,
+          job_duration_days_snapshot: 7,
+          assigned_by: userId,
+        },
+      },
+    );
+    expect(assignmentResponse.ok(), await assignmentResponse.text()).toBeTruthy();
+
+    await page.reload();
+    await expect(page.locator(".employer-jobs-entitlement")).toContainText(packageName);
+    await expect(page.locator(".employer-jobs-entitlement")).toContainText(
+      "New listings run for 7 days",
+    );
+    await expect(page.locator(".employer-jobs-entitlement")).toContainText("0 / 3");
     await expect(
       page.getByRole("heading", { name: "My job listings" }),
     ).toBeVisible();
@@ -151,6 +197,16 @@ test("an employer can create and submit a listing using the current form values"
     );
     await expect(listing.getByRole("link", { name: "Edit listing" })).toHaveCount(0);
   } finally {
+    if (packageId) {
+      await request.delete(
+        `${supabaseUrl}/rest/v1/company_job_package_assignments?package_id=eq.${packageId}`,
+        { headers: serviceHeaders },
+      );
+      await request.delete(
+        `${supabaseUrl}/rest/v1/job_packages?id=eq.${packageId}`,
+        { headers: serviceHeaders },
+      );
+    }
     if (companyId) {
       await request.delete(`${supabaseUrl}/rest/v1/jobs?company_id=eq.${companyId}`, {
         headers: serviceHeaders,
