@@ -272,7 +272,7 @@
     "sectionsHelp": "Each section is a title and a list of paragraphs. Invalid JSON is never saved.",
     "saveContent": "Save document",
     "savingContent": "Saving…",
-    "noContent": "No managed document exists for this locale yet; the bundled copy is shown.",
+    "noContent": "עדיין אין מסמך מנוהל בשפה זו; עד לשמירה יוצג הטקסט המובנה. מלאו את הטופס שלהלן כדי ליצור את הגרסה הראשונה.",
     "questionLabel": "Question",
     "answerLabel": "Answer",
     "orderLabel": "Order",
