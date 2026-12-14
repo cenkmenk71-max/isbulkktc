@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, BriefcaseBusiness, GraduationCap, MapPin, Search, Sparkles } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, ExternalLink, MapPin, Search, Sparkles } from "lucide-react";
 import {
   type EmployerTalentPoolPage,
   type EmployerTalentPoolPreviewItem,
@@ -31,7 +31,7 @@ function ExperienceList({
   kind,
 }: {
   entries: EmployerTalentPoolProfileItem["experience"];
-  kind: "experience" | "education" | "languages" | "certifications";
+  title: string;
 }) {
   const valid = entries
     .map(objectValue)
@@ -40,7 +40,7 @@ function ExperienceList({
 
   return (
     <details className="company-candidate-detail-section">
-      <summary>{kind}</summary>
+      <summary>{title}</summary>
       <ul>
         {valid.map((entry, index) => {
           const primary = textValue(entry.role) ??
@@ -203,10 +203,10 @@ export function CompanyCandidateList({
                   </section>
                 ) : null}
                 <div className="company-candidate-details-grid">
-                  <ExperienceList entries={candidate.experience} kind="experience" />
-                  <ExperienceList entries={candidate.education} kind="education" />
-                  <ExperienceList entries={candidate.languages} kind="languages" />
-                  <ExperienceList entries={candidate.certifications} kind="certifications" />
+                  <ExperienceList entries={candidate.experience} title={copy("experience")} />
+                  <ExperienceList entries={candidate.education} title={copy("education")} />
+                  <ExperienceList entries={candidate.languages} title={copy("languages")} />
+                  <ExperienceList entries={candidate.certifications} title={copy("certifications")} />
                 </div>
                 {candidate.jobTypePreference.length || candidate.workplaceModePreference.length || candidate.availability ? (
                   <section className="company-candidate-preferences">
@@ -214,6 +214,33 @@ export function CompanyCandidateList({
                     {candidate.jobTypePreference.length ? <p>{copy("jobTypePreference")}: {candidate.jobTypePreference.join(", ")}</p> : null}
                     {candidate.workplaceModePreference.length ? <p>{copy("workplaceModePreference")}: {candidate.workplaceModePreference.join(", ")}</p> : null}
                     {candidate.availability ? <p>{copy("availability")}: {candidate.availability}</p> : null}
+                  </section>
+                ) : null}
+                {candidate.links.length ? (
+                  <section className="company-candidate-links" aria-label={copy("links")}>
+                    {candidate.links.map((rawLink, index) => {
+                      const link = objectValue(rawLink);
+                      const label = link ? textValue(link.label) : null;
+                      const rawUrl = link ? textValue(link.url) : null;
+                      if (!rawUrl) return null;
+                      try {
+                        const parsedUrl = new URL(rawUrl);
+                        if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") return null;
+                        return (
+                          <a
+                            key={index}
+                            href={parsedUrl.toString()}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {label ?? parsedUrl.hostname}
+                            <ExternalLink size={13} aria-hidden="true" />
+                          </a>
+                        );
+                      } catch {
+                        return null;
+                      }
+                    })}
                   </section>
                 ) : null}
                 <CandidateContactReveal
