@@ -199,6 +199,31 @@ function pickString(record: JsonRecord, keys: string[]): string {
   return "";
 }
 
+function pickPopulatedValue(record: JsonRecord, keys: string[]): unknown {
+  let emptyValue: unknown;
+
+  for (const key of keys) {
+    const value = record[key];
+    if (value === undefined || value === null) continue;
+
+    if (Array.isArray(value)) {
+      if (value.length > 0) return value;
+      emptyValue = value;
+      continue;
+    }
+
+    if (typeof value === "string") {
+      if (value.trim()) return value;
+      emptyValue = value;
+      continue;
+    }
+
+    return value;
+  }
+
+  return emptyValue;
+}
+
 // Splits "2019 - 2023", "2019/2023", "2019 to 2023" into start/end. A lone
 // year becomes the start date only.
 function splitPeriod(value: string): { start: string; end: string } {
@@ -243,7 +268,7 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
   const summary = pickString(raw, ["summary", "professionalSummary", "professional_summary", "profileSummary", "about", "objective"]);
   if (summary) result.summary = summary;
 
-  const rawSkills = raw.skills ?? raw.technicalSkills ?? raw.technical_skills ?? raw.competencies ?? raw.abilities;
+  const rawSkills = pickPopulatedValue(raw, ["skills", "technicalSkills", "technical_skills", "competencies", "abilities"]);
   if (typeof rawSkills === "string") {
     result.skills = rawSkills
       .split(/[,;،؛|•●▪◦\n]+/)
@@ -259,9 +284,13 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
       .filter(Boolean);
   }
 
-  const rawExperience =
-    raw.experience ?? raw.workExperience ?? raw.work_experience ??
-    raw.employmentHistory ?? raw.employment_history;
+  const rawExperience = pickPopulatedValue(raw, [
+    "experience",
+    "workExperience",
+    "work_experience",
+    "employmentHistory",
+    "employment_history",
+  ]);
   if (Array.isArray(rawExperience)) {
     result.experience = rawExperience.map((entry) => {
       if (!isJsonRecord(entry)) return entry;
@@ -290,9 +319,13 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
     });
   }
 
-  const rawEducation =
-    raw.education ?? raw.educationHistory ?? raw.education_history ??
-    raw.academicBackground ?? raw.academic_background;
+  const rawEducation = pickPopulatedValue(raw, [
+    "education",
+    "educationHistory",
+    "education_history",
+    "academicBackground",
+    "academic_background",
+  ]);
   if (Array.isArray(rawEducation)) {
     result.education = rawEducation.map((entry) => {
       if (!isJsonRecord(entry)) return entry;
@@ -314,7 +347,7 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
     });
   }
 
-  const rawLanguages = raw.languages ?? raw.languageSkills ?? raw.language_skills;
+  const rawLanguages = pickPopulatedValue(raw, ["languages", "languageSkills", "language_skills"]);
   if (Array.isArray(rawLanguages)) {
     result.languages = rawLanguages.map((entry) => {
       if (typeof entry === "string") {
@@ -331,8 +364,12 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
     });
   }
 
-  const rawCertifications =
-    raw.certifications ?? raw.certificates ?? raw.licenses ?? raw.courses;
+  const rawCertifications = pickPopulatedValue(raw, [
+    "certifications",
+    "certificates",
+    "licenses",
+    "courses",
+  ]);
   if (Array.isArray(rawCertifications)) {
     result.certifications = rawCertifications.map((entry) => {
       if (typeof entry === "string")
@@ -347,7 +384,7 @@ export function normalizeRawAiCvPayload(raw: unknown): unknown {
     });
   }
 
-  const rawLinks = raw.links ?? raw.profileLinks ?? raw.profile_links ?? raw.websites;
+  const rawLinks = pickPopulatedValue(raw, ["links", "profileLinks", "profile_links", "websites"]);
   if (Array.isArray(rawLinks)) {
     result.links = rawLinks.map((entry) => {
       if (typeof entry === "string") {
