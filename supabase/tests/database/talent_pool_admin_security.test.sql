@@ -1,6 +1,6 @@
 begin;
 
-select plan(18);
+select plan(19);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -39,6 +39,13 @@ select ok(
       and pg_catalog.pg_get_expr(p.polqual, p.polrelid) ilike '%has_platform_role%'
   ),
   'imported candidate reads use the platform-admin MFA gate'
+);
+
+select ok(
+  pg_catalog.has_column_privilege('authenticated', 'public.talent_pool_entries', 'consent_confirmed_at', 'SELECT')
+  and pg_catalog.has_column_privilege('authenticated', 'public.talent_pool_entries', 'consent_confirmed_by', 'SELECT')
+  and pg_catalog.has_column_privilege('authenticated', 'public.talent_pool_entries', 'consent_confirmed_version', 'SELECT'),
+  'consent evidence columns are selectable only through the existing admin-only RLS policy'
 );
 
 set local role authenticated;
