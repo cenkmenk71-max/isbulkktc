@@ -144,25 +144,25 @@ values
 select is(
   (select count(*)::integer from public.employer_prospects),
   7,
-  'the source PDF imports seven distinct employer/source records'
+  'seven synthetic test records are inserted'
 );
 
 select is(
   (select source_contact_phone from public.employer_prospects where source_key = 'narin-eatery-lefkosa'),
-  '0548 895 30 33',
-  'Narin Eatery phone is preserved exactly as printed in the PDF'
+  '+1-202-555-0101',
+  'Narin test fixture uses a reserved fictional phone'
 );
 
 select is(
   (select source_contact_email from public.employer_prospects where source_key = 'kti-koop-secretary'),
-  'info@kti-koop.com',
-  'KTI-KOOP email is preserved exactly as printed in the PDF'
+  'hr@example.invalid',
+  'KTI test fixture uses a reserved invalid-domain email'
 );
 
 select is(
   (select source_contact_phone from public.employer_prospects where source_key = 'mado-lefkosa-dereboyu'),
   null,
-  'MADO has no invented contact number because the PDF does not show one'
+  'synthetic MADO fixture leaves source contact empty'
 );
 
 select is(
@@ -186,7 +186,7 @@ select is(
 select is(
   (select cardinality(role_titles)::integer from public.employer_prospects where source_key = 'pidecy-girne'),
   4,
-  'all four PideCY roles from the PDF are preserved'
+  'all four synthetic example positions are preserved'
 );
 
 select * from finish();
