@@ -737,10 +737,17 @@ test("marketing email has functional links for every package and contact action 
     for (const target of packageTargets) {
       assert.ok(email.html.includes(target), `${locale}: working package target ${target}`);
     }
-    assert.ok(!email.html.includes("https://wa.me/"), `${locale}: no WhatsApp deep link (external URL)`);
+    assert.ok(email.html.includes("https://wa.me/905391316421?text="), `${locale}: working WhatsApp deep link`);
     assert.ok(email.html.includes("mailto:info@isbulkktc.com"), `${locale}: canonical mail address`);
-    assert.ok(!email.html.includes("tel:+905391316421"), `${locale}: no telephone link (plain text only)`);
-    assert.ok(email.html.includes("+90 539 131 64 21"), `${locale}: displayed telephone (plain text)`);
+    assert.ok(email.html.includes('href="tel:+905391316421"'), `${locale}: working telephone link`);
+    assert.ok(email.html.includes("+90 539 131 64 21"), `${locale}: displayed telephone`);
+    assert.ok(email.html.includes(copy.whatsappCta), `${locale}: visible WhatsApp CTA`);
+    assert.ok(email.html.includes(copy.contactLabels.whatsapp), `${locale}: WhatsApp contact row`);
+    assert.ok(email.text.includes("https://wa.me/905391316421?text="), `${locale}: text WhatsApp action`);
+    assert.ok(email.text.includes("tel:+905391316421"), `${locale}: text telephone action`);
+    const expectedDirection = locale === "fa" || locale === "he" ? "rtl" : "ltr";
+    assert.ok(email.html.includes(`<html lang="${locale}" dir="${expectedDirection}">`), `${locale}: document direction`);
+    assert.ok(!email.html.includes("Telefon & WhatsApp: +90 539 131 64 21"), `${locale}: no duplicate generic footer contact line`);
     assert.ok(email.html.includes("info@isbulkktc.com"), `${locale}: support mailbox`);
     assert.ok(email.html.includes(copy.unsubscribeLabel), `${locale}: unsubscribe action`);
     assert.ok(email.html.includes(`${SITE}api/email/unsubscribe?e=x&amp;s=y`), `${locale}: unsubscribe URL`);
