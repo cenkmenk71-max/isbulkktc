@@ -66,8 +66,10 @@ test("homepage defers each district slide until the previous photo has loaded", 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  const requestedDistrictImages: string[] = [];
   await page.route("**/_next/image**", async (route) => {
     const source = new URL(route.request().url()).searchParams.get("url") ?? "";
+    if (source.startsWith("/images/")) requestedDistrictImages.push(source);
     if (source.toLowerCase().includes("girne.")) {
       await new Promise((resolve) => setTimeout(resolve, 1_000));
     }
@@ -83,8 +85,17 @@ test("homepage defers each district slide until the previous photo has loaded", 
     "data-slides-ready",
     "false",
   );
+  expect(requestedDistrictImages).toEqual(["/images/Girne.webp"]);
 
   await expect(slides).toHaveCount(6, { timeout: 30_000 });
+  expect(requestedDistrictImages).toEqual([
+    "/images/Girne.webp",
+    "/images/Gazimağusa.webp",
+    "/images/güzelyurt.jpg",
+    "/images/iskele.jpg",
+    "/images/lefkoşa.jpeg",
+    "/images/lefke.jpg",
+  ]);
   await expect(page.locator(".hero-photo")).toHaveAttribute(
     "data-slides-ready",
     "true",
