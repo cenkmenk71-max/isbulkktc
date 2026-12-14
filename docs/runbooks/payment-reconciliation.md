@@ -12,9 +12,19 @@ sürümü sayıları sıfırdı. Gerçek alıcı, banka ve IBAN bilgileri ürün
 tarafından doğrulanıp girilmemiştir.
 
 Bu PR, yönetim konsoluna MFA korumalı banka talimatı sürüm yönetimi ve
-transfer inceleme kuyruğu ekler. Değişiklikler henüz `main` dalına alınmış,
-üretime dağıtılmış veya üretim şemasına uygulanmış değildir. Üretimdeki
-mevcut kodla karıştırılmamalıdır.
+transfer inceleme kuyruğu ekler. PR henüz `main` dalına alınmamış ve
+üretime dağıtılmamıştır.
+
+**Üretim şeması notu:** 14 Aralık 2026 tarihli bu çalışma sırasında ilk
+admin hardening SQL değişikliklerinin bir bölümü canlı şemaya yazılmıştır:
+`talent_pool_entries` üzerinde FORCE RLS, `talent_pool_entries_read_admin`
+politikası, `admin_delete_talent_pool_entry` RPC'si ve Hebrew içerik RPC
+doğrulamaları canlıda görüldü. Ancak `supabase_migrations.schema_migrations`
+tablosunda `20261214090000` kaydı bulunmadı. Bu nedenle şema nesneleri
+migration geçmişiyle senkron değildir ve dağıtım operatörü tarafından
+migration-ledger reconciliation yapılmadan otomatik migration çalıştırması
+başlatılmamalıdır. Bu çalışma sırasında ödeme konsolu migration'ı
+`20261214103000` canlı şemaya uygulanmadı.
 
 ### Bilinen entegrasyon engeli
 
