@@ -76,6 +76,27 @@ const sectionLabels: Record<ResumeSection, string[]> = {
     "technologies",
     "programming languages",
     "knowledge and skills",
+    "yapay zeka araçları",
+    "metin üretimi ve içerik geliştirme",
+    "görsel üretim ve tasarım",
+    "video üretim ve post prodüksiyon",
+    "ses ve konuşma teknolojileri",
+    "üç boyutlu modelleme ve görselleştirme",
+    "dijital tasarım ve içerik üretimi",
+    "agent yapıları ve ai pipeline",
+    "kullanılan agent yapıları",
+    "pipeline yapıları",
+    "programlama ve web geliştirme",
+    "web tasarım ve grafik",
+    "ms ofis ve yardımcı araçlar",
+    "donanım",
+    "elektrik ve elektronik",
+    "teorik beceriler",
+    "sosyal beceriler",
+    "program becerileri",
+    "microsoft office becerileri",
+    "yazılım tasarımı ve yönetimi",
+    "ekipman kullanımı",
     "web framework & kütüphaneleri",
     "web framework and libraries",
     "backend mimari yaklaşımları",
@@ -365,49 +386,105 @@ type SectionSplit = {
   loose: string[];
 };
 
+function splitAlignedColumns(rawLine: string): Array<{ start: number; text: string }> {
+  const segments: Array<{ start: number; text: string }> = [];
+  const pattern = /\S.*?(?=\s{2,}\S|$)/gu;
+
+  for (const match of rawLine.matchAll(pattern)) {
+    if (typeof match.index !== "number") continue;
+    const value = match[0].trim();
+    if (value) segments.push({ start: match.index, text: value });
+  }
+
+  return segments;
+}
+
 function sectionLines(text: string): SectionSplit {
   const sections = new Map<ResumeSection, string[]>();
   const loose: string[] = [];
-  let activeSection: ResumeSection | null = null;
+  const activeSectionByColumn = new Map<number, ResumeSection | null>();
+  let activeSectionFallback: ResumeSection | null = null;
+  const columnStarts: number[] = [];
   let seenHeading = false;
   let lineCount = 0;
 
-  for (const rawLine of text.split(/\r\n?|\n/)) {
-    lineCount += 1;
-    if (lineCount > 2_000) break;
-    const line = rawLine
-      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
-      .trim();
-    if (!line) continue;
+  const appendToSection = (section: ResumeSection, value: string) => {
+    if (isSectionPersonalData(value)) return;
+    const lines = sections.get(section) ?? [];
+    lines.push(value);
+    sections.set(section, lines);
+  };
 
-    const heading = sectionHeading(line);
+  const columnForStart = (start: number): number => {
+    if (columnStarts.length < 2) return 0;
+
+    let nearestColumn = 0;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+    for (let index = 0; index < columnStarts.length; index += 1) {
+      const columnStart = columnStarts[index];
+      if (typeof columnStart !== "number") continue;
+      const distance = Math.abs(start - columnStart);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestColumn = index;
+      }
+    }
+    return nearestColumn;
+  };
+
+  const consumeSegment = (columnIndex: number, value: string) => {
+    const heading = sectionHeading(value);
     if (heading) {
       seenHeading = true;
-      activeSection = heading.section === "ignored" ? null : heading.section;
-      // A heading may carry its first entry inline ("DENEYİM: Acme - Dev -
-      // 2019 - 2022"), but the remainder can also be a personal-data line
-      // ("EĞİTİM: Doğum Tarihi: 1995"); it reaches the section by the same
-      // route as a body line, so it needs the same filter (#367, #208 §B6).
+      const nextSection =
+        heading.section === "ignored" ? null : heading.section;
+      activeSectionByColumn.set(columnIndex, nextSection);
+      activeSectionFallback = nextSection;
+
       if (
         heading.section !== "ignored" &&
         heading.remainder &&
         !isSectionPersonalData(heading.remainder)
       ) {
-        const lines = sections.get(heading.section) ?? [];
-        lines.push(heading.remainder);
-        sections.set(heading.section, lines);
+        appendToSection(heading.section, heading.remainder);
+      }
+      return;
+    }
+
+    const activeSection = activeSectionByColumn.has(columnIndex)
+      ? activeSectionByColumn.get(columnIndex)
+      : activeSectionFallback;
+    if (activeSection) {
+      appendToSection(activeSection, value);
+    } else if (!seenHeading) {
+      loose.push(value);
+    }
+  };
+
+  for (const rawLine of text.split(/\r\n?|\n/)) {
+    lineCount += 1;
+    if (lineCount > 2_000) break;
+
+    // Preserve horizontal positioning until aligned text columns have been
+    // identified. Trimming first loses the x-position of single-column lines
+    // in the right column, which is essential for two-column CVs.
+    const line = rawLine.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+    if (!line.trim()) continue;
+
+    const segments = splitAlignedColumns(line);
+    if (segments.length > 1) {
+      for (const [columnIndex, segment] of segments.entries()) {
+        if (typeof columnStarts[columnIndex] !== "number") {
+          columnStarts[columnIndex] = segment.start;
+        }
+        consumeSegment(columnIndex, segment.text);
       }
       continue;
     }
 
-    if (activeSection) {
-      if (isSectionPersonalData(line)) continue;
-      const lines = sections.get(activeSection) ?? [];
-      lines.push(line);
-      sections.set(activeSection, lines);
-    } else if (!seenHeading) {
-      loose.push(line);
-    }
+    const segment = segments[0];
+    if (!segment) continue;
+    consumeSegment(columnForStart(segment.start), segment.text);
   }
 
   return { sections, loose };

@@ -4,7 +4,9 @@ import test from "node:test";
 import {
   DocumentImportError,
   extractTextDocument,
+  formatPdfTextItems,
 } from "@/features/documents/text-document-extractor";
+import { parseResumeText } from "@/features/candidates/resume-parser";
 
 /**
  * The CV/document import path is the front door of the résumé feature: whatever
@@ -33,6 +35,78 @@ async function expectCode(
     `expected DocumentImportError(${code})`,
   );
 }
+
+test("retains two-column PDF coordinates so the CV parser sees both skill columns", () => {
+  const item = (str: string, x: number, y: number, width: number) => ({
+    str,
+    transform: [1, 0, 0, 10, x, y],
+    width,
+    dir: "ltr",
+    hasEOL: true,
+  });
+
+  const text = formatPdfTextItems([
+    item("Skills", 20, 700, 28),
+    item("YAPAY ZEKA ARAÇLARI", 320, 700, 125),
+    item("Metin üretimi ve içerik geliştirme", 320, 690, 160),
+    item("Programlama ve Web Geliştirme", 20, 680, 150),
+    item("ChatGPT-Claude-Gemini", 320, 680, 132),
+    item("HTML", 20, 660, 23),
+    item("JavaScript", 20, 640, 45),
+    item("Görsel üretim ve tasarım", 320, 640, 120),
+    item("PHP", 20, 620, 18),
+    item("Midjourney-DALL-E", 320, 620, 105),
+    item("Sensörler-Diyotlar", 20, 600, 92),
+    item("Projeler", 320, 600, 45),
+    item("•Teknik Beceriler:", 20, 580, 95),
+    item("Sample project portfolio entry", 320, 580, 160),
+    item("Algoritma ve Programlama Mantığı", 20, 560, 165),
+  ]);
+
+  assert.match(text, /Skills {2,}YAPAY ZEKA ARAÇLARI/);
+  assert.match(text, /\n {16,}Metin üretimi ve içerik geliştirme/);
+
+  const skills = parseResumeText(text).skills ?? [];
+  for (const expected of [
+    "HTML",
+    "ChatGPT-Claude-Gemini",
+    "JavaScript",
+    "PHP",
+    "Midjourney-DALL-E",
+    "Algoritma ve Programlama Mantığı",
+  ]) {
+    assert.ok(
+      skills.some((skill) => skill.startsWith(expected)),
+      "missing formatted PDF skill: " + expected,
+    );
+  }
+  assert.equal(
+    skills.some((skill) => /Projeler|Sample project portfolio entry/i.test(skill)),
+    false,
+    "right-column project content must not leak into the skills array",
+  );
+});
+
+test("uses source order for PDF text that mixes RTL and LTR directions", () => {
+  const mixedDirection = formatPdfTextItems([
+    {
+      str: "עברית",
+      transform: [1, 0, 0, 10, 300, 700],
+      width: 30,
+      dir: "rtl",
+      hasEOL: false,
+    },
+    {
+      str: "English",
+      transform: [1, 0, 0, 10, 20, 700],
+      width: 40,
+      dir: "ltr",
+      hasEOL: true,
+    },
+  ]);
+
+  assert.equal(mixedDirection, "עברית English");
+});
 
 test("a legacy .doc (OLE) file is rejected with legacyDoc code", async () => {
   const oleHeader = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
