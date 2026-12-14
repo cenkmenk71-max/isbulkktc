@@ -135,7 +135,6 @@ test("a personal detail still reaches no field (the fix must not widen the leak)
     "Doğum: 1995-2000",
     "Yaş: 29 (1995)",
     "TC: 2019",
-    "Telefon: 0533 123 45 67",
     "Adres: Lefkoşa - 2019",
     "Date of birth: 1990",
   ];
@@ -149,6 +148,13 @@ test("a personal detail still reaches no field (the fix must not widen the leak)
       `${line} must not become any profile field`,
     );
   }
+
+  const phoneDraft = parseResumeText(
+    ["AHMET YILMAZ", "Telefon: 0533 123 45 67"].join("\n"),
+  );
+  assert.equal(phoneDraft.phone, "0533 123 45 67");
+  const { phone: _phone, cvFullText: _phoneText, ...otherFields } = phoneDraft;
+  assert.deepEqual(otherFields, {});
 });
 
 /**

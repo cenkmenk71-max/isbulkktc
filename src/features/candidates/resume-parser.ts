@@ -14,6 +14,7 @@ export type CandidateLink = {
 };
 
 export type CandidateResumeDraft = {
+  phone?: string;
   headline?: string;
   location?: string;
   skills?: string[];
@@ -197,6 +198,40 @@ const ignoredSectionLabels = [
   "kisisel bilgilerim",
   "personal details",
   "personal information",
+  "personal data",
+  "references",
+  "professional references",
+  "referees",
+  "referanslar",
+  "referanslarim",
+  "referans bilgileri",
+  "referenz",
+  "referenzen",
+  "empfehlungen",
+  "рекомендации",
+  "συστάσεις",
+  "معرف‌ها",
+  "ממליצים",
+  "emergency contact",
+  "emergency contacts",
+  "acil durum iletişim bilgileri",
+  "notfallkontakt",
+  "contact",
+  "contact details",
+  "contact information",
+  "iletisim",
+  "iletisim bilgileri",
+  "kontakt",
+  "kontaktdaten",
+  "личные данные",
+  "контактные данные",
+  "контактная информация",
+  "στοιχεία επικοινωνίας",
+  "προσωπικά στοιχεία",
+  "اطلاعات تماس",
+  "اطلاعات شخصی",
+  "פרטים אישיים",
+  "פרטי התקשרות",
   // An address block is personal data, not the candidate's headline or
   // location, so "Adres: Lefkoşa" must not become the profile location (#208).
   // "Location:"/"Konum:" stay real location labels. Other personal fields
@@ -1559,8 +1594,200 @@ function extractLinks(text: string): CandidateLink[] {
   return links;
 }
 
+const personalContactSectionLabels = new Set(
+  [
+    "kisisel bilgiler",
+    "kisisel bilgilerim",
+    "personal details",
+    "personal information",
+    "personal data",
+    "contact",
+    "contact details",
+    "contact information",
+    "iletisim",
+    "iletisim bilgileri",
+    "kontakt",
+    "kontaktdaten",
+    "личные данные",
+    "контактные данные",
+    "контактная информация",
+    "στοιχεία επικοινωνίας",
+    "προσωπικά στοιχεία",
+    "اطلاعات تماس",
+    "اطلاعات شخصی",
+    "פרטים אישיים",
+    "פרטי התקשרות",
+  ].map(normalizeHeading),
+);
+
+const nonCandidatePhoneSectionLabels = new Set(
+  [
+    "references",
+    "professional references",
+    "referees",
+    "referanslar",
+    "referanslarim",
+    "referans bilgileri",
+    "referenz",
+    "referenzen",
+    "empfehlungen",
+    "рекомендации",
+    "συστάσεις",
+    "معرف‌ها",
+    "ממליצים",
+    "emergency contact",
+    "emergency contacts",
+    "acil durum iletişim bilgileri",
+    "notfallkontakt",
+  ].map(normalizeHeading),
+);
+
+const phoneLabelNames = new Set(
+  [
+    "phone",
+    "phone number",
+    "phone no",
+    "telephone",
+    "telephone number",
+    "telephone no",
+    "tel",
+    "tel number",
+    "mobile",
+    "mobile phone",
+    "mobile number",
+    "mobile no",
+    "cell",
+    "cell phone",
+    "cell number",
+    "cellular",
+    "handy",
+    "gsm",
+    "gsm number",
+    "telefon",
+    "telefon numarasi",
+    "telefon no",
+    "cep",
+    "cep telefonu",
+    "gsm no",
+    "iletisim",
+    "iletisim numarasi",
+    "contact",
+    "contact details",
+    "contact information",
+    "telefonnummer",
+    "mobiltelefon",
+    "телефон",
+    "номер телефона",
+    "мобильный",
+    "τηλέφωνο",
+    "κινητό",
+    "تلفن",
+    "شماره تماس",
+    "טלפון",
+    "נייד",
+  ].map(normalizeHeading),
+);
+
+function phoneValueFromLine(line: string, allowUnlabelled: boolean): string | undefined {
+  let candidateText: string | null = null;
+  let explicitlyLabelled = false;
+
+  const delimiterMatch = line.match(/^\s*([^:：=|–—-]{1,48})\s*[:：=|–—-]\s*(.*)$/u);
+  if (delimiterMatch && phoneLabelNames.has(normalizeHeading(delimiterMatch[1] ?? ""))) {
+    candidateText = delimiterMatch[2] ?? "";
+    explicitlyLabelled = true;
+  } else {
+    const spacedLabelMatch = line.match(/^\s*([^\d+]{2,40}?)\s+(.+)$/u);
+    if (spacedLabelMatch && phoneLabelNames.has(normalizeHeading(spacedLabelMatch[1] ?? ""))) {
+      candidateText = spacedLabelMatch[2] ?? "";
+      explicitlyLabelled = true;
+    }
+  }
+
+  if (candidateText === null && allowUnlabelled) {
+    const standalone = line.trim();
+    if (/^\+?[\d\s().-]+$/u.test(standalone)) {
+      candidateText = standalone;
+    }
+  }
+
+  if (candidateText === null) return undefined;
+
+  const match = stripDateRange(candidateText).match(/(?<!\d)\+?\s*\d[\d\s().-]{5,}\d(?!\d)/u);
+  if (!match) return undefined;
+
+  const value = match[0].trim().replace(/\s+/g, " ");
+  const digits = countDigits(value);
+  if (digits < 7 || digits > 15) return undefined;
+
+  // Without an explicit phone label, only accept a phone-looking number in the
+  // candidate contact/header block. This avoids mistaking a Turkish ID number
+  // or an unrelated long numeric identifier for a phone number.
+  if (!explicitlyLabelled && !/^(?:\+|00|0|5)/u.test(value)) return undefined;
+
+  return value.slice(0, 80);
+}
+
+/**
+ * Extract only the CV owner's phone number. Candidate header/contact details
+ * are eligible; job-history, education and reference sections are not.
+ * Explicit personal/contact sections can appear later in the document.
+ */
+function extractCandidatePhone(text: string): string | undefined {
+  let headerOpen = true;
+  let inPersonalContactSection = false;
+
+  for (const rawLine of text.split(/\r\n?|\n/u).slice(0, 2_000)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    const heading = sectionHeading(line);
+    if (heading) {
+      const label = normalizeHeading(line.split(/[:：]/u, 1)[0] ?? line);
+      if (heading.section === "ignored") {
+        inPersonalContactSection = personalContactSectionLabels.has(label);
+        if (inPersonalContactSection) {
+          const inlinePhone = phoneValueFromLine(heading.remainder, true) ??
+            phoneValueFromLine(line, true);
+          if (inlinePhone) return inlinePhone;
+        } else if (nonCandidatePhoneSectionLabels.has(label)) {
+          headerOpen = false;
+        }
+        continue;
+      }
+
+      inPersonalContactSection = false;
+      if (heading.section !== "headline" && heading.section !== "location") {
+        headerOpen = false;
+      }
+      continue;
+    }
+
+    if (!headerOpen && !inPersonalContactSection) continue;
+
+    const phone = phoneValueFromLine(line, true);
+    if (phone && (!isPersonalDataLine(line) || inPersonalContactSection || phoneLabelNames.has(normalizeHeading(line.split(/[:：]/u, 1)[0] ?? "")))) {
+      return phone;
+    }
+
+    // Other personal fields (birth date, ID, bank details, address) remain
+    // excluded. A phone is promoted only by an explicit contact label.
+    if (isPersonalDataLine(line)) continue;
+
+    if (
+      headerOpen &&
+      (looksLikeEntry(line) || looksLikeEducation(line) || looksLikeSkillsList(line))
+    ) {
+      headerOpen = false;
+    }
+  }
+
+  return undefined;
+}
+
 export function parseResumeText(text: string): CandidateResumeDraft {
   const { sections: detected, loose } = sectionLines(text.slice(0, 80_000));
+  const phone = extractCandidatePhone(text.slice(0, 80_000));
   const inferred = inferSections(loose);
   const sections = mergeSections(detected, inferred);
 
@@ -1589,6 +1816,7 @@ export function parseResumeText(text: string): CandidateResumeDraft {
   const cvFullText = text.slice(0, 100_000);
 
   return {
+    ...(phone ? { phone } : {}),
     ...(first("headline", 140) ? { headline: first("headline", 140) } : {}),
     ...(first("location", 120) ? { location: first("location", 120) } : {}),
     ...(skills.length ? { skills } : {}),
@@ -1616,7 +1844,8 @@ export function parseResumeText(text: string): CandidateResumeDraft {
 
 export function hasResumeDraftContent(draft: CandidateResumeDraft): boolean {
   return Boolean(
-    draft.headline ||
+    draft.phone ||
+      draft.headline ||
       draft.location ||
       draft.skills?.length ||
       draft.experience?.some((entry) => Object.values(entry).some(Boolean)) ||

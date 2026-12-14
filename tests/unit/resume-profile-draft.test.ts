@@ -24,6 +24,19 @@ const emptyProfile: CandidateProfileDraft = {
   links: [],
 };
 
+test("imports a CV phone only when the existing profile phone is blank", () => {
+  const imported = mergeResumeDraft(emptyProfile, { phone: "+90 533 123 45 67" });
+  assert.equal(imported.profile.phone, "+90 533 123 45 67");
+  assert.equal(imported.added, 1);
+
+  const preserved = mergeResumeDraft(
+    { ...emptyProfile, phone: "+357 99 123456" },
+    { phone: "+90 533 123 45 67" },
+  );
+  assert.equal(preserved.profile.phone, "+357 99 123456");
+  assert.equal(preserved.added, 0);
+});
+
 test("adds CV details without replacing existing profile values", () => {
   const currentProfile: CandidateProfileDraft = {
     ...emptyProfile,
@@ -182,6 +195,7 @@ test("AI CV output fills all nine fields and opens every populated section", asy
   ].join("\n");
   const file = new File([cvText], "alex-example.txt", { type: "text/plain" });
   const providerOutput = {
+    phone: "+90 533 123 45 67",
     headline: "Senior Product Designer",
     location: "Lefkoşa",
     summary: "Product designer experienced in accessible digital products.",
@@ -237,6 +251,7 @@ test("AI CV output fills all nine fields and opens every populated section", asy
     assert.ok(draft);
 
     const result = mergeResumeDraftForForm(emptyProfile, draft);
+    assert.equal(result.profile.phone, providerOutput.phone);
     assert.equal(result.profile.headline, providerOutput.headline);
     assert.equal(result.profile.location, providerOutput.location);
     assert.equal(result.profile.summary, providerOutput.summary);

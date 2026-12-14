@@ -82,19 +82,19 @@ test("a dated experience line keeps its start and end date on the entry", () => 
   ]);
 });
 
-test("a phone number is never captured as a profile value", () => {
+test("the candidate phone is extracted into its own field and not leaked into CV sections", () => {
   const draft = parseResumeText(
-    ["AHMET YILMAZ", "Telefon: 0533 123 45 67", "Cep: 0533-1234567"].join("\n"),
+    ["AHMET YILMAZ", "Telefon: +90 533 123 45 67", "Cep: +90 533 765 43 21"].join("\n"),
   );
 
+  assert.equal(draft.phone, "+90 533 123 45 67");
   assert.equal(draft.experience, undefined, "a phone line must not create an experience entry");
   assert.equal(draft.education, undefined, "a phone line must not create an education entry");
-  // No field anywhere may carry a phone-shaped digit run (excluding cvFullText).
-  const { cvFullText: _cvFullText, ...draftWithoutFullText } = draft;
+  const { phone: _phone, cvFullText: _cvFullText, ...otherProfileFields } = draft;
   assert.equal(
-    /\d{7,}/.test(JSON.stringify(draftWithoutFullText)),
+    /\d{7,}/.test(JSON.stringify(otherProfileFields)),
     false,
-    `a phone number leaked into the draft: ${JSON.stringify(draftWithoutFullText)}`,
+    `a phone number leaked into another profile field: ${JSON.stringify(otherProfileFields)}`,
   );
 });
 
@@ -110,6 +110,7 @@ test("a CV with only personal details invents no experience or education", () =>
 
   assert.equal(draft.experience, undefined, "personal details are not work history");
   assert.equal(draft.education, undefined, "personal details are not education");
+  assert.equal(draft.phone, "0533-1234567", "the candidate phone belongs in the phone field");
 });
 
 test("parse then merge puts each extracted field in its own profile box", () => {
@@ -330,20 +331,21 @@ test("ongoing markers and year-only hyphens keep both dates and no stray locatio
 // asserted field by field rather than only as "no date appeared".
 // ---------------------------------------------------------------------------
 
-test("personal lines reach no profile field", () => {
+test("phone labels populate only the dedicated phone field; other personal data stays excluded", () => {
   const personal = [
-    ["phone", "Telefon: 0533 123 45 67"],
-    ["mobile", "Cep: 0533-1234567"],
-    ["gsm", "GSM: 05331112233"],
-    ["id", "TC: 12345678901"],
-    ["address", "Adres: Lefkoşa - 2019"],
-    ["birth", "Doğum Tarihi: 03/1995"],
+    ["phone", "Telefon: +90 533 123 45 67", true],
+    ["mobile", "Cep: +90 533 123 45 67", true],
+    ["gsm", "GSM: +90 533 123 45 67", true],
+    ["id", "TC: 12345678901", false],
+    ["address", "Adres: Lefkoşa - 2019", false],
+    ["birth", "Doğum Tarihi: 03/1995", false],
   ] as const;
 
-  for (const [label, line] of personal) {
+  for (const [label, line, isPhone] of personal) {
     const draft = parseResumeText(["AHMET YILMAZ", line].join("\n"));
-    const { cvFullText: _cvFullText, ...draftWithoutFullText } = draft;
-    assert.deepEqual(draftWithoutFullText, {}, `${label} line must not become any profile field`);
+    const { phone, cvFullText: _cvFullText, ...otherProfileFields } = draft;
+    assert.equal(Boolean(phone), isPhone, `${label} extraction mismatch`);
+    assert.deepEqual(otherProfileFields, {}, `${label} line must not leak into another profile field`);
   }
 });
 

@@ -122,6 +122,7 @@ test("infers every section from a Turkish CV that has no headings", () => {
 
   assert.equal(draft.headline, "Kıdemli Yazılım Geliştirici");
   assert.equal(draft.location, "Lefkoşa");
+  assert.equal(draft.phone, "0533 000 0000");
   assert.deepEqual(draft.skills, ["React", "Node.js", "PostgreSQL", "Docker"]);
   assert.deepEqual(draft.experience, [
     {
@@ -143,6 +144,44 @@ test("infers every section from a Turkish CV that has no headings", () => {
   ]);
   assert.equal(draft.education?.[0]?.institution, "Doğu Akdeniz Üniversitesi");
   assert.equal(draft.education?.[0]?.qualification, "Bilgisayar Mühendisliği");
+});
+
+test("extracts a labeled phone from the candidate contact section, not employer history", () => {
+  const draft = parseResumeText(
+    [
+      "AHMET YILMAZ",
+      "PERSONAL INFORMATION",
+      "Mobile: +90 (533) 123 45 67",
+      "Email: ahmet@example.com",
+      "EXPERIENCE",
+      "Acme Ltd - Developer - 2020 - 2024",
+      "Phone: +90 392 123 45 67",
+      "REFERENCES",
+      "Phone: +44 7700 900123",
+    ].join("\n"),
+  );
+
+  assert.equal(draft.phone, "+90 (533) 123 45 67");
+  assert.equal(draft.experience?.[0]?.role, "Developer");
+  assert.equal(JSON.stringify(draft.experience).includes("392 123 45 67"), false);
+  assert.equal(hasResumeDraftContent(parseResumeText("Phone: +90 533 123 45 67")), true);
+});
+
+test("extracts labelled candidate phones across supported CV languages", () => {
+  const cases = [
+    ["Telefon: +90 533 123 45 67", "+90 533 123 45 67"],
+    ["Mobile: +44 7700 900123", "+44 7700 900123"],
+    ["Телефон: +7 916 123-45-67", "+7 916 123-45-67"],
+    ["Τηλέφωνο: +30 691 234 5678", "+30 691 234 5678"],
+    ["تلفن: +98 912 345 6789", "+98 912 345 6789"],
+    ["Telefonnummer: +49 151 23456789", "+49 151 23456789"],
+    ["טלפון: +972 50 123 4567", "+972 50 123 4567"],
+  ] as const;
+
+  for (const [line, expected] of cases) {
+    const draft = parseResumeText(["Alex Example", line].join("\n"));
+    assert.equal(draft.phone, expected, `failed to extract ${line}`);
+  }
 });
 
 test("infers sections from an English CV that has no headings", () => {
