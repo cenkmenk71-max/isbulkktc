@@ -53,6 +53,7 @@ const packagesPanel = await read(
   "src/experience/scenes/vend-pricing/components/Panel.tsx",
 );
 const packageInquiry = await read("src/components/packages/package-inquiry.ts");
+const packagePricing = await read("src/components/packages/package-pricing.ts");
 const packageInquiryActions = await read("src/components/packages/package-inquiry-actions.tsx");
 const packagesScene = await read(
   "src/experience/scenes/vend-pricing/components/Scene.tsx",
@@ -760,10 +761,11 @@ assert.doesNotMatch(
   `${JSON.stringify(trMessages.PackagesPage)} ${JSON.stringify(enMessages.PackagesPage)}`,
   /\b\d[\d,.]*\s*(?:TL|TRY|GBP|EUR|₺|£|€)/,
 );
-assert.match(packagesPage, /prices: \{ 1: \d+, 7: \d+, 30: \d+ \}/);
-assert.match(packagesPage, /listingCount: 1/);
-assert.match(packagesPage, /listingCount: 3/);
-assert.match(packagesPage, /listingCount: 5/);
+assert.match(packagesPage, /packagePricingDefaults/);
+assert.match(packagePricing, /"tek-ilan": \{[\s\S]*?listingCount: 1,[\s\S]*?prices: \{ 1: 290, 7: 690, 30: 1290 \}/);
+assert.match(packagePricing, /buyume: \{[\s\S]*?listingCount: 3,[\s\S]*?prices: \{ 1: 590, 7: 1390, 30: 2790 \}/);
+assert.match(packagePricing, /profesyonel: \{[\s\S]*?listingCount: 5,[\s\S]*?prices: \{ 1: 890, 7: 2090, 30: 3990 \}/);
+assert.match(packagePricing, /kurumsal: \{[\s\S]*?listingCount: null,[\s\S]*?prices: null/);
 assert.doesNotMatch(
   `${packagesPage} ${JSON.stringify(trMessages.PackagesPage)} ${JSON.stringify(enMessages.PackagesPage)}`,
   /sample|demo|order|checkout|payment now|pay now|paket satın al|şimdi öde/i,
