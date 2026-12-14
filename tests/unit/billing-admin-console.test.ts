@@ -99,3 +99,18 @@ test("admin payments page stays on the external WhatsApp/email confirmation flow
     /getAdminPaymentConsoleData|admin_list_payment_review_queue|admin_list_payment_instruction_versions/,
   );
 });
+
+import { resolvePaymentCompany } from "../../src/features/billing/admin-payment-company";
+
+test("pending payment company relation accepts PostgREST object and array shapes", () => {
+  const company = {
+    name: "Synthetic Company",
+    slug: "synthetic-company",
+    public_email: "billing@example.test",
+  };
+
+  assert.deepEqual(resolvePaymentCompany(company), company);
+  assert.deepEqual(resolvePaymentCompany([company]), company);
+  assert.equal(resolvePaymentCompany([]), null);
+  assert.equal(resolvePaymentCompany(null), null);
+});
