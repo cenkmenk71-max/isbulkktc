@@ -7,6 +7,7 @@ import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
 import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
+import { getAdminMarketingPreviewHtml } from "@/server/email/marketing-preview";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -39,6 +40,7 @@ export default async function AdminOutreachPage({
 
   const hasResendKey = Boolean(process.env.RESEND_API_KEY);
   const hasFromEmail = Boolean(process.env.EMAIL_FROM || process.env.RESEND_FROM_EMAIL);
+  const previewHtmlByLocale = getAdminMarketingPreviewHtml();
 
   return (
     <main className="admin-outreach-page page-container">
@@ -104,7 +106,7 @@ export default async function AdminOutreachPage({
             <p>{copy("composerDescription")}</p>
           </div>
         </header>
-        <OutreachComposer />
+        <OutreachComposer previewHtmlByLocale={previewHtmlByLocale} />
       </section>
     </main>
   );
