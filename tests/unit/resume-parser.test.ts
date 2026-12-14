@@ -270,7 +270,7 @@ test("parses skills in both columns and keeps the left skills column after right
     "Algoritma ve Programlama Mantığı",
     "Yapay Zeka Temelleri",
     "Work History",
-  ].join("\\n");
+  ].join("\n");
 
   const draft = parseResumeText(twoColumnCv);
   const skills = draft.skills ?? [];
