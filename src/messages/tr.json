@@ -1673,7 +1673,15 @@
     "actions": "İşlem",
     "deleteCompany": "{name} adlı şirketi sil",
     "confirmDelete": "{name} adlı şirketi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
-    "delete": "Sil"
+    "delete": "Sil",
+    "deleting": "Siliniyor…",
+    "deletionMessages": {
+      "unauthorized": "Bu şirketi silmek için yetkiniz bulunmuyor.",
+      "invalid": "Geçersiz şirket kaydı.",
+      "notFound": "Şirket bulunamadı veya artık mevcut değil.",
+      "failed": "Şirket silinemedi. Sayfayı yenileyip tekrar deneyin.",
+      "deleted": "Şirket başarıyla silindi."
+    }
   },
   "Freelance": {
     "eyebrow": "SERBEST ÇALIŞANLAR İÇİN",
@@ -2119,7 +2127,24 @@
     "deleteEntry": "{name} adlı kaydı sil",
     "entryDeleted": "Aday kaydı silindi.",
     "location": "Konum",
-    "skills": "Beceriler"
+    "skills": "Beceriler",
+    "filteredCount": "{count} kayıt bulundu.",
+    "searchLabel": "Aday ara",
+    "searchPlaceholder": "Ad, e-posta veya başlık ara",
+    "locationFilter": "Konum",
+    "allLocations": "Tüm konumlar",
+    "sourceFilter": "Kaynak",
+    "allSources": "Tüm kaynaklar",
+    "sourceBulkImport": "Toplu içe aktarma",
+    "sourceDirectory": "Şirket rehberi",
+    "sourcePartner": "İş ortağı",
+    "searchButton": "Filtrele",
+    "resetFilters": "Filtreleri temizle",
+    "noMatches": "Aramanızla eşleşen aday bulunamadı.",
+    "paginationLabel": "Aday havuzu sayfaları",
+    "pageOf": "{current}. sayfa / {total}",
+    "previousPage": "Önceki",
+    "nextPage": "Sonraki"
   },
   "AdminConsole": {
     "ariaLabel": "Yönetim konsolu navigasyonu",
