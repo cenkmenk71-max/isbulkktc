@@ -277,11 +277,11 @@ export default async function CompanyProfileReviewPage({
                     </span>
                   </td>
                   <td>
-                  <form action={deleteCompanyAction}>
-                    <input name="companyId" type="hidden" value={company.id} />
-                    <DeleteCompanyButton companyName={company.name} />
-                  </form>
-                </td>
+                    <DeleteCompanyButton
+                      companyId={company.id}
+                      companyName={company.name}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>
