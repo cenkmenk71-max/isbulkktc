@@ -113,6 +113,15 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
 
+    // A route may autofocus its first form control (or restore focus during
+    // hydration). Focus rings are meaningful in dedicated keyboard tests, but
+    // they are not part of this static layout baseline. Blur the active element
+    // so native focus styling cannot create a false visual regression.
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
+
     // Fixed launchers and third-party widgets are excluded from pixel comparison
     // with Playwright's screenshot mask. CSS visibility alone does not reliably
     // hide provider-rendered challenge UI inside cross-origin iframe documents;
