@@ -84,7 +84,7 @@ test("homepage loads only the active and upcoming district photos", async ({ pag
   const initial = await slides.evaluateAll((images: HTMLImageElement[]) => images.map((image) => ({
     district: image.dataset.homeHeroPhoto,
     loaded: image.complete && image.naturalWidth > 0,
-    quality: new URL(image.currentSrc).searchParams.get("q"),
+    quality: new URL(image.currentSrc || image.src, document.baseURI).searchParams.get("q"),
     loading: image.loading,
     fetchPriority: image.fetchPriority,
   })));
