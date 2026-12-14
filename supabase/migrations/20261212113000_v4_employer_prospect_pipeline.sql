@@ -11,7 +11,7 @@ create table if not exists public.employer_prospects (
   source_contact_email text check (source_contact_email is null or char_length(source_contact_email) between 3 and 254),
   source_pages smallint[] not null default '{}',
   source_excerpt text not null default '',
-  source_reference text not null default 'güncel aday arayan firmalar.pdf',
+  source_reference text not null default 'source not recorded',
   status text not null default 'new'
     check (status in ('new', 'researching', 'contacted', 'verified', 'converted', 'closed')),
   internal_note text check (internal_note is null or char_length(internal_note) <= 2000),
@@ -152,43 +152,6 @@ revoke all on function public.admin_update_employer_prospect(uuid, text, text) f
 grant execute on function public.admin_list_employer_prospects() to authenticated;
 grant execute on function public.admin_update_employer_prospect(uuid, text, text) to authenticated;
 
-insert into public.employer_prospects
-  (source_key, employer_name, publisher_name, role_titles, location, source_contact_phone,
-   source_contact_email, source_pages, source_excerpt)
-values
-  ('narin-eatery-lefkosa', 'Narin Eatery', 'İŞ - İŞÇİ ARIYORUM - KKTC',
-   array['Kasiyer / Ön Satış Sorumlusu'], 'Lefkoşa', '0548 895 30 33', null,
-   array[1,2,9]::smallint[],
-   'PDF sayfa 1-2 aynı görselin tekrarıdır; sayfa 9 aynı işverenin ikinci paylaşımıdır. Sayfa 1: asgari ücret + yasal haklar, günde 1 öğün, kurumsal/düzenli ortam, eğitim/gelişim; lojman ve ulaşım desteği yoktur. Ekip çalışması vurgulanır.'),
-  ('luna-chicken-komi', 'Luna Chicken', 'hatay iskenderun.iş ilanları',
-   array['Komi'], null, '0555 027 31 31', null,
-   array[3]::smallint[], 'PDF sayfa 3: Komi personeli aranıyor.'),
-  ('mado-lefkosa-dereboyu', 'MADO', 'KKTC İŞ ve ELEMAN ARANIYOR',
-   array['Paket servis elemanı'], 'Lefkoşa - Dereboyu', null, null,
-   array[4]::smallint[], 'PDF sayfa 4: Motor ehliyeti olan; esnek çalışma saatlerine uygun aday aranıyor. KKTC vatandaşı olmak avantaj sağlayacaktır. PDF iletişim numarası göstermiyor.'),
-  ('pidecy-girne', 'PideCY', 'İŞ - İŞÇİ ARIYORUM - KKTC',
-   array['Paketçi','Temizlik Personeli','Kebap Ustası','Fırıncı'], 'Girne - Öğretmenevi yakını, Milli Arşiv karşısı',
-   '+90 548 877 4141', null, array[5]::smallint[],
-   'PDF sayfa 5: Deneyimli veya öğrenmeye istekli; sorumluluk sahibi, ekip çalışmasına uyumlu ve yoğun tempoya ayak uydurabilecek adaylar aranıyor.'),
-  ('taskin-homes-maintenance', 'Taşkın Homes', 'Taşkın Homes',
-   array['Konut tipi yapıların bakım ve onarımı'], null, null, null,
-   array[6]::smallint[], 'PDF sayfa 6: Münhal paylaşımı. Açıklamanın devamı ekran görüntüsünde kesildiği için pozisyon ayrıntıları ve iletişim bilgisi eklenmedi.'),
-  ('kti-koop-secretary', 'Kıbrıs Türk İnşaat Kooperatifi (KTI-KOOP)', 'Özgür Gazete',
-   array['Sekreter'], null, null, 'info@kti-koop.com',
-   array[7]::smallint[], 'PDF sayfa 7: Güncel CV ile info@kti-koop.com adresine başvuru. Son başvuru: 22 Aralık 2026, saat 17:00.'),
-  ('munhal-kibris-clothing-retail-confidential', null, 'Münhal Kıbrıs',
-   array['Satış Danışmanı'], 'Lefkoşa - Dereboyu',
-   '0533 887 00 99', null, array[8]::smallint[],
-   'PDF sayfa 8: İşverenin adı paylaşılmayan bayan giyim mağazası. Tam zamanlı, deneyimli satış danışmanı; Nebim bilgisi, tekstil/benzer sektörde en az 2 yıl deneyim, güçlü iletişim ve ana dili Türkçe şartları. Güncel CV WhatsApp üzerinden isteniyor. Münhal Kıbrıs ilan yayıncısıdır; işveren olarak kaydedilmemiştir.')
-on conflict (source_key) do update set
-  employer_name = excluded.employer_name,
-  publisher_name = excluded.publisher_name,
-  role_titles = excluded.role_titles,
-  location = excluded.location,
-  source_contact_phone = excluded.source_contact_phone,
-  source_contact_email = excluded.source_contact_email,
-  source_pages = excluded.source_pages,
-  source_excerpt = excluded.source_excerpt,
-  updated_at = now();
+-- Real-world prospect/contact rows are intentionally not seeded by this schema migration.
 
 commit;
