@@ -18329,7 +18329,7 @@ body:has(.pwa-update-toast) .support-widget {
   color: var(--color-status-success);
 }
 .company-delete-feedback[data-status="error"] {
-  color: var(--color-status-danger);
+  color: var(--color-status-error);
 }
 .company-delete-action button:disabled {
   cursor: wait;
