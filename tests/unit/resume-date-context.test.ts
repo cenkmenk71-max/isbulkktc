@@ -344,8 +344,8 @@ test("phone labels populate only the dedicated phone field; other personal data 
   for (const [label, line, isPhone] of personal) {
     const draft = parseResumeText(["AHMET YILMAZ", line].join("\n"));
     const { phone, cvFullText: _cvFullText, ...otherProfileFields } = draft;
-    assert.equal(Boolean(phone), isPhone, `\${label} extraction mismatch`);
-    assert.deepEqual(otherProfileFields, {}, `\${label} line must not leak into another profile field`);
+    assert.equal(Boolean(phone), isPhone, `${label} extraction mismatch`);
+    assert.deepEqual(otherProfileFields, {}, `${label} line must not leak into another profile field`);
   }
 });
 
