@@ -135,7 +135,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $select public.admin_save_payment_instructions(
+  $$select public.admin_save_payment_instructions(
       'Synthetic Beneficiary',
       'Synthetic Bank',
       'TR000000000000000000000000',
@@ -151,7 +151,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $select public.admin_save_payment_instructions(
+  $$select public.admin_save_payment_instructions(
       'Synthetic Beneficiary 2',
       'Synthetic Bank 2',
       'tr33 0006 1005 1978 6457 8413 26',
