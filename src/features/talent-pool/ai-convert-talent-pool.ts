@@ -1,8 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createSupabaseServiceClient } from "@/server/db/supabase-server";
-import { getCurrentUser } from "@/server/dal/user";
-import { hasAssignedPlatformRole } from "@/server/dal/user";
+import { getCurrentUser, getPlatformAdminMfaStatus } from "@/server/dal/user";
+import { getLocalePrefix } from "@/i18n/routing";
+import {
+  talentPoolEntryIdSchema,
+  talentPoolEntryImportBatchSchema,
+  talentPoolLocations,
+} from "./schemas";
 import type { Json } from "@/types/database";
 
 export type AiConvertTalentPoolInput = {
@@ -79,19 +85,20 @@ function normalizeAiOutput(raw: unknown): Array<{
 
   for (const item of raw) {
     if (!isRecord(item)) continue;
-    const fullName = cleanString(item.full_name, 120);
-    const email = cleanString(item.email, 254);
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
-    if (email) {
-      const norm = email.toLowerCase();
-      if (seenEmails.has(norm)) continue;
-      seenEmails.add(norm);
-    }
-    if (!fullName && !email) continue;
+    const fullName = cleanString(item.full_name, 80);
+    const email = cleanString(item.email, 254)?.toLowerCase();
+    // The database requires both a valid e-mail and a 2–80 character name.
+    // Exclude incomplete records here so one bad AI row cannot fail the entire batch.
+    if (!fullName || fullName.length < 2 || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
+    if (seenEmails.has(email)) continue;
+    seenEmails.add(email);
 
     const phone = cleanString(item.phone, 80);
     const headline = cleanString(item.headline, 140);
-    const location = cleanString(item.location, 120);
+    const rawLocation = cleanString(item.location, 120);
+    const location = rawLocation && talentPoolLocations.includes(rawLocation as (typeof talentPoolLocations)[number])
+      ? rawLocation
+      : undefined;
     const summary = cleanString(item.summary, 2000);
 
     let skills: string[] = [];
@@ -315,8 +322,9 @@ export async function aiConvertTalentPool(
   if (!user || user.status !== "active") {
     return { status: "error", message: "Oturum açmış bir kullanıcı olmalısınız." };
   }
-  if (!(await hasAssignedPlatformRole("platform_admin"))) {
-    return { status: "error", message: "Yalnızca platform yöneticileri bu işlemi yapabilir." };
+  const mfa = await getPlatformAdminMfaStatus();
+  if (!mfa.aal2) {
+    return { status: "error", message: "Aday havuzuna erişmek için güncel yönetici MFA doğrulaması gereklidir." };
   }
 
   const rawText = formData.get("rawText");
@@ -391,8 +399,9 @@ export async function aiImportConvertedTalentPool(
   if (!user || user.status !== "active") {
     return { status: "error", message: "Oturum açmış bir kullanıcı olmalısınız." };
   }
-  if (!(await hasAssignedPlatformRole("platform_admin"))) {
-    return { status: "error", message: "Yalnızca platform yöneticileri bu işlemi yapabilir." };
+  const mfa = await getPlatformAdminMfaStatus();
+  if (!mfa.aal2) {
+    return { status: "error", message: "Aday havuzuna erişmek için güncel yönetici MFA doğrulaması gereklidir." };
   }
 
   const rawJson = formData.get("jsonData");
@@ -400,23 +409,23 @@ export async function aiImportConvertedTalentPool(
     return { status: "error", message: "Lütfen içe aktarılacak JSON verilerini giriniz." };
   }
 
-  let entries: Array<{
-    full_name: string;
-    email: string;
-    phone?: string;
-    headline?: string;
-    location?: string;
-    summary?: string;
-    skills?: string[];
-  }>;
+  let rawEntries: unknown;
   try {
-    entries = JSON.parse(rawJson);
+    rawEntries = JSON.parse(rawJson);
   } catch {
     return { status: "error", message: "Geçersiz JSON formatı." };
   }
 
-  if (!Array.isArray(entries) || entries.length === 0) {
-    return { status: "error", message: "JSON bir dizi olmalı ve en az bir kayıt içermelidir." };
+  const parsedEntries = talentPoolEntryImportBatchSchema.safeParse(rawEntries);
+  if (!parsedEntries.success) {
+    const firstIssue = parsedEntries.error.issues[0];
+    const location = firstIssue?.path.length
+      ? ` (${firstIssue.path.join(".")})`
+      : "";
+    return {
+      status: "error",
+      message: `Dönüştürülen aday verileri doğrulanamadı${location}: ${firstIssue?.message ?? "Geçersiz kayıt"}`,
+    };
   }
 
   const supabase = createSupabaseServiceClient();
@@ -424,25 +433,14 @@ export async function aiImportConvertedTalentPool(
     return { status: "error", message: "Sunucu istemcisi yapılandırılamadı." };
   }
 
-  const normalizedEntries = entries.map((e) => ({
-    full_name: e.full_name,
-    email: e.email,
-    phone: e.phone ?? null,
-    headline: e.headline ?? null,
-    location: e.location ?? null,
-    summary: e.summary ?? null,
-    skills: e.skills ?? [],
-    experience: [],
-    education: [],
-    languages: [],
-    certifications: [],
-    links: [],
-    source: "ai_import",
-    source_ref: `ai-${Date.now()}`,
+  const normalizedEntries = parsedEntries.data.map((entry, index) => ({
+    ...entry,
+    source: "bulk_import" as const,
+    source_ref: entry.source_ref ?? `ai-${Date.now()}-${index}`,
     is_searchable: true,
   }));
 
-  const { error } = await supabase.rpc("admin_bulk_import_talent_pool", {
+  const { data: importedCount, error } = await supabase.rpc("admin_bulk_import_talent_pool", {
     _entries: normalizedEntries as unknown as Json,
   });
 
@@ -450,7 +448,9 @@ export async function aiImportConvertedTalentPool(
     return { status: "error", message: error.message || "İçe aktarma sırasında bir hata oluştu." };
   }
 
-  return { status: "success", message: `${normalizedEntries.length} aday havuzuna eklendi.`, count: normalizedEntries.length };
+  revalidatePath(`${getLocalePrefix(user.locale)}/admin/talent-pool`);
+  const count = typeof importedCount === "number" ? importedCount : normalizedEntries.length;
+  return { status: "success", message: `${count} aday havuzuna eklendi.`, count };
 }
 
 /**
@@ -464,12 +464,14 @@ export async function deleteTalentPoolEntry(
   if (!user || user.status !== "active") {
     return { status: "error", message: "Oturum açmış bir kullanıcı olmalısınız." };
   }
-  if (!(await hasAssignedPlatformRole("platform_admin"))) {
-    return { status: "error", message: "Yalnızca platform yöneticileri bu işlemi yapabilir." };
+  const mfa = await getPlatformAdminMfaStatus();
+  if (!mfa.aal2) {
+    return { status: "error", message: "Aday havuzuna erişmek için güncel yönetici MFA doğrulaması gereklidir." };
   }
 
   const entryId = formData.get("entryId");
-  if (typeof entryId !== "string") {
+  const parsedEntryId = talentPoolEntryIdSchema.safeParse(entryId);
+  if (!parsedEntryId.success) {
     return { status: "error", message: "Geçersiz kayıt kimliği." };
   }
 
@@ -478,12 +480,13 @@ export async function deleteTalentPoolEntry(
     return { status: "error", message: "Sunucu istemcisi yapılandırılamadı." };
   }
 
-  const { error } = await supabase.from("talent_pool_entries").delete().eq("id", entryId);
+  const { error } = await supabase.from("talent_pool_entries").delete().eq("id", parsedEntryId.data);
 
   if (error) {
     console.error("Talent pool entry deletion failed.", { code: error.code });
     return { status: "error", message: "Kayıt silinemedi." };
   }
 
+  revalidatePath(`${getLocalePrefix(user.locale)}/admin/talent-pool`);
   return { status: "success", message: "Aday kaydı silindi." };
 }
