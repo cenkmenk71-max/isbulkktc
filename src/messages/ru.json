@@ -381,7 +381,11 @@
     "bulkInvalidLocaleWarning": "Строк пропущено из-за неверного кода языка: {count}. Допустимые коды: tr, en, ru, el, fa, de, he.",
     "missingProductionEnvironment": "Исходящая почта должна работать в производственной среде.",
     "missingAppUrl": "Требуется корректный публичный HTTPS-адрес сайта.",
-    "missingUnsubscribeSigning": "Требуется ключ подписи длиной не менее 16 символов (ENGAGEMENT_UNSUBSCRIBE_SECRET или RESEND_API_KEY)."
+    "missingUnsubscribeSigning": "Требуется ключ подписи длиной не менее 16 символов (ENGAGEMENT_UNSUBSCRIBE_SECRET или RESEND_API_KEY).",
+    "previewTemplateLabel": "Шаблон письма",
+    "previewDesktop": "Компьютер",
+    "previewMobile": "Мобильный",
+    "previewSubjectLabel": "Тема"
   },
   "AdminTalentPool": {
     "eyebrow": "БАЗА ТАЛАНТОВ",

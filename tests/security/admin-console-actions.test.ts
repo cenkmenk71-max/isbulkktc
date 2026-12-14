@@ -26,6 +26,7 @@ const companyQueueMigration = read("../../supabase/migrations/20261214140000_v4_
 const companyQueueDal = read("../../src/server/dal/companies.ts");
 const companyDeleteButton = read("../../src/app/[locale]/(admin)/admin/company-profiles/delete-company-button.tsx");
 const marketingPreview = read("../../src/server/email/marketing-preview.ts");
+const emailPreviewScript = read("../../scripts/email-preview.mjs");
 const outreachComposer = read("../../src/features/admin/outreach-composer.tsx");
 
 
@@ -264,12 +265,19 @@ test("company deletion is validated, single-flight and returns visible success o
   assert.match(companyDeleteButton, /deletionMessages\.\$\{feedbackKey\}/);
 });
 
-test("admin outreach previews use the production marketing renderer in all seven locales", () => {
+test("admin outreach gallery uses the production marketing renderer in all seven locales", () => {
   assert.match(marketingPreview, /EMAIL_LOCALES/);
-  assert.match(marketingPreview, /renderMarketingEmail\(/);
-  assert.match(marketingPreview, /https:\/\/isbulkktc\.com\/api\/email\/unsubscribe\?preview=admin-console/);
+  assert.match(marketingPreview, /buildTemplates\(/);
+  assert.match(marketingPreview, /NATIVE_GOTRUE_TEMPLATES/);
+  assert.match(marketingPreview, /previewUnsubscribeUrl\(/);
+  assert.match(emailPreviewScript, /render\.renderMarketingEmail\(/);
+  assert.match(emailPreviewScript, /marketing:\s*\(unsubscribeUrl\)/);
+  assert.match(emailPreviewScript, /PREVIEW_SIGNATURE = 'PREVIEW-ONLY'/);
   assert.match(outreachComposer, /previewHtmlByLocale\[previewLocale\]/);
   assert.match(outreachComposer, /type OutreachLocale = "tr" \| "en" \| "ru" \| "el" \| "fa" \| "de" \| "he"/);
+  assert.match(outreachComposer, /previewTemplateLabel/);
+  assert.match(outreachComposer, /previewDesktop/);
+  assert.match(outreachComposer, /previewMobile/);
   assert.doesNotMatch(outreachComposer, /MARKETING_PREVIEW_HTML/);
   assert.match(outreachComposer, /sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"/);
   assert.doesNotMatch(outreachComposer, /allow-scripts/);

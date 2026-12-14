@@ -381,7 +381,11 @@
     "bulkInvalidLocaleWarning": "{count, number} ردیف به‌دلیل کد زبان نامعتبر رد شد. از این کدها استفاده کنید: tr، en، ru، el، fa، de، he.",
     "missingProductionEnvironment": "ارسال ایمیل باید در محیط production اجرا شود.",
     "missingAppUrl": "نشانی عمومی معتبر HTTPS برای سایت لازم است.",
-    "missingUnsubscribeSigning": "کلید امضا با حداقل ۱۶ نویسه لازم است (ENGAGEMENT_UNSUBSCRIBE_SECRET یا RESEND_API_KEY)."
+    "missingUnsubscribeSigning": "کلید امضا با حداقل ۱۶ نویسه لازم است (ENGAGEMENT_UNSUBSCRIBE_SECRET یا RESEND_API_KEY).",
+    "previewTemplateLabel": "قالب ایمیل",
+    "previewDesktop": "رومیزی",
+    "previewMobile": "موبایل",
+    "previewSubjectLabel": "موضوع"
   },
   "AdminTalentPool": {
     "eyebrow": "حوزه استعدادها",

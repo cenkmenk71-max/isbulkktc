@@ -381,7 +381,11 @@
     "bulkInvalidLocaleWarning": "{count} satır geçersiz dil kodu nedeniyle eklenmedi. Dil kodları: tr, en, ru, el, fa, de, he.",
     "missingProductionEnvironment": "E-posta gönderimi yalnızca production ortamında etkinleştirilir.",
     "missingAppUrl": "Geçerli bir HTTPS site adresi gereklidir.",
-    "missingUnsubscribeSigning": "En az 16 karakterli imzalama sırrı gereklidir (ENGAGEMENT_UNSUBSCRIBE_SECRET veya RESEND_API_KEY)."
+    "missingUnsubscribeSigning": "En az 16 karakterli imzalama sırrı gereklidir (ENGAGEMENT_UNSUBSCRIBE_SECRET veya RESEND_API_KEY).",
+    "previewTemplateLabel": "E-posta şablonu",
+    "previewDesktop": "Masaüstü",
+    "previewMobile": "Mobil",
+    "previewSubjectLabel": "Konu"
   },
   "AdminTalentPool": {
     "eyebrow": "ADAY HAVUZU",

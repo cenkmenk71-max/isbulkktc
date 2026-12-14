@@ -7,7 +7,7 @@ import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
 import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
-import { getAdminMarketingPreviewHtml } from "@/server/email/marketing-preview";
+import { getAdminEmailPreviewCatalog } from "@/server/email/marketing-preview";
 import { getMarketingEmailReadiness } from "@/server/email/marketing-readiness";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ export default async function AdminOutreachPage({
   }
 
   const emailReadiness = getMarketingEmailReadiness(process.env);
-  const previewHtmlByLocale = getAdminMarketingPreviewHtml();
+  const previewHtmlByLocale = getAdminEmailPreviewCatalog();
 
   return (
     <main className="admin-outreach-page page-container">
