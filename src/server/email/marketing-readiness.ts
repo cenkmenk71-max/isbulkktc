@@ -99,6 +99,7 @@ export async function getMarketingCampaignReadiness(): Promise<MarketingCampaign
     checks.productionContext &&
     checks.resendKey &&
     checks.unsubscribeSigning &&
+    checks.appUrl &&
     checks.serviceRole &&
     checks.suppressionSchema;
   const ready = Object.values(checks).every((value) => value === true);
