@@ -126,6 +126,8 @@ export type Database = {
           salary_expectation: string | null;
           availability: string | null;
           visibility: string;
+          talent_pool_consent_at: string | null;
+          talent_pool_consent_version: string | null;
           created_at: string;
           updated_at: string;
         },
@@ -147,6 +149,8 @@ export type Database = {
           salary_expectation?: string | null;
           availability?: string | null;
           visibility?: never;
+          talent_pool_consent_at?: never;
+          talent_pool_consent_version?: never;
           created_at?: never;
           updated_at?: never;
         },
@@ -167,6 +171,8 @@ export type Database = {
           salary_expectation?: string | null;
           availability?: string | null;
           visibility?: never;
+          talent_pool_consent_at?: never;
+          talent_pool_consent_version?: never;
           user_id?: never;
           created_at?: never;
           updated_at?: never;
@@ -190,6 +196,8 @@ export type Database = {
           source: string;
           source_ref: string | null;
           is_searchable: boolean;
+          consent_confirmed_at: string | null;
+          consent_confirmed_by: string | null;
           created_at: string;
           updated_at: string;
         },
@@ -209,6 +217,8 @@ export type Database = {
           source?: string;
           source_ref?: string | null;
           is_searchable?: boolean;
+          consent_confirmed_at?: never;
+          consent_confirmed_by?: never;
           created_at?: never;
           updated_at?: never;
         },
@@ -226,6 +236,8 @@ export type Database = {
           source?: string;
           source_ref?: string | null;
           is_searchable?: boolean;
+          consent_confirmed_at?: never;
+          consent_confirmed_by?: never;
           id?: never;
           email?: never;
           full_name?: never;
@@ -1145,11 +1157,36 @@ export type Database = {
         Returns: string;
       };
       get_candidate_contact: {
-        Args: { _user_id: string };
+        Args: { _company_id: string; _user_id: string };
         Returns: {
           email: string | null;
           phone: string | null;
         }[];
+      };
+      get_external_candidate_contact: {
+        Args: { _company_id: string; _entry_id: string };
+        Returns: {
+          email: string | null;
+          phone: string | null;
+        }[];
+      };
+      list_company_talent_pool: {
+        Args: {
+          _company_id: string;
+          _search?: string | null;
+          _location?: string | null;
+          _skill?: string | null;
+          _language?: string | null;
+          _education?: string | null;
+          _license?: string | null;
+          _limit?: number;
+          _offset?: number;
+        };
+        Returns: Json;
+      };
+      set_candidate_talent_pool_visibility: {
+        Args: { _visible: boolean };
+        Returns: string;
       };
       list_my_applications: {
         Args: Record<PropertyKey, never>;
@@ -1218,7 +1255,7 @@ export type Database = {
         Returns: string;
       };
       admin_bulk_import_talent_pool: {
-        Args: { _entries: Json };
+        Args: { _entries: Json; _consent_confirmed?: boolean };
         Returns: number;
       };
       admin_assign_company_job_package: {
