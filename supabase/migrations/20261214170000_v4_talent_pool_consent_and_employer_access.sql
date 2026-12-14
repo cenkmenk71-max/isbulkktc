@@ -228,7 +228,7 @@ end;
 $function$;
 
 revoke all on function public.set_candidate_talent_pool_visibility(boolean, boolean)
-  from public, anon, service_role;
+  from public, anon, authenticated, service_role;
 grant execute on function public.set_candidate_talent_pool_visibility(boolean, boolean)
   to authenticated;
 
