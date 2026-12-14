@@ -1,6 +1,6 @@
 begin;
 
-select plan(36);
+select plan(37);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -430,9 +430,39 @@ set local "request.jwt.claims" =
   '{"sub":"92000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
 
 select is(
+  (
+    select count(*)::integer
+    from jsonb_array_elements(
+      public.list_company_talent_pool(
+        '90000000-0000-4000-8000-000000000001'
+      )->'items'
+    ) as listed(item)
+    where listed.item->>'candidateType' = 'external'
+      and listed.item->>'id' is not null
+  ),
+  1,
+  'the eligible employer receives the external candidate identifier from the gated talent-pool RPC'
+);
+
+select set_config(
+  'test.external_candidate_id',
+  coalesce((
+    select listed.item->>'id'
+    from jsonb_array_elements(
+      public.list_company_talent_pool(
+        '90000000-0000-4000-8000-000000000001'
+      )->'items'
+    ) as listed(item)
+    where listed.item->>'candidateType' = 'external'
+    limit 1
+  ), ''),
+  true
+);
+
+select is(
   (select email from public.get_external_candidate_contact(
     '90000000-0000-4000-8000-000000000001',
-    (select id from public.talent_pool_entries where email = 'pool-external-consented@example.test')
+    nullif(current_setting('test.external_candidate_id'), '')::uuid
   )),
   'pool-external-consented@example.test',
   'an eligible employer can request contact details for an explicitly consented external record'
