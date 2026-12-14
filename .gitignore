@@ -43,3 +43,8 @@ package-lock.json
 
 # Local Lighthouse CI reports (generated; CI uploads reviewed private artifacts)
 .lighthouseci/
+# Keep private outreach recipients, delivery logs and one-off senders out of git.
+/firmalar.txt
+/outreach-sent.log
+/scripts/send-outreach-batch.ts
+/send-test-emails.ts
