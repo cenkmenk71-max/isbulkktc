@@ -388,7 +388,7 @@ type SectionSplit = {
 
 function splitAlignedColumns(rawLine: string): Array<{ start: number; text: string }> {
   const segments: Array<{ start: number; text: string }> = [];
-  const pattern = /\\S.*?(?=\\s{2,}\\S|$)/gu;
+  const pattern = /\S.*?(?=\s{2,}\S|$)/gu;
 
   for (const match of rawLine.matchAll(pattern)) {
     if (typeof match.index !== "number") continue;
@@ -457,14 +457,14 @@ function sectionLines(text: string): SectionSplit {
     }
   };
 
-  for (const rawLine of text.split(/\\r\\n?|\\n/)) {
+  for (const rawLine of text.split(/\r\n?|\n/)) {
     lineCount += 1;
     if (lineCount > 2_000) break;
 
     // Preserve horizontal positioning until aligned text columns have been
     // identified. Trimming first loses the x-position of single-column lines
     // in the right column, which is essential for two-column CVs.
-    const line = rawLine.replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/g, "");
+    const line = rawLine.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
     if (!line.trim()) continue;
 
     const segments = splitAlignedColumns(line);
