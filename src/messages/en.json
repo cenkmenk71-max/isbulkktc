@@ -227,7 +227,8 @@
       "saveFailed": "Bank instructions could not be saved.",
       "reviewFailed": "The payment submission could not enter review.",
       "reconcileFailed": "The payment reconciliation could not be saved."
-    }
+    },
+    "days": "days"
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
