@@ -73,7 +73,7 @@ Kaynak: salt-okunur denetim (src/ tüm dosyaları okunmuş, import grafiği tara
 - Input etiketli: hepsi `label htmlFor` veya örtük etiket — **bulgu yok**.
 - `alt` eksik içeriksel görsel: **yok** (dekoratif `alt=""` kabul edilebilir).
 - `div`/`span` `onClick`: **yok**, hepsi `button type="button"` / `<Link>`.
-- Sabit genişlik `w-[...]` / `whitespace-nowrap` taşma riski: **yok** (yalnızca `button.tsx:7` paylaşılan sınıf, düşük risk).
+- Sabit genişlik yardımcı sınıfları / `whitespace-nowrap` taşma riski: **yok** (yalnızca `button.tsx:7` paylaşılan sınıf, düşük risk).
 - **Sonuç:** Faz 2'de a11y/mobil düzeltmesi gerekmez.
 
 ## Faz 3 — 6 Dil i18n & Ölü Kod Temizliği
