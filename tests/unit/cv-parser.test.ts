@@ -712,7 +712,7 @@ test("normalizeRawAiCvPayload accepts alternate top-level section keys", () => {
         college: "Cyprus University",
         degree: "Bachelor",
         field_of_study: "Architecture",
-        graduation_year: "2017",
+        period: "2013 - 2017",
       },
     ],
     languageSkills: [{ language: "English", fluency: "C1" }],
