@@ -50,14 +50,21 @@ const DOMAIN = argValue("--domain") ?? "isbulkktc.com";
  * A test message is sent only to one explicitly supplied address and only with
  * the separate `--confirm-send` flag. No recipient addresses are stored here.
  */
-const sendIndex = args.indexOf("--send");
-const requestedRecipient =
-  sendIndex !== -1 && args[sendIndex + 1] && !args[sendIndex + 1].startsWith("--")
-    ? args[sendIndex + 1].trim()
-    : null;
-const SEND_TO = requestedRecipient ? [requestedRecipient] : [];
-const CONFIRM_SEND = args.includes("--confirm-send");
-const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+export function parseSendOptions(argv) {
+  const sendIndex = argv.indexOf("--send");
+  const candidate =
+    sendIndex !== -1 && argv[sendIndex + 1] && !argv[sendIndex + 1].startsWith("--")
+      ? argv[sendIndex + 1].trim()
+      : null;
+  const confirmed = argv.includes("--confirm-send");
+  const valid = Boolean(candidate && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(candidate));
+  return {
+    requested: sendIndex !== -1,
+    recipient: confirmed && valid ? candidate : null,
+  };
+}
+
+const { requested: sendRequested, recipient: sendRecipient } = parseSendOptions(args);
 
 /** The From domain end users see; the DMARC identity is aligned against it. */
 const FROM_DOMAIN = DOMAIN;
@@ -875,15 +882,15 @@ async function main() {
   await checkMtaStsPolicy();
   await checkBlocklists();
   await checkResend();
-  if (sendIndex !== -1) {
-    if (!CONFIRM_SEND || SEND_TO.length !== 1 || !EMAIL_PATTERN.test(SEND_TO[0])) {
+  if (sendRequested) {
+    if (!sendRecipient) {
       record(
         "Send",
         "fail",
         "no message sent: provide exactly one valid --send address and the separate --confirm-send flag",
       );
     } else {
-      await sendTestEmail(SEND_TO[0]);
+      await sendTestEmail(sendRecipient);
     }
   }
 
