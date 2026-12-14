@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createSupabaseServiceClient } from "@/server/db/supabase-server";
+import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getCurrentUser, getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { getLocalePrefix } from "@/i18n/routing";
 import {
@@ -428,10 +428,7 @@ export async function aiImportConvertedTalentPool(
     };
   }
 
-  const supabase = createSupabaseServiceClient();
-  if (!supabase) {
-    return { status: "error", message: "Sunucu istemcisi yapılandırılamadı." };
-  }
+  const supabase = await createSupabaseServerClient();
 
   const normalizedEntries = parsedEntries.data.map((entry, index) => ({
     ...entry,
@@ -475,12 +472,11 @@ export async function deleteTalentPoolEntry(
     return { status: "error", message: "Geçersiz kayıt kimliği." };
   }
 
-  const supabase = createSupabaseServiceClient();
-  if (!supabase) {
-    return { status: "error", message: "Sunucu istemcisi yapılandırılamadı." };
-  }
+  const supabase = await createSupabaseServerClient();
 
-  const { error } = await supabase.from("talent_pool_entries").delete().eq("id", parsedEntryId.data);
+  const { error } = await supabase.rpc("admin_delete_talent_pool_entry", {
+    _entry_id: parsedEntryId.data,
+  });
 
   if (error) {
     console.error("Talent pool entry deletion failed.", { code: error.code });
