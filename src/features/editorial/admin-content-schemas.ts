@@ -14,6 +14,7 @@ export const adminContentLocales = [
   "el",
   "fa",
   "de",
+  "he",
 ] as const;
 
 export const adminLegalKeys = ["privacy", "cookies", "terms"] as const;
