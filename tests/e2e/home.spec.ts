@@ -128,9 +128,11 @@ test("homepage requests correctly sized hero variants on high-density screens", 
   });
   try {
     const page = await context.newPage();
-    await page.goto("/tr");
+    // Observe the server-rendered first slide before the client-side 2s
+    // prefetch timer can add the upcoming slide.
+    await page.goto("/tr", { waitUntil: "commit" });
     const photos = page.locator(".home-hero-slide");
-    await expect(photos).toHaveCount(1);
+    await expect(photos).toHaveCount(1, { timeout: 1_000 });
     await expect.poll(() => photos.count(), { timeout: 5_000 }).toBe(2);
     await expect.poll(() => photos.evaluateAll((images: HTMLImageElement[]) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
     const variants = await photos.evaluateAll((images: HTMLImageElement[]) => images.map((image) => ({
