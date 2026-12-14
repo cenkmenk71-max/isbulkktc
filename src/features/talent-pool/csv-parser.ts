@@ -8,7 +8,7 @@ export type TalentPoolCsvEntry = {
   summary?: string;
 };
 
-const EMAIL_PATTERN = /[^\s@]+@[^\s@]+\.[^\s@]+/i;
+const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i;
 const DELIMITERS = [",", ";", "\t", "|"] as const;
 
 function normalizeHeader(value: string): string {
