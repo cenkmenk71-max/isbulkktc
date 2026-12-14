@@ -216,28 +216,138 @@ test("scanned PDFs use Groq Vision with a valid model", async () => {
   }
 });
 
-test("pageImages bypasses Gemini entirely; Groq Vision single-step JSON fills all 9 fields", async () => {
+test("Groq Vision retries a 429 after the provider Retry-After interval", async () => {
+  const originalFetch = globalThis.fetch;
+  let visionRequests = 0;
+
+  globalThis.fetch = async (input, init) => {
+    assert.match(String(input), /api\.groq\.com/);
+    const payload = JSON.parse(String(init?.body)) as {
+      model: string;
+      messages: { content: unknown[] }[];
+    };
+    assert.equal(payload.model, "qwen/qwen3.8-27b");
+    assert.ok(payload.messages[1]?.content?.length);
+
+    visionRequests += 1;
+    if (visionRequests === 1) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            message: "Rate limit reached. Please try again in 0s.",
+            type: "tokens",
+            code: "rate_limit_exceeded",
+          },
+        }),
+        {
+          status: 429,
+          headers: { "retry-after": "0" },
+        },
+      );
+    }
+    return groqResponse(output);
+  };
+
+  try {
+    const { draft, diagnostics } = await parseResumeWithFallback(
+      makeFile("resume.pdf"),
+      "",
+      {
+        groqApiKey: "test-groq-key",
+        groqVisionModel: "qwen/qwen3.8-27b",
+      },
+      ["data:image/jpeg;base64,dGVzdA=="],
+    );
+
+    assert.equal(visionRequests, 2);
+    assert.equal(draft?.headline, "Инженер-программист");
+    assert.deepEqual(diagnostics.providersUsed, ["groq-vision"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Gemini partial output falls through to Groq text when CV evidence is missing", async () => {
   const originalFetch = globalThis.fetch;
   const requests: string[] = [];
-  globalThis.fetch = async (_input, init) => {
-    const url = String(_input);
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
     requests.push(url);
+
     if (url.includes("generativelanguage.googleapis.com")) {
-      // Gemini must never be consulted when page images + Groq key exist
-      throw new Error("Gemini must not be called for page-images parsing");
+      return geminiResponse({
+        ...output,
+        headline: "Product Designer",
+        location: null,
+        certifications: [],
+      });
     }
+
+    return groqResponse({
+      ...output,
+      headline: "Product Designer",
+      certifications: [
+        {
+          name: "Google UX Design Certificate",
+          issuer: "Google",
+          issueDate: "2022",
+          expiryDate: "",
+        },
+      ],
+    });
+  };
+
+  try {
+    const { draft, diagnostics } = await parseResumeWithFallback(
+      makeFile("resume.pdf"),
+      "PROFESSIONAL TITLE: Product Designer\nCERTIFICATIONS\nGoogle UX Design Certificate - Google - 2022",
+      {
+        geminiApiKey: "test-gemini-key",
+        geminiModel: "gemini-3.8-flash",
+        groqApiKey: "test-groq-key",
+      },
+    );
+
+    assert.equal(requests.length, 2);
+    assert.match(requests[0] ?? "", /generativelanguage\.googleapis\.com/);
+    assert.match(requests[1] ?? "", /api\.groq\.com/);
+    assert.equal(draft?.headline, "Product Designer");
+    assert.equal(draft?.certifications?.length, 1);
+    assert.equal(draft?.certifications?.[0]?.name, "Google UX Design Certificate");
+    assert.equal(draft?.certifications?.[0]?.issuer, "Google");
+    assert.deepEqual(diagnostics.providersUsed, ["gemini", "groq"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Gemini is tried first and Groq Vision enriches an image-only PDF result", async () => {
+  const originalFetch = globalThis.fetch;
+  const requests: string[] = [];
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    requests.push(url);
+
+    if (url.includes("generativelanguage.googleapis.com")) {
+      return geminiResponse({
+        ...output,
+        headline: "Yazılım Geliştirici",
+        location: "Lefkoşa",
+      });
+    }
+
     const payload = JSON.parse(String(init?.body)) as {
       model: string;
       response_format: { type: string };
       messages: { content: unknown[] }[];
     };
-    if (payload.model !== "qwen/qwen3.8-27b") {
-      return new Response("{}", { status: 404 });
-    }
+    assert.equal(payload.model, "qwen/qwen3.8-27b");
     assert.equal(payload.response_format.type, "json_object");
+
     const userContent = payload.messages[1]?.content;
     const imageItem = userContent?.[1] as { image_url?: { url: string } } | undefined;
     assert.equal(imageItem?.image_url?.url, "data:image/jpeg;base64,dGVzdA==");
+
     return groqResponse({
       headline: "Yazılım Geliştirici",
       location: "Lefkoşa",
@@ -272,7 +382,7 @@ test("pageImages bypasses Gemini entirely; Groq Vision single-step JSON fills al
   try {
     const { draft, diagnostics } = await parseResumeWithFallback(
       makeFile("resume.pdf"),
-      "Professional Title: Yazılım Geliştirici",
+      "",
       {
         geminiApiKey: "test-gemini-key",
         geminiModel: "gemini-3.8-flash",
@@ -282,10 +392,11 @@ test("pageImages bypasses Gemini entirely; Groq Vision single-step JSON fills al
       ["data:image/jpeg;base64,dGVzdA=="],
     );
 
-    assert.equal(requests.length, 1);
-    assert.match(requests[0] ?? "", /api\.groq\.com/);
-    assert.ok(!requests.some((url) => url.includes("generativelanguage.googleapis.com")));
+    assert.equal(requests.length, 2);
+    assert.match(requests[0] ?? "", /generativelanguage\.googleapis\.com/);
+    assert.match(requests[1] ?? "", /api\.groq\.com/);
     assert.equal(diagnostics.providerUsed, "groq-vision");
+    assert.deepEqual(diagnostics.providersUsed, ["gemini", "groq-vision"]);
     assert.equal(draft?.headline, "Yazılım Geliştirici");
     assert.equal(draft?.location, "Lefkoşa");
     assert.deepEqual(draft?.skills, ["TypeScript", "React", "AWS"]);
@@ -455,7 +566,7 @@ test("partial text draft + pageImages triggers Groq Vision merge filling all arr
   try {
     const { draft } = await parseResumeWithFallback(
       makeFile("resume.pdf"),
-      "Professional Title: Yazılım Geliştirici",
+      "",
       {
         geminiApiKey: "test-gemini-key",
         geminiModel: "gemini-3.8-flash",
@@ -538,6 +649,105 @@ test("normalizeRawAiCvPayload converts alternate AI keys to canonical schema", (
   assert.deepEqual(normalized.certifications, [
     { name: "AWS Sertifikası", issuer: "", issueDate: "", expiryDate: "" },
   ]);
+});
+
+test("provider field aliases normalize skills, summary, education majors, and URL links", () => {
+  const normalized = normalizeRawAiCvPayload({
+    title: "Product Designer",
+    currentLocation: "Girne",
+    professionalSummary: "Product designer with research experience.",
+    skills: "Figma, UX Research; Prototyping",
+    education: [
+      {
+        school: "Eastern Mediterranean University",
+        degree: "Bachelor",
+        major: "Visual Communication Design",
+        graduationYear: "2020",
+      },
+    ],
+    links: [
+      "github.com/example",
+      { platform: "LinkedIn", href: "linkedin.com/in/example" },
+    ],
+  }) as {
+    headline: string;
+    location: string;
+    summary: string;
+    skills: string[];
+    education: Array<{ institution: string; qualification: string; field: string; startDate: string }>;
+    links: Array<{ label: string; url: string }>;
+  };
+
+  assert.equal(normalized.headline, "Product Designer");
+  assert.equal(normalized.location, "Girne");
+  assert.equal(normalized.summary, "Product designer with research experience.");
+  assert.deepEqual(normalized.skills, ["Figma", "UX Research", "Prototyping"]);
+  assert.equal(normalized.education[0]?.institution, "Eastern Mediterranean University");
+  assert.equal(normalized.education[0]?.qualification, "Bachelor");
+  assert.equal(normalized.education[0]?.field, "Visual Communication Design");
+  assert.equal(normalized.education[0]?.startDate, "2020");
+  assert.deepEqual(normalized.links, [
+    { label: "", url: "github.com/example" },
+    { label: "LinkedIn", url: "linkedin.com/in/example" },
+  ]);
+});
+
+test("normalizeRawAiCvPayload accepts alternate top-level section keys", () => {
+  const normalized = normalizeRawAiCvPayload({
+    professional_title: "Senior Architect",
+    current_location: "Girne",
+    professional_summary: "Architect with ten years of experience.",
+    skills: [],
+    technicalSkills: ["Revit", "AutoCAD"],
+    experience: [],
+    workExperience: [
+      {
+        jobTitle: "Senior Architect",
+        companyName: "Example Studio",
+        start_date: "2018",
+        end_date: "2024",
+        responsibilities: ["Project leadership", "Design reviews"],
+      },
+    ],
+    education: [],
+    educationHistory: [
+      {
+        college: "Cyprus University",
+        degree: "Bachelor",
+        field_of_study: "Architecture",
+        period: "2013 - 2017",
+      },
+    ],
+    languageSkills: [{ language: "English", fluency: "C1" }],
+    certificates: [{ certification: "LEED AP", issuingOrganization: "USGBC", year: "2021" }],
+    profileLinks: [{ platform: "Portfolio", website: "https://example.com" }],
+  }) as {
+    headline: string;
+    location: string;
+    summary: string;
+    skills: string[];
+    experience: Array<{ role: string; organization: string; description: string }>;
+    education: Array<{ institution: string; field: string; endDate: string }>;
+    languages: Array<{ name: string; proficiency: string }>;
+    certifications: Array<{ name: string; issuer: string }>;
+    links: Array<{ label: string; url: string }>;
+  };
+
+  assert.equal(normalized.headline, "Senior Architect");
+  assert.equal(normalized.location, "Girne");
+  assert.equal(normalized.summary, "Architect with ten years of experience.");
+  assert.deepEqual(normalized.skills, ["Revit", "AutoCAD"]);
+  assert.equal(normalized.experience[0]?.role, "Senior Architect");
+  assert.equal(normalized.experience[0]?.organization, "Example Studio");
+  assert.match(normalized.experience[0]?.description ?? "", /Project leadership/);
+  assert.equal(normalized.education[0]?.institution, "Cyprus University");
+  assert.equal(normalized.education[0]?.field, "Architecture");
+  assert.equal(normalized.education[0]?.endDate, "2017");
+  assert.equal(normalized.languages[0]?.name, "English");
+  assert.equal(normalized.languages[0]?.proficiency, "C1");
+  assert.equal(normalized.certifications[0]?.name, "LEED AP");
+  assert.equal(normalized.certifications[0]?.issuer, "USGBC");
+  assert.deepEqual(normalized.links, [{ label: "Portfolio", url: "https://example.com" }]);
 });
 
 test("scanned PDFs default to the supported Qwen vision model when no override is configured", async () => {
