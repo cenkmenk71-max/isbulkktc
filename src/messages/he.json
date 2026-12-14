@@ -227,7 +227,8 @@
       "saveFailed": "לא ניתן לשמור את הוראות הבנק.",
       "reviewFailed": "לא ניתן להתחיל את בדיקת התשלום.",
       "reconcileFailed": "לא ניתן לשמור את התאמת התשלום."
-    }
+    },
+    "days": "ימים"
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
