@@ -51,8 +51,8 @@ const deviceScaleFactor = 2;
 
 // A visitor who has already answered the cookie notice. The notice itself is a
 // fixed overlay with its own E2E spec; keeping it out of these crops removes a
-// bottom-of-viewport element from regions that scroll past it. The small
-// "settings" trigger that remains is masked in the screenshot.
+// bottom-of-viewport element from regions that scroll past it. The fixed
+// settings trigger is hidden in the screenshot stylesheet.
 const decidedConsentCookie = {
   name: "ib_consent",
   value: "0:0",

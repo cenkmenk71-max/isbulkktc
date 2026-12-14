@@ -31,7 +31,7 @@ jobs:
   # the end-to-end suite.
   static:
     name: Static checks
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -86,7 +86,7 @@ jobs:
   # repeat the ~80s local Supabase boot just to assert the same pgTAP contracts.
   database:
     name: Database
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -152,7 +152,7 @@ jobs:
   # every spec runs in exactly one shard, so coverage is unchanged.
   e2e:
     name: E2E (${{ matrix.shard }}/4)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       # Cloudflare's always-pass public test site key. The local Supabase/CI
       # Turnstile secret recognizes this key; production secrets are never set here.
@@ -208,7 +208,7 @@ jobs:
           exit 1
 
       # Visual baselines were captured with this exact Chrome build on the
-      # ubuntu-24.04 runner. Installing the moving google-chrome-stable package
+      # ubuntu-26.04 runner. Installing the moving google-chrome-stable package
       # silently changed text rasterization when stable advanced to 159 and made
       # unchanged pages fail pixel comparison. Keep E2E, visual and Lighthouse on
       # the same branded Chrome binary; update the pin only with a reviewed
@@ -294,7 +294,7 @@ jobs:
       #
       # This is a real gate. It ran advisory only while the committed baselines
       # were captured on a developer sandbox (Debian 13) and the runner
-      # (ubuntu-24.04) rasterised text differently; the baselines were repinned
+      # (ubuntu-26.04) rasterised text differently; the baselines were repinned
       # to the runner's render (#228), and the step now passes 12/12
       # here, so `continue-on-error` is gone.
       - name: Visual regression against the production build
@@ -402,7 +402,7 @@ jobs:
     name: Quality, database and E2E
     if: always()
     needs: [static, database, e2e]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Fail if any dependency did not succeed
         run: |
