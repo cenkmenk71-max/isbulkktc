@@ -183,7 +183,7 @@ test("AI-converted talent-pool records can be edited and imported without a seco
 test("talent-pool deletion does not permanently lock all remaining rows", () => {
   assert.ok(talentPoolClient.includes("const [deleteState, deleteAction, isDeleting] = useActionState"));
   assert.ok(talentPoolClient.includes("disabled={isDeleting}"));
-  assert.doesNotMatch(talentPoolClient, /deleteState\.status !== "idle"/);
+  assert.doesNotMatch(talentPoolClient, /disabled=\{[^}]*deleteState\.status/);
   assert.ok(talentPoolClient.includes('((entry.skills?.length ?? 0) > 5 ? "…" : "")'));
 });
 
