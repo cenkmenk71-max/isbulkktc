@@ -158,7 +158,7 @@
     "outreachLink": "Tanıtım Maili",
     "pendingEyebrow": "BEKLEYEN ÖDEMELER",
     "pendingTitle": "Onay bekleyen ödemeler",
-    "pendingDescription": "Aşağıdaki liste, işverenlerin WhatsApp veya e-posta ile bildirdiği ve henüz onaylanmamış ödemelerdir. Her satırda şirket, paket, tutar ve talep tarihi görünür.",
+    "pendingDescription": "Bu liste yalnızca sisteme önceden kaydedilmiş paket ödeme taleplerini gösterir. WhatsApp/e-posta görüşmeleri listeye otomatik eklenmez; banka transferini doğrulamadan ödeme onayı vermeyin.",
     "table": {
       "company": "Şirket",
       "package": "Paket",
