@@ -67,6 +67,7 @@ function render(
         onClose={() => {}}
         onDurationChange={() => {}}
         packageContentsLabel="دامنه بسته"
+        packageCode="buyume"
         plan={plan}
         priceSummary="مجموع بسته"
         quiet={false}
@@ -103,33 +104,16 @@ test("the vend panel price and step markers use the page locale's numerals", () 
   assert.match(tr, />01</, "tr step marker must stay 01");
 });
 
-test("package inquiry drafts include the selected package, duration and locale-formatted price", () => {
+test("the selected package, duration and contact channel are posted to the request action", () => {
   const markup = render("tr");
-  const faMarkup = render("fa");
-  const whatsappHref = markup.match(/class="vend-panel-link vend-panel-whatsapp" href="([^"]+)"/)?.[1];
-  const faWhatsappHref = faMarkup.match(/class="vend-panel-link vend-panel-whatsapp" href="([^"]+)"/)?.[1];
-  const emailHref = markup.match(/class="vend-panel-link vend-panel-email" href="([^"]+)"/)?.[1];
   const instagramHref = markup.match(/class="vend-panel-link vend-panel-instagram" href="([^"]+)"/)?.[1];
 
-  assert.ok(whatsappHref);
-  assert.ok(faWhatsappHref);
-  assert.ok(emailHref);
-  assert.ok(instagramHref);
-
-  const whatsapp = new URL(whatsappHref.replaceAll("&amp;", "&"));
-  const email = new URL(emailHref.replaceAll("&amp;", "&"));
-  const whatsappMessage = whatsapp.searchParams.get("text");
-  const faWhatsappMessage = new URL(faWhatsappHref).searchParams.get("text");
-  const emailMessage = email.searchParams.get("body");
-
-  assert.equal(whatsapp.origin, "https://wa.me");
-  assert.equal(whatsapp.pathname, "/905391316421");
-  assert.equal(email.protocol, "mailto:");
-  assert.equal(email.pathname, "info@isbulkktc.com");
-  assert.equal(email.searchParams.get("subject"), "درخواست بسته");
-  assert.match(whatsappMessage ?? "", /رشد · 30 gün · ₺2\.790/);
-  assert.match(faWhatsappMessage ?? "", /رشد · ۳۰ روز ·/);
-  assert.equal(emailMessage, whatsappMessage);
+  assert.match(markup, /name="packageCode"[^>]*value="buyume"/);
+  assert.match(markup, /name="durationDays"[^>]*value="30"/);
+  assert.match(markup, /name="locale"[^>]*value="tr"/);
+  assert.match(markup, /name="channel"[^>]*value="whatsapp"/);
+  assert.match(markup, /name="channel"[^>]*value="email"/);
+  assert.match(markup, /type="submit"/);
   assert.equal(instagramHref, "https://instagram.com/isbulkktc");
   assert.match(markup, /پیام را دستی ارسال کنید/);
 });
