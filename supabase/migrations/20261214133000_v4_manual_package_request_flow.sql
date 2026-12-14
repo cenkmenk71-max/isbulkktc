@@ -1,5 +1,31 @@
 begin;
 
+-- Align the operational package identifiers with the public managed catalogue.
+-- Package ids are unchanged, so existing company assignments and payment rows
+-- keep their foreign-key relationships. Abort rather than collide with a code
+-- that an administrator may already have created under the new spelling.
+do $migration$
+begin
+  if (exists (select 1 from public.job_packages where code = 'single-listing')
+      and exists (select 1 from public.job_packages where code = 'tek-ilan'))
+     or (exists (select 1 from public.job_packages where code = 'growth')
+      and exists (select 1 from public.job_packages where code = 'buyume'))
+     or (exists (select 1 from public.job_packages where code = 'enterprise')
+      and exists (select 1 from public.job_packages where code = 'kurumsal')) then
+    raise exception 'Conflicting job package codes exist; reconcile package rows before this migration.';
+  end if;
+end;
+$migration$;
+
+update public.job_packages
+set code = case code
+  when 'single-listing' then 'tek-ilan'
+  when 'growth' then 'buyume'
+  when 'enterprise' then 'kurumsal'
+  else code
+end
+where code in ('single-listing', 'growth', 'enterprise');
+
 -- Keep the existing manual WhatsApp/email payment channel, but make every
 -- package request traceable and preserve the exact entitlement terms selected.
 alter table public.payment_confirmations
@@ -20,7 +46,7 @@ set
   request_reference = 'IBK-LEGACY-' || pg_catalog.upper(
     pg_catalog.substr(pg_catalog.replace(payment.id::text, '-', ''), 1, 12)
   ),
-  duration_days = 30,
+  duration_days = case when package_row.job_duration_days between 1 and 365 then package_row.job_duration_days else 30 end,
   package_code_snapshot = package_row.code,
   package_name_snapshot = package_row.display_name,
   max_active_jobs_snapshot = package_row.max_active_jobs,
@@ -38,7 +64,7 @@ alter table public.payment_confirmations
   alter column status set default 'pending',
   alter column status set not null,
   add constraint payment_confirmations_duration_days_check
-    check (duration_days in (1, 7, 30)),
+    check (duration_days between 1 and 365),
   add constraint payment_confirmations_status_check
     check (status in ('pending', 'confirmed', 'rejected')),
   add constraint payment_confirmations_snapshot_capacity_check
