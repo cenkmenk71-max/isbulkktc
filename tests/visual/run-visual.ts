@@ -105,20 +105,17 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     await target.waitFor({ state: "visible", timeout: 30_000 });
     await target.scrollIntoViewIfNeeded();
 
-    // Fixed bottom-corner widgets are present on every page, so they are masked
-    // like the consent trigger rather than baked into the region baselines.
-    const maskSelectors = [
-      ".consent-settings-trigger",
-      ".support-widget__launcher",
-      ...(shot.maskSelectors ?? []),
-    ];
+    // The consent and support launchers are fixed page overlays. Hide them
+    // exactly as in the approved baseline capture; do not let them overlap a
+    // tall element crop or introduce a mask rectangle into unrelated UI.
+    // Provider-owned Turnstile content is masked at the screenshot layer:
+    // this hides its pixels without blocking or changing the iframe lifecycle.
+    const maskSelectors = [...(shot.maskSelectors ?? [])];
+    const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
-      // Do not paint Playwright's default magenta mask over the UI. These are
-      // external widgets / fixed launchers, not part of the component under
-      // test; hide them for the capture so the screenshot remains reviewable.
-      style: maskSelectors
-        .map((selector) => `${selector} { visibility: hidden !important; }`)
-        .join("\n"),
+      mask: masks,
+      maskColor: "#fbf8f3",
+      style: ".consent-settings-trigger, .support-widget__launcher { visibility: hidden !important; }",
     });
   } finally {
     await context.close();

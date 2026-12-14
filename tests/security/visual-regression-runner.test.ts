@@ -11,14 +11,18 @@ const workflow = readFileSync(
   "utf8",
 );
 
-test("visual captures keep the approved consent and support overlays out of crops", () => {
-  assert.match(runner, /const maskSelectors = \[[\s\S]*?\.consent-settings-trigger/);
-  assert.match(runner, /\.support-widget__launcher/);
-  assert.match(runner, /style: maskSelectors[\s\S]*?visibility: hidden !important/);
-  assert.doesNotMatch(runner, /maskColor:/);
+test("fixed overlays stay out of captures and provider-owned Turnstile UI uses screenshot masks", () => {
+  assert.match(
+    runner,
+    /style: "\.consent-settings-trigger, \.support-widget__launcher \{ visibility: hidden !important; \}"/,
+  );
+  assert.match(runner, /const masks = maskSelectors\.map\(\(selector\) => page\.locator\(selector\)\)/);
+  assert.match(runner, /mask:\s*masks/);
+  assert.match(runner, /maskColor:\s*"#fbf8f3"/);
+  assert.doesNotMatch(runner, /route\.abort\(["']blockedbyclient["']\)/);
 });
 
-test("CI pins the exact branded Chrome build used to verify the committed baselines", () => {
+test("CI pins the branded Chrome Stable build used to verify committed baselines", () => {
   assert.match(workflow, /chrome_version="159\.0\.8154\.58"/);
   assert.match(
     workflow,
@@ -27,7 +31,8 @@ test("CI pins the exact branded Chrome build used to verify the committed baseli
   assert.match(workflow, /test "\$chrome_version_output" = "Google Chrome \$chrome_version"/);
 });
 
-test("visual captures wait for web fonts and image decoding before taking screenshots", () => {
+test("visual captures await web fonts and decoded images without host-specific Skia overrides", () => {
   assert.match(runner, /Promise\.all\(\[document\.fonts\.ready, \.\.\.ready\]\)/);
   assert.doesNotMatch(runner, /disable-skia-runtime-opts/);
+  assert.doesNotMatch(runner, /active\.blur\(\)/);
 });
