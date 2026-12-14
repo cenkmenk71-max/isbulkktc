@@ -51,15 +51,30 @@ const DOMAIN = argValue("--domain") ?? "isbulkktc.com";
  * the separate `--confirm-send` flag. No recipient addresses are stored here.
  */
 export function parseSendOptions(argv) {
-  const sendIndex = argv.indexOf("--send");
+  const sendIndexes = argv.reduce((indexes, value, index) => {
+    if (value === "--send") indexes.push(index);
+    return indexes;
+  }, []);
+  const confirmIndexes = argv.reduce((indexes, value, index) => {
+    if (value === "--confirm-send") indexes.push(index);
+    return indexes;
+  }, []);
+  const sendIndex = sendIndexes[0];
   const candidate =
-    sendIndex !== -1 && argv[sendIndex + 1] && !argv[sendIndex + 1].startsWith("--")
+    sendIndexes.length === 1 &&
+    sendIndex !== undefined &&
+    argv[sendIndex + 1] &&
+    !argv[sendIndex + 1].startsWith("--")
       ? argv[sendIndex + 1].trim()
       : null;
-  const confirmed = argv.includes("--confirm-send");
-  const valid = Boolean(candidate && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(candidate));
+  const confirmed = confirmIndexes.length === 1;
+  const valid = Boolean(
+    candidate &&
+      candidate.length <= 254 &&
+      /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(candidate),
+  );
   return {
-    requested: sendIndex !== -1,
+    requested: sendIndexes.length > 0,
     recipient: confirmed && valid ? candidate : null,
   };
 }
@@ -904,7 +919,7 @@ async function main() {
   console.log(`\n${failed} failure(s), ${warned} warning(s), ${skipped} skipped`);
   console.log(
     "\nInbox placement (spam vs inbox) cannot be checked here — it needs a real\n" +
-      "mailbox. Send to the owner-supplied addresses above to confirm placement.",
+      "mailbox. Use one explicitly supplied test address with --send and --confirm-send to confirm placement.",
   );
   process.exit(failed > 0 ? 1 : 0);
 }
