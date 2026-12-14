@@ -35,7 +35,7 @@ const TALENT_POOL_TEMPLATE = [
     certifications: [],
     links: [],
     source: "bulk_import",
-    is_searchable: true,
+    is_searchable: false,
   },
 ];
 
@@ -63,6 +63,8 @@ type TalentPoolEntry = {
   location: string | null;
   skills: string[];
   summary: string | null;
+  is_searchable: boolean;
+  consent_confirmed_at: string | null;
   created_at: string;
 };
 
@@ -207,6 +209,11 @@ export function AdminTalentPoolClient({
             />
             <form action={importAction} className="admin-ai-import-form">
               <input name="jsonData" type="hidden" value={currentConvertedJson} />
+              <label className="talent-pool-consent-check">
+                <input type="checkbox" name="consentConfirmed" />
+                <span>{t("searchConsentConfirm")}</span>
+              </label>
+              <p className="admin-talent-pool-fields-note">{t("privateByDefault")}</p>
               <button
                 type="submit"
                 disabled={isImportingConverted || !currentConvertedJson.trim()}
@@ -251,6 +258,11 @@ export function AdminTalentPoolClient({
             className="admin-talent-pool-json"
             spellCheck={false}
           />
+          <label className="talent-pool-consent-check">
+            <input type="checkbox" name="consentConfirmed" />
+            <span>{t("searchConsentConfirm")}</span>
+          </label>
+          <p className="admin-talent-pool-fields-note">{t("privateByDefault")}</p>
           <button
             type="submit"
             disabled={isImporting || !jsonInput.trim()}
@@ -341,6 +353,7 @@ export function AdminTalentPoolClient({
                   <th>{t("headline")}</th>
                   <th>{t("location")}</th>
                   <th>{t("skills")}</th>
+                  <th>{t("poolVisibility")}</th>
                   <th>{t("addedAt")}</th>
                   <th>{t("actions")}</th>
                 </tr>
@@ -353,6 +366,16 @@ export function AdminTalentPoolClient({
                     <td>{entry.headline ?? "—"}</td>
                     <td>{entry.location ?? "—"}</td>
                     <td>{entrySkills(entry) || "—"}</td>
+                    <td>
+                      <span
+                        className="admin-pool-visibility"
+                        data-visible={entry.is_searchable && Boolean(entry.consent_confirmed_at)}
+                      >
+                        {entry.is_searchable && entry.consent_confirmed_at
+                          ? t("visibleToEmployers")
+                          : t("private")}
+                      </span>
+                    </td>
                     <td>{dateFormatter.format(new Date(entry.created_at))}</td>
                     <td>
                       <form action={deleteAction} className="admin-delete-form">
