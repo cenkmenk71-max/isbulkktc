@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createSupabaseServiceClient } from "@/server/db/supabase-server";
-import { getCurrentUser } from "@/server/dal/user";
-import { hasAssignedPlatformRole } from "@/server/dal/user";
+import { getCurrentUser, getPlatformAdminMfaStatus } from "@/server/dal/user";
+import { getLocalePrefix } from "@/i18n/routing";
+import { talentPoolEntryImportBatchSchema } from "./schemas";
 import type { Json } from "@/types/database";
 
 export type TalentPoolEntryInput = {
@@ -39,8 +41,9 @@ export async function importTalentPool(
   if (!user || user.status !== "active") {
     return { status: "error", message: "Oturum açmış bir kullanıcı olmalısınız." };
   }
-  if (!(await hasAssignedPlatformRole("platform_admin"))) {
-    return { status: "error", message: "Yalnızca platform yöneticileri aday içe aktarabilir." };
+  const mfa = await getPlatformAdminMfaStatus();
+  if (!mfa.aal2) {
+    return { status: "error", message: "Aday havuzuna erişmek için güncel yönetici MFA doğrulaması gereklidir." };
   }
 
   const rawJson = formData.get("jsonData");
@@ -48,20 +51,25 @@ export async function importTalentPool(
     return { status: "error", message: "Lütfen içe aktarılacak JSON verilerini giriniz." };
   }
 
-  let entries: TalentPoolEntryInput[];
+  let rawEntries: unknown;
   try {
-    entries = JSON.parse(rawJson);
+    rawEntries = JSON.parse(rawJson);
   } catch {
     return {
       status: "error",
-      message: "Geçersiz JSON formatı. Lütfen bir JSON dizisi giriniz.",
+      message: "Geçersiz JSON formatı. Lütfen geçerli bir aday dizisi giriniz.",
     };
   }
 
-  if (!Array.isArray(entries) || entries.length === 0) {
+  const parsedEntries = talentPoolEntryImportBatchSchema.safeParse(rawEntries);
+  if (!parsedEntries.success) {
+    const firstIssue = parsedEntries.error.issues[0];
+    const location = firstIssue?.path.length
+      ? ` (${firstIssue.path.join(".")})`
+      : "";
     return {
       status: "error",
-      message: "JSON bir dizi olmalı ve en az bir aday kaydı içermelidir.",
+      message: `Aday verileri doğrulanamadı${location}: ${firstIssue?.message ?? "Geçersiz kayıt"}`,
     };
   }
 
@@ -70,8 +78,8 @@ export async function importTalentPool(
     return { status: "error", message: "Sunucu istemcisi yapılandırılamadı." };
   }
 
-  const { error } = await supabase.rpc("admin_bulk_import_talent_pool", {
-    _entries: entries as unknown as Json,
+  const { data: importedCount, error } = await supabase.rpc("admin_bulk_import_talent_pool", {
+    _entries: parsedEntries.data as unknown as Json,
   });
 
   if (error) {
@@ -81,5 +89,7 @@ export async function importTalentPool(
     };
   }
 
-  return { status: "success", message: "İçe aktarma tamamlandı.", count: entries.length };
+  revalidatePath(`${getLocalePrefix(user.locale)}/admin/talent-pool`);
+  const count = typeof importedCount === "number" ? importedCount : parsedEntries.data.length;
+  return { status: "success", message: "İçe aktarma tamamlandı.", count };
 }
