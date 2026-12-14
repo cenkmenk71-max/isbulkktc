@@ -46,7 +46,7 @@ function argValue(flag) {
 const DOMAIN = argValue("--domain") ?? "isbulkktc.com";
 
 /**
- * The owner-supplied mailboxes for the human-confirmed placement check.
+ * An explicitly supplied mailbox for the human-confirmed placement check.
  * A test message is sent only to one explicitly supplied address and only with
  * the separate `--confirm-send` flag. No recipient addresses are stored here.
  */
