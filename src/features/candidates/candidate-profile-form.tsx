@@ -214,15 +214,9 @@ export function CandidateProfileForm({
       visible: profile.visibility === "public",
     },
   );
-  const [isVisibleInTalentPool, setIsVisibleInTalentPool] = useState(
-    profile.visibility === "public",
-  );
-
-  useEffect(() => {
-    if (visibilityState.status === "success") {
-      setIsVisibleInTalentPool(visibilityState.visible);
-    }
-  }, [visibilityState]);
+  const isVisibleInTalentPool = visibilityState.status === "idle"
+    ? profile.visibility === "public"
+    : visibilityState.visible;
   const [, startImportTransition] = useTransition();
   const resumeInputRef = useRef<HTMLInputElement>(null);
   const fullNameInputRef = useRef<HTMLInputElement>(null);
