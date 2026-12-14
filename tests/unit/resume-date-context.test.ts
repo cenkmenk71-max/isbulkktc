@@ -94,7 +94,7 @@ test("the candidate phone is extracted into its own field and not leaked into CV
   assert.equal(
     /\d{7,}/.test(JSON.stringify(otherProfileFields)),
     false,
-    `a phone number leaked into another profile field: \${JSON.stringify(otherProfileFields)}`,
+    `a phone number leaked into another profile field: ${JSON.stringify(otherProfileFields)}`,
   );
 });
 
