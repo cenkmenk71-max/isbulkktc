@@ -5,11 +5,25 @@ import { useTranslations } from "next-intl";
 import { Mail, Plus, Trash2, Eye, Send, Loader2, AlertTriangle, CheckCircle, FileText } from "lucide-react";
 import { sendOutreachEmails } from "./outreach-actions";
 
+type OutreachLocale = "tr" | "en" | "ru" | "el" | "fa" | "de" | "he";
+
+const OUTREACH_LOCALES: ReadonlyArray<{ code: OutreachLocale; label: string }> = [
+  { code: "tr", label: "Türkçe" },
+  { code: "en", label: "English" },
+  { code: "ru", label: "Русский" },
+  { code: "el", label: "Ελληνικά" },
+  { code: "fa", label: "فارسی" },
+  { code: "de", label: "Deutsch" },
+  { code: "he", label: "עברית" },
+];
+
+const OUTREACH_LOCALE_CODES = new Set(OUTREACH_LOCALES.map(({ code }) => code));
+
 type Recipient = {
   id: string;
   companyName: string;
   email: string;
-  locale: "tr" | "en";
+  locale: OutreachLocale;
 };
 
 type SendResult = {
@@ -27,185 +41,21 @@ type SendSummary = {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const MARKETING_PREVIEW_HTML = {
-  tr: `
-<!doctype html>
-<html lang="tr" dir="ltr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>İşBul KKTC İşveren Paketleri</title>
-  <style>
-    :root { color-scheme: light; --green:#194435; --green-hover:#14392c; --ink:#171b1a; --ink-2:#2a3531; --line:#d0d9d3; --canvas:#f5f2eb; --surface:#faf8f3; --green-soft:#d6e8df; --radius:12px; --radius-sm:8px; }
-    body { margin:0; padding:24px 12px; background:var(--canvas); color:var(--ink); font:16px/1.6 system-ui, -apple-system, sans-serif; }
-    .email { max-width:600px; margin:0 auto; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:0 12px 32px rgba(20,50,32,.06); }
-    .header { background:linear-gradient(135deg,var(--green),var(--green-hover)); color:#fff; padding:32px 24px; text-align:center; }
-    .header h1 { margin:0; font-size:24px; font-weight:700; }
-    .header p { margin:8px 0 0; opacity:.9; }
-    .content { padding:32px 24px; }
-    .greeting { margin:0 0 16px; font-size:16px; }
-    .paragraph { margin:0 0 16px; color:var(--ink-2); }
-    .hero { background:var(--green-soft); border-radius:var(--radius); padding:24px; margin:24px 0; text-align:center; }
-    .hero h2 { margin:0 0 8px; font-size:20px; color:var(--green); }
-    .hero p { margin:0; color:var(--ink-2); }
-    .cta { display:inline-block; background:var(--green); color:#fff; padding:14px 28px; border-radius:999px; font-weight:700; text-decoration:none; margin:16px 0; }
-    .cta:hover { background:var(--green-hover); }
-    .packages { margin:32px 0; }
-    .package-card { border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin:16px 0; background:#fff; }
-    .package-card h3 { margin:0 0 8px; font-size:18px; }
-    .package-card .audience { font-size:12px; font-weight:700; color:var(--green); text-transform:uppercase; margin-bottom:8px; }
-    .package-card .scope { color:var(--ink-2); font-size:14px; }
-    .features { margin:24px 0; }
-    .feature { display:flex; gap:12px; margin:12px 0; align-items:flex-start; }
-    .feature-icon { width:28px; height:28px; border-radius:50%; background:var(--green-soft); color:var(--green); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0; }
-    .feature-text { flex:1; }
-    .feature-text strong { display:block; margin-bottom:4px; }
-    .contacts { border-top:1px solid var(--line); padding-top:24px; margin-top:24px; }
-    .contact-row { display:flex; align-items:center; gap:12px; margin:12px 0; color:var(--ink-2); }
-    .contact-icon { width:36px; height:36px; border-radius:50%; background:var(--green-soft); color:var(--green); display:flex; align-items:center; justify-content:center; }
-    .footer { background:var(--canvas); border-top:1px solid var(--line); padding:24px; text-align:center; color:var(--ink-2); font-size:13px; }
-    .unsubscribe { margin-top:16px; font-size:12px; color:#66746c; }
-    .unsubscribe a { color:var(--green); }
-  </style>
-</head>
-<body>
-  <div class="email">
-    <div class="header">
-      <h1>İşBul KKTC İşveren Paketleri</h1>
-      <p>İşe alım ihtiyacınıza uygun ilan paketini seçin</p>
-    </div>
-    <div class="content">
-      <p class="greeting">Sayın Yetkili,</p>
-      <p class="paragraph">İşBul KKTC işveren paketleri, aynı anda yayınlamak istediğiniz açık pozisyon sayısına göre farklı ilan hakları sunar.</p>
-      <p class="paragraph">Her ilan için 1, 7 veya 30 gün seçebilirsiniz. Kurumsal paketin ilan adedi ve kapsamı yazılı teklifte netleştirilir.</p>
-
-      <div class="hero">
-        <h2>İşe alım ihtiyacınıza uygun ilan paketini seçin</h2>
-        <p>İlan adedini belirleyin; her ilan için 1, 7 veya 30 gün seçin.</p>
-        <a href="#" class="cta">Paketleri incele</a>
-      </div>
-
-      <div class="features">
-        <h3 style="margin:0 0 16px;color:var(--green);">Paketlerin temel farkları</h3>
-        <div class="feature"><span class="feature-icon">01</span><div class="feature-text"><strong>Tek açık pozisyon</strong>Tek İlan paketi, bir açık pozisyon için 1 ilan hakkı sunar.</div></div>
-        <div class="feature"><span class="feature-icon">03</span><div class="feature-text"><strong>Birden fazla pozisyon</strong>Büyüme paketi, aynı dönemde en fazla 3 ilan hakkı sunar.</div></div>
-        <div class="feature"><span class="feature-icon">05</span><div class="feature-text"><strong>Düzenli işe alım</strong>Profesyonel paketi, aynı dönemde en fazla 5 ilan hakkı sunar.</div></div>
-        <div class="feature"><span class="feature-icon">✓</span><div class="feature-text"><strong>Kurumsal kapsam</strong>Kurumsal paketin ilan adedi, kapsamı ve süresi yazılı teklifte netleştirilir.</div></div>
-      </div>
-
-      <p class="paragraph" style="margin-top:24px;">Paket kapsamlarını inceleyin ve ihtiyacınıza uygun seçeneği ekibimizle netleştirin.</p>
-
-      <div class="contacts">
-        <h3 style="margin:0 0 16px;color:var(--green);">Seçtiğiniz ilan paketi hakkında ekibimize ulaşın.</h3>
-        <div class="contact-row"><span class="contact-icon">📧</span><div><strong>E-posta</strong><br>info@isbulkktc.com</div></div>
-        <div class="contact-row"><span class="contact-icon">📞</span><div><strong>Telefon</strong><br>0539 131 64 21</div></div>
-        <div class="contact-row"><span class="contact-icon">💬</span><div><strong>WhatsApp</strong><br>0539 131 64 21</div></div>
-      </div>
-    </div>
-    <div class="footer">
-      Bu e-posta, İşBul KKTC'nin işverenlere yönelik ilan paketleri hakkında bilgilendirme amacıyla gönderilmiştir.<br>
-      <div class="unsubscribe">
-        <a href="[UNSUBSCRIBE_URL]">Abonelikten çık</a> ·
-        İşBul KKTC · Alsancak, KKTC
-      </div>
-    </div>
-  </div>
-</body>
-</html>
-  `,
-  en: `
-<!doctype html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>İşBul KKTC Employer Packages</title>
-  <style>
-    :root { color-scheme: light; --green:#194435; --green-hover:#14392c; --ink:#171b1a; --ink-2:#2a3531; --line:#d0d9d3; --canvas:#f5f2eb; --surface:#faf8f3; --green-soft:#d6e8df; --radius:12px; --radius-sm:8px; }
-    body { margin:0; padding:24px 12px; background:var(--canvas); color:var(--ink); font:16px/1.6 system-ui, -apple-system, sans-serif; }
-    .email { max-width:600px; margin:0 auto; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:0 12px 32px rgba(20,50,32,.06); }
-    .header { background:linear-gradient(135deg,var(--green),var(--green-hover)); color:#fff; padding:32px 24px; text-align:center; }
-    .header h1 { margin:0; font-size:24px; font-weight:700; }
-    .header p { margin:8px 0 0; opacity:.9; }
-    .content { padding:32px 24px; }
-    .greeting { margin:0 0 16px; font-size:16px; }
-    .paragraph { margin:0 0 16px; color:var(--ink-2); }
-    .hero { background:var(--green-soft); border-radius:var(--radius); padding:24px; margin:24px 0; text-align:center; }
-    .hero h2 { margin:0 0 8px; font-size:20px; color:var(--green); }
-    .hero p { margin:0; color:var(--ink-2); }
-    .cta { display:inline-block; background:var(--green); color:#fff; padding:14px 28px; border-radius:999px; font-weight:700; text-decoration:none; margin:16px 0; }
-    .cta:hover { background:var(--green-hover); }
-    .packages { margin:32px 0; }
-    .package-card { border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin:16px 0; background:#fff; }
-    .package-card h3 { margin:0 0 8px; font-size:18px; }
-    .package-card .audience { font-size:12px; font-weight:700; color:var(--green); text-transform:uppercase; margin-bottom:8px; }
-    .package-card .scope { color:var(--ink-2); font-size:14px; }
-    .features { margin:24px 0; }
-    .feature { display:flex; gap:12px; margin:12px 0; align-items:flex-start; }
-    .feature-icon { width:28px; height:28px; border-radius:50%; background:var(--green-soft); color:var(--green); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0; }
-    .feature-text { flex:1; }
-    .feature-text strong { display:block; margin-bottom:4px; }
-    .contacts { border-top:1px solid var(--line); padding-top:24px; margin-top:24px; }
-    .contact-row { display:flex; align-items:center; gap:12px; margin:12px 0; color:var(--ink-2); }
-    .contact-icon { width:36px; height:36px; border-radius:50%; background:var(--green-soft); color:var(--green); display:flex; align-items:center; justify-content:center; }
-    .footer { background:var(--canvas); border-top:1px solid var(--line); padding:24px; text-align:center; color:var(--ink-2); font-size:13px; }
-    .unsubscribe { margin-top:16px; font-size:12px; color:#66746c; }
-    .unsubscribe a { color:var(--green); }
-  </style>
-</head>
-<body>
-  <div class="email">
-    <div class="header">
-      <h1>İşBul KKTC Employer Packages</h1>
-      <p>Choose a listing package for your hiring needs</p>
-    </div>
-    <div class="content">
-      <p class="greeting">Dear Hiring Manager,</p>
-      <p class="paragraph">İşBul KKTC employer packages provide listing allowances based on the number of open roles you need to publish at the same time.</p>
-      <p class="paragraph">Choose 1, 7 or 30 days for each listing. The listing quantity and scope for a corporate package are defined in a written quote.</p>
-
-      <div class="hero">
-        <h2>Choose a listing package for your hiring needs</h2>
-        <p>Choose your listing allowance, then select 1, 7 or 30 days per listing.</p>
-        <a href="#" class="cta">View packages</a>
-      </div>
-
-      <div class="features">
-        <h3 style="margin:0 0 16px;color:var(--green);">How the packages differ</h3>
-        <div class="feature"><span class="feature-icon">01</span><div class="feature-text"><strong>One open role</strong>Single Listing includes one job listing for one open role.</div></div>
-        <div class="feature"><span class="feature-icon">03</span><div class="feature-text"><strong>Multiple open roles</strong>Growth includes up to three listings at the same time.</div></div>
-        <div class="feature"><span class="feature-icon">05</span><div class="feature-text"><strong>Regular hiring</strong>Professional includes up to five listings at the same time.</div></div>
-        <div class="feature"><span class="feature-icon">✓</span><div class="feature-text"><strong>Corporate scope</strong>The listing quantity, scope and duration for Corporate are agreed in a written quote.</div></div>
-      </div>
-
-      <p class="paragraph" style="margin-top:24px;">Review the package scope and discuss the option that fits your hiring needs with our team.</p>
-
-      <div class="contacts">
-        <h3 style="margin:0 0 16px;color:var(--green);">Contact our team about this listing package.</h3>
-        <div class="contact-row"><span class="contact-icon">📧</span><div><strong>Email</strong><br>info@isbulkktc.com</div></div>
-        <div class="contact-row"><span class="contact-icon">📞</span><div><strong>Phone</strong><br>+90 539 131 64 21</div></div>
-        <div class="contact-row"><span class="contact-icon">💬</span><div><strong>WhatsApp</strong><br>+90 539 131 64 21</div></div>
-      </div>
-    </div>
-    <div class="footer">
-      This email provides information about İşBul KKTC listing packages for employers.<br>
-      <div class="unsubscribe">
-        <a href="[UNSUBSCRIBE_URL]">Unsubscribe</a> ·
-        İşBul KKTC · Alsancak, KKTC
-      </div>
-    </div>
-  </div>
-</body>
-</html>
-  `,
-};
-
-export function OutreachComposer() {
+export function OutreachComposer({
+  previewHtmlByLocale,
+}: {
+  previewHtmlByLocale: Record<OutreachLocale, string>;
+}) {
   const t = useTranslations("AdminOutreach");
   const [recipients, setRecipients] = useState<Recipient[]>([]);
-  const [singleForm, setSingleForm] = useState({ companyName: "", email: "", locale: "tr" as "tr" | "en" });
+  const [singleForm, setSingleForm] = useState({
+    companyName: "",
+    email: "",
+    locale: "tr" as OutreachLocale,
+  });
   const [bulkText, setBulkText] = useState("");
-  const [previewLocale, setPreviewLocale] = useState<"tr" | "en">("tr");
+  const [bulkLocaleErrors, setBulkLocaleErrors] = useState(0);
+  const [previewLocale, setPreviewLocale] = useState<OutreachLocale>("tr");
   const [sending, setSending] = useState(false);
   const [sendResults, setSendResults] = useState<{ results: SendResult[]; summary: SendSummary } | null>(null);
   const [testSending, setTestSending] = useState(false);
@@ -238,27 +88,52 @@ export function OutreachComposer() {
   }, [singleForm, recipients]);
 
   const parseBulkText = useCallback((text: string) => {
-    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+    const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
     const newRecipients: Recipient[] = [];
+    let invalidLocales = 0;
+
     for (const line of lines) {
       if (newRecipients.length >= 25) break;
-      const parts = line.split(",").map((p) => p.trim());
-      if (parts.length >= 2) {
-        const email = parts[1];
-        if (EMAIL_REGEX.test(email)) {
-          const normEmail = email.toLowerCase();
-          if (!recipients.some((r) => r.email === normEmail) && !newRecipients.some((r) => r.email === normEmail)) {
-            newRecipients.push({ id: crypto.randomUUID(), companyName: parts[0], email: normEmail, locale: "tr" });
-          }
-        }
-      } else if (parts.length === 1 && EMAIL_REGEX.test(parts[0])) {
-        const normEmail = parts[0].toLowerCase();
-        if (!recipients.some((r) => r.email === normEmail) && !newRecipients.some((r) => r.email === normEmail)) {
-          newRecipients.push({ id: crypto.randomUUID(), companyName: "", email: normEmail, locale: "tr" });
-        }
+      const parts = line.split(",").map((part) => part.trim());
+      let companyName = "";
+      let email = "";
+      let requestedLocale = "";
+
+      if (parts.length === 1) {
+        email = parts[0];
+      } else if (EMAIL_REGEX.test(parts[0])) {
+        // Also allow email,locale for recipients without a company name.
+        email = parts[0];
+        requestedLocale = parts[1] ?? parts[2] ?? "";
+      } else {
+        companyName = parts[0] ?? "";
+        email = parts[1] ?? "";
+        requestedLocale = parts[2] ?? "";
       }
+
+      if (!EMAIL_REGEX.test(email)) continue;
+      const localeCode = requestedLocale.toLowerCase();
+      if (localeCode && !OUTREACH_LOCALE_CODES.has(localeCode as OutreachLocale)) {
+        invalidLocales += 1;
+        continue;
+      }
+
+      const normEmail = email.trim().toLowerCase();
+      const duplicate =
+        recipients.some((recipient) => recipient.email.trim().toLowerCase() === normEmail) ||
+        newRecipients.some((recipient) => recipient.email === normEmail);
+      if (duplicate) continue;
+
+      newRecipients.push({
+        id: crypto.randomUUID(),
+        companyName: companyName.trim().slice(0, 200),
+        email: normEmail,
+        locale: localeCode ? (localeCode as OutreachLocale) : "tr",
+      });
     }
+
     setRecipients((prev) => [...prev, ...newRecipients]);
+    setBulkLocaleErrors(invalidLocales);
     setBulkText("");
   }, [recipients]);
 
@@ -310,9 +185,10 @@ export function OutreachComposer() {
     }
   }, [validRecipients, invalidCount, t]);
 
-  const getPreviewHtml = useCallback(() => {
-    return MARKETING_PREVIEW_HTML[previewLocale].replace("[UNSUBSCRIBE_URL]", "#unsubscribe-link");
-  }, [previewLocale]);
+  const getPreviewHtml = useCallback(
+    () => previewHtmlByLocale[previewLocale],
+    [previewHtmlByLocale, previewLocale],
+  );
 
   const statusColors = {
     sent: "status-sent",
@@ -399,10 +275,16 @@ export function OutreachComposer() {
                 <select
                   id="singleLocale"
                   value={singleForm.locale}
-                  onChange={(e) => setSingleForm((prev) => ({ ...prev, locale: e.target.value as "tr" | "en" }))}
+                  onChange={(event) => {
+                    const selected = OUTREACH_LOCALES.find(({ code }) => code === event.target.value);
+                    if (selected) {
+                      setSingleForm((prev) => ({ ...prev, locale: selected.code }));
+                    }
+                  }}
                 >
-                  <option value="tr">Türkçe</option>
-                  <option value="en">English</option>
+                  {OUTREACH_LOCALES.map(({ code, label }) => (
+                    <option key={code} value={code}>{label}</option>
+                  ))}
                 </select>
               </div>
               <button
@@ -449,6 +331,12 @@ export function OutreachComposer() {
               {t("duplicateEmailWarning", { count: duplicateEmails.size })}
             </div>
           )}
+          {bulkLocaleErrors > 0 && (
+            <div className="validation-warning" role="status">
+              <AlertTriangle size={16} aria-hidden="true" />
+              {t("bulkInvalidLocaleWarning", { count: bulkLocaleErrors })}
+            </div>
+          )}
 
           {recipients.length > 0 && (
             <div className="recipient-list" role="list" aria-label={t("recipientListLabel")}>
@@ -485,29 +373,28 @@ export function OutreachComposer() {
               <Eye size={18} aria-hidden="true" />
               {t("previewTitle")}
             </h2>
-            <div className="preview-tabs" role="tablist">
-              <button
-                role="tab"
-                aria-selected={previewLocale === "tr"}
-                onClick={() => setPreviewLocale("tr")}
-                className={previewLocale === "tr" ? "tab-active" : ""}
-              >
-                TR
-              </button>
-              <button
-                role="tab"
-                aria-selected={previewLocale === "en"}
-                onClick={() => setPreviewLocale("en")}
-                className={previewLocale === "en" ? "tab-active" : ""}
-              >
-                EN
-              </button>
+            <div className="preview-tabs" role="tablist" aria-label={t("previewTitle")}>
+              {OUTREACH_LOCALES.map(({ code, label }) => (
+                <button
+                  key={code}
+                  role="tab"
+                  type="button"
+                  aria-selected={previewLocale === code}
+                  aria-controls="admin-outreach-preview"
+                  onClick={() => setPreviewLocale(code)}
+                  className={previewLocale === code ? "tab-active" : ""}
+                >
+                  {code.toUpperCase()}
+                  <span className="visually-hidden"> {label}</span>
+                </button>
+              ))}
             </div>
           </header>
           <div className="preview-frame">
             <iframe
+              id="admin-outreach-preview"
               srcDoc={getPreviewHtml()}
-              sandbox="allow-scripts allow-same-origin"
+              sandbox=""
               title={t("previewFrameTitle", { locale: previewLocale })}
               loading="lazy"
             />
