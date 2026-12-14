@@ -126,6 +126,10 @@ export type FakeSupabaseScript = {
   getUserThrows?: boolean;
   /** Current Supabase MFA assurance level for privileged-action tests. */
   assuranceLevel?: "aal1" | "aal2";
+  /** Assurance level returned after a successful MFA challenge in action tests. */
+  assuranceLevelAfterMfa?: "aal1" | "aal2";
+  /** Optional subject override to exercise the fail-closed claim binding. */
+  claimsSubject?: string;
 };
 
 type SupabaseBuilder = ReturnType<FakeSupabase["from"]>;
@@ -270,7 +274,7 @@ export class FakeSupabase {
       return {
         data: {
           claims: {
-            sub: currentUser?.id,
+            sub: this.script.claimsSubject ?? currentUser?.id,
             aal: this.script.assuranceLevel ?? "aal1",
           },
         },
@@ -335,7 +339,12 @@ export class FakeSupabase {
     mfa: {
       listFactors: async () => ({ data: { totp: [], all: [] }, error: null }),
       challenge: async () => ({ data: { id: "00000000-0000-4000-8000-000000000001" }, error: null }),
-      challengeAndVerify: async () => ({ data: { user: this.script.user }, error: null }),
+      challengeAndVerify: async () => {
+        recorded.supabase.push({ kind: "auth", method: "mfa.challengeAndVerify" });
+        this.script.assuranceLevel =
+          this.script.assuranceLevelAfterMfa ?? "aal2";
+        return { data: { user: this.script.user }, error: null };
+      },
     },
   };
 }
