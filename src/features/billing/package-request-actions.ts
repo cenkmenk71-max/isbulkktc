@@ -100,7 +100,7 @@ export async function createPackagePaymentRequestAction(
   const supabase = await createSupabaseServerClient();
   const { data: memberships, error: membershipError } = await supabase
     .from("company_members")
-    .select("company_id, companies!inner(id, name, verification_status)")
+    .select("company_id")
     .eq("user_id", user.id)
     .eq("status", "active")
     .in("membership_role", ["owner", "recruiter", "billing"])
@@ -113,19 +113,24 @@ export async function createPackagePaymentRequestAction(
     await contactTeam({ locale, channel, packageCode, durationDays });
   }
 
-  const companyMembership = (memberships ?? []).find((membership) => {
-    const company = Array.isArray(membership.companies)
-      ? membership.companies[0]
-      : membership.companies;
-    return company?.verification_status === "verified";
-  });
-  const company = companyMembership
-    ? Array.isArray(companyMembership.companies)
-      ? companyMembership.companies[0]
-      : companyMembership.companies
-    : null;
+  const companyIds = (memberships ?? []).map((membership) => membership.company_id);
+  const { data: verifiedCompanies, error: companyLookupError } = companyIds.length
+    ? await supabase
+        .from("companies")
+        .select("id, name, verification_status")
+        .in("id", companyIds)
+        .eq("verification_status", "verified")
+    : { data: [], error: null };
 
-  if (!companyMembership || !company) {
+  if (companyLookupError) {
+    console.error("Verified company lookup for package request failed.", {
+      code: companyLookupError.code,
+    });
+    await contactTeam({ locale, channel, packageCode, durationDays });
+  }
+
+  const company = verifiedCompanies?.[0] ?? null;
+  if (!company) {
     await contactTeam({ locale, channel, packageCode, durationDays });
   }
 
