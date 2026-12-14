@@ -618,13 +618,13 @@ function fieldEntryCount(draft: CandidateResumeDraft, field: ResumeDraftField): 
     case "skills":
       return draft.skills?.filter((item) => item.trim()).length ?? 0;
     case "experience":
-      return draft.experience?.filter((entry) => Object.values(entry).some((value) => value.trim())).length ?? 0;
+      return draft.experience?.filter((entry) => Object.values(entry).some((value) => typeof value === "string" && value.trim())).length ?? 0;
     case "education":
-      return draft.education?.filter((entry) => Object.values(entry).some((value) => value.trim())).length ?? 0;
+      return draft.education?.filter((entry) => Object.values(entry).some((value) => typeof value === "string" && value.trim())).length ?? 0;
     case "languages":
       return draft.languages?.filter((entry) => entry.name.trim()).length ?? 0;
     case "certifications":
-      return draft.certifications?.filter((entry) => Object.values(entry).some((value) => value.trim())).length ?? 0;
+      return draft.certifications?.filter((entry) => Object.values(entry).some((value) => typeof value === "string" && value.trim())).length ?? 0;
     case "summary":
       return draft.summary?.trim() ? 1 : 0;
     case "links":
@@ -632,7 +632,8 @@ function fieldEntryCount(draft: CandidateResumeDraft, field: ResumeDraftField): 
   }
 }
 
-function normalizeMergeValue(value: string): string {
+function normalizeMergeValue(value: unknown): string {
+  if (typeof value !== "string") return "";
   return value
     .normalize("NFKC")
     .toLocaleLowerCase("tr-TR")
@@ -657,7 +658,7 @@ function mergeStringArrays(primary: string[] | undefined, secondary: string[] | 
   return result;
 }
 
-function mergeRecordArrays<T extends Record<string, string>>(
+function mergeRecordArrays<T extends Record<string, string | undefined>>(
   primary: T[] | undefined,
   secondary: T[] | undefined,
   identityFields: (keyof T)[],
@@ -665,7 +666,7 @@ function mergeRecordArrays<T extends Record<string, string>>(
   const result = [...(primary ?? [])];
 
   for (const candidate of secondary ?? []) {
-    if (!Object.values(candidate).some((value) => value.trim())) continue;
+    if (!Object.values(candidate).some((value) => typeof value === "string" && value.trim())) continue;
 
     const matchingIndex = result.findIndex((existing) => {
       const sharedFields = identityFields.filter(
@@ -685,14 +686,15 @@ function mergeRecordArrays<T extends Record<string, string>>(
 
     if (matchingIndex >= 0) {
       const existing = result[matchingIndex]!;
-      const merged = { ...existing } as Record<string, string>;
+      const merged = { ...existing } as Record<string, unknown>;
 
       for (const [field, value] of Object.entries(candidate)) {
-        const currentValue = merged[field] ?? "";
-        if (!currentValue.trim()) {
-          merged[field] = value;
-        } else if (field === "description" && value.length > currentValue.length) {
-          merged[field] = value;
+        const currentValue = typeof merged[field] === "string" ? merged[field] as string : "";
+        const nextValue = typeof value === "string" ? value : "";
+        if (!currentValue.trim() && nextValue.trim()) {
+          merged[field] = nextValue;
+        } else if (field === "description" && nextValue.length > currentValue.length) {
+          merged[field] = nextValue;
         }
       }
 
