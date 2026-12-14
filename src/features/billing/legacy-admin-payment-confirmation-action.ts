@@ -6,16 +6,13 @@ import { getLocalePrefix } from "@/i18n/routing";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 
-export type PendingPaymentConfirmationState = {
-  status: "idle" | "success" | "error";
-  message:
-    | "idle"
-    | "confirmed"
-    | "unauthorized"
-    | "invalid"
-    | "notFound"
-    | "confirmFailed";
-};
+export type PendingPaymentConfirmationState =
+  | { status: "idle"; message: "idle" }
+  | { status: "success"; message: "confirmed" }
+  | {
+      status: "error";
+      message: "unauthorized" | "invalid" | "notFound" | "confirmFailed";
+    };
 
 
 /**
