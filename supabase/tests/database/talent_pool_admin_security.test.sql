@@ -1,6 +1,6 @@
 begin;
 
-select plan(14);
+select plan(18);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -18,7 +18,7 @@ values (
   'pool-privacy-fixture@example.test',
   'Privacy Fixture',
   'bulk_import',
-  true
+  false
 );
 
 select ok(
@@ -96,6 +96,46 @@ select is(
   (select count(*)::integer from public.talent_pool_entries where email = 'pool-admin-import@example.test'),
   1,
   'the AAL2 import RPC persists a validated candidate record'
+);
+
+select throws_ok(
+  $query$select public.admin_bulk_import_talent_pool(
+    '[{"email":"pool-admin-no-consent@example.test","full_name":"Admin No Consent","source":"bulk_import","is_searchable":true}]'::jsonb,
+    false
+  )$query$,
+  '42501',
+  null,
+  'an AAL2 administrator cannot publish imported records without explicit consent confirmation'
+);
+
+select lives_ok(
+  $query$select public.admin_bulk_import_talent_pool(
+    '[{"email":"pool-admin-consented@example.test","full_name":"Admin Consented","source":"bulk_import","is_searchable":true}]'::jsonb,
+    true
+  )$query$,
+  'an AAL2 administrator can publish a record only after confirming candidate consent'
+);
+
+select ok(
+  (
+    select is_searchable
+      and consent_confirmed_at is not null
+      and consent_confirmed_by = '82000000-0000-4000-8000-000000000003'::uuid
+      and consent_confirmed_version = 'talent-pool-v1-2026-12-14'
+    from public.talent_pool_entries
+    where email = 'pool-admin-consented@example.test'
+  ),
+  'the imported candidate stores searchable state and versioned consent evidence'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.talent_pool_entries
+    where email = 'pool-admin-no-consent@example.test'
+  ),
+  0,
+  'rejected searchable imports leave no candidate record behind'
 );
 
 
