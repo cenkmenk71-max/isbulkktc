@@ -3,12 +3,12 @@
  *
  * Kept free of Deno and Node globals so both the Edge Function worker and the
  * Node-side sender (server actions) can import the same strings, and so it is
- * unit testable with plain `node --test`. All six supported locales are
+ * unit testable with plain `node --test`. All seven supported locales are
  * explicitly maintained; `tr` is used only for unknown or unsupported locale
  * identifiers, never as a silent fallback for one of the supported languages.
  */
 
-export const EMAIL_LOCALES = ["tr", "en", "ru", "el", "fa", "de"] as const;
+export const EMAIL_LOCALES = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 export type EmailLocale = (typeof EMAIL_LOCALES)[number];
 
 export function resolveEmailLocale(value: string | null | undefined): EmailLocale {
@@ -765,6 +765,20 @@ const de: EmailCopy = {
   },
 };
 
+const he: EmailCopy = {
+ auth:{
+ confirmationSubject:"אשרו את כתובת הדוא״ל שלכם ב־İşBul KKTC",confirmationHeading:"אשרו את כתובת הדוא״ל שלכם",confirmationLead:"לחצו על הכפתור שלמטה כדי לאשר את כתובת הדוא״ל ולהפעיל את חשבון İşBul KKTC שלכם.",confirmationCta:"אישור כתובת הדוא״ל",confirmationFallback:"אם הכפתור אינו פועל, העתיקו את הקישור הזה לדפדפן:",confirmationIgnore:"אם לא ביקשתם את ההודעה הזו, אפשר להתעלם ממנה. תוקף הקישור יפוג בקרוב.",recoverySubject:"קישור לאיפוס הסיסמה שלכם ב־İşBul KKTC",recoveryHeading:"אפסו את הסיסמה",recoveryLead:"קיבלנו בקשה לאיפוס הסיסמה של החשבון שלכם. השתמשו בכפתור שלמטה כדי לבחור סיסמה חדשה.",recoveryCta:"הגדרת סיסמה חדשה",recoveryIgnore:"אם לא ביקשתם זאת, אין צורך בפעולה והסיסמה תישאר ללא שינוי.",reauthenticationSubject:"קוד האימות שלכם ב־İşBul KKTC",reauthenticationHeading:"קוד האימות שלכם",reauthenticationLead:"הזינו את הקוד החד־פעמי שלמטה כדי להמשיך. לעולם אל תשתפו אותו עם אחרים.",reauthenticationIgnore:"אם לא ביקשתם את הקוד הזה, אפשר להתעלם מההודעה.",passwordChangedSubject:"הסיסמה שלכם ב־İşBul KKTC עודכנה",passwordChangedHeading:"הסיסמה עודכנה",passwordChangedLead:"סיסמת החשבון שלכם שונתה בהצלחה. כעת תוכלו להתחבר באמצעות הסיסמה החדשה.",passwordChangedWarning:"אם לא ביצעתם את השינוי, אפסו מיד את הסיסמה ופנו לצוות התמיכה שלנו."
+ },
+ welcome:{
+ candidateSubject:"ברוכים הבאים ל־İşBul KKTC",candidateHeading:"שמחים שהצטרפתם!",candidateLead:"החשבון שלכם ברשת הקריירה המובילה של צפון קפריסין מוכן. השלימו את הפרופיל והתקרבו למשרה המתאימה.",candidateSteps:["השלימו את הפרופיל וקורות החיים","עיינו במשרות של מעסיקים מאומתים","הגישו מועמדות בלחיצה אחת ועקבו אחר התהליך בלוח הבקרה"],candidateCta:"השלמת הפרופיל",employerSubject:"חשבון המעסיק שלכם ב־İşBul KKTC מוכן",employerHeading:"ברוכים הבאים לחשבון המעסיק",employerLead:"אמתו את פרופיל החברה ופרסמו משרה כדי להגיע למאגר הכישרונות הגדול ביותר בצפון קפריסין.",employerSteps:["אמתו את פרופיל החברה","צרו ופרסמו מודעת דרושים","נהלו את הפניות מלוח בקרה אחד"],employerCta:"יצירת פרופיל החברה",candidateEyebrow:"חשבון מועמד",employerEyebrow:"חשבון מעסיק",candidateStepsHeading:"הצעדים הראשונים שלכם כמועמדים",employerStepsHeading:"הצעדים הראשונים שלכם כמעסיקים",candidateSecondaryCta:"גילוי משרות",employerSecondaryCta:"עיון בחבילות פרסום"
+ },
+ notification:{candidateAppliedSubject:"המועמדות שלכם נשלחה למעסיק",candidateApplied:"המועמדות נשמרה ונשלחה לחשבון המעסיק.",employerAppliedSubject:"התקבלה מועמדות חדשה למשרה",employerApplied:"מועמד הגיש מועמדות למודעת הדרושים של החברה שלכם.",viewedSubject:"המעסיק צפה במועמדות שלכם",viewed:"המעסיק צפה במועמדות שלכם בפעם הראשונה.",statusSubject:"סטטוס המועמדות עודכן",statusChanged:"הסטטוס החדש של המועמדות: {status}.",openDashboard:"עקבו אחר המועמדות בחשבון שלכם"},
+ statuses:{submitted:"נשלחה למעסיק",reviewing:"בבדיקה",shortlisted:"נבחרה לשלב הבא",rejected:"לא נבחרה",hired:"התקבלתם לעבודה",withdrawn:"בוטלה"},
+ feedback:{receivedSubject:"תודה על המשוב",receivedHeading:"קיבלנו את המשוב שלכם",receivedLead:"תודה שעזרתם לנו לשפר את İşBul KKTC. הצוות שלנו יבדוק את ההודעה שלכם.",receivedCta:"עיון במשרות",teamSubject:"התקבל משוב חדש",teamHeading:"התקבל משוב חדש",teamReplyCta:"מענה למשוב"},
+ labels:{jobLabel:"משרה",categoryLabel:"נושא",ratingLabel:"דירוג",messageLabel:"הודעה"},
+ footer:{reason:"קיבלתם הודעה זו בעקבות פעילות בחשבון İşBul KKTC שלכם.",legal:"הודעה זו נשלחה באופן מאובטח דרך פלטפורמת İşBul KKTC.",rights:"כל הזכויות שמורות."},
+ jobMatch:{subject:"משרות חדשות המתאימות לפרופיל שלכם",lead:"ריכזנו עבורכם משרות שפורסמו לאחרונה ומתאימות לפרופיל שלכם.",companyHeading:"{company}",matchScoreHeading:"ציון התאמה",matchScoreLabel:"{score}% התאמה",cta:"צפייה במשרות"}
+};
 export const EMAIL_COPY: Record<EmailLocale, EmailCopy> = {
   tr,
   en,
@@ -772,6 +786,7 @@ export const EMAIL_COPY: Record<EmailLocale, EmailCopy> = {
   el,
   fa,
   de,
+  he,
 };
 
 export function getEmailCopy(locale: string | null | undefined): EmailCopy {
@@ -831,4 +846,5 @@ export const MARKETING_CONSENT_COPY: Record<
     fallback: "Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:",
     ignore: "Wenn Sie diese Anfrage nicht gestellt haben, können Sie diese E-Mail ignorieren. Ohne Ihre Bestätigung werden keine Werbe-E-Mails versendet.",
   },
+  he: {subject:"אשרו את ההעדפה לקבלת דוא״ל שיווקי",heading:"אשרו את העדפת הדוא״ל שלכם",lead:"ביקשתם לקבל מדי פעם הודעות שיווקיות מ־İşBul KKTC. אשרו את כתובת הדוא״ל שלמטה כדי להפעיל העדפה זו.",cta:"אישור העדפת הדוא״ל",fallback:"אם הכפתור אינו פועל, העתיקו את הקישור הזה לדפדפן:",ignore:"אם לא שלחתם את הבקשה, אפשר להתעלם מההודעה. לא יישלחו הודעות שיווקיות ללא אישורכם."},
 };
