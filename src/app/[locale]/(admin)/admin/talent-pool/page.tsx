@@ -31,7 +31,7 @@ function firstSearchValue(value: string | string[] | undefined): string {
 
 function normalizeTalentPoolSearch(value: string): string {
   return value
-    .replace(/[^\\p{L}\\p{N}\\s@.+_-]/gu, "")
+    .replace(/[^\p{L}\p{N}\s@.+_-]/gu, "")
     .trim()
     .slice(0, 80);
 }
