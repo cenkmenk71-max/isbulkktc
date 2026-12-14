@@ -153,7 +153,7 @@ export async function getCompanyTalentPoolPage(
   }
 
   const requestedPage = Number.isSafeInteger(filters.page) && (filters.page ?? 0) > 0
-    ? Math.min(filters.page ?? 1, 100_000)
+    ? Math.min(filters.page ?? 1, 4_000)
     : 1;
   const pageSize = 25;
   const supabase = await createSupabaseServerClient();
@@ -183,6 +183,13 @@ export async function getCompanyTalentPoolPage(
   const page = data.page;
   const resultPageSize = data.pageSize;
   const items = data.items;
+
+  if (Number.isSafeInteger(totalCount) && (totalCount as number) > 0 && Array.isArray(items) && items.length === 0 && fullAccess) {
+    const lastPage = Math.max(1, Math.ceil((totalCount as number) / pageSize));
+    if (requestedPage > lastPage) {
+      return getCompanyTalentPoolPage(companyId, { ...filters, page: lastPage });
+    }
+  }
 
   if (
     !Number.isSafeInteger(totalCount) || (totalCount as number) < 0 ||
