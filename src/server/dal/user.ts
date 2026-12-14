@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix, isAppLocale, type AppLocale } from "@/i18n/routing";
 import { isCorruptedSupabaseAuthError } from "@/server/auth/supabase-guards";
+import { hasVerifiedAal2Claim } from "@/server/auth/assurance-claims";
 import { readSignInMethods } from "@/features/identity/oauth-providers";
 import {
   resolveAuthDestination,
@@ -335,18 +336,18 @@ export async function getPlatformAdminMfaStatus(): Promise<{
 
   const supabase = await createSupabaseServerClient();
   const [
-    { data: assurance, error: assuranceError },
+    { data: claimsData, error: claimsError },
     { data: factors, error: factorsError },
   ] = await Promise.all([
-    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+    supabase.auth.getClaims(),
     supabase.auth.mfa.listFactors(),
   ]);
 
-  if (assuranceError) {
+  if (claimsError) {
     throw new Error(
       "The administrator assurance level could not be verified.",
       {
-        cause: assuranceError,
+        cause: claimsError,
       },
     );
   }
@@ -358,7 +359,7 @@ export async function getPlatformAdminMfaStatus(): Promise<{
 
   return {
     user,
-    aal2: assurance.currentLevel === "aal2",
+    aal2: hasVerifiedAal2Claim(claimsData?.claims, user.id),
     verifiedTotpFactorId:
       factors.totp.find((factor) => factor.status === "verified")?.id ?? null,
   };
