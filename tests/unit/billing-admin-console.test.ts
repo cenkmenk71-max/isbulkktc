@@ -4,6 +4,7 @@ import {
   paymentInstructionsUpdateSchema,
   reconciliationSchema,
 } from "../../src/features/billing/schemas";
+import { resolvePaymentCompany } from "../../src/features/billing/admin-payment-company";
 
 test("payment instruction updates normalize an IBAN and default the payment currency", () => {
   const result = paymentInstructionsUpdateSchema.safeParse({
@@ -100,7 +101,6 @@ test("admin payments page stays on the external WhatsApp/email confirmation flow
   );
 });
 
-import { resolvePaymentCompany } from "../../src/features/billing/admin-payment-company";
 
 test("pending payment company relation accepts PostgREST object and array shapes", () => {
   const company = {
