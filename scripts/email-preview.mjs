@@ -21,7 +21,7 @@
  * Usage:
  *   node scripts/email-preview.mjs                         # render Turkish
  *   node scripts/email-preview.mjs --locale en              # one locale
- *   node scripts/email-preview.mjs --all-locales            # all 6 locales
+ *   node scripts/email-preview.mjs --all-locales            # six full packs + Hebrew marketing
  *   node scripts/email-preview.mjs --locale en --send me@mail.com
  *   node scripts/email-preview.mjs --only welcome-candidate # one template
  */
@@ -88,6 +88,8 @@ export const PREVIEW_ONLY_TEMPLATES = new Set([
 
 /** Supported locales rendered by the full email preview matrix. */
 export const EMAIL_PREVIEW_LOCALES = Object.freeze(["tr", "en", "ru", "el", "fa", "de"]);
+/** Marketing copy has seven translations; Hebrew is marketing-only in this gallery. */
+export const MARKETING_PREVIEW_LOCALES = Object.freeze([...EMAIL_PREVIEW_LOCALES, "he"]);
 
 /**
  * Select the correct branch from the constrained GoTrue locale-template grammar
@@ -433,9 +435,9 @@ async function main() {
     throw new Error("Sending is disabled in --all-locales mode; use --locale <locale> --send <address> for a single-locale inbox test");
   }
 
-  const locales = allLocales ? EMAIL_PREVIEW_LOCALES : [requestedLocale ?? "tr"];
+  const locales = allLocales ? MARKETING_PREVIEW_LOCALES : [requestedLocale ?? "tr"];
   for (const locale of locales) {
-    if (!EMAIL_PREVIEW_LOCALES.includes(locale)) {
+    if (!MARKETING_PREVIEW_LOCALES.includes(locale)) {
       throw new Error("unsupported_email_preview_locale: " + locale);
     }
   }
@@ -455,15 +457,19 @@ async function main() {
       ? "https://isbulkktc.com/"
       : "https://isbulkktc.com/" + locale + "/";
     const site = { locale, siteUrl };
-    const goTrue = Object.fromEntries(
-      Object.entries(sourceTemplates).map(([name, source]) => [
-        name,
-        renderGoTrueTemplatePreview(source, locale),
-      ]),
-    );
+    // Native GoTrue sources do not yet have a Hebrew branch. Do not imply
+    // that the authentication templates are Hebrew-localized in this gallery.
+    const goTrue = locale === "he"
+      ? {}
+      : Object.fromEntries(
+          Object.entries(sourceTemplates).map(([name, source]) => [
+            name,
+            renderGoTrueTemplatePreview(source, locale),
+          ]),
+        );
     const templates = buildTemplates(render, site, companyProfileRender, goTrue);
 
-    const names = only ? [only] : Object.keys(templates);
+    const names = only ? [only] : (locale === "he" ? ["marketing"] : Object.keys(templates));
     for (const name of names) {
       if (!templates[name]) {
         throw new Error("Unknown template " + name + " for " + locale + ". Known: " + Object.keys(templates).join(", "));
@@ -490,14 +496,17 @@ async function main() {
       );
     }
 
-    const index = '<!doctype html><meta charset="utf-8"><title>İşBul KKTC e-posta şablonları — ' + locale + '</title>\n' +
+    const indexTitle = locale === "he"
+      ? "İşBul KKTC — İbranice işveren pazarlama e-postası önizlemesi"
+      : "İşBul KKTC e-posta şablonları — " + locale;
+    const index = '<!doctype html><meta charset="utf-8"><title>' + indexTitle + '</title>\n' +
       '<style>body{font:15px/1.5 system-ui;margin:24px;max-width:900px}h1{font-size:20px}li{margin:6px 0}a{color:#194435}small{color:#414846}</style>\n' +
       '<h1>İşBul KKTC e-posta şablonları (' + locale.toUpperCase() + ') — ' + rendered.length + '</h1>\n' +
       '<ul>' + rendered.map((item) =>
         '<li><a href="./' + item.name + '.html">' + item.name + '</a> — <small>' + item.subject + '</small></li>'
       ).join("") + '</ul>';
     writeFileSync(resolve(outputDir, "index.html"), index, "utf8");
-    rootRendered.push({ locale, count: rendered.length });
+    rootRendered.push({ locale, count: rendered.length, scope: locale === "he" ? "marketing-only" : "full-pack" });
 
     if (sendTo) {
       await sendAll({ templates, byName, names, sendTo, site });
@@ -507,9 +516,10 @@ async function main() {
   if (allLocales) {
     const rootIndex = '<!doctype html><meta charset="utf-8"><title>İşBul KKTC — E-posta önizleme</title>\n' +
       '<style>body{font:15px/1.5 system-ui;margin:24px;max-width:900px}h1{font-size:20px}li{margin:8px 0}a{color:#194435}</style>\n' +
-      '<h1>İşBul KKTC — Altı dilde e-posta şablonları</h1>\n' +
+      '<h1>İşBul KKTC — E-posta önizlemeleri</h1><p>Altı dilde tam şablon paketi; İbranice için yalnızca işveren pazarlama e-postası.</p>\n' +
       '<ul>' + rootRendered.map((item) =>
-        '<li><a href="./' + item.locale + '/index.html">' + item.locale.toUpperCase() + '</a> — ' + item.count + ' şablon</li>'
+        '<li><a href="./' + item.locale + '/index.html">' + item.locale.toUpperCase() + '</a> — ' +
+        (item.scope === "marketing-only" ? "yalnızca pazarlama şablonu" : item.count + " şablon") + '</li>'
       ).join("") + '</ul>';
     writeFileSync(resolve(OUT, "index.html"), rootIndex, "utf8");
   }
@@ -521,7 +531,7 @@ async function main() {
   console.log("Open: " + resolve(OUT, "index.html"));
 
   if (allLocales) {
-    console.log("Six-locale previews are offline-only. Use --locale <locale> --send <address> for a single-locale inbox test.");
+    console.log("Locale-matrix previews are offline-only. Use --locale <locale> --send <address> for an explicitly requested single-locale inbox test.");
   }
 }
 

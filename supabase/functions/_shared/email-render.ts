@@ -619,6 +619,8 @@ export function renderMarketingEmail(input: MarketingInput): RenderedEmail {
   const emailUrl = new URL("mailto:" + MARKETING_CONTACTS.email);
   emailUrl.searchParams.set("subject", copy.subject);
   emailUrl.searchParams.set("body", copy.whatsappMessage + "\n\n" + packagePageUrl);
+  const whatsappUrl = new URL(MARKETING_CONTACTS.whatsapp);
+  whatsappUrl.searchParams.set("text", copy.whatsappMessage);
 
   const tierConfig = [
     { id: "singleListing", anchor: "package-tek-ilan", accent: "#4b8066" },
@@ -655,9 +657,15 @@ export function renderMarketingEmail(input: MarketingInput): RenderedEmail {
     outroHtml: paragraph(copy.closing),
     buttons: [
       {
+        label: copy.whatsappCta,
+        url: whatsappUrl.toString(),
+        lead: copy.whatsappLead,
+      },
+      {
         label: copy.secondaryCta,
         url: emailUrl.toString(),
         lead: copy.contactHeading,
+        secondary: true,
       },
     ],
     signatureHtml: paragraph(copy.signOff),
@@ -667,8 +675,19 @@ export function renderMarketingEmail(input: MarketingInput): RenderedEmail {
         value: MARKETING_CONTACTS.email,
         url: "mailto:" + MARKETING_CONTACTS.email,
       },
+      {
+        label: copy.contactLabels.phone,
+        value: MARKETING_CONTACTS.phoneDisplay,
+        url: "tel:" + MARKETING_CONTACTS.phoneTel,
+      },
+      {
+        label: copy.contactLabels.whatsapp,
+        value: MARKETING_CONTACTS.phoneDisplay,
+        url: whatsappUrl.toString(),
+      },
     ],
     contactsHeading: copy.contactHeading,
+    footerContactLine: false,
     footerNote: copy.footerNote,
     siteUrl: baseUrl.toString(),
     unsubscribeUrl: input.unsubscribeUrl,
