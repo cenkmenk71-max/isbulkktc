@@ -124,6 +124,7 @@ export function mergeResumeDraft(
     resolveFirstDistrict(draft.location) ??
     "";
   const summary = (current.summary.trim() || draft.summary) ?? "";
+  const phone = current.phone?.trim() ? current.phone : draft.phone?.trim() ? draft.phone : current.phone;
   const links = mergeEntries(current.links, draft.links);
 
   // Preserve the full CV text from the imported draft (latest CV import)
@@ -131,7 +132,7 @@ export function mergeResumeDraft(
 
   return {
     profile: {
-      phone: current.phone,
+      phone,
       jobTypePreference: current.jobTypePreference,
       workplaceModePreference: current.workplaceModePreference,
       availability: current.availability,
@@ -147,6 +148,7 @@ export function mergeResumeDraft(
       links: links.entries,
     },
     added:
+      Number(Boolean(!current.phone?.trim() && phone?.trim())) +
       Number(Boolean(!current.headline.trim() && headline.trim())) +
       Number(Boolean(!current.location.trim() && location.trim())) +
       Number(Boolean(!current.summary.trim() && summary.trim())) +
