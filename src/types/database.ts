@@ -128,6 +128,7 @@ export type Database = {
           visibility: string;
           talent_pool_consent_at: string | null;
           talent_pool_consent_version: string | null;
+          talent_pool_consent_withdrawn_at: string | null;
           created_at: string;
           updated_at: string;
         },
@@ -151,6 +152,7 @@ export type Database = {
           visibility?: never;
           talent_pool_consent_at?: never;
           talent_pool_consent_version?: never;
+          talent_pool_consent_withdrawn_at?: never;
           created_at?: never;
           updated_at?: never;
         },
@@ -173,6 +175,7 @@ export type Database = {
           visibility?: never;
           talent_pool_consent_at?: never;
           talent_pool_consent_version?: never;
+          talent_pool_consent_withdrawn_at?: never;
           user_id?: never;
           created_at?: never;
           updated_at?: never;
@@ -198,6 +201,7 @@ export type Database = {
           is_searchable: boolean;
           consent_confirmed_at: string | null;
           consent_confirmed_by: string | null;
+          consent_confirmed_version: string | null;
           created_at: string;
           updated_at: string;
         },
@@ -219,6 +223,7 @@ export type Database = {
           is_searchable?: boolean;
           consent_confirmed_at?: never;
           consent_confirmed_by?: never;
+          consent_confirmed_version?: never;
           created_at?: never;
           updated_at?: never;
         },
@@ -238,6 +243,7 @@ export type Database = {
           is_searchable?: boolean;
           consent_confirmed_at?: never;
           consent_confirmed_by?: never;
+          consent_confirmed_version?: never;
           id?: never;
           email?: never;
           full_name?: never;
