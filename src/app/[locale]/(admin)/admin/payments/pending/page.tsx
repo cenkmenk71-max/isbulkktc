@@ -37,10 +37,6 @@ export default async function AdminPaymentsPendingPage({
     );
   }
 
-  // This page processes existing payment_confirmations records only.
-  // The public package CTAs open WhatsApp/email drafts; they do not initiate an
-  // online payment or upload a receipt. Verify the actual bank movement outside
-  // the website before activating a package here.
   const payments = await getPendingPayments();
 
   return (
@@ -75,6 +71,8 @@ export default async function AdminPaymentsPendingPage({
                 <tr>
                   <th scope="col">{copy("table.company")}</th>
                   <th scope="col">{copy("table.package")}</th>
+                  <th scope="col">{copy("table.requestReference")}</th>
+                  <th scope="col">{copy("table.duration")}</th>
                   <th scope="col">{copy("table.amount")}</th>
                   <th scope="col">{copy("table.requestedAt")}</th>
                   <th scope="col">{copy("table.actions")}</th>
@@ -87,14 +85,23 @@ export default async function AdminPaymentsPendingPage({
                       <div className="payment-company">
                         <strong>{payment.company_name}</strong>
                         <span className="payment-slug">{payment.company_slug}</span>
+                        {payment.company_email ? (
+                          <span className="payment-slug">{payment.company_email}</span>
+                        ) : null}
                       </div>
                     </td>
                     <td>
                       <div className="payment-package">
                         <strong>{payment.package_name}</strong>
-                        <span className="payment-code">{payment.package_code}</span>
+                        <span className="payment-code">
+                          {payment.package_code} · {copy("packageCredits", {
+                            count: payment.max_active_jobs,
+                          })}
+                        </span>
                       </div>
                     </td>
+                    <td className="payment-code">{payment.request_reference}</td>
+                    <td>{copy("days", { count: payment.duration_days })}</td>
                     <td className="payment-amount">{payment.amount_display}</td>
                     <td className="payment-date">
                       {new Intl.DateTimeFormat(locale, {
@@ -103,14 +110,43 @@ export default async function AdminPaymentsPendingPage({
                       }).format(new Date(payment.requested_at))}
                     </td>
                     <td>
-                      <form action={confirmPaymentAction} className="payment-confirm-form">
+                      <form action={reviewPaymentAction} className="payment-confirm-form">
                         <input type="hidden" name="paymentId" value={payment.id} />
-                        <button
-                          className="button button-dark payment-confirm-button"
-                          type="submit"
-                        >
-                          {copy("confirmButton")}
-                        </button>
+                        <label className="admin-payment-review-field">
+                          {copy("bankReferenceLabel")}
+                          <input
+                            autoComplete="off"
+                            maxLength={128}
+                            name="bankReferenceNormalized"
+                            placeholder="BANK-REFERENCE"
+                          />
+                        </label>
+                        <label className="admin-payment-review-field">
+                          {copy("reviewNoteLabel")}
+                          <input
+                            autoComplete="off"
+                            maxLength={2000}
+                            name="reviewNote"
+                          />
+                        </label>
+                        <div className="admin-payment-review-actions">
+                          <button
+                            className="button button-dark payment-confirm-button"
+                            name="decision"
+                            type="submit"
+                            value="confirmed"
+                          >
+                            {copy("confirmButton")}
+                          </button>
+                          <button
+                            className="button button-outline payment-confirm-button"
+                            name="decision"
+                            type="submit"
+                            value="rejected"
+                          >
+                            {copy("rejectButton")}
+                          </button>
+                        </div>
                       </form>
                     </td>
                   </tr>
@@ -128,86 +164,104 @@ export default async function AdminPaymentsPendingPage({
   );
 }
 
-async function confirmPaymentAction(formData: FormData) {
+async function reviewPaymentAction(formData: FormData) {
   "use server";
   const { revalidatePath } = await import("next/cache");
   const { getPlatformAdminMfaStatus } = await import("@/server/dal/user");
   const { createSupabaseServerClient } = await import("@/server/db/supabase-server");
   const { getLocalePrefix } = await import("@/i18n/routing");
 
-  // The page gate is presentation only. Re-verify the administrator's current
-  // AAL2 session inside the Server Action before reading or mutating payment data.
+  // Re-check AAL2 inside the mutation; the page gate alone is not authorization.
   const { user, aal2 } = await getPlatformAdminMfaStatus();
   if (!aal2) return;
 
-  const paymentId = z.string().uuid().safeParse(formData.get("paymentId"));
-  if (!paymentId.success) return;
+  const parsed = z.object({
+    paymentId: z.string().uuid(),
+    decision: z.enum(["confirmed", "rejected"]),
+    bankReferenceNormalized: z.string().trim().max(128),
+    reviewNote: z.string().trim().max(2000),
+  }).safeParse({
+    paymentId: formData.get("paymentId"),
+    decision: formData.get("decision"),
+    bankReferenceNormalized: formData.get("bankReferenceNormalized") ?? "",
+    reviewNote: formData.get("reviewNote") ?? "",
+  });
+  if (!parsed.success) return;
 
   const supabase = await createSupabaseServerClient();
   const { data: payment, error: paymentLookupError } = await supabase
     .from("payment_confirmations")
-    .select("company_id, package_id")
-    .eq("id", paymentId.data)
+    .select(
+      "company_id, package_id, package_name_snapshot, max_active_jobs_snapshot, duration_days",
+    )
+    .eq("id", parsed.data.paymentId)
+    .eq("status", "pending")
     .maybeSingle();
 
   if (paymentLookupError || !payment) {
-    console.error("Pending payment lookup failed.", {
+    console.error("Pending package request lookup failed.", {
       code: paymentLookupError?.code ?? "NOT_FOUND",
     });
     return;
   }
 
-  // This RPC assigns the package, removes the pending confirmation and writes
-  // its audit event in one PostgreSQL transaction. Never split these writes.
-  const { error: confirmationError } = await supabase.rpc("admin_confirm_payment", {
-    _confirmation_id: paymentId.data,
-  });
+  if (parsed.data.decision === "confirmed") {
+    if (!parsed.data.bankReferenceNormalized) return;
 
-  if (confirmationError) {
-    console.error("Payment confirmation failed.", {
-      code: confirmationError.code,
-      paymentId: paymentId.data,
+    const { error } = await supabase.rpc("admin_confirm_payment", {
+      _confirmation_id: parsed.data.paymentId,
+      _bank_reference_normalized: parsed.data.bankReferenceNormalized,
     });
-    return;
-  }
+    if (error) {
+      console.error("IBAN package request confirmation failed.", {
+        code: error.code,
+        paymentId: parsed.data.paymentId,
+      });
+      return;
+    }
 
-  // Notification is deliberately outside the database transaction: a mail
-  // provider outage must not undo a successful payment reconciliation.
-  const [{ data: company, error: companyError }, { data: jobPackage, error: packageError }] =
-    await Promise.all([
-      supabase
-        .from("companies")
-        .select("name, public_email")
-        .eq("id", payment.company_id)
-        .maybeSingle(),
-      supabase
-        .from("job_packages")
-        .select("display_name, max_active_jobs")
-        .eq("id", payment.package_id)
-        .maybeSingle(),
-    ]);
+    const { data: company, error: companyError } = await supabase
+      .from("companies")
+      .select("name, public_email")
+      .eq("id", payment.company_id)
+      .maybeSingle();
 
-  if (companyError || packageError) {
-    console.error("Confirmed payment email context could not be loaded.", {
-      companyCode: companyError?.code,
-      packageCode: packageError?.code,
-      paymentId: paymentId.data,
+    if (companyError) {
+      console.error("Confirmed package activation email context failed.", {
+        code: companyError.code,
+      });
+    } else if (company?.public_email) {
+      try {
+        const { sendPackageActivatedEmail } = await import("@/server/email/mailer");
+        await sendPackageActivatedEmail({
+          to: company.public_email,
+          locale: user.locale,
+          companyName: company.name,
+          packageName: payment.package_name_snapshot,
+          maxJobs: payment.max_active_jobs_snapshot,
+          jobDurationDays: payment.duration_days,
+          expiresAt: null,
+          activationId: parsed.data.paymentId,
+        });
+      } catch (mailError) {
+        console.error("Package activation email failed.", {
+          error: mailError instanceof Error ? mailError.name : "unknown_error",
+        });
+      }
+    }
+  } else {
+    if (!parsed.data.reviewNote) return;
+
+    const { error } = await supabase.rpc("admin_reject_payment_confirmation", {
+      _confirmation_id: parsed.data.paymentId,
+      _review_note: parsed.data.reviewNote,
     });
-  } else if (company?.public_email && jobPackage) {
-    try {
-      const { sendPackageActivatedEmail } = await import("@/server/email/mailer");
-      await sendPackageActivatedEmail({
-        to: company.public_email,
-        locale: user.locale,
-        companyName: company.name,
-        packageName: jobPackage.display_name,
-        maxJobs: jobPackage.max_active_jobs,
-        expiresAt: null,
+    if (error) {
+      console.error("IBAN package request rejection failed.", {
+        code: error.code,
+        paymentId: parsed.data.paymentId,
       });
-    } catch (mailError) {
-      console.error("Package activation email failed.", {
-        error: mailError instanceof Error ? mailError.name : "unknown_error",
-      });
+      return;
     }
   }
 
