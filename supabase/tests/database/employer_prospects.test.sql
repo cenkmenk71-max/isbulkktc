@@ -47,11 +47,11 @@ select ok((select phone is null from public.employer_prospects where source_key=
 set local role authenticated;
 set local "request.jwt.claims" = '{"sub":"84000000-0000-4000-8000-000000000099","role":"authenticated","aal":"aal1"}';
 select throws_ok(
- $select public.admin_list_employer_prospects()$,
+ $q$select public.admin_list_employer_prospects()$q$,
  '42501', null, 'an AAL1 session without an active admin profile cannot read the queue'
 );
 select throws_ok(
- $select public.admin_update_employer_prospect('narin-eatery-lefkosa','contacted',null)$,
+ $q$select public.admin_update_employer_prospect('narin-eatery-lefkosa','contacted',null)$q$,
  '42501', null, 'an AAL1 session cannot change a prospect status'
 );
 reset role;
