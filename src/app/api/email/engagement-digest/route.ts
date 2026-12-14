@@ -11,7 +11,8 @@ import type { EngagementJob } from "../../../../../supabase/functions/_shared/em
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const BATCH_SIZE = 50;
+const BATCH_SIZE = 20;
+const SEND_SPACING_MS = 500;
 const DIGEST_JOB_COUNT = 5;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -34,6 +35,9 @@ type EngagementRecipient = {
   email: string;
   display_name: string | null;
   locale: string | null;
+  marketing_consent: boolean;
+  marketing_consent_at: string | null;
+  marketing_consent_version: string | null;
 };
 
 export async function POST(request: Request) {
@@ -116,7 +120,39 @@ export async function POST(request: Request) {
   }
 
   const recipients = (data ?? []) as EngagementRecipient[];
-  for (const recipient of recipients) {
+
+  const consentEvidenceIsValid = recipients.every((recipient) => {
+    if (
+      recipient.marketing_consent !== true ||
+      typeof recipient.marketing_consent_at !== "string" ||
+      typeof recipient.marketing_consent_version !== "string" ||
+      recipient.marketing_consent_version.trim().length === 0 ||
+      recipient.marketing_consent_version.length > 64
+    ) {
+      return false;
+    }
+
+    if (
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(
+        recipient.marketing_consent_at,
+      )
+    ) {
+      return false;
+    }
+
+    const consentAt = Date.parse(recipient.marketing_consent_at);
+    return Number.isFinite(consentAt) && consentAt <= Date.now();
+  });
+  if (!consentEvidenceIsValid) {
+    console.error("Engagement recipient page is missing affirmative consent evidence.");
+    return jsonNoStore(
+      { message: "Affirmative marketing consent evidence is unavailable", sent: 0, failed: 0 },
+      { status: 503 },
+    );
+  }
+
+  for (let index = 0; index < recipients.length; index += 1) {
+    const recipient = recipients[index];
     const unsubscribeUrl = unsubscribeUrlFor(
       recipient.email,
       siteUrl,
@@ -145,6 +181,10 @@ export async function POST(request: Request) {
       console.error("Engagement email could not be sent.", {
         error: error instanceof Error ? error.name : "unknown_error",
       });
+    }
+
+    if (index < recipients.length - 1) {
+      await new Promise((resolve) => setTimeout(resolve, SEND_SPACING_MS));
     }
   }
 

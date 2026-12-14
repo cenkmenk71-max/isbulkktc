@@ -103,6 +103,19 @@ const COPY: Record<EmailLocale, JobPublishedAdminEmailCopy> = {
     adminLink: "/admin/jobs",
     adminLinkText: "Stellenanzeigen im Admin-Bereich anzeigen",
   },
+  he: {
+    subject: "פורסמה מודעת דרושים חדשה — İşBul KKTC",
+    heading: "מודעת דרושים חדשה פורסמה",
+    lead: "מודעת הדרושים הבאה פורסמה בפלטפורמת İşBul KKTC.",
+    detailsHeading: "פרטי המודעה",
+    companyLabel: "חברה",
+    titleLabel: "כותרת המודעה",
+    districtLabel: "מחוז",
+    durationLabel: "משך פרסום",
+    jobLinkLabel: "קישור למודעה",
+    adminLink: "/admin/jobs",
+    adminLinkText: "צפייה במודעות בלוח הניהול",
+  },
 };
 
 export function getJobPublishedAdminCopy(

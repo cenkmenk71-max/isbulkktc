@@ -76,6 +76,21 @@ function getResend(): Resend | null {
     });
     return null;
   }
+
+  // Preview deployments use NODE_ENV=production as well. VERCEL_ENV is checked
+  // separately so only the production deployment can use a production Resend key.
+  if (
+    process.env.NODE_ENV !== "production" ||
+    (process.env.VERCEL_ENV !== undefined &&
+      process.env.VERCEL_ENV !== "production")
+  ) {
+    console.warn(
+      "Outbound email is disabled outside the production environment.",
+      { vercelEnvironment: process.env.VERCEL_ENV ?? "non-vercel" },
+    );
+    return null;
+  }
+
   return new Resend(process.env.RESEND_API_KEY!.trim());
 }
 
@@ -121,6 +136,45 @@ function localeUrl(locale: AppLocale, path: string): string {
   return new URL(`${getLocalePrefix(locale)}${path}`, getAppBaseUrl()).toString();
 }
 
+const MAX_RESEND_SEND_RETRIES = 1;
+const MAX_RESEND_RETRY_DELAY_MS = 1_500;
+
+function resendRetryDelayMs(
+  error: { name: string; statusCode: number | null },
+  headers: Record<string, string> | null,
+  attempt: number,
+): number | null {
+  const retryable =
+    error.name === "rate_limit_exceeded" ||
+    (error.statusCode !== null && error.statusCode >= 500);
+  if (!retryable) return null;
+
+  const retryAfter = Object.entries(headers ?? {}).find(
+    ([name]) => name.toLowerCase() === "retry-after",
+  )?.[1];
+
+  let delayMs: number;
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && retryAfter.trim() !== "") {
+      delayMs = seconds * 1_000;
+    } else {
+      const retryAt = Date.parse(retryAfter);
+      if (!Number.isFinite(retryAt)) return null;
+      delayMs = retryAt - Date.now();
+    }
+  } else {
+    delayMs = 500 * 2 ** attempt;
+  }
+
+  // Never retry earlier than the provider requests; defer to reconciliation if
+  // its requested wait exceeds this Vercel request's bounded retry budget.
+  return Number.isFinite(delayMs) && delayMs >= 0 &&
+    delayMs <= MAX_RESEND_RETRY_DELAY_MS
+    ? delayMs
+    : null;
+}
+
 /**
  * Returns whether Resend *accepted* the message (queued it), not whether the
  * recipient's server later delivered it — only the webhook sees that. The
@@ -148,26 +202,39 @@ async function deliver(
     unsubscribeUrl: options.unsubscribeUrl,
   });
   try {
-    const result = await resend.emails.send(
-      {
-        from: options.from ?? fromAddress(),
-        to: [to],
-        subject: email.subject,
-        html: email.html,
-        text: email.text,
-        ...extra,
-      },
-      { idempotencyKey },
-    );
-    if (result.error) {
-      // The SDK returns errors rather than throwing, so this is the path a real
-      // rejection (a network failure too — `fetchRequest` turns it into
-      // `application_error`) takes. Reported under `email_health` so the same
-      // alert covers a rejected send and the malformed-key case above (#186).
+    for (let attempt = 0; attempt <= MAX_RESEND_SEND_RETRIES; attempt += 1) {
+      const result = await resend.emails.send(
+        {
+          from: options.from ?? fromAddress(),
+          to: [to],
+          subject: email.subject,
+          html: email.html,
+          text: email.text,
+          ...extra,
+        },
+        // A retry is the same logical send; reuse its idempotency key.
+        { idempotencyKey },
+      );
+
+      if (!result.error) return true;
+
+      const retryDelay = resendRetryDelayMs(result.error, result.headers, attempt);
+      if (retryDelay !== null && attempt < MAX_RESEND_SEND_RETRIES) {
+        console.warn("Resend temporarily rejected an email; retrying once.", {
+          code: result.error.name,
+          statusCode: result.error.statusCode,
+          retryInMs: retryDelay,
+          attempt: attempt + 1,
+        });
+        await new Promise((resolve) => setTimeout(resolve, retryDelay));
+        continue;
+      }
+
       reportDeliveryFailure(result.error);
       return false;
     }
-    return true;
+
+    return false;
   } catch (error) {
     // Defence in depth. `resend`'s `fetchRequest` catches its own failures and
     // *returns* them (`{error}` above), so a thrown error here is unexpected —

@@ -41,6 +41,9 @@ type Recipient = {
   email: string;
   display_name: string | null;
   locale: string | null;
+  marketing_consent: boolean;
+  marketing_consent_at: string | null;
+  marketing_consent_version: string | null;
 };
 
 function recipient(overrides: Partial<Recipient> = {}): Recipient {
@@ -49,6 +52,9 @@ function recipient(overrides: Partial<Recipient> = {}): Recipient {
     email: "ada@example.com",
     display_name: "Ada Lovelace",
     locale: "en",
+    marketing_consent: true,
+    marketing_consent_at: "2026-12-01T12:00:00.000Z",
+    marketing_consent_version: "candidate-engagement-v1",
     ...overrides,
   };
 }
@@ -64,7 +70,7 @@ function jobRows(count: number) {
 /**
  * The service-role client script. `pages` is the recipient list per
  * `list_engagement_recipients` call, in order; the route stops when a page is
- * shorter than `BATCH_SIZE` (50), so a single short page is one batch.
+ * shorter than `BATCH_SIZE` (20), so a single short page is one batch.
  */
 function serviceScript(
   pages: Recipient[][],
@@ -172,6 +178,53 @@ test("the promotional digest fails closed until explicit-consent enforcement is 
     assert.deepEqual(recorded.engagementMail, []);
   } finally {
     restore();
+  }
+});
+
+
+test("a configured sender still fails closed when the recipient RPC omits affirmative consent evidence", async () => {
+  resetBoundary({}, serviceScript([[recipient({
+    marketing_consent: undefined as unknown as boolean,
+    marketing_consent_at: null,
+    marketing_consent_version: null,
+  })]]));
+  const restore = configured();
+  try {
+    const { POST } = await digestRoute();
+    const res = await POST(request(`Bearer ${CRON_SECRET}`));
+
+    assert.equal(res.status, 503);
+    assertNoStore(res);
+    assert.deepEqual(await res.json(), {
+      message: "Affirmative marketing consent evidence is unavailable",
+      sent: 0,
+      failed: 0,
+    });
+    assert.deepEqual(recorded.engagementMail, [], "no recipient may be sent without consent evidence");
+  } finally {
+    restore();
+  }
+});
+
+test("a malformed or future affirmative-consent timestamp blocks the entire digest batch", async () => {
+  for (const consentAt of ["yesterday", "2999-01-01T00:00:00.000Z"]) {
+    resetBoundary({}, serviceScript([[recipient({ marketing_consent_at: consentAt })]]));
+    const restore = configured();
+    try {
+      const { POST } = await digestRoute();
+      const res = await POST(request(`Bearer ${CRON_SECRET}`));
+
+      assert.equal(res.status, 503);
+      assertNoStore(res);
+      assert.deepEqual(await res.json(), {
+        message: "Affirmative marketing consent evidence is unavailable",
+        sent: 0,
+        failed: 0,
+      });
+      assert.deepEqual(recorded.engagementMail, []);
+    } finally {
+      restore();
+    }
   }
 });
 
@@ -344,7 +397,7 @@ test("a per-recipient send failure is counted, not thrown", async () => {
 });
 
 test("a full page returns a cursor and the next HTTP request resumes without repeating recipients", async () => {
-  const firstPage = Array.from({ length: 50 }, (_, index) =>
+  const firstPage = Array.from({ length: 20 }, (_, index) =>
     recipient({
       user_id: `00000000-0000-4000-8000-000000000${String(index).padStart(3, "0")}`,
       email: `u${index}@example.com`,
@@ -361,10 +414,10 @@ test("a full page returns a cursor and the next HTTP request resumes without rep
     assert.equal(firstResponse.status, 200);
     const firstBody = await firstResponse.json();
     assert.equal(firstBody.message, "Engagement digest page complete");
-    assert.equal(firstBody.sent, 50);
+    assert.equal(firstBody.sent, 20);
     assert.equal(firstBody.failed, 0);
     assert.equal(firstBody.complete, false);
-    assert.equal(firstBody.nextCursor, firstPage[49].user_id);
+    assert.equal(firstBody.nextCursor, firstPage[19].user_id);
 
     const secondResponse = await POST(request(`Bearer ${CRON_SECRET}`, firstBody.nextCursor));
     assert.equal(secondResponse.status, 200);
@@ -378,10 +431,10 @@ test("a full page returns a cursor and the next HTTP request resumes without rep
     const calls = rpcCalls("list_engagement_recipients");
     assert.equal(calls.length, 2, "each HTTP request must fetch exactly one page");
     assert.equal(calls[0].args._after, null);
-    assert.equal(calls[1].args._after, firstPage[49].user_id);
-    assert.equal(recorded.engagementMail.length, 51);
+    assert.equal(calls[1].args._after, firstPage[19].user_id);
+    assert.equal(recorded.engagementMail.length, 21);
     const links = new Set(recorded.engagementMail.map((mail) => mail.unsubscribeUrl));
-    assert.equal(links.size, 51);
+    assert.equal(links.size, 21);
   } finally {
     restore();
   }
