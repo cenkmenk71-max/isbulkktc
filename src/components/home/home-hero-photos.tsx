@@ -16,11 +16,13 @@ export function HomeHeroPhotos({ slides }: { slides: readonly HeroSlide[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [nextSlideReady, setNextSlideReady] = useState(false);
+  const [hasAdvanced, setHasAdvanced] = useState(false);
   const nextIndex = (activeIndex + 1) % slides.length;
 
   useEffect(() => {
     if (paused || slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
+      setHasAdvanced(true);
       setActiveIndex((current) => (current + 1) % slides.length);
     }, 8_000);
     return () => window.clearInterval(timer);
@@ -66,7 +68,7 @@ export function HomeHeroPhotos({ slides }: { slides: readonly HeroSlide[] }) {
           fetchPriority={active ? "high" : "low"}
           sizes="100vw"
           quality={homeHeroImageQuality}
-          className={`hero-photo-image home-hero-slide${active ? " is-active" : " is-next"}`}
+          className={`hero-photo-image home-hero-slide${active ? " is-active" : " is-next"}${active && !hasAdvanced ? " is-initial" : ""}`}
           data-home-hero-photo={slide.district}
           data-home-hero-source={slide.asset}
         />
