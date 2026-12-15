@@ -6,7 +6,7 @@ begin;
 -- first and the transaction rolls the deletion back for the E2E run that
 -- follows.
 
-select plan(41);
+select plan(44);
 
 select is(
   (select count(*)::integer from public.get_public_faq('he')),
@@ -31,12 +31,17 @@ insert into auth.users (id, email, raw_user_meta_data)
 values
   ('81000000-0000-4000-8000-000000000001', 'content-aal2-admin@example.test', '{"display_name":"Content AAL2 Admin"}'),
   ('81000000-0000-4000-8000-000000000002', 'content-aal1-admin@example.test', '{"display_name":"Content AAL1 Admin"}'),
-  ('81000000-0000-4000-8000-000000000003', 'content-member@example.test', '{"display_name":"Content Member"}');
+  ('81000000-0000-4000-8000-000000000003', 'content-member@example.test', '{"display_name":"Content Member"}'),
+  ('81000000-0000-4000-8000-000000000004', 'content-suspended@example.test', '{"display_name":"Content Suspended"}');
 
 insert into public.user_roles (user_id, role)
 values
   ('81000000-0000-4000-8000-000000000001', 'platform_admin'),
   ('81000000-0000-4000-8000-000000000002', 'platform_admin');
+
+update public.profiles
+set status = 'suspended'
+where id = '81000000-0000-4000-8000-000000000004';
 
 -- Anonymous reads ----------------------------------------------------------
 
@@ -220,8 +225,8 @@ select lives_ok(
   $$select public.admin_upsert_directory_company(
       'ChIJmanagedtest0000000001', 'Managed Test Co', array['Test'],
       null, null, null, null,
-      '[{"address":"Lefkosa","municipality":null,"phone":"+900000000000",
-        "website":"https://managed.test","email":null}]'::jsonb
+      '[{"address":"12 Yönetim Sokak","municipality":"Girne","phone":"+900000000000",
+        "website":"https://managed.test","email":"directory@example.test"}]'::jsonb
     )$$,
   'an aal2 administrator can upsert a directory company'
 );
@@ -354,6 +359,47 @@ select is(
   ),
   'https://managed.test',
   'the public directory returns the branch website'
+);
+
+select ok(
+  (
+    select locations -> 0 ->> 'address' is null
+      and locations -> 0 ->> 'phone' is null
+      and locations -> 0 ->> 'email' is null
+      and locations -> 0 ->> 'municipality' = 'Girne'
+      and locations -> 0 ->> 'website' = 'https://managed.test'
+    from public.get_public_directory()
+    where directory_entry_id = 'ChIJmanagedtest0000000001'
+  )
+  and not has_function_privilege('anon', 'public.get_active_member_directory()', 'EXECUTE'),
+  'anonymous directory data keeps district and website but never exposes phone, e-mail or full address'
+);
+
+reset role;
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"81000000-0000-4000-8000-000000000003","role":"authenticated"}';
+
+select ok(
+  (
+    select locations -> 0 ->> 'address' = '12 Yönetim Sokak'
+      and locations -> 0 ->> 'phone' = '+900000000000'
+      and locations -> 0 ->> 'email' = 'directory@example.test'
+      and locations -> 0 ->> 'municipality' = 'Girne'
+    from public.get_active_member_directory()
+    where directory_entry_id = 'ChIJmanagedtest0000000001'
+  ),
+  'an active signed-in member receives complete managed directory branch contacts'
+);
+
+set local "request.jwt.claims" =
+  '{"sub":"81000000-0000-4000-8000-000000000004","role":"authenticated"}';
+
+select throws_ok(
+  $select * from public.get_active_member_directory()$,
+  '42501',
+  null,
+  'a suspended signed-in account cannot receive managed directory contacts'
 );
 
 reset role;
