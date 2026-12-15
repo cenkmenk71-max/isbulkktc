@@ -350,9 +350,12 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     // An authenticated employer without a candidate profile must retain the
     // public-only projection; an auth session alone cannot unlock contacts.
     await signIn(page, "employer", "Email address", employerEmail, employerPassword, "Employer sign in");
-    for (const slug of [jobSlug, sourceJobSlug]) {
+    for (const [slug, publicDuty] of [
+      [jobSlug, "Daily duties include coordinating inventory."],
+      [sourceJobSlug, "Imported role duties remain public."],
+    ] as const) {
       await page.goto(`/en/jobs/${slug}`);
-      await expect(page.locator(".job-detail-main")).toContainText("Imported role duties remain public.");
+      await expect(page.locator(".job-detail-main")).toContainText(publicDuty);
       await expect(page.locator(".job-detail-page")).not.toContainText("+90 548 850 53 09");
       await expect(page.locator(".job-detail-page")).not.toContainText("member@example.test");
       await expect(page.locator(".job-detail-page")).not.toContainText("source-member@example.test");
