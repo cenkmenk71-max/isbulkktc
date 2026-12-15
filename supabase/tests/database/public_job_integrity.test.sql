@@ -611,17 +611,27 @@ set local "request.jwt.claims" =
 set local role authenticated;
 
 select ok(
-  public.get_public_job_details('integrity-platform-role')->'company'->>'phone' is null
-  and public.get_public_job_details('integrity-platform-role')->'company'->>'public_email' is null
-  and public.get_public_job_details('integrity-platform-role')->'company'->>'address' is null
-  and public.get_public_job_details('integrity-mapped-source-role')->'company'->>'phone' is null
-  and public.get_public_job_details('integrity-mapped-source-role')->'company'->>'public_email' is null
-  and public.get_public_job_details('integrity-mapped-source-role')->'company'->>'address' is null
+  not exists (
+    select 1 from public.candidate_profiles
+    where user_id = '91000000-0000-4000-8000-000000000003'
+  )
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone'
+    = '0533 123 45 67'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email'
+    = 'integrity@company.test'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'address'
+    = '42 Test Caddesi'
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone'
+    = '0533 987 65 43'
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email'
+    = 'source@company.test'
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address'
+    = '27 Import Sokak'
   and (select count(*)::integer from public.companies
-       where slug = 'integrity-platform-co') = 0
+       where slug = 'integrity-platform-co') = 1
   and (select count(*)::integer from public.company_directory_overrides
-       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 0,
-  'an active non-candidate account cannot read employer contacts through job RPCs or direct company APIs'
+       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 1,
+  'any active member can read employer contacts without needing a candidate profile'
 );
 
 reset role;
