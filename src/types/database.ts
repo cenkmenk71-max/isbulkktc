@@ -7,6 +7,7 @@ export type Json =
   | Json[];
 
 export type PlatformRole = "platform_admin" | "billing_admin";
+export type AccountType = "candidate" | "employer";
 export type CompanyRole = "owner" | "recruiter" | "billing" | "viewer";
 export type CompanyVerificationStatus = "pending" | "verified" | "rejected" | "suspended";
 export type MembershipStatus = "active" | "pending" | "suspended";
@@ -57,6 +58,11 @@ export type Database = {
   };
   public: {
     Tables: {
+      user_account_types: Table<
+        { user_id: string; account_type: AccountType; source: string; created_at: string },
+        { user_id: string; account_type: AccountType; source: string; created_at?: never },
+        { user_id?: never; account_type?: never; source?: never; created_at?: never }
+      >;
       profiles: Table<
         {
           id: string;
@@ -1077,6 +1083,14 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      activate_user_account_type: {
+        Args: { _account_type: AccountType };
+        Returns: undefined;
+      };
+      admin_list_user_account_types: {
+        Args: { _search?: string | null; _filter?: string; _limit?: number; _offset?: number };
+        Returns: Json;
+      };
       replace_source_job_catalogue: {
         Args: { _companies: Json; _jobs: Json; _snapshots: Json };
         Returns: Json;
@@ -1901,6 +1915,7 @@ export type Database = {
       };
     };
     Enums: {
+      account_type: AccountType;
       platform_role: PlatformRole;
       company_role: CompanyRole;
       company_verification_status: CompanyVerificationStatus;
