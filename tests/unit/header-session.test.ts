@@ -6,18 +6,30 @@ import {
   resolveHeaderDashboardHref,
 } from "../../src/features/identity/header-session";
 
-test("employer owners land on the company dashboard from the header", () => {
+test("an employer-only account lands in the employer workspace", () => {
   assert.equal(
-    resolveHeaderDashboardHref(true),
+    resolveHeaderDashboardHref(true, false),
     headerDashboardHrefs.employer,
   );
-  assert.equal(headerDashboardHrefs.employer, "/company/dashboard");
 });
 
-test("everyone else lands on the candidate dashboard from the header", () => {
+test("a candidate-only account lands in the candidate workspace", () => {
   assert.equal(
-    resolveHeaderDashboardHref(false),
+    resolveHeaderDashboardHref(false, true),
     headerDashboardHrefs.candidate,
   );
-  assert.equal(headerDashboardHrefs.candidate, "/profile/dashboard");
+});
+
+test("an account with both workspaces lands in the explicit workspace centre", () => {
+  assert.equal(
+    resolveHeaderDashboardHref(true, true),
+    headerDashboardHrefs.workspaces,
+  );
+});
+
+test("an authenticated account without either workspace starts at the workspace centre", () => {
+  assert.equal(
+    resolveHeaderDashboardHref(false, false),
+    headerDashboardHrefs.workspaces,
+  );
 });
