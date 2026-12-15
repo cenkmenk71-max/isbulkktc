@@ -47,9 +47,9 @@ test("employer contact RPC and direct company reads require candidate entitlemen
     /create or replace function public\.get_public_job_details[\s\S]*?public\.candidate_profiles as candidate_profile[\s\S]*?candidate_profile\.user_id = v_actor_id[\s\S]*?into v_has_active_candidate/,
     "the job-detail RPC must require both an active account and candidate profile",
   );
-  assert.match(
+  assert.doesNotMatch(
     migration,
-    /create policy companies_read_active_member[\s\S]*?public\.is_active_company_member\(id, null\)/,
-    "an active employer member must retain access to their own company row",
+    /drop policy if exists companies_read_active_member/,
+    "candidate-only global contact access must not remove employer access to its own company",
   );
 });
