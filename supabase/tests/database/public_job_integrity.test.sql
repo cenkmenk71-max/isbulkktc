@@ -265,8 +265,8 @@ select ok(
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null
-  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'municipality' is null,
-  'anonymous visitors cannot see employer phone, e-mail, street address or exact municipality for any job source'
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'municipality' = 'Girne',
+  'anonymous visitors cannot see employer phone, e-mail or street address; public municipality remains visible for any job source'
 );
 
 select throws_ok(
