@@ -31,6 +31,16 @@ test("company directory limits location filtering to the six districts", async (
     .fill("2H Design");
   await expect(page.getByRole("heading", { name: "2H Design" })).toBeVisible();
 
+  const designCompanyCard = page
+    .locator(".company-directory-card")
+    .filter({ has: page.getByRole("heading", { name: "2H Design" }) });
+  await expect(designCompanyCard).toBeVisible();
+  await expect(designCompanyCard).not.toContainText("Lapta 99440");
+  await expect(designCompanyCard.locator('a[href^="tel:"]')).toHaveCount(0);
+  await expect(designCompanyCard.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.locator(".company-directory-card a[href^='tel:']")).toHaveCount(0);
+  await expect(page.locator(".company-directory-card a[href^='mailto:']")).toHaveCount(0);
+
   await districtFilter.selectOption("Girne");
   await expect(page.locator(".company-directory-location")).toContainText(
     "Girne",
