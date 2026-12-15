@@ -53,6 +53,30 @@ function jobCountOf(runId) {
 }
 
 /**
+ * The workflow IDs that still exist and are enabled in this repository.
+ *
+ * GitHub retains run history after a workflow file is removed. Historical red
+ * runs from those deleted workflows must not keep the main CI gate red forever.
+ * A failed inventory read returns null; callers then retain every red run,
+ * rather than accidentally declaring CI green without knowing the inventory.
+ */
+function readActiveWorkflowIds() {
+  try {
+    const ids = JSON.parse(
+      gh([
+        'api',
+        `repos/${REPO}/actions/workflows?per_page=100`,
+        '--jq',
+        '[.workflows[] | select(.state == "active") | .id]',
+      ]),
+    );
+    return Array.isArray(ids) && ids.length > 0 ? ids.map(String) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Probe the production origin and report its real status.
  *
  * None of the GitHub-derived checks above can tell that the site is *gone*: a
@@ -439,34 +463,30 @@ else if (stalled.length === 0 && stuck.length === 0 && redPRs.length === 0) {
 
 // 3. Any red workflow on the default branch: the harness itself broken.
 //
-// This asks for the branch, not a workflow name. Naming `isbulkktc CI` went
-// blind when #375 dropped that workflow's `push` trigger — the query kept
-// returning its last run and answering "green" while the workflow that *does*
-// run on push, `Verify production deployment`, was failing. Reading whatever
-// runs on the branch cannot drift out of step with the gate.
+// This checks the default branch against the *current* workflow inventory.
+// GitHub retains historical runs when a workflow file is deleted. Those runs
+// are useful audit history but are not current CI gates. In particular, the
+// removed "Send engagement digest" workflow had a stale red run on main and
+// made this health check report a permanent failure after the workflow was
+// deliberately disabled for consent-safety reasons.
 //
-// The check's own workflow is excluded: it runs on a schedule, not on push, so
-// a single failing run stays the newest run of its own name on `main` forever
-// and the check would read its own failure as "main CI red" every time — a
-// gate that can never go green, hiding the real red behind it.
-//
-// A red run is split by whether it actually ran a job. GitHub's scheduler
-// occasionally marks a run `failure` without ever starting one (zero jobs, no
-// logs) — a transient hiccup that must warn, not fail. Reading a job count needs
-// the run id, so the query keeps `databaseId`.
+// The health check's own workflow is excluded by the pure classifier. Current
+// workflow IDs are read separately so same-named or deleted workflows cannot
+// contaminate the gate. If that inventory cannot be read, null preserves the
+// fail-closed behavior and the health report adds a warning.
+const activeWorkflowIds = readActiveWorkflowIds();
+if (!activeWorkflowIds) {
+  note('warn', 'main CI inventory', 'could not read active GitHub Actions workflows; historical run filtering is unavailable');
+}
 const branchRuns = JSON.parse(
   gh([
-    'run',
-    'list',
-    '--branch',
-    'main',
-    '--limit',
-    '100',
-    '--json',
-    'name,conclusion,status,createdAt,databaseId',
+    'api',
+    `repos/${REPO}/actions/runs?branch=main&per_page=100`,
+    '--jq',
+    '[.workflow_runs[] | {name: .name, conclusion: .conclusion, status: .status, createdAt: .created_at, databaseId: .id, workflowDatabaseId: .workflow_id}]',
   ]),
 );
-const redRuns = redRunsOnMain(branchRuns).map((run) => ({
+const redRuns = redRunsOnMain(branchRuns, activeWorkflowIds).map((run) => ({
   ...run,
   // 0 jobs = the run never started (glitch). `null` = the lookup failed, which
   // `classifyRedRuns` treats as real so a red is never silently dropped.

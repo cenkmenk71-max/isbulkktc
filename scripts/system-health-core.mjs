@@ -93,12 +93,22 @@ export function failingWorkflows(runs) {
  * the gate can never go green, and the real red (a stale `push`-triggered run
  * whose trigger no longer fires) hides behind the noise.
  *
- * @param {Array<{name?: string, conclusion?: string|null, status?: string, createdAt?: string}>} runs
+ * @param {Array<{name?: string, conclusion?: string|null, status?: string, createdAt?: string, workflowDatabaseId?: string|number}>} runs
+ * @param {Array<string|number>|null} activeWorkflowIds The current GitHub Actions workflow IDs.
+ *   When supplied, runs belonging to deleted or disabled workflows are historical evidence,
+ *   not a current CI gate. Null means the inventory could not be read, so fail closed.
  * @returns {Array<{name: string, conclusion: string|null, createdAt: string}>}
  */
-export function redRunsOnMain(runs) {
+export function redRunsOnMain(runs, activeWorkflowIds = null) {
+  const activeIds = Array.isArray(activeWorkflowIds)
+    ? new Set(activeWorkflowIds.map(String))
+    : null;
+
   return [...newestRunPerWorkflow(runs).values()].filter(
-    (run) => run.conclusion === 'failure' && run.name !== HEALTH_WORKFLOW,
+    (run) =>
+      run.conclusion === 'failure' &&
+      run.name !== HEALTH_WORKFLOW &&
+      (activeIds === null || activeIds.has(String(run.workflowDatabaseId))),
   );
 }
 
@@ -109,8 +119,8 @@ export function redRunsOnMain(runs) {
  * @param {Array<{name?: string, conclusion?: string|null, status?: string, createdAt?: string}>} runs
  * @returns {string[]}
  */
-export function redWorkflowsOnMain(runs) {
-  return redRunsOnMain(runs).map((run) => run.name);
+export function redWorkflowsOnMain(runs, activeWorkflowIds = null) {
+  return redRunsOnMain(runs, activeWorkflowIds).map((run) => run.name);
 }
 
 /**

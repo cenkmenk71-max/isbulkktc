@@ -194,6 +194,52 @@ test("redRunsOnMain keeps the run objects so a job count can be read", () => {
   assert.equal(redRuns[0].databaseId, 12345);
 });
 
+test("redRunsOnMain ignores historical failures from removed workflows but keeps active failures", () => {
+  const redRuns = redRunsOnMain([
+    {
+      name: "Send engagement digest",
+      status: "completed",
+      conclusion: "failure",
+      createdAt: "2026-12-07T20:28:33Z",
+      workflowDatabaseId: 416490604,
+      databaseId: 47911813815,
+    },
+    {
+      name: "Verify production deployment",
+      status: "completed",
+      conclusion: "failure",
+      createdAt: "2026-12-15T11:26:06Z",
+      workflowDatabaseId: 402253628,
+      databaseId: 49529157331,
+    },
+    {
+      name: "System health",
+      status: "completed",
+      conclusion: "failure",
+      createdAt: "2026-12-15T12:39:34Z",
+      workflowDatabaseId: 408577558,
+      databaseId: 49542014036,
+    },
+  ], [402253628, 408577558]);
+
+  assert.deepEqual(redRuns.map((run) => run.name), ["Verify production deployment"]);
+  assert.equal(redRuns[0].databaseId, 49529157331);
+});
+
+test("redRunsOnMain keeps historical reds visible when the active workflow inventory is unavailable", () => {
+  const redRuns = redRunsOnMain([
+    {
+      name: "Send engagement digest",
+      status: "completed",
+      conclusion: "failure",
+      createdAt: "2026-12-07T20:28:33Z",
+      workflowDatabaseId: 416490604,
+    },
+  ], null);
+
+  assert.deepEqual(redRuns.map((run) => run.name), ["Send engagement digest"]);
+});
+
 test("redRunsOnMain still excludes the health check's own workflow", () => {
   const redRuns = redRunsOnMain([
     {
