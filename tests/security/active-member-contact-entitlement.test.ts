@@ -37,6 +37,44 @@ test("any active authenticated member receives employer contacts without a candi
   );
 });
 
+test("public company directory exposes only contact-redacted profile text to guests", () => {
+  const migration = read(
+    "supabase/migrations/20261215142500_v4_public_company_directory_redacted_profiles.sql",
+  );
+  const companiesDal = read("src/server/dal/companies.ts");
+
+  assert.match(
+    migration,
+    /revoke select \(profile_description\)[\s\S]*?public\.companies from public, anon/,
+    "anonymous PostgREST access must not expose raw verified-company profile text",
+  );
+  assert.match(
+    migration,
+    /revoke select \(profile_description\)[\s\S]*?public\.company_directory_overrides from public, anon/,
+    "anonymous PostgREST access must not expose raw directory-override profile text",
+  );
+  assert.match(
+    migration,
+    /create or replace function public\.get_public_directory_companies[\s\S]*?redact_unregistered_job_contacts/,
+    "guest company directory profile descriptions must be redacted inside the database",
+  );
+  assert.match(
+    migration,
+    /create or replace function public\.get_public_directory_overrides[\s\S]*?redact_unregistered_job_contacts/,
+    "guest directory override descriptions must be redacted inside the database",
+  );
+  assert.match(
+    companiesDal,
+    /getPublicCompanyDirectoryOverrides[\s\S]*?rpc\([\s\S]*?get_public_directory_overrides/,
+    "guest company-directory overrides must use the safe RPC projection",
+  );
+  assert.match(
+    companiesDal,
+    /getAllVerifiedCompanies[\s\S]*?rpc\("get_public_directory_companies"\)/,
+    "guest verified-company directory reads must use the safe RPC projection",
+  );
+});
+
 test("candidate-profile completion stays separate from account sign-in", () => {
   const dal = read("src/server/dal/user.ts");
   const actions = read("src/features/identity/actions.ts");
