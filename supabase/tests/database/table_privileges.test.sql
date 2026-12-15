@@ -171,9 +171,9 @@ select ok(
   'job match email outbox stays service-role-only'
 );
 
--- The reviewed positive surface: a visitor can read the public catalogue, and a
--- signed-in session can read its own rows. These are table-level grants, so the
--- check is exact; it fails if a needed grant is ever revoked by accident.
+-- The reviewed positive surface: company-directory access is granted per
+-- public column (private contacts are excluded), while other signed-in reads
+-- retain their table-level grants. These checks fail if either boundary drifts.
 --
 -- `public.jobs` is absent from the visitor check on purpose: anon reads jobs
 -- through the SECURITY DEFINER RPCs `search_public_jobs` /
