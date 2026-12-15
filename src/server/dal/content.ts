@@ -131,7 +131,9 @@ export function toDirectoryEntry(row: DirectoryRow): {
  * has not been loaded. Logos travel with each row, so the bundled
  * `company-logos.json` manifest is only needed on the fallback path.
  */
-export async function getManagedDirectoryEntries(): Promise<
+export async function getManagedDirectoryEntries(
+  canViewContacts = false,
+): Promise<
   {
     id: string;
     name: string;
@@ -147,7 +149,7 @@ export async function getManagedDirectoryEntries(): Promise<
     logoAspect: number | null;
   }[] | null
 > {
-  const rows = await getManagedDirectoryRows();
+  const rows = await getManagedDirectoryRows(canViewContacts);
   return rows ? rows.map(toDirectoryEntry) : null;
 }
 
@@ -266,10 +268,32 @@ const loadDirectory = unstable_cache(
   { tags: [CONTENT_TAGS.directory], revalidate: CONTENT_REVALIDATE_SECONDS },
 );
 
-/** Raw managed directory rows, or `null` when the table has not been loaded. */
-export async function getManagedDirectoryRows(): Promise<DirectoryRow[] | null> {
+/**
+ * Raw managed directory rows, or `null` when the table has not been loaded.
+ *
+ * The guest projection is safe to share and remains cached. The active-member
+ * projection contains phone/e-mail/full-address values, so it must use the
+ * caller's cookie-backed Supabase session and must never enter a shared cache.
+ */
+export async function getManagedDirectoryRows(
+  canViewContacts = false,
+): Promise<DirectoryRow[] | null> {
   try {
-    const rows = await loadDirectory();
+    let rows: DirectoryRow[];
+
+    if (canViewContacts) {
+      const supabase = await createSupabaseServerClient();
+      const { data, error } = await supabase.rpc("get_active_member_directory");
+      if (error) {
+        throw new Error("Active-member directory could not be loaded.", {
+          cause: error,
+        });
+      }
+      rows = data ?? [];
+    } else {
+      rows = await loadDirectory();
+    }
+
     return rows.length > 0 ? rows : null;
   } catch (error) {
     console.warn("Managed directory could not be read; using the bundled bundle.", {
