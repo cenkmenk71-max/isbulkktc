@@ -264,7 +264,10 @@ const loadDirectory = unstable_cache(
     if (error) throw new Error("Managed directory could not be loaded.", { cause: error });
     return data ?? [];
   },
-  ["managed-directory"],
+  // Bump the cache identity when the directory projection changes. This
+  // prevents a previously cached full-contact payload from surviving the
+  // migration that makes the public projection contact-redacted.
+  ["managed-directory-contact-redacted-v2"],
   { tags: [CONTENT_TAGS.directory], revalidate: CONTENT_REVALIDATE_SECONDS },
 );
 
