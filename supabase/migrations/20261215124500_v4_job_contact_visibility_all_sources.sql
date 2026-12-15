@@ -462,11 +462,13 @@ begin
         case when v_has_active_account then c.address else null end,
       'profile_description',
         case
-          when j.publication_source = 'source_site'
-            then nullif(
-              public.redact_unregistered_job_contacts(c.profile_description),
-              ''
-            )
+          when j.publication_source = 'source_site' then nullif(
+            case
+              when v_has_active_account then c.profile_description
+              else public.redact_unregistered_job_contacts(c.profile_description)
+            end,
+            ''
+          )
           else null
         end,
       'categories',
