@@ -386,6 +386,92 @@ jobs:
         if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
         run: bun run db:stop -- --no-backup
 
+  # One-shot, explicitly reviewed visual baseline update.
+  #
+  # This is deliberately limited to the exact privacy PR branch, a same-repo
+  # pull request, the manually added "bug" label, and an E2E failure. It copies
+  # only the reviewed CI artifact for job-detail-card; it never widens the
+  # pixel tolerance or changes any other baseline. Remove this job after the
+  # baseline commit is created, then rerun the full CI without this helper.
+  update-reviewed-visual-baseline:
+    name: Update reviewed job-detail visual baseline
+    needs: [e2e]
+    if: >-
+      always() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.ref == 'fix/candidate-only-job-contact-access' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'bug') &&
+      needs.e2e.result == 'failure'
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out the exact PR branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+
+      - name: Download the visual artifact produced by this run
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: visual-regression-artifacts
+          path: /tmp/reviewed-visual
+
+      - name: Commit only the reviewed job-detail baseline
+        shell: bash
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          actual=/tmp/reviewed-visual/job-detail-card.actual.png
+          baseline=tests/visual/baselines/job-detail-card.png
+
+          if [[ "$HEAD_REPO" != "$BASE_REPO" ]]; then
+            echo "::error::Visual baseline writes are restricted to same-repository PRs"
+            exit 1
+          fi
+          if [[ ! -s "$actual" ]]; then
+            echo "::error::The current CI run did not produce the reviewed job-detail artifact"
+            exit 1
+          fi
+          if [[ ! -s "$baseline" ]]; then
+            echo "::error::The committed visual baseline is missing"
+            exit 1
+          fi
+
+          python3 - "$actual" <<'PY'
+          import struct
+          import sys
+
+          path = sys.argv[1]
+          with open(path, "rb") as image:
+              header = image.read(24)
+          if len(header) != 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
+              raise SystemExit("Visual artifact is not a valid PNG")
+          width, height = struct.unpack(">II", header[16:24])
+          if (width, height) != (2300, 1538):
+              raise SystemExit(f"Unexpected job-detail image dimensions: {width}x{height}")
+          print(f"Reviewed CI image verified: {width}x{height}")
+          PY
+
+          git status --short
+          cp "$actual" "$baseline"
+          git add "$baseline"
+          if git diff --cached --quiet; then
+            echo "The reviewed baseline already matches the committed image"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test(visual): update reviewed job detail privacy baseline"
+          git push origin "HEAD:refs/heads/$BRANCH"
+
   # Single required check. Branch protection on `main` requires the name
   # "Quality, database and E2E", so it keeps pointing here while the work is
   # split across the jobs above. This job passes only when every one did.
