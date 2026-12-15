@@ -219,6 +219,11 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       otherPassword,
       `E2E Other Employer ${stamp}`,
     );
+    // This legacy row must not grant employer contacts after the user selects
+    // the employer account mode at sign-in.
+    await insertRow<IdRow>(request, "candidate_profiles", {
+      user_id: otherEmployerId,
+    });
 
     const company = await insertRow<IdRow>(request, "companies", {
       name: `E2E Resume Company ${stamp}`,
