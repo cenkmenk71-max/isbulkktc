@@ -19233,3 +19233,644 @@ body:has(.pwa-update-toast) .support-widget {
   }
 }
 
+
+
+/* Clear, dedicated entry choice: candidate and employer are two distinct tasks. */
+.account-entry-page {
+  width: min(calc(100% - 2 * var(--page-gutter)), 1080px);
+  margin-inline: auto;
+  padding-block: clamp(108px, 11vw, 146px) 82px;
+}
+.account-entry-brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: clamp(30px, 4.5vw, 48px);
+}
+.account-entry-brand a {
+  display: inline-flex;
+  text-decoration: none;
+}
+.account-entry-heading {
+  max-width: 780px;
+  margin: 0 auto clamp(28px, 4vw, 42px);
+  text-align: center;
+}
+.account-entry-heading h1 {
+  max-width: 760px;
+  margin: 15px auto 12px;
+  color: var(--ink);
+  font-size: clamp(34px, 5.1vw, 58px);
+  font-weight: 540;
+  line-height: 1.04;
+  letter-spacing: -0.064em;
+  text-wrap: balance;
+}
+.account-entry-heading > p:last-child {
+  max-width: 650px;
+  margin: 0 auto;
+  color: var(--ink-3);
+  font-size: 15px;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.account-entry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 24px);
+}
+.account-entry-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(17px, 2.4vw, 26px);
+  min-height: 250px;
+  padding: clamp(23px, 3.1vw, 36px);
+  overflow: hidden;
+  border: 1px solid var(--color-crayon-200);
+  border-top: 5px solid var(--workspace-role-accent, var(--color-shade-green-700));
+  border-radius: 21px;
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--workspace-role-accent) 12%, transparent), transparent 49%),
+    var(--surface-raised);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 14px 42px rgba(24, 35, 29, 0.055);
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    transform var(--motion-fast) var(--ease-premium);
+}
+.account-entry-card[data-audience="candidate"] {
+  --workspace-role-accent: var(--color-shade-green-700);
+}
+.account-entry-card[data-audience="employer"] {
+  --workspace-role-accent: #a88445;
+}
+.account-entry-card::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -44px;
+  inset-block-end: -68px;
+  width: 190px;
+  height: 190px;
+  border: 1px solid color-mix(in srgb, var(--workspace-role-accent) 18%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.account-entry-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--workspace-role-accent) 48%, var(--color-crayon-200));
+  box-shadow: 0 22px 50px rgba(24, 35, 29, 0.11);
+}
+.account-entry-card:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--workspace-role-accent) 44%, transparent);
+  outline-offset: 4px;
+}
+.account-entry-card-icon {
+  display: grid;
+  width: 68px;
+  height: 68px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--workspace-role-accent) 25%, transparent);
+  border-radius: 19px;
+  background: color-mix(in srgb, var(--workspace-role-accent) 9%, white);
+  color: var(--workspace-role-accent);
+}
+.account-entry-card-copy {
+  display: grid;
+  justify-items: start;
+  gap: 11px;
+  min-width: 0;
+}
+.account-entry-card-eyebrow {
+  color: var(--workspace-role-accent);
+  font-size: 10px;
+  font-weight: 760;
+  letter-spacing: 0.12em;
+}
+.account-entry-card-copy > strong {
+  color: var(--ink);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+.account-entry-card-description {
+  max-width: 430px;
+  color: var(--ink-3);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.account-entry-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--workspace-role-accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 720;
+  transition: gap var(--motion-fast) ease;
+}
+.account-entry-card:hover .account-entry-card-action {
+  gap: 15px;
+}
+.account-entry-note {
+  max-width: 760px;
+  margin: 25px auto 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.75;
+  text-align: center;
+}
+
+/* The chosen role remains visible on the dedicated sign-in / register page. */
+.auth-audience-context {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 20px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--workspace-role-accent, var(--color-shade-green-700));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--workspace-role-accent) 7%, var(--surface-raised));
+}
+.auth-audience-context[data-audience="candidate"] {
+  --workspace-role-accent: var(--color-shade-green-700);
+}
+.auth-audience-context[data-audience="employer"] {
+  --workspace-role-accent: #a88445;
+}
+.auth-audience-context-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--workspace-role-accent) 12%, white);
+  color: var(--workspace-role-accent);
+}
+.auth-audience-context-copy {
+  display: grid;
+  gap: 3px;
+}
+.auth-audience-context-copy > span {
+  color: var(--workspace-role-accent);
+  font-size: 9px;
+  font-weight: 760;
+  letter-spacing: 0.12em;
+}
+.auth-audience-context-copy > strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 690;
+}
+
+/* Private panels have their own chrome, navigation, and account menu. */
+.workspace-shell {
+  min-height: 70vh;
+}
+.workspace-shell-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 80;
+  border-bottom: 1px solid rgba(255, 253, 248, 0.14);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(111, 160, 123, 0.24), transparent 35%),
+    #12372a;
+  color: #fffdf8;
+  box-shadow: 0 10px 30px rgba(12, 32, 23, 0.12);
+}
+.workspace-shell-header-inner {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 30px);
+  width: min(calc(100% - 2 * var(--page-gutter)), var(--page-max));
+  min-height: 82px;
+  margin-inline: auto;
+}
+.workspace-shell-brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.workspace-shell-brand .brand-lockup {
+  color: #fffdf8;
+}
+.workspace-shell-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-inline-start: clamp(13px, 2vw, 24px);
+  border-inline-start: 1px solid rgba(255, 253, 248, 0.22);
+  color: #fffdf8;
+}
+.workspace-shell-role-mark {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--workspace-role-accent, #9bd2af);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--workspace-role-accent) 15%, transparent);
+}
+.workspace-shell--candidate {
+  --workspace-role-accent: #9bd2af;
+}
+.workspace-shell--employer {
+  --workspace-role-accent: #d9bd7e;
+}
+.workspace-shell-role strong {
+  color: #fffdf8;
+  font-size: 12px;
+  font-weight: 730;
+  white-space: nowrap;
+}
+.workspace-shell-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(12px, 1.8vw, 24px);
+  min-width: 0;
+}
+.workspace-shell-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  color: rgba(255, 253, 248, 0.76);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 640;
+  white-space: nowrap;
+  transition: color var(--motion-fast) ease;
+}
+.workspace-shell-nav a:hover,
+.workspace-shell-nav a[aria-current="page"] {
+  color: #fffdf8;
+}
+.workspace-shell-nav a[aria-current="page"] {
+  box-shadow: inset 0 -2px 0 var(--workspace-role-accent);
+}
+.workspace-shell-account {
+  position: relative;
+}
+.workspace-shell-account > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  max-width: 240px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 253, 248, 0.24);
+  border-radius: 999px;
+  color: #fffdf8;
+  cursor: pointer;
+  list-style: none;
+  font-size: 11px;
+  font-weight: 660;
+}
+.workspace-shell-account > summary span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace-shell-account > summary::-webkit-details-marker {
+  display: none;
+}
+.workspace-shell-account[open] > summary,
+.workspace-shell-account > summary:hover {
+  border-color: color-mix(in srgb, var(--workspace-role-accent) 58%, transparent);
+  background: rgba(255, 253, 248, 0.08);
+}
+.workspace-shell-account-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: 90;
+  display: grid;
+  gap: 8px;
+  width: min(270px, calc(100vw - 36px));
+  padding: 14px;
+  border: 1px solid var(--color-crayon-200);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  box-shadow: 0 18px 48px rgba(14, 33, 23, 0.2);
+  color: var(--ink);
+}
+.workspace-shell-account-menu > p {
+  margin: 0 0 4px;
+  color: var(--ink-3);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.workspace-shell-account-menu > a,
+.workspace-shell-account-menu button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 660;
+}
+.workspace-shell-account-menu > a:hover,
+.workspace-shell-account-menu button:hover {
+  background: var(--surface);
+}
+.workspace-shell-account-menu form {
+  margin: 0;
+}
+.workspace-shell-account-menu button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.workspace-shell-content {
+  padding-block: 26px 56px;
+}
+.workspace-shell .skip-link {
+  color: var(--ink);
+}
+.workspace-shell-content .candidate-dashboard,
+.workspace-shell-content .company-management {
+  padding-block-start: clamp(30px, 4vw, 50px);
+}
+body:has(.workspace-shell) .site-footer,
+body:has(.workspace-hub) .site-footer,
+body:has(.auth-audience-context) .site-footer {
+  display: none;
+}
+
+/* The workspace centre is the single, deliberate path between the two panels. */
+.workspace-hub {
+  width: min(calc(100% - 2 * var(--page-gutter)), 1080px);
+  margin-inline: auto;
+  padding-block: 36px 80px;
+}
+.workspace-hub-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 54px;
+  margin-bottom: clamp(42px, 7vw, 86px);
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.workspace-hub-topbar > a {
+  display: inline-flex;
+  text-decoration: none;
+}
+.workspace-hub-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 650;
+}
+.workspace-hub-account form {
+  margin: 0;
+}
+.workspace-hub-account .button {
+  min-height: 40px;
+  font-size: 11px;
+}
+.workspace-hub-heading {
+  max-width: 780px;
+  margin-bottom: 34px;
+}
+.workspace-hub-heading h1 {
+  margin: 14px 0 10px;
+  color: var(--ink);
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 540;
+  line-height: 1.03;
+  letter-spacing: -0.06em;
+}
+.workspace-hub-heading > p:last-child {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.workspace-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.workspace-hub-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-height: 285px;
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--workspace-role-accent);
+  border-radius: 18px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-xs);
+}
+.workspace-hub-card[data-workspace="candidate"] {
+  --workspace-role-accent: var(--color-shade-green-700);
+}
+.workspace-hub-card[data-workspace="employer"] {
+  --workspace-role-accent: #a88445;
+}
+.workspace-hub-card-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--workspace-role-accent) 10%, white);
+  color: var(--workspace-role-accent);
+}
+.workspace-hub-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 23px;
+  letter-spacing: -0.04em;
+}
+.workspace-hub-card > p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.workspace-hub-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 640;
+}
+.workspace-hub-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--workspace-role-accent);
+}
+.workspace-hub-card > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--workspace-role-accent);
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 720;
+}
+.workspace-hub-card > a:hover {
+  filter: brightness(0.94);
+}
+.workspace-hub-card > a:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--workspace-role-accent) 40%, transparent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 850px) {
+  .workspace-shell-header-inner {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 13px;
+    padding-block: 12px;
+  }
+  .workspace-shell-role {
+    padding-inline-start: 12px;
+  }
+  .workspace-shell-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    gap: 20px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  .workspace-shell-nav a {
+    min-height: 38px;
+  }
+  .workspace-shell-account {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+@media (max-width: 680px) {
+  .account-entry-page {
+    padding-block: 92px 52px;
+  }
+  .account-entry-brand {
+    margin-bottom: 30px;
+  }
+  .account-entry-heading h1 {
+    font-size: clamp(31px, 9vw, 44px);
+  }
+  .account-entry-heading > p:last-child {
+    font-size: 13px;
+  }
+  .account-entry-grid,
+  .workspace-hub-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account-entry-card {
+    grid-template-columns: 48px minmax(0, 1fr);
+    min-height: 0;
+    gap: 15px;
+    padding: 20px 17px;
+  }
+  .account-entry-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+  .account-entry-card-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+  .account-entry-card-copy > strong {
+    font-size: 23px;
+  }
+  .account-entry-card-description {
+    font-size: 12px;
+  }
+  .workspace-shell-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .workspace-shell-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .workspace-shell-role {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 30px;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .workspace-shell-nav {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .workspace-shell-account {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .workspace-shell-account > summary {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .workspace-shell-account > summary span,
+  .workspace-shell-account > summary svg:last-child {
+    display: none;
+  }
+  .workspace-hub {
+    padding-block: 22px 54px;
+  }
+  .workspace-hub-topbar {
+    margin-bottom: 44px;
+    padding-bottom: 14px;
+  }
+  .workspace-hub-account {
+    gap: 8px;
+  }
+  .workspace-hub-account > span {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .workspace-hub-card {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-entry-card,
+  .account-entry-card-action,
+  .workspace-shell-nav a {
+    transition: none;
+  }
+  .account-entry-card:hover {
+    transform: none;
+  }
+}
