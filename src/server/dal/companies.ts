@@ -3,7 +3,10 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
-import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import {
+  createSupabaseServerClient,
+  createSupabaseServiceClient,
+} from "@/server/db/supabase-server";
 import {
   getActiveCandidateContact,
   getCurrentUser,
@@ -42,6 +45,9 @@ export async function getOwnedCompany(
   userId: string,
   companyId: string,
 ): Promise<CompanyRow | null> {
+  const user = await getCurrentUser();
+  if (!user || user.id !== userId || user.status !== "active") return null;
+
   const supabase = await createSupabaseServerClient();
   const { data: membership, error: membershipError } = await supabase
     .from("company_members")
@@ -59,7 +65,11 @@ export async function getOwnedCompany(
   }
   if (!membership) return null;
 
-  const { data: company, error } = await supabase
+  // Private company contacts are not selectable through the authenticated
+  // Data API. This service-role read is reached only after the caller's active
+  // owner membership has been verified above.
+  const service = createSupabaseServiceClient();
+  const { data: company, error } = await service
     .from("companies")
     .select(
       "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at",
@@ -107,7 +117,11 @@ export async function getEmployerWorkspace(requestedCompanyId?: string): Promise
     redirect(`${getLocalePrefix(user.locale)}/company/new`);
   }
 
-  const { data: companies, error: companyError } = await supabase
+  // Memberships above are resolved through the caller's authenticated
+  // session. Only those verified owner-company IDs are passed to this
+  // server-only service-role read for the employer's private workspace fields.
+  const service = createSupabaseServiceClient();
+  const { data: companies, error: companyError } = await service
     .from("companies")
     .select(
       "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at",
@@ -309,7 +323,8 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
       "directory_entry_id, directory_location_index, company_name, profile_description, categories, website, municipality, updated_at";
 
     if (candidateContact) {
-      const { data, error } = await supabase
+      const service = createSupabaseServiceClient();
+      const { data, error } = await service
         .from("company_directory_overrides")
         .select(
           "directory_entry_id, directory_location_index, company_name, profile_description, categories, website, phone, public_email, address, municipality, updated_at",
@@ -379,7 +394,8 @@ export async function getAllVerifiedCompanies(): Promise<
   const candidateContact = await getActiveCandidateContact().catch(() => null);
 
   if (candidateContact) {
-    const { data, error } = await supabase
+    const service = createSupabaseServiceClient();
+    const { data, error } = await service
       .from("companies")
       .select(
         "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at",
