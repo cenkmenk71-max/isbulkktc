@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(37);
+select plan(41);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -352,6 +352,15 @@ select ok(
   'the ambiguous legacy three-argument apply_to_job overload is absent'
 );
 
+select ok(has_function_privilege('authenticated','public.activate_user_account_type(account_type)','EXECUTE'),
+  'authenticated users can activate their own workspace type');
+select ok(not has_function_privilege('anon','public.activate_user_account_type(account_type)','EXECUTE'),
+  'anonymous visitors cannot activate a workspace type');
+select ok(has_function_privilege('authenticated','public.admin_list_user_account_types(text,text,integer,integer)','EXECUTE'),
+  'authenticated clients can call the internally AAL2-gated account directory RPC');
+select ok(not has_function_privilege('anon','public.admin_list_user_account_types(text,text,integer,integer)','EXECUTE'),
+  'anonymous visitors cannot call the account directory RPC');
+
 -- ---------------------------------------------------------------------------
 -- Ratchet: every client-executable function in `public` must be reviewed.
 -- Keep the expected array alphabetically sorted by function identity signature:
@@ -399,6 +408,7 @@ select is(
       )
   ),
   array[
+    'activate_user_account_type(_account_type account_type)',
     'adjust_credit_balance(_company_id uuid, _quantity_delta integer, _entry_type credit_entry_type, _idempotency_key text, _reason text, _actor_id uuid)',
     'admin_assign_company_job_package(_company_id uuid, _package_id uuid, _expires_at timestamp with time zone)',
     'admin_bulk_import_talent_pool(_entries jsonb, _consent_confirmed boolean)',
@@ -417,6 +427,7 @@ select is(
     'admin_list_site_content()',
     'admin_list_support_threads()',
     'admin_list_talent_pool_for_company(_company_id uuid)',
+    'admin_list_user_account_types(_search text, _filter text, _limit integer, _offset integer)',
     'admin_list_verified_companies()',
     'admin_reconcile_payment(_order_id uuid, _submission_id uuid, _decision reconciliation_decision, _bank_reference_normalized text, _notes text, _reviewed_by uuid)',
     'admin_reject_payment_confirmation(_confirmation_id uuid, _review_note text)',
