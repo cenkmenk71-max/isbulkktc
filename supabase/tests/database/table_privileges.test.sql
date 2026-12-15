@@ -182,9 +182,18 @@ select ok(
 -- `20261020195000_v4_public_job_preview_rpc.sql` revokes both the table- and the
 -- column-level SELECT from anon. `authenticated` keeps the table read.
 select ok(
-  has_table_privilege('anon', 'public.companies', 'SELECT')
-  and has_table_privilege('anon', 'public.company_directory_overrides', 'SELECT'),
-  'anonymous visitors keep the public catalogue reads'
+  has_column_privilege('anon', 'public.companies', 'id', 'SELECT')
+  and has_column_privilege('anon', 'public.companies', 'name', 'SELECT')
+  and has_column_privilege('anon', 'public.companies', 'slug', 'SELECT')
+  and not has_column_privilege('anon', 'public.companies', 'phone', 'SELECT')
+  and not has_column_privilege('anon', 'public.companies', 'public_email', 'SELECT')
+  and not has_column_privilege('anon', 'public.companies', 'address', 'SELECT')
+  and has_column_privilege('anon', 'public.company_directory_overrides', 'directory_entry_id', 'SELECT')
+  and has_column_privilege('anon', 'public.company_directory_overrides', 'company_name', 'SELECT')
+  and not has_column_privilege('anon', 'public.company_directory_overrides', 'phone', 'SELECT')
+  and not has_column_privilege('anon', 'public.company_directory_overrides', 'public_email', 'SELECT')
+  and not has_column_privilege('anon', 'public.company_directory_overrides', 'address', 'SELECT'),
+  'anonymous visitors can read public company-directory fields but not member contact columns'
 );
 
 select ok(
