@@ -1121,10 +1121,7 @@
     "sourceBadge": "منبع خارجی",
     "companyPhone": "تلفن شرکت",
     "companyFullAddress": "نشانی کامل",
-    "companyEmail": "ایمیل شرکت",
-    "contactsMembersOnly": "برای مشاهده شماره تلفن، ایمیل و نشانی کامل کارفرما وارد حساب شوید.",
-    "contactSignIn": "ورود",
-    "contactSignUp": "ثبت‌نام رایگان"
+    "companyEmail": "ایمیل شرکت"
   },
   "JobApplication": {
     "title": "برای این موقعیت درخواست دهید",
