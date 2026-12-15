@@ -18,7 +18,13 @@ export async function accountEntryMetadata(locale: AppLocale, mode: AccountEntry
 }
 
 /** A dedicated choice screen; it never silently selects a candidate form. */
-export async function AccountEntryPage({ mode }: { mode: AccountEntryMode }) {
+export async function AccountEntryPage({
+  mode,
+  notice,
+}: {
+  mode: AccountEntryMode;
+  notice?: string;
+}) {
   const copy = await getTranslations("AccountEntry");
   const options = [
     { value: "candidate" as const, Icon: UserRound },
@@ -26,7 +32,7 @@ export async function AccountEntryPage({ mode }: { mode: AccountEntryMode }) {
   ];
 
   return (
-    <main className={`account-entry-page account-entry-page--${mode} page-container`}>
+    <div className={`account-entry-page account-entry-page--${mode} page-container`}>
       <div className="account-entry-brand">
         <Link href="/" aria-label={copy("homeLabel")}>
           <Logo tone="light" />
@@ -71,7 +77,12 @@ export async function AccountEntryPage({ mode }: { mode: AccountEntryMode }) {
           </Link>
         ))}
       </nav>
+      {notice ? (
+        <p className="editorial-page-alert" data-status="success" role="status" aria-live="polite">
+          {notice}
+        </p>
+      ) : null}
       <p className="account-entry-note">{copy("sameAccountNote")}</p>
-    </main>
+    </div>
   );
 }
