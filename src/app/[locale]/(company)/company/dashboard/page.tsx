@@ -180,7 +180,7 @@ export default async function CompanyDashboardPage({
             <p>{copy("description")}</p>
           </div>
           <div className="company-management-heading-actions">
-            <Link className="button button-outline" href="/profile/dashboard">
+            <Link className="button button-outline" href="/workspace">
               {copy("candidateWorkspaceLink")}
             </Link>
             <Link className="button button-outline" href="/company/new">
