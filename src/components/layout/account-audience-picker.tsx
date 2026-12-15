@@ -1,60 +1,77 @@
-import { Building2, UserRound } from "lucide-react";
+import { ArrowUpRight, Building2, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { Logo } from "@/components/brand/logo";
+import { createAuthPageMetadata } from "@/features/identity/auth-metadata";
+import type { AppLocale } from "@/i18n/routing";
 
-type AccountAudienceGateProps = {
-  page: "/login" | "/register";
-  currentAudience?: "candidate" | "employer";
-};
+export type AccountEntryMode = "login" | "register";
 
-/**
- * Prominent audience picker: two side-by-side role cards rendered above the
- * sign-in / sign-up form. Clicking a card navigates to the same page with
- * `?audience=candidate` or `?audience=employer`, which sets the form audience
- * and the post-sign-in redirect destination. The card matching the current
- * audience carries `aria-current="page"`.
- */
-export async function AccountAudienceGate({
-  page,
-  currentAudience,
-}: AccountAudienceGateProps) {
-  const copy = await getTranslations("AccountAudience");
+export async function accountEntryMetadata(locale: AppLocale, mode: AccountEntryMode) {
+  const copy = await getTranslations({ locale, namespace: "AccountEntry" });
+  return createAuthPageMetadata({
+    locale,
+    pathname: `/${mode}`,
+    title: copy(mode === "login" ? "loginHeading" : "registerHeading"),
+    description: copy(mode === "login" ? "loginDescription" : "registerDescription"),
+  });
+}
+
+/** A dedicated choice screen; it never silently selects a candidate form. */
+export async function AccountEntryPage({ mode }: { mode: AccountEntryMode }) {
+  const copy = await getTranslations("AccountEntry");
   const options = [
-    {
-      value: "candidate" as const,
-      icon: UserRound,
-      title: copy("candidate.title"),
-      description: copy("candidate.description"),
-    },
-    {
-      value: "employer" as const,
-      icon: Building2,
-      title: copy("employer.title"),
-      description: copy("employer.description"),
-    },
+    { value: "candidate" as const, Icon: UserRound },
+    { value: "employer" as const, Icon: Building2 },
   ];
 
   return (
-    <nav aria-label={copy("chooseAudience")} className="account-audience-picker">
-      {options.map(({ value, icon: Icon, title, description }) => {
-        const isCurrent = currentAudience === value;
-        return (
+    <main className={`account-entry-page account-entry-page--${mode} page-container`}>
+      <div className="account-entry-brand">
+        <Link href="/" aria-label={copy("homeLabel")}>
+          <Logo tone="light" />
+        </Link>
+      </div>
+      <header className="account-entry-heading">
+        <p className="eyebrow">
+          <span className="eyebrow-rule" />
+          {copy(mode === "login" ? "loginEyebrow" : "registerEyebrow")}
+        </p>
+        <h1>{copy(mode === "login" ? "loginHeading" : "registerHeading")}</h1>
+        <p>{copy(mode === "login" ? "loginDescription" : "registerDescription")}</p>
+      </header>
+
+      <nav aria-label={copy("chooseWorkspace")} className="account-entry-grid">
+        {options.map(({ value, Icon }) => (
           <Link
             key={value}
-            className="account-audience-option"
-            aria-current={isCurrent ? "page" : undefined}
-            href={`${page}?audience=${value}`}
+            className="account-entry-card"
+            data-audience={value}
+            data-testid={`account-entry-${mode}-${value}`}
+            href={`/${value}/${mode}`}
           >
-            <span className="account-audience-icon" aria-hidden="true">
-              <Icon size={20} />
+            <span className="account-entry-card-icon" aria-hidden="true">
+              <Icon size={28} strokeWidth={1.7} />
             </span>
-            <span className="account-audience-copy">
-              <strong>{title}</strong>
-              <span>{description}</span>
+            <span className="account-entry-card-copy">
+              <span className="account-entry-card-eyebrow">
+                {copy(value === "candidate" ? "candidate.eyebrow" : "employer.eyebrow")}
+              </span>
+              <strong>{copy(value === "candidate" ? "candidate.title" : "employer.title")}</strong>
+              <span className="account-entry-card-description">
+                {copy(value === "candidate" ? "candidate.description" : "employer.description")}
+              </span>
+              <span className="account-entry-card-action">
+                {value === "candidate"
+                  ? copy(mode === "login" ? "candidate.loginAction" : "candidate.registerAction")
+                  : copy(mode === "login" ? "employer.loginAction" : "employer.registerAction")}
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </span>
             </span>
           </Link>
-        );
-      })}
-    </nav>
+        ))}
+      </nav>
+      <p className="account-entry-note">{copy("sameAccountNote")}</p>
+    </main>
   );
 }
