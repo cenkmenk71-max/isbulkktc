@@ -250,8 +250,10 @@ select ok(
   and position('source-job@example.test' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'description', '')) = 0
   and position('27 Import Sokak' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'description', '')) = 0
+  and position('üyeler için gizlidir' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'description', '')) = 0,
-  'anonymous platform and imported job descriptions keep the duties but redact phone, e-mail and full address'
+  'anonymous platform and imported job descriptions remove contacts without visible placeholders'
 );
 
 select ok(
@@ -274,8 +276,10 @@ select ok(
   and position('.test' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
   and position('27 Import Sokak' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
+  and position('üyeler için gizlidir' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0,
-  'anonymous visitors see job summaries for all sources after phone, e-mail and address redaction'
+  'anonymous visitors see job summaries after contact removal without visible placeholders'
 );
 
 select ok(
