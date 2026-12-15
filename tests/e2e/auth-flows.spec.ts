@@ -116,7 +116,7 @@ async function signUp(
   password: string,
   name: string,
 ) {
-  await page.goto("/en/register?audience=candidate");
+  await page.goto("/en/candidate/register");
   await page.getByLabel("Your name").fill(name);
   await page.getByLabel("Email address").fill(address);
   await page.getByLabel("Password", { exact: true }).fill(password);
@@ -130,6 +130,9 @@ async function expectCandidateDashboard(page: Page) {
     url.pathname.endsWith("/profile/dashboard"),
   );
   await expect(page.locator(".candidate-dashboard")).toBeVisible();
+  await expect(page.locator(".workspace-shell--candidate")).toHaveAttribute("data-workspace", "candidate");
+  await expect(page.locator(".workspace-shell-nav a[aria-current='page']")).toContainText("Overview");
+  await expect(page.locator(".workspace-shell-nav a[href$='/company/dashboard']")).toHaveCount(0);
   await expect(page.locator(".candidate-profile-form")).toBeVisible();
   await expect(page.locator(".route-error")).toHaveCount(0);
 }
@@ -143,7 +146,7 @@ test("sign-up requires a verified mailbox before sign-in", async ({ page }) => {
 
   // A brand-new, unconfirmed account must be turned away with the specific
   // copy, never the generic "check your password" message.
-  await page.goto("/en/login?audience=candidate");
+  await page.goto("/en/candidate/login");
   await page.getByLabel("Email address").fill(address);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await setLocalTurnstileToken(page);
@@ -174,7 +177,7 @@ test("resending confirmation never falsely reports success", async ({ page }) =>
 
   await signUp(page, address, password, "E2E Resend");
 
-  await page.goto("/en/login?audience=candidate");
+  await page.goto("/en/candidate/login");
   await page.getByLabel("Email address").fill(address);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await setLocalTurnstileToken(page);
@@ -217,7 +220,7 @@ test("sign-up, confirmation, sign-in and recovery all round-trip", async ({
 
   // Sign out and sign back in with the password chosen at registration.
   await page.context().clearCookies();
-  await page.goto("/en/login?audience=candidate");
+  await page.goto("/en/candidate/login");
   await page.getByLabel("Email address").fill(address);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await setLocalTurnstileToken(page);
@@ -246,6 +249,23 @@ test("sign-up, confirmation, sign-in and recovery all round-trip", async ({
   await setLocalTurnstileToken(page);
   await page.getByRole("button", { name: "Candidate sign in" }).click();
   await expectCandidateDashboard(page);
+
+  // The same authenticated identity can open the workspace centre and start
+  // employer onboarding without a second auth account or a cross-panel shortcut.
+  await page.goto("/en/workspaces");
+  await expect(page.locator(".workspace-hub")).toBeVisible();
+  await expect(page.locator(".workspace-hub-card")).toHaveCount(2);
+  await expect(page.locator(".workspace-hub-card[data-workspace='candidate']"))
+    .toContainText("You can create your candidate profile here");
+  await expect(page.locator(".workspace-hub-card[data-workspace='employer']"))
+    .toContainText("Start the employer workspace with company registration");
+
+  await page.goto("/en/employer/register");
+  await expect(page).toHaveURL(/\\/en\\/company\\/new$/);
+  await expect(page.locator(".workspace-shell--employer"))
+    .toHaveAttribute("data-workspace", "employer");
+  await expect(page.locator(".workspace-shell--employer .workspace-shell-role"))
+    .toContainText("Employer panel");
 });
 
 test("the invite mail is localized and carries a usable token", async ({
