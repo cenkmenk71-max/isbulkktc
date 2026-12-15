@@ -77,9 +77,26 @@ function isMissingOrUnauthenticatedAuthError(error: unknown): boolean {
 }
 
 /**
- * Returns contact-view access only for a verified, active candidate account.
- * An authenticated employer or a suspended account must not receive the
- * member-only employer contacts rendered on public job and company pages.
+ * Returns the contact-view entitlement for any authenticated active member.
+ * Candidate-profile completion is intentionally not required to view employer
+ * contact information; candidate profiles only unlock the application workflow.
+ */
+export const getActiveMemberContact = cache(async (): Promise<{
+  email: string | null;
+  emailConfirmed: boolean;
+} | null> => {
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active") return null;
+
+  return {
+    email: user.email,
+    emailConfirmed: user.emailConfirmed,
+  };
+});
+
+/**
+ * Returns candidate-only application entitlement. A valid active account must
+ * also have its candidate profile before the CV/application flow is rendered.
  */
 export const getActiveCandidateContact = cache(async (): Promise<{
   email: string | null;
@@ -96,7 +113,7 @@ export const getActiveCandidateContact = cache(async (): Promise<{
     .maybeSingle();
 
   if (error) {
-    throw new Error("Candidate contact access could not be verified.", {
+    throw new Error("Candidate application access could not be verified.", {
       cause: error,
     });
   }
