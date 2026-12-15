@@ -66,6 +66,14 @@ export async function JobDetailExperience({
     job.publication_source === "source_site" && job.source_listing_url
       ? new URL(job.source_listing_url).hostname
       : null;
+  const sourceProfileHost = job.company.source_profile_url
+    ? new URL(job.company.source_profile_url).hostname
+    : null;
+  const companyWebsiteHost = job.company.website
+    ? new URL(job.company.website).hostname
+    : null;
+  const canShowEmployerLogo =
+    job.publication_source === "source_site" && Boolean(job.company.logo_url);
 
   // Only an active candidate with a candidate profile can apply and attach a
   // resume. Active employers still see company contacts but not the candidate
@@ -94,7 +102,7 @@ export async function JobDetailExperience({
             <p className="jobs-section-kicker">{t("eyebrow")}</p>
             <h1>{job.title}</h1>
             <div className="job-detail-identity">
-              {isActiveMember ? (
+              {canShowEmployerLogo ? (
                 <EmployerLogo
                   companyName={job.company.name}
                   logoUrl={job.company.logo_url}
@@ -103,65 +111,48 @@ export async function JobDetailExperience({
                 />
               ) : null}
               <div>
-                {isActiveMember ? (
-                  <Link className="job-detail-company" href="/companies">
-                    {job.company.name}
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <span className="job-detail-company">{job.company.name}</span>
-                )}
-                {isActiveMember && job.company.categories.length > 0 ? (
+                <Link className="job-detail-company" href="/companies">
+                  {job.company.name}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </Link>
+                {job.company.categories.length > 0 ? (
                   <p className="job-detail-employer-category">
                     {job.company.categories.join(" · ")}
                   </p>
                 ) : null}
               </div>
-              {isActiveMember ? (
-                <span className="job-detail-badge">
-                  {job.publication_source === "platform" ? t("platformBadge") : t("sourceBadge")}
+              <span className="job-detail-badge">
+                {job.publication_source === "platform" ? t("platformBadge") : t("sourceBadge")}
+              </span>
+            </div>
+            <div className="job-detail-facts">
+              <span>
+                <BriefcaseBusiness size={16} aria-hidden="true" />
+                {searchCopy(getJobTypeMessageKey(job.job_type))}
+              </span>
+              <span>
+                <MapPin size={16} aria-hidden="true" />
+                {job.district
+                  ? searchCopy(getDistrictMessageKey(job.district))
+                  : t("locationNotSpecified")}
+              </span>
+              {job.workplace_mode ? (
+                <span>
+                  {searchCopy(getWorkplaceModeMessageKey(job.workplace_mode))}
+                </span>
+              ) : null}
+              {job.published_at ? (
+                <span className="job-detail-published-date">
+                  <CalendarDays size={16} aria-hidden="true" />
+                  {t("publishedOn", {
+                    date: new Intl.DateTimeFormat(locale, {
+                      dateStyle: "medium",
+                    }).format(new Date(job.published_at)),
+                  })}
                 </span>
               ) : null}
             </div>
-            <div className="job-detail-facts">
-              {isActiveMember ? (
-                <>
-                  <span>
-                    <BriefcaseBusiness size={16} aria-hidden="true" />
-                    {searchCopy(getJobTypeMessageKey(job.job_type))}
-                  </span>
-                  <span>
-                    <MapPin size={16} aria-hidden="true" />
-                    {job.district
-                      ? searchCopy(getDistrictMessageKey(job.district))
-                      : t("locationNotSpecified")}
-                  </span>
-                  {job.workplace_mode ? (
-                    <span>
-                      {searchCopy(getWorkplaceModeMessageKey(job.workplace_mode))}
-                    </span>
-                  ) : null}
-                  {job.published_at ? (
-                    <span className="job-detail-published-date">
-                      <CalendarDays size={16} aria-hidden="true" />
-                      {t("publishedOn", {
-                        date: new Intl.DateTimeFormat(locale, {
-                          dateStyle: "medium",
-                        }).format(new Date(job.published_at)),
-                      })}
-                    </span>
-                  ) : null}
-                </>
-              ) : (
-                <span>
-                  <MapPin size={16} aria-hidden="true" />
-                  {job.district
-                    ? searchCopy(getDistrictMessageKey(job.district))
-                    : t("locationNotSpecified")}
-                </span>
-              )}
-            </div>
-            {isActiveMember && job.summary && !summaryIsRedundant ? (
+            {job.summary && !summaryIsRedundant ? (
               <p className="job-detail-summary">{job.summary}</p>
             ) : null}
           </header>
@@ -174,7 +165,7 @@ export async function JobDetailExperience({
                   <p className="job-detail-body">{job.description}</p>
                 </section>
               ) : null}
-              {isActiveMember && responsibilities.length > 0 ? (
+              {responsibilities.length > 0 ? (
                 <section className="job-detail-section job-detail-section--bullets" data-reveal>
                   <h2>{t("responsibilitiesTitle")}</h2>
                   <ul className="job-detail-list">
@@ -186,7 +177,7 @@ export async function JobDetailExperience({
                   </ul>
                 </section>
               ) : null}
-              {isActiveMember && requirements.length > 0 ? (
+              {requirements.length > 0 ? (
                 <section className="job-detail-section job-detail-section--bullets" data-reveal>
                   <h2>{t("requirementsTitle")}</h2>
                   <ul className="job-detail-list">
@@ -211,12 +202,20 @@ export async function JobDetailExperience({
                   resumes={resumes}
                 />
               ) : null}
-              {isActiveMember || job.publication_source === "source_site" ? (
-                <section className="job-detail-company-card">
+              <section className="job-detail-company-card">
                   <span>{t("companyLabel")}</span>
                   <strong>{job.company.name}</strong>
-                  {isActiveMember && job.company.profile_description ? (
+                  {job.company.profile_description ? (
                     <p>{job.company.profile_description}</p>
+                  ) : null}
+                  {companyWebsiteHost && job.company.website ? (
+                    <p>
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                      {t("companyWebsite")}:{" "}
+                      <a href={job.company.website} target="_blank" rel="noopener noreferrer">
+                        {companyWebsiteHost}
+                      </a>
+                    </p>
                   ) : null}
                 {companyPhone ? (
                   <p>
@@ -242,7 +241,7 @@ export async function JobDetailExperience({
                     {t("companyFullAddress")}: {companyFullAddress}
                   </p>
                 ) : null}
-                {!isActiveMember && job.publication_source === "source_site" ? (
+                {!isActiveMember ? (
                   <div className="job-detail-contact-gate">
                     <p>{t("contactsMembersOnly")}</p>
                     <div className="job-detail-contact-gate-actions">
@@ -261,28 +260,37 @@ export async function JobDetailExperience({
                     </div>
                   </div>
                 ) : null}
-                {isActiveMember ? (
-                  <div className="job-detail-company-links">
-                    <Link className="job-detail-company-link" href="/companies">
-                      {t("companyDirectoryLink")}
+                <div className="job-detail-company-links">
+                  <Link className="job-detail-company-link" href="/companies">
+                    {t("companyDirectoryLink")}
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </Link>
+                  {job.publication_source === "source_site" && job.company.source_profile_url ? (
+                    <a
+                      aria-label={`${sourceProfileHost} — ${t("sourceAttributionLink")}`}
+                      className="job-detail-source-link"
+                      href={job.company.source_profile_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {sourceProfileHost}
                       <ArrowUpRight size={14} aria-hidden="true" />
-                    </Link>
-                    {job.publication_source === "source_site" && job.source_listing_url ? (
-                      <a
-                        aria-label={`${sourceListingHost} — ${t("sourceAttributionLink")}`}
-                        className="job-detail-source-link"
-                        href={job.source_listing_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {sourceListingHost}
-                        <ArrowUpRight size={14} aria-hidden="true" />
-                      </a>
-                    ) : null}
-                  </div>
-                ) : null}
-                </section>
-              ) : null}
+                    </a>
+                  ) : null}
+                  {job.publication_source === "source_site" && job.source_listing_url ? (
+                    <a
+                      aria-label={`${sourceListingHost} — ${t("sourceAttributionLink")}`}
+                      className="job-detail-source-link"
+                      href={job.source_listing_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {sourceListingHost}
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </div>
+              </section>
             </aside>
           </div>
         </article>
