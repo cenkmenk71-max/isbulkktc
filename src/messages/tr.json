@@ -1118,7 +1118,9 @@
     "companyDirectoryLink": "Şirket rehberinde görüntüle",
     "sourceAttributionLink": "İlanı yayımlayan sitede aç",
     "platformBadge": "İşBul platformu",
-    "sourceBadge": "Harici kaynak"
+    "sourceBadge": "Harici kaynak",
+    "companyPhone": "Şirket telefonu",
+    "companyFullAddress": "Açık adres"
   },
   "JobApplication": {
     "title": "Bu ilana başvurun",
@@ -1133,11 +1135,11 @@
     "submit": "Başvuruyu gönder",
     "submitting": "Gönderiliyor…",
     "loginAction": "Giriş yapın",
-    "ctaTitle": "Bu ilana başvurmak için giriş yapın",
-    "ctaDescription": "Ücretsiz hesap oluşturun, CV'nizle 30 saniyede profilinizi tamamlayın ve başvurun.",
+    "ctaTitle": "Şirket iletişim bilgilerini görmek ve başvurmak için üye olun",
+    "ctaDescription": "Ücretsiz hesabınızla şirketin telefon numarasını ve açık adresini görüntüleyebilir, CV'nizle kolayca başvurabilirsiniz.",
     "ctaSignIn": "Giriş yap",
     "ctaSignUp": "Ücretsiz kayıt ol",
-    "ctaNote": "Zaten hesabınız var mı? Tek tıkla giriş yapıp başvurun.",
+    "ctaNote": "Zaten üye misiniz? Giriş yaparak şirket iletişim bilgilerine ve başvuru formuna ulaşın.",
     "transparencyTitle": "Başvuru Süreci Şeffaflığı",
     "transparencyBody": "Başvurunuz doğrudan işverenin İşBul KKTC paneline iletilir ve işverene anlık bildirim gönderilir; durumunu Aday Panelinizden takip edebilirsiniz.",
     "noResumeCardTitle": "Kayıtlı PDF CV'niz bulunmuyor",

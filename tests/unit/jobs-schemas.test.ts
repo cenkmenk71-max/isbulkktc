@@ -361,6 +361,18 @@ test("public job RPC results are validated as narrow listing DTOs", () => {
   assert.equal(
     publicJobListingSchema.safeParse({
       ...listing,
+      summary: null,
+      description: "Duties remain visible. Contact details are for members.",
+      requirements: null,
+      responsibilities: null,
+      company: { ...listing.company, phone: null, address: null },
+    }).success,
+    true,
+    "the anonymous job-detail projection accepts only the permitted fields",
+  );
+  assert.equal(
+    publicJobListingSchema.safeParse({
+      ...listing,
       publication_source: "source_site",
       source_site: "isbulkibris",
     }).success,

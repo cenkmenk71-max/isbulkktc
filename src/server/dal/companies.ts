@@ -300,11 +300,31 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
 > {
   try {
     const supabase = await createSupabaseServerClient();
+    const viewer = await getCurrentUser().catch(() => null);
+    const selectColumns =
+      "directory_entry_id, directory_location_index, company_name, profile_description, categories, website, municipality, updated_at";
+
+    if (viewer?.status === "active") {
+      const { data, error } = await supabase
+        .from("company_directory_overrides")
+        .select(
+          "directory_entry_id, directory_location_index, company_name, profile_description, categories, website, phone, public_email, address, municipality, updated_at",
+        );
+
+      if (error) {
+        throw new Error("Approved company directory updates could not be loaded.", {
+          cause: error,
+        });
+      }
+
+      return data;
+    }
+
+    // Public directory overrides remain discoverable, but company-submitted
+    // contact fields are not included in the anonymous query or its response.
     const { data, error } = await supabase
       .from("company_directory_overrides")
-      .select(
-        "directory_entry_id, directory_location_index, company_name, profile_description, categories, website, phone, public_email, address, municipality, updated_at",
-      );
+      .select(selectColumns);
 
     if (error) {
       throw new Error("Approved company directory updates could not be loaded.", {
@@ -312,7 +332,12 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
       });
     }
 
-    return data;
+    return (data ?? []).map((override) => ({
+      ...override,
+      phone: null,
+      public_email: null,
+      address: null,
+    }));
   } catch (error) {
     // The published directory ships with the deployment, so approved
     // overrides are an enhancement: keep the page fully functional and fall
@@ -347,10 +372,30 @@ export async function getAllVerifiedCompanies(): Promise<
   }[]
 > {
   const supabase = await createSupabaseServerClient();
+  const viewer = await getCurrentUser().catch(() => null);
+
+  if (viewer?.status === "active") {
+    const { data, error } = await supabase
+      .from("companies")
+      .select(
+        "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at",
+      )
+      .eq("verification_status", "verified")
+      .order("name");
+
+    if (error) {
+      throw new Error("Verified companies could not be loaded.", { cause: error });
+    }
+
+    return data ?? [];
+  }
+
+  // The anonymous projection intentionally does not even request contact
+  // columns; Postgres also denies those columns to the anon role.
   const { data, error } = await supabase
     .from("companies")
     .select(
-      "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at",
+      "id, name, slug, verification_status, profile_description, categories, website, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at",
     )
     .eq("verification_status", "verified")
     .order("name");
@@ -359,5 +404,10 @@ export async function getAllVerifiedCompanies(): Promise<
     throw new Error("Verified companies could not be loaded.", { cause: error });
   }
 
-  return data ?? [];
+  return (data ?? []).map((company) => ({
+    ...company,
+    phone: null,
+    public_email: null,
+    address: null,
+  }));
 }

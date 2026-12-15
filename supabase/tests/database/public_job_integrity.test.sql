@@ -32,27 +32,48 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(25);
+select plan(38);
 
 insert into auth.users (id, email, raw_user_meta_data)
-values ('91000000-0000-4000-8000-000000000001', 'integrity-owner@example.test',
-        '{"display_name":"Integrity Owner"}');
+values
+  ('91000000-0000-4000-8000-000000000001', 'integrity-owner@example.test',
+   '{"display_name":"Integrity Owner"}'),
+  ('91000000-0000-4000-8000-000000000002', 'integrity-suspended@example.test',
+   '{"display_name":"Integrity Suspended"}');
 
-insert into public.companies (id, name, slug, verification_status)
+update public.profiles
+set status = 'suspended'
+where id = '91000000-0000-4000-8000-000000000002';
+
+insert into public.companies (
+  id, name, slug, verification_status, phone, public_email, address, municipality
+)
 values
   ('92000000-0000-4000-8000-000000000001', 'Integrity Platform Co',
-   'integrity-platform-co', 'verified'),
+   'integrity-platform-co', 'verified', '0533 123 45 67',
+   'integrity@company.test', '42 Test Caddesi', 'Lefkoşa'),
   ('92000000-0000-4000-8000-000000000002', 'Integrity Source Co',
-   'source-integrity-source-co', 'pending');
+   'source-integrity-source-co', 'pending', null, null, null, null);
 
 insert into public.company_members (company_id, user_id, membership_role)
 values ('92000000-0000-4000-8000-000000000001',
         '91000000-0000-4000-8000-000000000001', 'owner');
 
+insert into public.company_directory_overrides (
+  directory_entry_id, directory_location_index, company_name,
+  profile_description, categories, phone, public_email, address, municipality
+)
+values (
+  'ChIJIntegrityCompanyEntry001', 0, 'Integrity Platform Co',
+  'An approved member company directory override.',
+  '{}'::text[], '0533 123 45 67', 'integrity@company.test',
+  '42 Test Caddesi', 'Lefkoşa'
+);
+
 insert into public.jobs (
   id, company_id, created_by, title, slug, summary, description,
-  job_type, workplace_mode, district, status, reviewed_by, reviewed_at,
-  published_at, expires_at, publication_source
+  requirements, responsibilities, job_type, workplace_mode, district, status,
+  reviewed_by, reviewed_at, published_at, expires_at, publication_source
 )
 values
   (
@@ -60,8 +81,10 @@ values
     '92000000-0000-4000-8000-000000000001',
     '91000000-0000-4000-8000-000000000001',
     'Integrity Platform Role', 'integrity-platform-role',
-    'A platform listing used to anchor the public visibility assertions.',
-    'A platform listing used to anchor the public visibility assertions in this suite.',
+    'A platform listing used to anchor the public visibility assertions. 0533 123 45 67; integrity-summary@example.test.',
+    'A platform listing used to anchor the public visibility assertions in this suite. Daily inventory and customer support duties. WhatsApp CV Başvuru: +90 548 850 53 09. E-posta: integrity-job@example.test.',
+    'Active members can read this requirement.',
+    'Active members can read these responsibilities.',
     'full_time', 'on_site', 'Lefkoşa', 'published',
     '91000000-0000-4000-8000-000000000001', now(),
     now() - interval '1 day', now() + interval '30 days', 'platform'
@@ -73,6 +96,7 @@ values
     'Integrity Mapped Source Role', 'integrity-mapped-source-role',
     'A source listing with valid provenance used by the visibility assertions.',
     'A source listing with valid provenance used by the visibility assertions here.',
+    '', '',
     'full_time', 'on_site', 'Lefkoşa', 'published',
     null, null,
     now() - interval '1 day', now() + interval '30 days', 'source_site'
@@ -84,6 +108,7 @@ values
     'Integrity Unmapped Source Role', 'integrity-unmapped-source-role',
     'A published source listing that has no provenance row at all.',
     'A published source listing that has no provenance row at all in this suite.',
+    '', '',
     'full_time', 'on_site', 'Lefkoşa', 'published',
     null, null,
     now() - interval '1 day', now() + interval '30 days', 'source_site'
@@ -95,6 +120,7 @@ values
     'Integrity Stale Source Role', 'integrity-stale-source-role',
     'A source listing whose provenance window already closed upstream.',
     'A source listing whose provenance window already closed upstream in this suite.',
+    '', '',
     'full_time', 'on_site', 'Lefkoşa', 'published',
     null, null,
     now() - interval '30 days', now() + interval '30 days', 'source_site'
@@ -144,6 +170,64 @@ select is(
   public.get_public_job_details('integrity-stale-source-role'),
   null::jsonb,
   'the public detail RPC honours the upstream provenance window, not just the platform expiry'
+);
+
+select ok(
+  public.get_public_job_details('integrity-platform-role')->>'title' = 'Integrity Platform Role'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'name' = 'Integrity Platform Co'
+  and public.get_public_job_details('integrity-platform-role')->>'district' = 'Lefkoşa',
+  'anonymous visitors can see the job title, company name and district'
+);
+
+select ok(
+  position('Daily inventory and customer support duties.' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'description', '')) > 0
+  and position('+90 548 850 53 09' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'description', '')) = 0
+  and position('integrity-job@example.test' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'description', '')) = 0,
+  'anonymous job description keeps the duties but removes embedded phone and email data'
+);
+
+select is(
+  public.get_public_job_details('integrity-platform-role')->>'summary',
+  null,
+  'anonymous detail responses do not disclose the separate job summary'
+);
+
+select ok(
+  public.get_public_job_details('integrity-platform-role')->>'requirements' is null
+  and public.get_public_job_details('integrity-platform-role')->>'responsibilities' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' is null,
+  'anonymous detail responses hide requirements, responsibilities and company contacts'
+);
+
+select throws_ok(
+  $anon_contact$select phone from public.companies where slug = 'integrity-platform-co'$anon_contact$,
+  '42501',
+  null,
+  'anonymous visitors cannot bypass the detail page and read the company phone column'
+);
+
+select throws_ok(
+  $anon_override$select phone from public.company_directory_overrides
+    where directory_entry_id = 'ChIJIntegrityCompanyEntry001'$anon_override$,
+  '42501',
+  null,
+  'anonymous visitors cannot bypass company-directory overrides to read member phone data'
+);
+
+select ok(
+  not (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0) ? 'description')
+  and not (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0) ? 'requirements')
+  and not (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0) ? 'responsibilities')
+  and position('0533 123 45 67' in
+    coalesce((((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'summary'), '')) = 0
+  and position('integrity-summary@example.test' in
+    coalesce((((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'summary'), '')) = 0,
+  'the anonymous search RPC returns card data only and redacts contact details in summaries'
 );
 
 reset role;
@@ -337,6 +421,66 @@ select ok(
     'anon', 'public.get_public_job_details(text)', 'EXECUTE'
   ),
   'the intended public read RPCs stay executable by anonymous visitors'
+);
+
+reset role;
+set local "request.jwt.claims" =
+  '{"sub":"91000000-0000-4000-8000-000000000001","role":"authenticated"}';
+set local role authenticated;
+
+select ok(
+  public.get_public_job_details('integrity-platform-role')->>'description'
+    like '%WhatsApp CV Başvuru: +90 548 850 53 09%'
+  and public.get_public_job_details('integrity-platform-role')->>'requirements'
+    = 'Active members can read this requirement.'
+  and public.get_public_job_details('integrity-platform-role')->>'responsibilities'
+    = 'Active members can read these responsibilities.'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone'
+    = '0533 123 45 67'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'address'
+    = '42 Test Caddesi'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality'
+    = 'Lefkoşa',
+  'an active account receives complete job details and verified-company contact information'
+);
+
+select is(
+  (select phone from public.companies where slug = 'integrity-platform-co'),
+  '0533 123 45 67',
+  'an active authenticated account can read verified-company contact columns'
+);
+
+select is(
+  (select phone from public.company_directory_overrides
+   where directory_entry_id = 'ChIJIntegrityCompanyEntry001'),
+  '0533 123 45 67',
+  'an active account can read the approved company directory contact details'
+);
+
+reset role;
+set local "request.jwt.claims" =
+  '{"sub":"91000000-0000-4000-8000-000000000002","role":"authenticated"}';
+set local role authenticated;
+
+select ok(
+  public.get_public_job_details('integrity-platform-role')->>'requirements' is null
+  and public.get_public_job_details('integrity-platform-role')->>'responsibilities' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null,
+  'a suspended account receives only the anonymous job-detail projection'
+);
+
+select is(
+  (select count(*)::integer from public.companies where slug = 'integrity-platform-co'),
+  0,
+  'a suspended account cannot read verified-company rows through the table API'
+);
+
+select is(
+  (select count(*)::integer from public.company_directory_overrides
+   where directory_entry_id = 'ChIJIntegrityCompanyEntry001'),
+  0,
+  'a suspended account cannot read company directory overrides'
 );
 
 reset role;

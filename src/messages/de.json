@@ -1118,7 +1118,9 @@
     "companyDirectoryLink": "Im Unternehmensverzeichnis ansehen",
     "sourceAttributionLink": "Auf der Veröffentlichungswebsite öffnen",
     "platformBadge": "İşBul Plattform",
-    "sourceBadge": "Externe Quelle"
+    "sourceBadge": "Externe Quelle",
+    "companyPhone": "Unternehmenstelefon",
+    "companyFullAddress": "Vollständige Adresse"
   },
   "JobApplication": {
     "title": "Auf diese Stelle bewerben",
@@ -1133,11 +1135,11 @@
     "submit": "Bewerbung senden",
     "submitting": "Wird gesendet…",
     "loginAction": "Anmelden",
-    "ctaTitle": "Melden Sie sich an, um sich auf diese Stelle zu bewerben",
-    "ctaDescription": "Erstellen Sie ein kostenloses Konto, vervollständigen Sie Ihr Profil aus dem CV in 30 Sekunden und bewerben Sie sich.",
+    "ctaTitle": "Registrieren Sie sich, um die Kontaktdaten des Unternehmens zu sehen und sich zu bewerben",
+    "ctaDescription": "Erstellen Sie ein kostenloses Konto, um Telefonnummer und vollständige Adresse des Unternehmens zu sehen und sich mit Ihrem Lebenslauf zu bewerben.",
     "ctaSignIn": "Anmelden",
     "ctaSignUp": "Kostenloses Konto erstellen",
-    "ctaNote": "Haben Sie bereits ein Konto? Mit einem Klick anmelden und bewerben.",
+    "ctaNote": "Sie haben bereits ein Konto? Melden Sie sich an, um Kontaktdaten und Bewerbungsformular zu sehen.",
     "transparencyTitle": "Transparenz des Bewerbungsprozesses",
     "transparencyBody": "Ihre Bewerbung wird direkt an das İşBul KKTC-Panel des Arbeitgebers übermittelt und der Arbeitgeber wird sofort benachrichtigt; den Status können Sie in Ihrem Bewerberpanel verfolgen.",
     "noResumeCardTitle": "Kein registrierter CV",
