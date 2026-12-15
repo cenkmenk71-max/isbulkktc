@@ -32,7 +32,7 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(46);
+select plan(47);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -45,7 +45,9 @@ values
   ('91000000-0000-4000-8000-000000000004', 'integrity-platform-admin@example.test',
    '{"display_name":"Integrity Platform Admin"}'),
   ('91000000-0000-4000-8000-000000000005', 'integrity-employer-candidate@example.test',
-   '{"display_name":"Integrity Employer Candidate"}');
+   '{"display_name":"Integrity Employer Candidate"}'),
+  ('91000000-0000-4000-8000-000000000006', 'integrity-candidate-with-company@example.test',
+   '{"display_name":"Integrity Candidate With Company"}');
 
 insert into public.user_roles (user_id, role)
 values ('91000000-0000-4000-8000-000000000004', 'platform_admin');
@@ -56,7 +58,8 @@ insert into public.candidate_profiles (user_id)
 values
   ('91000000-0000-4000-8000-000000000001'),
   ('91000000-0000-4000-8000-000000000003'),
-  ('91000000-0000-4000-8000-000000000005');
+  ('91000000-0000-4000-8000-000000000005'),
+  ('91000000-0000-4000-8000-000000000006');
 
 update public.profiles
 set account_audience = 'candidate'
@@ -70,6 +73,10 @@ where id in (
   '91000000-0000-4000-8000-000000000004',
   '91000000-0000-4000-8000-000000000005'
 );
+
+update public.profiles
+set account_audience = 'candidate'
+where id = '91000000-0000-4000-8000-000000000006';
 
 update public.profiles
 set status = 'suspended'
@@ -99,7 +106,11 @@ values
    '91000000-0000-4000-8000-000000000002', 'recruiter'),
   -- User 3 has a dual candidate profile, but is an active employer member.
   ('92000000-0000-4000-8000-000000000002',
-   '91000000-0000-4000-8000-000000000003', 'owner');
+   '91000000-0000-4000-8000-000000000003', 'owner'),
+  -- User 6 is explicitly in candidate mode despite retaining employer access
+  -- to a different company workspace.
+  ('92000000-0000-4000-8000-000000000002',
+   '91000000-0000-4000-8000-000000000006', 'recruiter');
 
 insert into public.company_directory_overrides (
   directory_entry_id, directory_location_index, company_name,
@@ -838,6 +849,29 @@ select ok(
   and (select count(*)::integer from public.company_directory_overrides
        where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 0,
   'an account persisted as employer cannot see other employers contacts even if a legacy candidate profile exists'
+);
+
+reset role;
+set local "request.jwt.claims" =
+  '{"sub":"91000000-0000-4000-8000-000000000006","role":"authenticated"}';
+set local role authenticated;
+
+select ok(
+  (select account_audience from public.profiles
+   where id = '91000000-0000-4000-8000-000000000006') = 'candidate'
+  and exists (
+    select 1 from public.company_members
+    where user_id = '91000000-0000-4000-8000-000000000006'
+      and status = 'active'
+  )
+  and public.can_view_employer_contacts()
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone'
+    = '0533 123 45 67'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email'
+    = 'integrity@company.test'
+  and (select count(*)::integer from public.companies
+       where slug = 'integrity-platform-co') = 1,
+  'an active company member who signs in using candidate mode can view other employers contacts'
 );
 
 reset role;
