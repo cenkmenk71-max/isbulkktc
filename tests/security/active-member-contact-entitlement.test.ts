@@ -12,13 +12,16 @@ test("only the explicitly selected active candidate workspace can view employer 
   const audienceMigration = read(
     "supabase/migrations/20261215233000_v4_persist_account_audience_contact_entitlement.sql",
   );
+  const selectedModeMigration = read(
+    "supabase/migrations/20261215240000_v4_respect_selected_candidate_workspace_mode.sql",
+  );
   const userDal = read("src/server/dal/user.ts");
   const jobPage = read("src/app/[locale]/(public)/jobs/[slug]/page.tsx");
   const companyPage = read("src/app/[locale]/(public)/companies/page.tsx");
   const companyDal = read("src/server/dal/companies.ts");
 
   assert.match(
-    migration,
+    selectedModeMigration,
     /create or replace function public\.can_view_employer_contacts[\s\S]*?actor_profile\.status = 'active'[\s\S]*?actor_profile\.account_audience = 'candidate'[\s\S]*?public\.candidate_profiles/,
     "contact entitlement requires an active profile in explicitly selected candidate mode",
 
