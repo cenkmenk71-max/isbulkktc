@@ -132,7 +132,10 @@ test("source employer details stay separate and link back to their public source
   await expect(page.getByText("İşKıbrıs")).toHaveCount(0);
   await expect(page.locator(".jobs-source-note")).toHaveCount(0);
   await expect(page.locator(".jobs-source-application-note")).toHaveCount(0);
-  const iskibrisSourceLink = page.locator(".job-detail-source-link");
+  const iskibrisSourceLink = page.locator(
+    'a.job-detail-source-link[href="https://www.iskibris.com/jobs/25822"]',
+  );
+  await expect(iskibrisSourceLink).toHaveCount(1);
   await expect(iskibrisSourceLink).toHaveAttribute(
     "href",
     "https://www.iskibris.com/jobs/25822",
