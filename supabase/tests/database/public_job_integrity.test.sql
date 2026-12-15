@@ -32,7 +32,7 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(40);
+select plan(41);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -41,7 +41,12 @@ values
   ('91000000-0000-4000-8000-000000000002', 'integrity-suspended@example.test',
    '{"display_name":"Integrity Suspended"}'),
   ('91000000-0000-4000-8000-000000000003', 'integrity-employer-only@example.test',
-   '{"display_name":"Integrity Employer Only"}');
+   '{"display_name":"Integrity Employer Only"}'),
+  ('91000000-0000-4000-8000-000000000004', 'integrity-platform-admin@example.test',
+   '{"display_name":"Integrity Platform Admin"}');
+
+insert into public.user_roles (user_id, role)
+values ('91000000-0000-4000-8000-000000000004', 'platform_admin');
 
 -- The first fixture represents a dual candidate/employer account. The third
 -- account is active and authenticated but has no candidate profile.
@@ -617,6 +622,19 @@ select ok(
   and (select count(*)::integer from public.company_directory_overrides
        where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 0,
   'an active non-candidate account cannot read employer contacts through job RPCs or direct company APIs'
+);
+
+reset role;
+set local "request.jwt.claims" =
+  '{"sub":"91000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2"}';
+set local role authenticated;
+
+select ok(
+  (select count(*)::integer from public.companies
+   where slug = 'integrity-platform-co') = 1
+  and (select count(*)::integer from public.company_directory_overrides
+       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 1,
+  'an active MFA platform admin retains company and directory access'
 );
 
 reset role;
