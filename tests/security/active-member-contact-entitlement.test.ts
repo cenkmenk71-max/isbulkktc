@@ -5,7 +5,7 @@ import test from "node:test";
 const read = (relative: string) =>
   readFileSync(new URL(`../../${relative}`, import.meta.url), "utf8");
 
-test("only active candidate accounts without an employer membership can view employer contacts", () => {
+test("only the explicitly selected active candidate workspace can view employer contacts", () => {
   const migration = read(
     "supabase/migrations/20261215230000_v4_candidate_only_contact_visibility_no_markers.sql",
   );
@@ -19,8 +19,9 @@ test("only active candidate accounts without an employer membership can view emp
 
   assert.match(
     migration,
-    /create or replace function public\.can_view_employer_contacts[\s\S]*?actor_profile\.status = 'active'[\s\S]*?public\.candidate_profiles[\s\S]*?not exists[\s\S]*?public\.company_members[\s\S]*?status = 'active'/,
-    "contact entitlement requires an active candidate profile and no active employer membership",
+    /create or replace function public\.can_view_employer_contacts[\s\S]*?actor_profile\.status = 'active'[\s\S]*?actor_profile\.account_audience = 'candidate'[\s\S]*?public\.candidate_profiles/,
+    "contact entitlement requires an active profile in explicitly selected candidate mode",
+
   );
   assert.match(
     migration,
@@ -45,8 +46,8 @@ test("only active candidate accounts without an employer membership can view emp
 
   assert.match(
     userDal,
-    /getActiveCandidateViewerContact[\s\S]*?getActiveCandidateContact\(\)[\s\S]*?from\("company_members"\)[\s\S]*?return employerMembership \? null : candidate/,
-    "the server-rendered contact entitlement must fail closed for employer members",
+    /getActiveCandidateViewerContact[\s\S]*?getActiveCandidateContact\(\)[\s\S]*?user\.accountAudience !== "candidate"[\s\S]*?return candidate/,
+    "the server-rendered contact entitlement must follow the explicitly selected candidate mode",
   );
   assert.match(
     jobPage,
@@ -72,8 +73,8 @@ test("candidate sign-up and sign-in initialize the candidate account marker", ()
 
   assert.match(
     userDal,
-    /ensureCandidateProfileForCurrentUser[\s\S]*?from\("company_members"\)[\s\S]*?if \(employerMembership\) return[\s\S]*?from\("candidate_profiles"\)[\s\S]*?upsert/,
-    "candidate initialization must not create candidate access for an employer account",
+    /ensureCandidateProfileForCurrentUser[\s\S]*?user\.accountAudience !== "candidate"[\s\S]*?from\("candidate_profiles"\)[\s\S]*?upsert/,
+    "candidate initialization must only run after the candidate workspace was selected",
   );
   assert.match(
     actions,
