@@ -194,6 +194,7 @@ export const publicJobListingSchema = z.object({
     website: publicHttpsUrlSchema.nullable(),
     municipality: z.string().max(120).nullable(),
     phone: z.string().max(80).nullable().optional(),
+    public_email: z.string().email().max(254).nullable().optional(),
     address: z.string().max(240).nullable().optional(),
     source_profile_url: nullableSourceProfileUrlSchema,
     logo_url: nullableSourceLogoUrlSchema,
