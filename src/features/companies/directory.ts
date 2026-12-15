@@ -136,14 +136,26 @@ function redactCompanyDirectoryText(value: string | null): string | null {
   if (!value) return value;
   return value
     .replace(
-      /(^|[^\p{L}\p{N}_])(?:Açık\s+adres|Tam\s+adres|Şirket(?:in)?\s+adresi|İş\s*yeri\s+adresi|İşyeri\s+adresi|Adres|Address|Full\s+address|Office\s+address|Company\s+address|Location)\s*[:：-]\s*[^;\r\n]+/giu,
-      "$1[Tam konum üyeler için gizlidir]",
+      /(^|[^\\p{L}\\p{N}_])(?:Açık\\s+adres|Açık\\s+konum|Tam\\s+adres|Şirket(?:in)?\\s+adresi|İş\\s*yeri\\s+adresi|İşyeri\\s+adresi|Adres|Full\\s+address|Office\\s+address|Company\\s+address|Registered\\s+address|Head\\s+office)\\s*[:：-]\\s*[^;.!?\\r\\n]+/giu,
+      "$1",
     )
-    .replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, "[E-posta üyeler için gizlidir]")
     .replace(
-      /(^|[^\d])((?:\+|00)[\s()./-]*[1-9]\d{0,2}[\s()./-]*\d[\d\s()./-]{4,}\d|(?:90|357)[\s()./-]*\d[\d\s()./-]{5,}\d|0?5\d{2}[\s()./-]*\d{3}[\s()./-]*\d{2}[\s()./-]*\d{2}|0?392[\s()./-]*\d{3}[\s()./-]*\d{2}[\s()./-]*\d{2})(?=$|[^\d])/gu,
-      "$1[Telefon üyeler için gizlidir]",
-    );
+      /(^|[^\\p{L}\\p{N}_])(?:E-?posta|E-?mail|Email)\\s*[:：-]\\s*/giu,
+      "$1",
+    )
+    .replace(
+      /(^|[^\\p{L}\\p{N}_])(?:İletişim(?:\\s+ve\\s+başvuru)?|Başvuru(?:\\s+Tel)?|WhatsApp(?:\\s+CV)?(?:\\s+Başvuru)?|Telefon(?:\\s+numarası)?|Tel\\.?|GSM|Phone(?:\\s+number)?|Telephone|Call)\\s*[:：-]\\s*[^;.!?\\r\\n]+/giu,
+      "$1",
+    )
+    .replace(/[\\p{L}\\p{N}._%+-]+@[\\p{L}\\p{N}.-]+\\.[\\p{L}]{2,}/gu, "")
+    .replace(
+      /(^|[^\\d])((?:\\+|00)[\\s()./-]*[1-9]\\d{0,2}[\\s()./-]*\\d[\\d\\s()./-]{4,}\\d|(?:90|357)[\\s()./-]*\\d[\\d\\s()./-]{5,}\\d|0?5\\d{2}[\\s()./-]*\\d{3}[\\s()./-]*\\d{2}[\\s()./-]*\\d{2}|0?392[\\s()./-]*\\d{3}[\\s()./-]*\\d{2}[\\s()./-]*\\d{2})(?=$|[^\\d])/gu,
+      "$1",
+    )
+    .replace(/[ \\t]{2,}/g, " ")
+    .replace(/([.!?][ \\t]*){2,}/g, ". ")
+    .replace(/^[\\s.,;:|/-]+|[\\s.,;:|/-]+$/g, "")
+    .trim();
 }
 
 export function normalizeCompanySearchText(value: string): string {
