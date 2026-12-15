@@ -137,7 +137,7 @@ revoke all on function public.search_public_job_previews(text, text, text, text,
 grant execute on function public.search_public_job_previews(text, text, text, text, integer)
   to anon, authenticated;
 
-create function public.search_public_job_companies()
+create or replace function public.search_public_job_companies()
 returns table (
   company_name text,
   company_slug text,
