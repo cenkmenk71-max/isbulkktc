@@ -1605,6 +1605,18 @@ export type Database = {
           locations: Json;
         }[];
       };
+      get_active_member_directory: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          directory_entry_id: string;
+          name: string;
+          categories: string[];
+          logo_file: string | null;
+          logo_width: number | null;
+          logo_height: number | null;
+          locations: Json;
+        }[];
+      };
       admin_list_faq_entries: {
         Args: Record<PropertyKey, never>;
         Returns: {
