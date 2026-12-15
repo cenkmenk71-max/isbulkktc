@@ -8,8 +8,13 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CompanyDirectory } from "@/features/companies/company-directory";
 import { withCompanyLogos } from "@/features/companies/company-logos";
 import { companyDirectory } from "@/features/companies/directory-data";
-import { applyCompanyDirectoryOverrides, deduplicateCompanyDirectory } from "@/features/companies/directory";
+import {
+  applyCompanyDirectoryOverrides,
+  deduplicateCompanyDirectory,
+  redactCompanyDirectoryContacts,
+} from "@/features/companies/directory";
 import { getAllVerifiedCompanies, getPublicCompanyDirectoryOverrides } from "@/server/dal/companies";
+import { getActiveCandidateContact } from "@/server/dal/user";
 import { getManagedDirectoryEntries } from "@/server/dal/content";
 import {
   PublicJobDataUnavailableError,
@@ -54,6 +59,8 @@ export default async function CompaniesPage({ params }: CompaniesPageProps) {
 
   setRequestLocale(locale);
   await connection();
+  const candidateContact = await getActiveCandidateContact().catch(() => null);
+  const canViewEmployerContacts = candidateContact !== null;
   const [t, overrides, jobCompaniesResult, managedDirectory, verifiedCompanies] =
     await Promise.all([
       getTranslations("CompanyDirectory"),
@@ -102,10 +109,13 @@ export default async function CompaniesPage({ params }: CompaniesPageProps) {
       );
 
   // Merge verified companies into the directory (deduplication handles overlaps).
-  const publishedCompanies = deduplicateCompanyDirectory([
-    ...baseDirectory,
-    ...verifiedDirectoryEntries,
-  ]);
+  const publishedCompanies = redactCompanyDirectoryContacts(
+    deduplicateCompanyDirectory([
+      ...baseDirectory,
+      ...verifiedDirectoryEntries,
+    ]),
+    canViewEmployerContacts,
+  );
 
   // The directory index names its own section with the nav's employer label,
   // so the structured data agrees with the visible navigation.
