@@ -14,6 +14,7 @@ import {
   resolveAuthFailurePath,
 } from "@/features/identity/auth-routing";
 import { isAccountBlocked } from "@/features/identity/account-status";
+import { ensureCandidateProfileForCurrentUser } from "@/server/dal/user";
 import { inspectPkceVerifierCookies } from "@/features/identity/pkce-cookie-diagnostics";
 import {
   isNewOAuthAccount,
@@ -276,6 +277,16 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    if (audience === "candidate") {
+      try {
+        await ensureCandidateProfileForCurrentUser();
+      } catch (profileError) {
+        console.error("Candidate profile initialization on auth retry failed.", {
+          error: profileError instanceof Error ? profileError.name : "unknown_error",
+        });
+      }
+    }
+
     return redirectAndClearOAuthIntent(
       new URL(resolveAuthDestination(audience, locale), appBaseUrl),
     );
@@ -308,6 +319,16 @@ export async function GET(request: NextRequest) {
     return redirectAndClearOAuthIntent(
       new URL(`${getLocalePrefix(locale)}/reset-password`, appBaseUrl),
     );
+  }
+
+  if (audience === "candidate") {
+    try {
+      await ensureCandidateProfileForCurrentUser();
+    } catch (profileError) {
+      console.error("Candidate profile initialization after auth callback failed.", {
+        error: profileError instanceof Error ? profileError.name : "unknown_error",
+      });
+    }
   }
 
   if (isOAuthFlow) {
