@@ -232,11 +232,7 @@ async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
   const actual = await capture(browser, shot);
 
   if (update) {
-    const baselineBytes =
-      baselineExtension === "webp"
-        ? await sharp(actual).webp({ lossless: true, quality: 90 }).toBuffer()
-        : actual;
-    await writeBaseline(baselinePath, baselineBytes);
+    await writeBaseline(baselinePath, actual);
     return { shot, status: "created" };
   }
 
