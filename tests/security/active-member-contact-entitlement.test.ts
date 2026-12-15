@@ -73,6 +73,9 @@ test("candidate sign-up and sign-in initialize the candidate account marker", ()
   const userDal = read("src/server/dal/user.ts");
   const actions = read("src/features/identity/actions.ts");
   const callback = read("src/app/[locale]/auth/callback/route.ts");
+  const accountModeMigration = read(
+    "supabase/migrations/20261215241000_v4_server_authoritative_account_mode.sql",
+  );
 
   assert.match(
     userDal,
@@ -84,10 +87,15 @@ test("candidate sign-up and sign-in initialize the candidate account marker", ()
     /persistAccountAudienceForCurrentUser\([\s\S]*?result\.data\.audience[\s\S]*?ensureCandidateProfileForCurrentUser\(\)/,
     "password sign-in must persist its chosen account mode before candidate provisioning",
   );
-  assert.match(
+  assert.doesNotMatch(
     actions,
-    /account_audience: result\.data\.audience/,
-    "password sign-up must put the validated account mode into the auth trigger metadata",
+    /account_audience:\s*result\.data\.audience/,
+    "password sign-up must not expose the server-maintained account mode through mutable Auth metadata",
+  );
+  assert.match(
+    accountModeMigration,
+    /insert into public\.profiles \(id, display_name, locale\)[\s\S]*?on conflict \(id\) do nothing/,
+    "the auth trigger must initialize profile identity without trusting account-mode metadata",
   );
   assert.match(
     callback,

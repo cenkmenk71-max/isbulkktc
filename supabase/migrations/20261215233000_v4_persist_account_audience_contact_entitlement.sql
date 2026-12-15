@@ -48,7 +48,6 @@ as $$
 declare
   v_display_name text;
   v_locale text;
-  v_account_audience text;
 begin
   v_display_name := pg_catalog.left(
     pg_catalog.btrim(
@@ -73,21 +72,19 @@ begin
     else 'tr'
   end;
 
-  v_account_audience := case
-    when new.raw_user_meta_data ->> 'account_audience' in ('candidate', 'employer')
-      then new.raw_user_meta_data ->> 'account_audience'
-    else null
-  end;
-
-  insert into public.profiles (id, display_name, locale, account_audience)
+  -- Account mode is intentionally not read from raw_user_meta_data: users
+  -- control that metadata through the public Auth API. The server-side
+  -- sign-in/callback action sets profiles.account_audience using service role
+  -- privileges only after the authenticated session and requested mode pass
+  -- server validation.
+  insert into public.profiles (id, display_name, locale)
   values (
     new.id,
     case
       when pg_catalog.char_length(v_display_name) >= 2 then v_display_name
       else 'Aday'
     end,
-    v_locale,
-    v_account_audience
+    v_locale
   )
   on conflict (id) do nothing;
 
