@@ -190,35 +190,6 @@ export const getCurrentUser = cache(
   },
 );
 
-/**
- * Materializes the candidate profile after a visitor explicitly enters through
- * the candidate registration/sign-in path. This row is the persisted candidate
- * marker used by the UI and database contact-access policies.
- *
- * The current session is resolved server-side; callers cannot supply a user id.
- * The upsert is idempotent and only creates the caller's own empty profile.
- */
-export async function ensureCandidateProfileForCurrentUser(): Promise<void> {
-  const user = await getCurrentUser();
-  if (!user || user.status !== "active") {
-    throw new Error("An active authenticated account is required to create a candidate profile.");
-  }
-
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase
-    .from("candidate_profiles")
-    .upsert(
-      { user_id: user.id },
-      { onConflict: "user_id", ignoreDuplicates: true },
-    );
-
-  if (error) {
-    throw new Error("The candidate profile could not be initialized.", {
-      cause: error,
-    });
-  }
-}
-
 export async function getSignedInAuthDestination(
   fallbackAudience: AccountAudience,
   locale: AppLocale,
