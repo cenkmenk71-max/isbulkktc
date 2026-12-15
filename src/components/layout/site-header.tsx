@@ -22,6 +22,9 @@ export function SiteHeader() {
   const pathname = usePathname()
   const navCopy = useTranslations('Nav')
   const languageCopy = useTranslations('LanguageMenu')
+  const isWorkspaceRoute = pathname === '/profile' || pathname.startsWith('/profile/') || pathname === '/company' || pathname.startsWith('/company/')
+  const isDedicatedAuthRoute = ['/candidate/login', '/candidate/register', '/employer/login', '/employer/register', '/forgot-password', '/reset-password', '/workspaces'].includes(pathname)
+  const hideSiteHeader = isWorkspaceRoute || isDedicatedAuthRoute
 
   function closeMenu() { setOpen(false) }
 
@@ -58,12 +61,13 @@ export function SiteHeader() {
   // session is fetched here (after hydration) instead of read during render.
   // Re-runs on navigation so the variant follows a sign-in/sign-out.
   useEffect(() => {
+    if (hideSiteHeader) return
     let active = true
     getHeaderSession()
       .then((next) => { if (active) setSession(next) })
       .catch(() => { if (active) setSession({ signedIn: false }) })
     return () => { active = false }
-  }, [pathname])
+  }, [pathname, hideSiteHeader])
 
   function isCurrentNavigationItem(href: string) {
     return pathname === href || pathname.startsWith(`${href}/`)
@@ -78,6 +82,8 @@ export function SiteHeader() {
     { href: '/blog' as const, label: navCopy('blog'), icon: BookOpenText },
     { href: '/contact' as const, label: navCopy('contact'), icon: Mail },
   ]
+
+  if (hideSiteHeader) return null
 
   return (
     <>
@@ -132,7 +138,8 @@ export function SiteHeader() {
               </>
             ) : (
               <>
-                <Link href="/login" className="header-login">{navCopy('login')}</Link>
+                <Link href="/candidate/login" className="header-login">{navCopy('candidateLogin')}</Link>
+                <Link href="/employer/login" className="header-login">{navCopy('employerLogin')}</Link>
                 <Link href="/register" className="button button-dark header-post">
                   <UserRound size={16} aria-hidden="true"/><span>{navCopy('register')}</span>
                 </Link>
@@ -182,7 +189,8 @@ export function SiteHeader() {
               </>
             ) : (
               <>
-                <Link href="/login" onClick={closeMenu}>{navCopy('login')}<ArrowRight size={15} aria-hidden="true"/></Link>
+                <Link href="/candidate/login" onClick={closeMenu}>{navCopy('candidateLogin')}<ArrowRight size={15} aria-hidden="true"/></Link>
+                <Link href="/employer/login" onClick={closeMenu}>{navCopy('employerLogin')}<ArrowRight size={15} aria-hidden="true"/></Link>
                 <Link href="/register" className="mobile-nav-primary" onClick={closeMenu}>{navCopy('register')}<ArrowRight size={15} aria-hidden="true"/></Link>
               </>
             )}
