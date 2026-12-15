@@ -62,7 +62,9 @@ const coreShots: VisualShot[] = [
     path: "/jobs/source-iskibris-garson-pol-ay-investment-ltd",
     selector: ".job-detail-card",
     locale: "tr",
-    note: "Job-detail header, facts and body column.",
+    maskSelectors: [".job-detail-published-date"],
+    note: "Job-detail header, facts and body column; the runtime publication date is masked to keep the visual baseline deterministic.",
+
 
   },
   {
