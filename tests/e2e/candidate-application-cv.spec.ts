@@ -220,12 +220,6 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       `E2E Other Employer ${stamp}`,
     );
 
-    // This candidate profile is required for the existing CV/application
-    // workflow, not for viewing member-only employer contact fields.
-    await insertRow<IdRow>(request, "candidate_profiles", {
-      user_id: candidateId,
-    });
-
     const company = await insertRow<IdRow>(request, "companies", {
       name: `E2E Resume Company ${stamp}`,
       slug: companySlug,
@@ -313,9 +307,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       { name: "ib_consent", value: "0:0", url: appUrl },
     ]);
 
-    // Guests see only the job description, employer name and district.
-    // All non-contact job and employer details remain public. Only employer
-    // phone, e-mail and full street address are gated to active members.
+    // Guests see the full public job information but no employer contacts.
+    // The hidden contact fragments disappear without replacement text.
     await page.goto(`/en/jobs/${jobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
     await expect(page.locator(".job-detail-main")).toContainText("Daily duties include coordinating inventory.");
@@ -331,6 +324,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-page")).not.toContainText("requirements@example.test");
     await expect(page.locator(".job-detail-page")).not.toContainText("work@example.test");
     await expect(page.locator(".job-detail-page")).not.toContainText("12 Example Sokak");
+    await expect(page.locator(".job-detail-page")).not.toContainText("üyeler için gizlidir");
+    await expect(page.locator(".job-detail-page")).not.toContainText("[Telefon");
     await expect(page.locator(".job-detail-company-card")).toBeVisible();
     await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
     await expect(page.locator(".job-detail-company-card")).toContainText("Company location: Girne");
@@ -358,13 +353,16 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-page")).not.toContainText("source-requirements@example.test");
     await expect(page.locator(".job-detail-page")).not.toContainText("source-work@example.test");
     await expect(page.locator(".job-detail-page")).not.toContainText("12 Example Sokak");
-    await expect(page.getByText("Sign in to view the employer's phone number, e-mail address and full address.")).toBeVisible();
-    const contactGate = page.locator(".job-detail-contact-gate");
-    await expect(contactGate.getByRole("link", { name: "Sign in" })).toBeVisible();
-    await expect(contactGate.getByRole("link", { name: "Create a free account" })).toBeVisible();
+    await expect(page.locator(".job-detail-page")).not.toContainText("üyeler için gizlidir");
+    await expect(page.locator(".job-detail-page")).not.toContainText("[Telefon");
 
     await signIn(page, "candidate", "Email address", candidateEmail, candidatePassword, "Candidate sign in");
     await expect(page).toHaveURL(/\/en\/profile\/dashboard/, { timeout: 20_000 });
+    const candidateProfileRows = await readRows<IdRow>(request, "candidate_profiles", {
+      user_id: `eq.${candidateId}`,
+      select: "user_id",
+    });
+    expect(candidateProfileRows).toHaveLength(1);
 
     await page.goto("/en/profile/cvs");
     const resumeContents = Buffer.from("%PDF-1.4\nSynthetic CV fixture\n%%EOF\n", "ascii");
@@ -472,8 +470,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       queuedNotifications.map((row) => row.id).sort(),
     );
 
-    // An active employer account without a candidate profile or membership
-    // in this company is still an active platform member and may view contacts.
+    // An employer account without a company membership cannot view contacts
+    // on another employer's job listing.
     await page.context().clearCookies();
     await page.context().addCookies([
       { name: "ib_consent", value: "0:0", url: appUrl },
@@ -481,9 +479,9 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await signIn(page, "employer", "Account email address", otherEmail, otherPassword, "Employer sign in");
     await expect(page).toHaveURL(/\/en\/company\/(dashboard|new)/, { timeout: 20_000 });
     await page.goto(`/en/jobs/${sourceJobSlug}`);
-    await expect(page.locator(".job-detail-company-card")).toContainText("+90 548 850 53 09");
-    await expect(page.locator(".job-detail-company-card")).toContainText("member@example.test");
-    await expect(page.locator(".job-detail-company-card")).toContainText("12 Example Sokak, Girne");
+    await expect(page.locator(".job-detail-company-card")).not.toContainText("+90 548 850 53 09");
+    await expect(page.locator(".job-detail-company-card")).not.toContainText("member@example.test");
+    await expect(page.locator(".job-detail-company-card")).not.toContainText("12 Example Sokak, Girne");
 
     await page.context().clearCookies();
     await page.context().addCookies([
@@ -493,6 +491,11 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page).toHaveURL(/\/en\/company\/(dashboard|new)/, {
       timeout: 20_000,
     });
+    await page.goto(`/en/jobs/${sourceJobSlug}`);
+    await expect(page.locator(".job-detail-company-card")).not.toContainText("+90 548 850 53 09");
+    await expect(page.locator(".job-detail-company-card")).not.toContainText("member@example.test");
+    await expect(page.locator(".job-detail-company-card")).not.toContainText("12 Example Sokak, Girne");
+
     await page.goto(`/en/company/dashboard/applications/${applicationId}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
     await expect(
