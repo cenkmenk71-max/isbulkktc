@@ -564,7 +564,9 @@
     "adminPanel": "Admin Paneli",
     "talentPool": "Aday Havuzu",
     "homeLabel": "İşBul KKTC ana sayfa",
-    "currentLanguage": "Seçili dil"
+    "currentLanguage": "Seçili dil",
+    "candidateLogin": "Aday girişi",
+    "employerLogin": "İşveren girişi"
   },
   "Footer": {
     "tagline": "Kuzey Kıbrıs’ta aday ve şirket kayıt süreçleri.",
@@ -684,7 +686,7 @@
   },
   "AccountPages": {
     "register": {
-      "back": "Ana sayfaya dön",
+      "back": "Kayıt seçeneklerine dön",
       "sceneMediaLabel": "Kıbrıs'tan görüntüler ve videolar",
       "sceneVideoUnavailable": "Video şu anda oynatılamıyor.",
       "candidate": {
@@ -705,7 +707,7 @@
       }
     },
     "login": {
-      "back": "Ana sayfaya dön",
+      "back": "Giriş seçeneklerine dön",
       "sceneMediaLabel": "Kıbrıs'tan görüntüler ve videolar",
       "sceneVideoUnavailable": "Video şu anda oynatılamıyor.",
       "inactiveMessage": "Bu hesap şu anda etkin değil. Erişiminizle ilgili destek almak için proje yöneticisiyle iletişime geçin.",
@@ -838,7 +840,7 @@
     "eyebrow": "{name} · İşveren alanı",
     "title": "Şirketinizi kaydedin.",
     "description": "Şirket bilgilerinizi ekleyin. Kaydınız incelemeye alınır; doğrulama tamamlanana kadar ilan yayımlanamaz.",
-    "back": "Aday profilime dön",
+    "back": "Çalışma alanlarına dön",
     "nameLabel": "Şirket adı",
     "namePlaceholder": "Şirketinizin adı",
     "slugLabel": "Şirket bağlantı adı",
@@ -2240,5 +2242,57 @@
     "contentManagement": "İçerik Yönetimi",
     "outreachEmails": "Tanıtım E-Postaları",
     "returnToSite": "Siteye Dön"
+  },
+  "AccountEntry": {
+    "loginEyebrow": "GÜVENLİ HESAP ERİŞİMİ",
+    "loginHeading": "Hangi alana giriş yapmak istiyorsunuz?",
+    "loginDescription": "Aday ve işveren alanları ayrı giriş ekranları ve kendilerine ait panellerle çalışır.",
+    "registerEyebrow": "HESAP OLUŞTURMA",
+    "registerHeading": "Hangi alanda kayıt oluşturmak istiyorsunuz?",
+    "registerDescription": "Aday veya işveren olarak başlayın. Tek hesapla diğer çalışma alanını daha sonra da etkinleştirebilirsiniz.",
+    "chooseWorkspace": "Çalışma alanı seçimi",
+    "homeLabel": "İşBul KKTC ana sayfa",
+    "sameAccountNote": "Aday ve işveren çalışma alanları aynı kullanıcı hesabıyla kullanılabilir; erişim her alan için ayrı doğrulanır.",
+    "candidate": {
+      "eyebrow": "ADAY ÇALIŞMA ALANI",
+      "title": "Aday paneli",
+      "description": "CV’nizi yönetin, iş ilanlarına başvurun ve başvurularınızı tek yerden takip edin.",
+      "loginAction": "Aday girişi",
+      "registerAction": "Aday olarak kayıt ol"
+    },
+    "employer": {
+      "eyebrow": "İŞVEREN ÇALIŞMA ALANI",
+      "title": "İşveren paneli",
+      "description": "Şirket profilinizi yönetin, iş ilanları oluşturun ve başvuruları değerlendirin.",
+      "loginAction": "İşveren girişi",
+      "registerAction": "İşveren olarak kayıt ol"
+    }
+  },
+  "WorkspaceShell": {
+    "skipToWorkspace": "Çalışma alanı içeriğine atla",
+    "workspaceNavigation": "Çalışma alanı gezinmesi",
+    "candidateTitle": "Aday paneli",
+    "employerTitle": "İşveren paneli",
+    "candidateDashboard": "Genel bakış",
+    "candidateCvs": "CV’lerim",
+    "publicJobs": "İş ilanları",
+    "employerDashboard": "Genel bakış",
+    "employerJobs": "İlanlarım",
+    "talentPool": "Aday havuzu",
+    "accountMenu": "Hesap menüsünü aç",
+    "workspaceCenter": "Çalışma alanı merkezi",
+    "signOut": "Güvenli çıkış",
+    "centerEyebrow": "ÇALIŞMA ALANLARI",
+    "centerTitle": "Çalışma alanlarım",
+    "centerDescription": "Devam etmek istediğiniz alanı seçin. Aday ve işveren panellerinin menüleri ve yetkileri birbirinden ayrıdır.",
+    "candidateCardDescription": "CV’nizi, mesleki profilinizi ve iş başvurularınızı yönetin.",
+    "candidateStatusReady": "Aday profiliniz mevcut",
+    "candidateStatusSetup": "Aday profilinizi bu alanda oluşturabilirsiniz",
+    "openCandidate": "Aday panelini aç",
+    "employerCardDescription": "Şirket bilgilerinizi, iş ilanlarınızı ve aday başvurularını yönetin.",
+    "employerStatusReady": "Aktif şirket üyeliğiniz var",
+    "employerStatusSetup": "İşveren alanını şirket kaydıyla başlatabilirsiniz",
+    "openEmployer": "İşveren panelini aç",
+    "startEmployer": "Şirket kaydına başla"
   }
 }
