@@ -215,24 +215,41 @@ export async function getSignedInAuthDestination(
   if (!user) return null;
 
   const supabase = await createSupabaseServerClient();
-  const { data: membership, error } = await supabase
-    .from("company_members")
-    .select("company_id")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .limit(1)
-    .maybeSingle();
+  const [{ data: accountTypes, error: accountTypeError }, { data: membership, error: membershipError }] =
+    await Promise.all([
+      supabase
+        .from("user_account_types")
+        .select("account_type")
+        .eq("user_id", user.id),
+      supabase
+        .from("company_members")
+        .select("company_id")
+        .eq("user_id", user.id)
+        .eq("status", "active")
+        .limit(1)
+        .maybeSingle(),
+    ]);
 
-  if (error) {
-    throw new Error("The signed-in user's company destination could not be resolved.", {
-      cause: error,
+  if (accountTypeError || membershipError) {
+    throw new Error("The signed-in user's workspace destination could not be resolved.", {
+      cause: accountTypeError ?? membershipError,
     });
   }
 
-  return resolveAuthDestination(
-    membership ? "employer" : fallbackAudience,
-    locale,
-  );
+  const hasCandidateWorkspace = accountTypes?.some((row) => row.account_type === "candidate") ?? false;
+  const hasEmployerWorkspace = accountTypes?.some((row) => row.account_type === "employer") ?? false;
+
+  if (hasCandidateWorkspace && hasEmployerWorkspace) {
+    return `${getLocalePrefix(locale)}/workspace`;
+  }
+  if (hasEmployerWorkspace || membership) {
+    return resolveAuthDestination("employer", locale);
+  }
+  if (hasCandidateWorkspace) {
+    return resolveAuthDestination("candidate", locale);
+  }
+
+  return resolveAuthDestination(fallbackAudience, locale);
 }
 
 export const requireAuthenticatedUser = cache(
