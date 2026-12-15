@@ -886,10 +886,16 @@ select is(
 );
 
 select is(
-  public.search_public_jobs('Product', null, null, null, 1)
-    #>> '{jobs,0,company,logo_url}',
+  (
+    select item->'company'->>'logo_url'
+    from pg_catalog.jsonb_array_elements(
+      public.search_public_jobs('Product', null, null, null, 1)->'jobs'
+    ) as entries(item)
+    where item->>'slug' = 'product-designer'
+    limit 1
+  ),
   null::text,
-  'platform job search redacts source employer logo metadata'
+  'the platform Product Designer result redacts source-employer logo metadata regardless of search-result ordering'
 );
 
 reset role;
