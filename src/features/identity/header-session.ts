@@ -1,17 +1,16 @@
 /**
- * Session state the global header renders, plus the pure routing rule behind it.
+ * Session state the public header renders, plus the deterministic destination
+ * rule for users who may own both workspaces.
  *
- * The header lives in the shared locale layout, and several public routes
- * (`/about`, `/blog`, `/packages`, …) are statically prerendered. Reading the
- * session in the layout itself would call `cookies()` and turn every one of
- * those routes dynamic, so the header asks a server action instead and hydrates
- * client-side. The routing rule is kept here, free of `server-only`, so the unit
- * suite can pin it.
+ * A candidate profile and an active employer company membership are separate
+ * records. If both exist, the public account link opens the workspace centre;
+ * neither panel links directly to its peer.
  */
 
 export const headerDashboardHrefs = {
   employer: "/company/dashboard",
   candidate: "/profile/dashboard",
+  workspaces: "/workspaces",
 } as const;
 
 export type HeaderSessionState =
@@ -20,8 +19,12 @@ export type HeaderSessionState =
 
 export function resolveHeaderDashboardHref(
   hasEmployerMembership: boolean,
+  hasCandidateProfile: boolean,
 ): string {
-  return hasEmployerMembership
-    ? headerDashboardHrefs.employer
-    : headerDashboardHrefs.candidate;
+  if (hasEmployerMembership && hasCandidateProfile) {
+    return headerDashboardHrefs.workspaces;
+  }
+  if (hasEmployerMembership) return headerDashboardHrefs.employer;
+  if (hasCandidateProfile) return headerDashboardHrefs.candidate;
+  return headerDashboardHrefs.workspaces;
 }
