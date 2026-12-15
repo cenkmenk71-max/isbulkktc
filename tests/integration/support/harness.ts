@@ -536,6 +536,7 @@ export function fakeProfileRow(overrides: Record<string, unknown> = {}) {
     display_name: "Ada Lovelace",
     locale: "tr",
     status: "active",
+    account_audience: "candidate",
     avatar_url: null,
     given_name: null,
     family_name: null,
