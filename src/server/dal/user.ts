@@ -125,6 +125,81 @@ export const getActiveCandidateContact = cache(async (): Promise<{
   };
 });
 
+/**
+ * Public employer contacts are visible only to an active candidate account.
+ * An account with an active company membership is an employer account and
+ * never receives this entitlement, even if it also has a candidate profile.
+ */
+export const getActiveCandidateViewerContact = cache(async (): Promise<{
+  email: string | null;
+  emailConfirmed: boolean;
+} | null> => {
+  const candidate = await getActiveCandidateContact();
+  if (!candidate) return null;
+
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active") return null;
+
+  const supabase = await createSupabaseServerClient();
+  const { data: employerMembership, error } = await supabase
+    .from("company_members")
+    .select("company_id")
+    .eq("user_id", user.id)
+    .eq("status", "active")
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Employer membership could not be checked for contact access.", {
+      cause: error,
+    });
+  }
+
+  return employerMembership ? null : candidate;
+});
+
+/**
+ * Creates the minimal candidate marker for a user who has explicitly entered
+ * through the candidate registration/sign-in flow. Employer accounts are
+ * excluded by their active company membership. The row is idempotent and its
+ * owner is always derived from the verified server session.
+ */
+export async function ensureCandidateProfileForCurrentUser(): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active") {
+    throw new Error("An active authenticated account is required.");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: employerMembership, error: membershipError } = await supabase
+    .from("company_members")
+    .select("company_id")
+    .eq("user_id", user.id)
+    .eq("status", "active")
+    .limit(1)
+    .maybeSingle();
+
+  if (membershipError) {
+    throw new Error("Employer membership could not be verified.", {
+      cause: membershipError,
+    });
+  }
+  if (employerMembership) return;
+
+  const { error } = await supabase
+    .from("candidate_profiles")
+    .upsert(
+      { user_id: user.id },
+      { onConflict: "user_id", ignoreDuplicates: true },
+    );
+
+  if (error) {
+    throw new Error("The candidate profile could not be initialized.", {
+      cause: error,
+    });
+  }
+}
+
 export const getCurrentUser = cache(
   async (): Promise<CurrentUserDTO | null> => {
     const supabase = await createSupabaseServerClient();
