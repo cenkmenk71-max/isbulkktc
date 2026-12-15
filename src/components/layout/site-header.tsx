@@ -22,6 +22,9 @@ export function SiteHeader() {
   const pathname = usePathname()
   const navCopy = useTranslations('Nav')
   const languageCopy = useTranslations('LanguageMenu')
+  const accountTypeCopy = useTranslations('AccountTypes')
+  const candidateWorkspaceCopy = useTranslations('CandidateDashboard')
+  const companyWorkspaceCopy = useTranslations('CompanyManagement')
 
   function closeMenu() { setOpen(false) }
 
@@ -123,7 +126,26 @@ export function SiteHeader() {
             </details>
             {session.signedIn ? (
               <>
-                <Link href={session.dashboardHref} className="header-login">{navCopy('account')}</Link>
+                {session.hasCandidateWorkspace && (
+                  <Link href="/profile/dashboard" className="header-login">
+                    {companyWorkspaceCopy('candidateWorkspaceLink')}
+                  </Link>
+                )}
+                {session.hasEmployerWorkspace && (
+                  <Link href="/company/dashboard" className="header-login">
+                    {candidateWorkspaceCopy('employerWorkspaceLink')}
+                  </Link>
+                )}
+                {!session.hasCandidateWorkspace && (
+                  <Link href="/candidate/register" className="header-login">
+                    {accountTypeCopy('addCandidateWorkspace')}
+                  </Link>
+                )}
+                {!session.hasEmployerWorkspace && (
+                  <Link href="/employer/register" className="header-login">
+                    {accountTypeCopy('addEmployerWorkspace')}
+                  </Link>
+                )}
                 <form action={signOut} className="header-signout">
                   <PendingActionSubmitButton className="button button-dark header-post">
                     <LogOut size={16} aria-hidden="true"/><span>{navCopy('signOut')}</span>
@@ -170,7 +192,26 @@ export function SiteHeader() {
             })}
             {session.signedIn ? (
               <>
-                <Link href={session.dashboardHref} onClick={closeMenu}>{navCopy('account')}<ArrowRight size={15} aria-hidden="true"/></Link>
+                {session.hasCandidateWorkspace && (
+                  <Link href="/profile/dashboard" onClick={closeMenu}>
+                    {companyWorkspaceCopy('candidateWorkspaceLink')}<ArrowRight size={15} aria-hidden="true"/>
+                  </Link>
+                )}
+                {session.hasEmployerWorkspace && (
+                  <Link href="/company/dashboard" onClick={closeMenu}>
+                    {candidateWorkspaceCopy('employerWorkspaceLink')}<ArrowRight size={15} aria-hidden="true"/>
+                  </Link>
+                )}
+                {!session.hasCandidateWorkspace && (
+                  <Link href="/candidate/register" onClick={closeMenu}>
+                    {accountTypeCopy('addCandidateWorkspace')}<ArrowRight size={15} aria-hidden="true"/>
+                  </Link>
+                )}
+                {!session.hasEmployerWorkspace && (
+                  <Link href="/employer/register" onClick={closeMenu}>
+                    {accountTypeCopy('addEmployerWorkspace')}<ArrowRight size={15} aria-hidden="true"/>
+                  </Link>
+                )}
                 {session.signedIn && session.isPlatformAdmin && (
                   <>
                     <Link href="/admin/company-profiles" onClick={closeMenu}>{navCopy('adminPanel')}<ArrowRight size={15} aria-hidden="true"/></Link>

@@ -9,12 +9,12 @@ import { messageKeyForOAuthFailureReason } from "@/features/identity/auth-errors
 import { createAuthPageMetadata } from "@/features/identity/auth-metadata";
 import { resolveEnabledOAuthProviders } from "@/features/identity/oauth-providers";
 import { resolveAuthDestination } from "@/features/identity/auth-routing";
-import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
+import { getLocalePrefix, routing } from "@/i18n/routing";
 import { getEnabledOAuthProviders } from "@/server/config/oauth-providers";
 import { PendingActionSubmitButton } from "@/components/forms/pending-action-submit-button";
+import { getActiveAccountTypes, getCurrentUser } from "@/server/dal/user";
 
 type LoginSearchParams = {
   audience?: string;
@@ -69,52 +69,17 @@ export default async function LoginPage({
   const audience = accountAudienceSchema.safeParse(requestedAudience);
 
   if (error !== "account") {
-    try {
-      const supabase = await createSupabaseServerClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (user) {
-        const [{ data: profile }, { data: membership }] = await Promise.all([
-          supabase
-            .from("profiles")
-            .select("status")
-            .eq("id", user.id)
-            .maybeSingle(),
-          supabase
-            .from("company_members")
-            .select("company_id")
-            .eq("user_id", user.id)
-            .eq("status", "active")
-            .limit(1)
-            .maybeSingle(),
-        ]);
-
-        if (!profile || profile.status === "active") {
-          // An active company membership overrides the chosen audience; the
-          // chosen audience is used only when no membership exists.
-          const resolvedAudience = membership
-            ? "employer"
-            : (audience.success ? audience.data : "candidate");
-          redirect(resolveAuthDestination(resolvedAudience, locale));
-        }
+    const currentUser = await getCurrentUser();
+    if (currentUser?.status === "active") {
+      const activeTypes = await getActiveAccountTypes(currentUser.id);
+      if (audience.success && activeTypes.includes(audience.data)) {
+        redirect(resolveAuthDestination(audience.data, locale));
       }
-    } catch (authCheckError) {
-      if (
-        authCheckError instanceof Error &&
-        authCheckError.message === "NEXT_REDIRECT"
-      ) {
-        throw authCheckError;
+      if (!audience.success && activeTypes.length === 1) {
+        redirect(resolveAuthDestination(activeTypes[0], locale));
       }
-      if (
-        typeof authCheckError === "object" &&
-        authCheckError !== null &&
-        "digest" in authCheckError &&
-        typeof (authCheckError as { digest?: unknown }).digest === "string" &&
-        (authCheckError as { digest: string }).digest.startsWith("NEXT_REDIRECT")
-      ) {
-        throw authCheckError;
+      if (audience.success && !activeTypes.includes(audience.data)) {
+        redirect(`${getLocalePrefix(locale)}/${audience.data}/register?activate=1`);
       }
     }
   }
@@ -145,7 +110,9 @@ export default async function LoginPage({
       storyTitle={copy(`${resolvedAudience}.storyTitle`)}
       title={copy(`${resolvedAudience}.title`)}
     >
-      <AccountAudienceGate page="/login" currentAudience={resolvedAudience} />
+      {!audience.success ? (
+        <AccountAudienceGate page="/login" />
+      ) : (
       <>
         {error === "account" ? (
           <>
@@ -168,6 +135,10 @@ export default async function LoginPage({
                 role="status"
               >
                 {copy("resetSuccessMessage")}
+              </p>
+            ) : error === "activation" ? (
+              <p className="editorial-page-alert" data-status="error" role="alert">
+                {copy("activationFailed")}
               </p>
             ) : error === "verification" || error === "oauth" ? (
               <>
@@ -195,6 +166,7 @@ export default async function LoginPage({
           </>
         )}
       </>
+      )}
     </EditorialFormPage>
   );
 }

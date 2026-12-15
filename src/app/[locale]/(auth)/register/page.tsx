@@ -7,9 +7,11 @@ import { SignUpForm } from "@/features/identity/sign-up-form";
 import { accountAudienceSchema } from "@/features/identity/schemas";
 import { createAuthPageMetadata } from "@/features/identity/auth-metadata";
 import { resolveEnabledOAuthProviders } from "@/features/identity/oauth-providers";
-import { routing } from "@/i18n/routing";
+import { getLocalePrefix, routing } from "@/i18n/routing";
 import { getEnabledOAuthProviders } from "@/server/config/oauth-providers";
-import { getSignedInAuthDestination } from "@/server/dal/user";
+import { getActiveAccountTypes, getCurrentUser } from "@/server/dal/user";
+import { resolveAuthDestination } from "@/features/identity/auth-routing";
+import { AccountTypeActivationForm } from "@/features/identity/account-type-activation-form";
 
 // The page's own title/description; without this the route inherits the locale
 // layout's home-page metadata and announces itself as the home page.
@@ -18,9 +20,9 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ audience?: string }>;
+  searchParams: Promise<{ audience?: string; error?: string }>;
 }): Promise<Metadata> {
-  const [{ locale: requestedLocale }, { audience: requestedAudience }] =
+  const [{ locale: requestedLocale }, { audience: requestedAudience, error }] =
     await Promise.all([params, searchParams]);
   const locale =
     routing.locales.find((supported) => supported === requestedLocale) ??
@@ -46,7 +48,7 @@ export default async function RegisterPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ audience?: string }>;
+  searchParams: Promise<{ audience?: string; error?: string }>;
 }) {
   const [{ locale: requestedLocale }, { audience: requestedAudience }] =
     await Promise.all([params, searchParams]);
@@ -56,11 +58,39 @@ export default async function RegisterPage({
   // No default audience: the visitor must pick candidate or employer through
   // the gate unless a `?audience=` deep link is provided.
   const audience = accountAudienceSchema.safeParse(requestedAudience);
-  // When no `?audience=` deep link is present, the candidate form renders by
-  // default; the page shell still needs a concrete audience for its copy.
+  // The generic route is a chooser. A signed-in user can add the other
+  // workspace without creating another login or losing the first one.
   const resolvedAudience = audience.success ? audience.data : "candidate";
-  const destination = await getSignedInAuthDestination(resolvedAudience, locale);
-  if (destination) redirect(destination);
+  if (!audience.success) {
+    const copy = await getTranslations("AccountPages.register");
+    return (
+      <EditorialFormPage
+        backHref="/"
+        backLabel={copy("back")}
+        description={copy("candidate.description")}
+        eyebrow={copy("candidate.eyebrow")}
+        sceneMediaLabel={copy("sceneMediaLabel")}
+        sceneVideoUnavailable={copy("sceneVideoUnavailable")}
+        storyBody={copy("candidate.storyBody")}
+        storyEyebrow={copy("candidate.storyEyebrow")}
+        storyTitle={copy("candidate.storyTitle")}
+        title={copy("candidate.title")}
+      >
+        <AccountAudienceGate page="/register" />
+      </EditorialFormPage>
+    );
+  }
+
+  const user = await getCurrentUser();
+  if (user && user.status !== "active") {
+    redirect(`${getLocalePrefix(locale)}/login?audience=${resolvedAudience}&error=account`);
+  }
+  if (user) {
+    const activeTypes = await getActiveAccountTypes(user.id);
+    if (activeTypes.includes(resolvedAudience)) {
+      redirect(resolveAuthDestination(resolvedAudience, locale));
+    }
+  }
 
   const copy = await getTranslations("AccountPages.register");
   // A malformed AUTH_OAUTH_PROVIDERS must not 500 the registration page; it
@@ -80,8 +110,14 @@ export default async function RegisterPage({
       storyTitle={copy(`${resolvedAudience}.storyTitle`)}
       title={copy(`${resolvedAudience}.title`)}
     >
-      <AccountAudienceGate page="/register" currentAudience={resolvedAudience} />
-      <SignUpForm audience={resolvedAudience} providers={providers} />
+      {user ? (
+        <AccountTypeActivationForm
+          audience={resolvedAudience}
+          hasActivationError={error === "activation"}
+        />
+      ) : (
+        <SignUpForm audience={resolvedAudience} providers={providers} />
+      )}
     </EditorialFormPage>
   );
 }
