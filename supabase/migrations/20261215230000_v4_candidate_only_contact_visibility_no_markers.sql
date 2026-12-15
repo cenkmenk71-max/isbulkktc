@@ -103,8 +103,16 @@ as $function$
       ' ',
       'g'
     ),
-    E' \t\r\n;,:|'
-  );
+    '([.!?][[:space:]]*){2,}',
+    '. ',
+    'g'
+  ),
+  '[[:blank:]]{2,}',
+  ' ',
+  'g'
+),
+E' \\t\\r\\n;,:|'
+);
 $function$;
 
 revoke all on function public.redact_unregistered_job_contacts(text)
