@@ -564,7 +564,9 @@
     "adminPanel": "Admin Panel",
     "talentPool": "Talent Pool",
     "homeLabel": "İşBul KKTC home",
-    "currentLanguage": "Current language"
+    "currentLanguage": "Current language",
+    "candidateLogin": "Candidate sign in",
+    "employerLogin": "Employer sign in"
   },
   "Footer": {
     "tagline": "Candidate and company registration for Northern Cyprus.",
@@ -684,7 +686,7 @@
   },
   "AccountPages": {
     "register": {
-      "back": "Back to home",
+      "back": "Back to registration options",
       "sceneMediaLabel": "Northern Cyprus in pictures and video",
       "sceneVideoUnavailable": "This video is unavailable right now.",
       "candidate": {
@@ -705,7 +707,7 @@
       }
     },
     "login": {
-      "back": "Back to home",
+      "back": "Back to sign-in options",
       "sceneMediaLabel": "Northern Cyprus in pictures and video",
       "sceneVideoUnavailable": "This video is unavailable right now.",
       "inactiveMessage": "This account is currently inactive. Contact the project administrator for help with your access.",
@@ -838,7 +840,7 @@
     "eyebrow": "{name} · Employer workspace",
     "title": "Register your company.",
     "description": "Add your company details. Your registration will be reviewed; listings cannot be published until verification is complete.",
-    "back": "Back to my candidate profile",
+    "back": "Back to workspaces",
     "nameLabel": "Company name",
     "namePlaceholder": "Your company name",
     "slugLabel": "Company URL name",
@@ -2240,5 +2242,57 @@
     "contentManagement": "Content Management",
     "outreachEmails": "Promotional Emails",
     "returnToSite": "Return to Site"
+  },
+  "AccountEntry": {
+    "loginEyebrow": "SECURE ACCOUNT ACCESS",
+    "loginHeading": "Which workspace do you want to sign in to?",
+    "loginDescription": "Candidate and employer areas have separate sign-in screens and their own dedicated panels.",
+    "registerEyebrow": "ACCOUNT CREATION",
+    "registerHeading": "Which workspace would you like to join?",
+    "registerDescription": "Start as a candidate or an employer. You can activate the other workspace later with the same account.",
+    "chooseWorkspace": "Choose a workspace",
+    "homeLabel": "İşBul KKTC home",
+    "sameAccountNote": "Both workspaces can use the same user account; access is verified separately for each area.",
+    "candidate": {
+      "eyebrow": "CANDIDATE WORKSPACE",
+      "title": "Candidate panel",
+      "description": "Manage your CV, apply for jobs and track your applications in one place.",
+      "loginAction": "Candidate sign in",
+      "registerAction": "Register as a candidate"
+    },
+    "employer": {
+      "eyebrow": "EMPLOYER WORKSPACE",
+      "title": "Employer panel",
+      "description": "Manage your company profile, create job listings and review applications.",
+      "loginAction": "Employer sign in",
+      "registerAction": "Register as an employer"
+    }
+  },
+  "WorkspaceShell": {
+    "skipToWorkspace": "Skip to workspace content",
+    "workspaceNavigation": "Workspace navigation",
+    "candidateTitle": "Candidate panel",
+    "employerTitle": "Employer panel",
+    "candidateDashboard": "Overview",
+    "candidateCvs": "My CVs",
+    "publicJobs": "Job listings",
+    "employerDashboard": "Overview",
+    "employerJobs": "My listings",
+    "talentPool": "Candidate pool",
+    "accountMenu": "Open account menu",
+    "workspaceCenter": "Workspace centre",
+    "signOut": "Sign out securely",
+    "centerEyebrow": "WORKSPACES",
+    "centerTitle": "My workspaces",
+    "centerDescription": "Choose where you want to continue. Candidate and employer panels have separate navigation and access boundaries.",
+    "candidateCardDescription": "Manage your CV, professional profile and job applications.",
+    "candidateStatusReady": "Your candidate profile is set up",
+    "candidateStatusSetup": "You can create your candidate profile here",
+    "openCandidate": "Open candidate panel",
+    "employerCardDescription": "Manage company details, job listings and candidate applications.",
+    "employerStatusReady": "You have an active company membership",
+    "employerStatusSetup": "Start the employer workspace with company registration",
+    "openEmployer": "Open employer panel",
+    "startEmployer": "Start company registration"
   }
 }
