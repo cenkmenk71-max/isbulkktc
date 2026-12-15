@@ -84,3 +84,43 @@ test("candidate-profile completion stays separate from account sign-in", () => {
   assert.doesNotMatch(actions, /ensureCandidateProfileForCurrentUser/);
   assert.doesNotMatch(callback, /ensureCandidateProfileForCurrentUser/);
 });
+
+test("managed branch contacts use an uncached authenticated-only directory projection", () => {
+  const migration = read(
+    "supabase/migrations/20261215170000_v4_gate_managed_directory_contacts.sql",
+  );
+  const contentDal = read("src/server/dal/content.ts");
+  const companiesPage = read("src/app/[locale]/(public)/companies/page.tsx");
+
+  assert.match(
+    migration,
+    /create or replace function public\.get_public_directory[\s\S]*?'address', null::text[\s\S]*?'phone', null::text[\s\S]*?'email', null::text/,
+    "the anonymous managed-directory RPC must never return branch contacts",
+  );
+  assert.match(
+    migration,
+    /create or replace function public\.get_active_member_directory[\s\S]*?actor_profile\.status = 'active'[\s\S]*?l\.address[\s\S]*?l\.phone[\s\S]*?l\.email/,
+    "the full directory projection must verify an active session inside Postgres",
+  );
+  assert.match(
+    migration,
+    /revoke all on function public\.get_active_member_directory\(\)[\s\S]*?from public, anon, authenticated[\s\S]*?grant execute on function public\.get_active_member_directory\(\)[\s\S]*?to authenticated/,
+    "only authenticated callers may invoke the full directory projection",
+  );
+  assert.match(
+    contentDal,
+    /if \(canViewContacts\)[\s\S]*?rpc\("get_active_member_directory"\)[\s\S]*?loadDirectory\(\)/,
+    "active contacts must be fetched with the cookie-backed caller session while guest reads use the public cache",
+  );
+  assert.match(
+    contentDal,
+    /const loadDirectory = unstable_cache/,
+    "only the redacted public directory may use the shared cache",
+  );
+  assert.match(
+    companiesPage,
+    /getManagedDirectoryEntries\(canViewEmployerContacts\)/,
+    "the page must select the member projection only after the server-side active-account check",
+  );
+});
+
