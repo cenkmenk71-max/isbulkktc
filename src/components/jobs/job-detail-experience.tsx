@@ -26,11 +26,13 @@ export async function JobDetailExperience({
   job,
   viewerContact,
   applicationContact,
+  isAuthenticatedMember,
 }: {
   locale: AppLocale;
   job: PublicJobListing;
   viewerContact: { email: string | null; emailConfirmed: boolean } | null;
   applicationContact: { email: string | null; emailConfirmed: boolean } | null;
+  isAuthenticatedMember: boolean;
 }) {
   const [t, searchCopy] = await Promise.all([
     getTranslations({ locale, namespace: "JobDetail" }),
@@ -194,7 +196,7 @@ export async function JobDetailExperience({
             </div>
             <aside className="job-detail-aside">
               {job.publication_source === "platform" &&
-              (!isActiveMember || applicationContact) ? (
+              (!isAuthenticatedMember || isActiveMember) ? (
                 <JobApplicationForm
                   contact={applicationContact}
                   jobId={job.id}
