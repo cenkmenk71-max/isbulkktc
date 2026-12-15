@@ -53,6 +53,65 @@ function jobCountOf(runId) {
 }
 
 /**
+ * Workflow IDs that still exist and are enabled in this repository.
+ * A missing/malformed inventory returns null so the caller can fail closed.
+ */
+function readActiveWorkflowIds() {
+  try {
+    const ids = JSON.parse(
+      gh([
+        'api',
+        `repos/${REPO}/actions/workflows?per_page=100`,
+        '--jq',
+        '[.workflows[] | select(.state == "active") | .id]',
+      ]),
+    );
+    return Array.isArray(ids) && ids.length > 0 ? ids.map(String) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Read one latest completed main run for each active workflow ID. This avoids
+ * the global 100-run window hiding an older but still-current workflow.
+ */
+function readLatestCompletedMainRuns(workflowIds) {
+  const runs = [];
+  for (const workflowId of workflowIds) {
+    const latest = JSON.parse(
+      gh([
+        'api',
+        `repos/${REPO}/actions/workflows/${workflowId}/runs?branch=main&status=completed&per_page=1`,
+        '--jq',
+        '[.workflow_runs[] | {name: .name, conclusion: .conclusion, status: .status, createdAt: .created_at, databaseId: .id, workflowDatabaseId: .workflow_id}]',
+      ]),
+    );
+    if (!Array.isArray(latest)) {
+      throw new Error(`GitHub returned an invalid workflow-run list for workflow ${workflowId}`);
+    }
+    runs.push(...latest);
+  }
+  return runs;
+}
+
+/** Broad fallback used only if the current workflow inventory/read is unknown. */
+function readBroadMainRuns() {
+  return JSON.parse(
+    gh([
+      'run',
+      'list',
+      '--branch',
+      'main',
+      '--limit',
+      '100',
+      '--json',
+      'name,conclusion,status,createdAt,databaseId',
+    ]),
+  );
+}
+
+/**
  * Probe the production origin and report its real status.
  *
  * None of the GitHub-derived checks above can tell that the site is *gone*: a
@@ -439,34 +498,32 @@ else if (stalled.length === 0 && stuck.length === 0 && redPRs.length === 0) {
 
 // 3. Any red workflow on the default branch: the harness itself broken.
 //
-// This asks for the branch, not a workflow name. Naming `isbulkktc CI` went
-// blind when #375 dropped that workflow's `push` trigger — the query kept
-// returning its last run and answering "green" while the workflow that *does*
-// run on push, `Verify production deployment`, was failing. Reading whatever
-// runs on the branch cannot drift out of step with the gate.
-//
-// The check's own workflow is excluded: it runs on a schedule, not on push, so
-// a single failing run stays the newest run of its own name on `main` forever
-// and the check would read its own failure as "main CI red" every time — a
-// gate that can never go green, hiding the real red behind it.
-//
-// A red run is split by whether it actually ran a job. GitHub's scheduler
-// occasionally marks a run `failure` without ever starting one (zero jobs, no
-// logs) — a transient hiccup that must warn, not fail. Reading a job count needs
-// the run id, so the query keeps `databaseId`.
-const branchRuns = JSON.parse(
-  gh([
-    'run',
-    'list',
-    '--branch',
-    'main',
-    '--limit',
-    '100',
-    '--json',
-    'name,conclusion,status,createdAt,databaseId',
-  ]),
-);
-const redRuns = redRunsOnMain(branchRuns).map((run) => ({
+// Filter against currently active GitHub Actions workflow IDs. Historical
+// failures from deleted/disabled workflows are not active CI gates. Every
+// active workflow is queried by ID so the global 100-run window cannot hide it.
+// Any failed inventory/read falls back to the conservative unfiltered history.
+const activeWorkflowIds = readActiveWorkflowIds();
+let branchRuns;
+let redRunCandidates;
+if (activeWorkflowIds) {
+  try {
+    branchRuns = readLatestCompletedMainRuns(activeWorkflowIds);
+    redRunCandidates = redRunsOnMain(branchRuns, activeWorkflowIds);
+  } catch (error) {
+    note(
+      'warn',
+      'main CI inventory',
+      `could not read every active workflow's latest completed run; using conservative history view (${String(error?.message ?? error)})`,
+    );
+    branchRuns = readBroadMainRuns();
+    redRunCandidates = redRunsOnMain(branchRuns);
+  }
+} else {
+  note('warn', 'main CI inventory', 'could not read active GitHub Actions workflows; using conservative history view');
+  branchRuns = readBroadMainRuns();
+  redRunCandidates = redRunsOnMain(branchRuns);
+}
+const redRuns = redRunCandidates.map((run) => ({
   ...run,
   // 0 jobs = the run never started (glitch). `null` = the lookup failed, which
   // `classifyRedRuns` treats as real so a red is never silently dropped.

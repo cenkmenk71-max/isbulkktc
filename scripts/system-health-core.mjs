@@ -82,22 +82,50 @@ export function failingWorkflows(runs) {
 }
 
 /**
+ * The newest completed run for every currently active workflow ID.
+ *
+ * Historical runs remain available after a workflow is deleted or disabled.
+ * Filter by current IDs before selecting the newest run, and group by ID rather
+ * than display name so a deleted or same-name workflow cannot hide an active
+ * workflow's red result.
+ *
+ * @param {Array<{name?: string, conclusion?: string|null, status?: string, createdAt?: string, workflowDatabaseId?: string|number}>} runs
+ * @param {Set<string>} activeIds
+ * @returns {Map<string, object>}
+ */
+function newestRunPerActiveWorkflowId(runs, activeIds) {
+  const newest = new Map();
+  for (const run of runs ?? []) {
+    if (!run?.name || run.status !== 'completed') continue;
+    const workflowId = String(run.workflowDatabaseId ?? '');
+    if (!activeIds.has(workflowId)) continue;
+    const seen = newest.get(workflowId);
+    if (!seen || String(run.createdAt) > String(seen.createdAt)) {
+      newest.set(workflowId, run);
+    }
+  }
+  return newest;
+}
+
+/**
  * The newest failed run of each workflow on the branch, excluding the health
  * check's own workflow, as the run objects themselves (so the caller can read
- * fields `newestRunPerWorkflow` kept, such as `databaseId`).
+ * fields such as `databaseId`).
  *
- * Without the exclusion the check is self-referential: this workflow runs on a
- * schedule, not on push, so a failing run stays the newest run of its own name
- * on `main` forever. The next run then reads its own last failure, reports
- * "1 workflow(s) red on main: System health", fails, and the cycle repeats —
- * the gate can never go green, and the real red (a stale `push`-triggered run
- * whose trigger no longer fires) hides behind the noise.
+ * If the current workflow inventory is known, deleted/disabled workflow history
+ * is excluded. If it is unknown, keep the conservative history view rather than
+ * declaring main green without complete evidence.
  *
- * @param {Array<{name?: string, conclusion?: string|null, status?: string, createdAt?: string}>} runs
+ * @param {Array<{name?: string, conclusion?: string|null, status?: string, createdAt?: string, workflowDatabaseId?: string|number}>} runs
+ * @param {Array<string|number>|null} activeWorkflowIds
  * @returns {Array<{name: string, conclusion: string|null, createdAt: string}>}
  */
-export function redRunsOnMain(runs) {
-  return [...newestRunPerWorkflow(runs).values()].filter(
+export function redRunsOnMain(runs, activeWorkflowIds = null) {
+  const newest = Array.isArray(activeWorkflowIds)
+    ? newestRunPerActiveWorkflowId(runs, new Set(activeWorkflowIds.map(String)))
+    : newestRunPerWorkflow(runs);
+
+  return [...newest.values()].filter(
     (run) => run.conclusion === 'failure' && run.name !== HEALTH_WORKFLOW,
   );
 }
@@ -106,11 +134,12 @@ export function redRunsOnMain(runs) {
  * Workflows whose newest completed run on the branch failed, excluding the
  * health check's own workflow.
  *
- * @param {Array<{name?: string, conclusion?: string|null, status?: string, createdAt?: string}>} runs
+ * @param {Array<{name?: string, conclusion?: string|null, status?: string, createdAt?: string, workflowDatabaseId?: string|number}>} runs
+ * @param {Array<string|number>|null} activeWorkflowIds
  * @returns {string[]}
  */
-export function redWorkflowsOnMain(runs) {
-  return redRunsOnMain(runs).map((run) => run.name);
+export function redWorkflowsOnMain(runs, activeWorkflowIds = null) {
+  return redRunsOnMain(runs, activeWorkflowIds).map((run) => run.name);
 }
 
 /**
