@@ -1,0 +1,77 @@
+name: One-time reviewed visual baseline transfer
+
+on:
+  push:
+    branches:
+      - ci/transfer-reviewed-job-detail-baseline-861
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  transfer:
+    name: Transfer reviewed job-detail baseline
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ci/transfer-reviewed-job-detail-baseline-861'
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the reviewed PR head
+        uses: actions/checkout@v7
+        with:
+          repository: cenkmenk71-max/isbulkktc
+          ref: fix/candidate-only-job-contact-access
+          persist-credentials: true
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Download the exact reviewed CI visual artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: "49567440361"
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/reviewed-visual
+          gh run download "$SOURCE_RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name visual-regression-artifacts \
+            --dir /tmp/reviewed-visual
+          test -s /tmp/reviewed-visual/job-detail-card.actual.png
+
+      - name: Encode and verify lossless WebP pixels
+        run: |
+          bun -e '
+            import sharp from "sharp";
+            const input = "/tmp/reviewed-visual/job-detail-card.actual.png";
+            const output = "tests/visual/baselines/job-detail-card.webp";
+            const expected = { width: 2300, height: 1538 };
+            const original = await sharp(input).raw().toBuffer({ resolveWithObject: true });
+            if (original.info.width !== expected.width || original.info.height !== expected.height) {
+              throw new Error("Unexpected screenshot dimensions: " + original.info.width + "x" + original.info.height);
+            }
+            await sharp(input).webp({ lossless: true, quality: 100, effort: 6 }).toFile(output);
+            const decoded = await sharp(output).raw().toBuffer({ resolveWithObject: true });
+            if (decoded.info.width !== original.info.width || decoded.info.height !== original.info.height ||
+                !decoded.data.equals(original.data)) {
+              throw new Error("The WebP baseline is not pixel-identical to the reviewed CI screenshot");
+            }
+            console.log("Verified pixel-identical baseline:", output, decoded.info.width + "x" + decoded.info.height);
+          '
+
+      - name: Commit only the reviewed baseline to the PR branch
+        env:
+          TARGET_BRANCH: fix/candidate-only-job-contact-access
+        run: |
+          set -euo pipefail
+          git add tests/visual/baselines/job-detail-card.webp
+          files="$(git diff --cached --name-only)"
+          test "$files" = "tests/visual/baselines/job-detail-card.webp"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test(visual): add reviewed lossless job detail baseline"
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
