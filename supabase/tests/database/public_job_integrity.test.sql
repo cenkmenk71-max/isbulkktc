@@ -483,9 +483,13 @@ select ok(
   public.get_public_job_details('integrity-platform-role')->>'description'
     like '%WhatsApp CV Başvuru: +90 548 850 53 09%'
   and public.get_public_job_details('integrity-platform-role')->>'requirements'
-    = 'Active members can read this requirement.'
+    like '%Active members can read this requirement.%'
   and public.get_public_job_details('integrity-platform-role')->>'responsibilities'
-    = 'Active members can read these responsibilities.'
+    like '%Active members can read these responsibilities.%'
+  and position('integrity-requirements@example.test' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) > 0
+  and position('integrity-work@example.test' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'responsibilities', '')) > 0
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone'
     = '0533 123 45 67'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email'
@@ -528,8 +532,24 @@ set local "request.jwt.claims" =
 set local role authenticated;
 
 select ok(
-  public.get_public_job_details('integrity-platform-role')->>'requirements' is null
-  and public.get_public_job_details('integrity-platform-role')->>'responsibilities' is null
+  public.get_public_job_details('integrity-platform-role')->>'requirements'
+    like '%Active members can read this requirement.%'
+  and public.get_public_job_details('integrity-platform-role')->>'responsibilities'
+    like '%Active members can read these responsibilities.%'
+  and position('0533 123 45 67' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) = 0
+  and position('integrity-requirements@example.test' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) = 0
+  and position('integrity-work@example.test' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'responsibilities', '')) = 0
+  and public.get_public_job_details('integrity-mapped-source-role')->>'requirements'
+    like '%Source requirements remain visible.%'
+  and public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities'
+    like '%Source responsibilities remain visible.%'
+  and position('0533 987 65 43' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'requirements', '')) = 0
+  and position('source-responsibilities@example.test' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities', '')) = 0
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
@@ -537,7 +557,7 @@ select ok(
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null,
-  'a suspended account receives only the anonymous job-detail projection'
+  'a suspended account keeps public job content but receives no employer contact details'
 );
 
 select is(
