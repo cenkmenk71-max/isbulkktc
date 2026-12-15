@@ -334,7 +334,7 @@ values
     '', '',
     'full_time', 'on_site', 'Lefkoşa',
     'published', null, null,
-    pg_catalog.now() - interval '1 days', pg_catalog.now() + interval '60 days',
+    '2026-12-11T00:00:00.000Z'::timestamptz, pg_catalog.now() + interval '60 days',
     'source_site'
   ),
   (

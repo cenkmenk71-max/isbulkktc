@@ -142,3 +142,51 @@ test("the diff thresholds may only stay or shrink, never widen", () => {
     );
   }
 });
+
+
+test("job-detail visual fixture keeps an absolute published date across seed regeneration", () => {
+  const visualSlug = "source-iskibris-garson-pol-ay-investment-ltd";
+  const fixedDate = "2026-12-11T00:00:00.000Z";
+  const seedSql = readFileSync(
+    new URL("../../supabase/seed-source-jobs.sql", import.meta.url),
+    "utf8",
+  );
+  const generator = readFileSync(
+    new URL("../../scripts/generate-source-job-seed.ts", import.meta.url),
+    "utf8",
+  );
+
+  const slugPosition = seedSql.indexOf(`'${visualSlug}'`);
+  assert.notEqual(slugPosition, -1, "the visual route's seed job must exist");
+  const rowStart = seedSql.lastIndexOf("  (", slugPosition);
+  const rowEnd = seedSql.indexOf("\\n  )", slugPosition);
+  assert.ok(rowStart >= 0 && rowEnd > rowStart, "the visual job tuple must be readable");
+  const visualJobRow = seedSql.slice(rowStart, rowEnd);
+
+  assert.ok(
+    visualJobRow.includes(`'${fixedDate}'::timestamptz`),
+    "the published timestamp must match the stable visual baseline date",
+  );
+  assert.doesNotMatch(
+    visualJobRow,
+    /pg_catalog\\.now\\(\\)\\s*-\\s*interval/,
+    "the visual fixture must not use a relative publication date",
+  );
+
+  assert.ok(
+    generator.includes(`const VISUAL_JOB_SLUG = "${visualSlug}";`),
+    "the generator must identify the visual fixture",
+  );
+  assert.ok(
+    generator.includes(`const VISUAL_JOB_PUBLISHED_AT = "${fixedDate}";`),
+    "the generator must keep the same absolute timestamp",
+  );
+  assert.ok(
+    generator.includes("jobPublishedAtExpression(job)"),
+    "the generated SQL must use the stable visual timestamp helper",
+  );
+  assert.ok(
+    generator.includes("published_at: jobPublishedAtValue(job)"),
+    "the optional seed push must use the same stable timestamp",
+  );
+});

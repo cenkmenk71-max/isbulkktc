@@ -13,8 +13,12 @@ const ISBULKIBRIS_QUOTA = TARGET_JOB_COUNT - ISKIBRIS_QUOTA;
 
 // Records the E2E suite links to directly. They are pinned so the fixtures stay
 // stable even when the upstream listings change.
+const VISUAL_JOB_SLUG = "source-iskibris-garson-pol-ay-investment-ltd";
+const VISUAL_JOB_PUBLISHED_AT = "2026-12-11T00:00:00.000Z";
+
 const PINNED_JOB_SLUGS = [
   "source-iskibris-garson",
+  VISUAL_JOB_SLUG,
   "source-isbulkibris-muhasebe-denetim-personeli",
   "source-iskibris-mimar-insaat-muhendisi",
 ];
@@ -103,6 +107,18 @@ function ageExpression(days: number): string {
   return `pg_catalog.now() - interval '${days} days'`;
 }
 
+function jobPublishedAtExpression(job: RenderedJob): string {
+  if (job.slug === VISUAL_JOB_SLUG) {
+    return `${sqlText(VISUAL_JOB_PUBLISHED_AT)}::timestamptz`;
+  }
+  return ageExpression(job.ageDays);
+}
+
+function jobPublishedAtValue(job: RenderedJob): string {
+  if (job.slug === VISUAL_JOB_SLUG) return VISUAL_JOB_PUBLISHED_AT;
+  return new Date(Date.now() - job.ageDays * 86_400_000).toISOString();
+}
+
 async function pushToLive(
   client: SupabaseClient,
   companies: CompanyRow[],
@@ -175,7 +191,7 @@ async function pushToLive(
       status: "published" as const,
       reviewed_by: null,
       reviewed_at: null,
-      published_at: new Date(Date.now() - job.ageDays * 86_400_000).toISOString(),
+      published_at: jobPublishedAtValue(job),
       expires_at: new Date(Date.now() + 60 * 86_400_000).toISOString(),
       publication_source: "source_site" as const,
     })),
@@ -331,7 +347,7 @@ function renderSeed(
     );
     lines.push("    'published', null, null,");
     lines.push(
-      `    ${ageExpression(job.ageDays)}, pg_catalog.now() + interval '60 days',`,
+      `    ${jobPublishedAtExpression(job)}, pg_catalog.now() + interval '60 days',`,
     );
     lines.push("    'source_site'");
     lines.push(`  )${index === jobs.length - 1 ? "" : ","}`);
