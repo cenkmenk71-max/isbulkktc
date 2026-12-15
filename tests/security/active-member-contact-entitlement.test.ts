@@ -75,6 +75,45 @@ test("public company directory exposes only contact-redacted profile text to gue
   );
 });
 
+test("managed branch contacts use a redacted guest RPC and an uncached active-member projection", () => {
+  const migration = read(
+    "supabase/migrations/20261215170000_v4_gate_managed_directory_contacts.sql",
+  );
+  const contentDal = read("src/server/dal/content.ts");
+  const companiesPage = read("src/app/[locale]/(public)/companies/page.tsx");
+
+  assert.match(
+    migration,
+    /create or replace function public\.get_public_directory[\s\S]*?'address', null::text[\s\S]*?'phone', null::text[\s\S]*?'email', null::text/,
+    "the public directory RPC must keep branch street address, phone and e-mail null",
+  );
+  assert.match(
+    migration,
+    /create or replace function public\.get_active_member_directory[\s\S]*?actor_profile\.status = 'active'[\s\S]*?l\.address[\s\S]*?l\.phone[\s\S]*?l\.email/,
+    "the member directory RPC must verify profiles.status before returning full branch contacts",
+  );
+  assert.match(
+    migration,
+    /revoke all on function public\.get_active_member_directory\(\)[\s\S]*?from public, anon, authenticated[\s\S]*?grant execute on function public\.get_active_member_directory\(\)[\s\S]*?to authenticated/,
+    "only authenticated callers may invoke the full directory projection",
+  );
+  assert.match(
+    contentDal,
+    /if \(canViewContacts\)[\s\S]*?rpc\("get_active_member_directory"\)[\s\S]*?loadDirectory\(\)/,
+    "active-member contacts must use the caller's session; guests must use the public projection",
+  );
+  assert.match(
+    contentDal,
+    /const loadDirectory = unstable_cache[\s\S]*?managed-directory-contact-redacted-v2/,
+    "only the new redacted public directory data may use the shared cache",
+  );
+  assert.match(
+    companiesPage,
+    /getManagedDirectoryEntries\(canViewEmployerContacts\)/,
+    "the server page must select the contact projection only after the active-account check",
+  );
+});
+
 test("candidate-profile completion stays separate from account sign-in", () => {
   const dal = read("src/server/dal/user.ts");
   const actions = read("src/features/identity/actions.ts");
