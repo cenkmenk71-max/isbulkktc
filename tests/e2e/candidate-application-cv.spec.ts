@@ -333,6 +333,11 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-company-card")).toContainText("example.test");
     await expect(page.locator(".job-detail-section--bullets")).toHaveCount(2);
     await expect(page.getByRole("heading", { name: "Join to view company contact details and apply" })).toBeVisible();
+    await page.goto("/en/companies");
+    await expect(page.locator(".company-directory-page")).toContainText(`E2E Resume Company ${stamp}`);
+    await expect(page.locator(".company-directory-page")).not.toContainText("+90 548 850 53 09");
+    await expect(page.locator(".company-directory-page")).not.toContainText("member@example.test");
+    await expect(page.locator(".company-directory-page")).not.toContainText("12 Example Sokak");
 
     // Imported source jobs use the same public-data / private-contact boundary.
     await page.goto(`/en/jobs/${sourceJobSlug}`);
@@ -363,6 +368,11 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       select: "user_id",
     });
     expect(candidateProfileRows).toHaveLength(1);
+    await page.goto("/en/companies");
+    await expect(page.locator(".company-directory-page")).toContainText(`E2E Resume Company ${stamp}`);
+    await expect(page.locator(".company-directory-page")).toContainText("+90 548 850 53 09");
+    await expect(page.locator(".company-directory-page")).toContainText("member@example.test");
+    await expect(page.locator(".company-directory-page")).toContainText("12 Example Sokak");
 
     await page.goto("/en/profile/cvs");
     const resumeContents = Buffer.from("%PDF-1.4\nSynthetic CV fixture\n%%EOF\n", "ascii");
@@ -478,8 +488,14 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     ]);
     await signIn(page, "employer", "Account email address", otherEmail, otherPassword, "Employer sign in");
     await expect(page).toHaveURL(/\/en\/company\/(dashboard|new)/, { timeout: 20_000 });
+    await page.goto("/en/companies");
+    await expect(page.locator(".company-directory-page")).toContainText(`E2E Resume Company ${stamp}`);
+    await expect(page.locator(".company-directory-page")).not.toContainText("+90 548 850 53 09");
+    await expect(page.locator(".company-directory-page")).not.toContainText("member@example.test");
+    await expect(page.locator(".company-directory-page")).not.toContainText("12 Example Sokak");
     await page.goto(`/en/jobs/${sourceJobSlug}`);
     await expect(page.locator(".job-detail-company-card")).not.toContainText("+90 548 850 53 09");
+    await expect(page.locator(".job-application-form")).toHaveCount(0);
     await expect(page.locator(".job-detail-company-card")).not.toContainText("member@example.test");
     await expect(page.locator(".job-detail-company-card")).not.toContainText("12 Example Sokak, Girne");
 
@@ -491,7 +507,13 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page).toHaveURL(/\/en\/company\/(dashboard|new)/, {
       timeout: 20_000,
     });
+    await page.goto("/en/companies");
+    await expect(page.locator(".company-directory-page")).toContainText(`E2E Resume Company ${stamp}`);
+    await expect(page.locator(".company-directory-page")).not.toContainText("+90 548 850 53 09");
+    await expect(page.locator(".company-directory-page")).not.toContainText("member@example.test");
+    await expect(page.locator(".company-directory-page")).not.toContainText("12 Example Sokak");
     await page.goto(`/en/jobs/${sourceJobSlug}`);
+    await expect(page.locator(".job-application-form")).toHaveCount(0);
     await expect(page.locator(".job-detail-company-card")).not.toContainText("+90 548 850 53 09");
     await expect(page.locator(".job-detail-company-card")).not.toContainText("member@example.test");
     await expect(page.locator(".job-detail-company-card")).not.toContainText("12 Example Sokak, Girne");
