@@ -71,7 +71,7 @@ export default async function CompaniesPage({ params }: CompaniesPageProps) {
           if (!(error instanceof PublicJobDataUnavailableError)) throw error;
           return { status: "unavailable" as const, companies: [] };
         }),
-      getManagedDirectoryEntries(),
+      getManagedDirectoryEntries(canViewEmployerContacts),
       getAllVerifiedCompanies(),
     ]);
   const jobCompanies = jobCompaniesResult.companies;
