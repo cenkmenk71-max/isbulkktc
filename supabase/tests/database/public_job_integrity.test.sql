@@ -195,15 +195,16 @@ select ok(
   public.get_public_job_details('integrity-platform-role')->>'title' = 'Integrity Platform Role'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'name' = 'Integrity Platform Co'
   and public.get_public_job_details('integrity-platform-role')->>'district' = 'Lefkoşa'
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description'
-    like '%A public platform employer profile.%'
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description'
-    not like '%integrity-profile@example.test%'
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'categories' is not null
-  and (public.get_public_job_details('integrity-platform-role')->'company')->'categories' ? 'Retail'
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'website'
-    = 'https://platform.example.test',
-  'anonymous visitors can see public job and non-contact employer details'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description' is null
+  and jsonb_array_length(
+    coalesce(
+      (public.get_public_job_details('integrity-platform-role')->'company')->'categories',
+      '[]'::jsonb
+    )
+  ) = 0
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'website' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'logo_url' is null,
+  'anonymous visitors see only the job title/description, company name and job district'
 );
 
 select ok(
@@ -227,39 +228,17 @@ select ok(
 );
 
 select ok(
-  position('A platform listing used to anchor the public visibility assertions.' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'summary', '')) > 0
-  and position('0533 123 45 67' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'summary', '')) = 0
-  and position('integrity-summary@example.test' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'summary', '')) = 0
-  and position('42 Test Caddesi' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'summary', '')) = 0
-  and position('A source listing with valid provenance remains public.' in
-    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) > 0
-  and position('source-summary@example.test' in
-    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0,
-  'anonymous visitors keep both platform and source summaries without their contact data'
+  public.get_public_job_details('integrity-platform-role')->>'summary' is null
+  and public.get_public_job_details('integrity-mapped-source-role')->>'summary' is null,
+  'anonymous visitors do not receive the separate job summary for any source'
 );
 
 select ok(
-  public.get_public_job_details('integrity-platform-role')->>'requirements'
-    like '%Active members can read this requirement.%'
-  and public.get_public_job_details('integrity-platform-role')->>'responsibilities'
-    like '%Active members can read these responsibilities.%'
-  and public.get_public_job_details('integrity-mapped-source-role')->>'requirements'
-    like '%Source requirements remain visible.%'
-  and public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities'
-    like '%Source responsibilities remain visible.%'
-  and position('0533 123 45 67' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) = 0
-  and position('integrity-work@example.test' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'responsibilities', '')) = 0
-  and position('0533 987 65 43' in
-    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'requirements', '')) = 0
-  and position('source-responsibilities@example.test' in
-    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities', '')) = 0,
-  'requirements and responsibilities remain public while embedded employer contacts are redacted'
+  public.get_public_job_details('integrity-platform-role')->>'requirements' is null
+  and public.get_public_job_details('integrity-platform-role')->>'responsibilities' is null
+  and public.get_public_job_details('integrity-mapped-source-role')->>'requirements' is null
+  and public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities' is null,
+  'anonymous visitors do not receive requirements or responsibilities for any source'
 );
 
 select ok(
