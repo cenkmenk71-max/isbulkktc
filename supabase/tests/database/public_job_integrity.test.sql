@@ -96,6 +96,7 @@ values
     'Integrity Mapped Source Role', 'integrity-mapped-source-role',
     'A source listing with valid provenance used by the visibility assertions.',
     'A source listing with valid provenance used by the visibility assertions here.',
+    null, null,
     'full_time', 'on_site', 'Lefkoşa', 'published',
     null, null,
     now() - interval '1 day', now() + interval '30 days', 'source_site'
@@ -107,6 +108,7 @@ values
     'Integrity Unmapped Source Role', 'integrity-unmapped-source-role',
     'A published source listing that has no provenance row at all.',
     'A published source listing that has no provenance row at all in this suite.',
+    null, null,
     'full_time', 'on_site', 'Lefkoşa', 'published',
     null, null,
     now() - interval '1 day', now() + interval '30 days', 'source_site'
@@ -118,6 +120,7 @@ values
     'Integrity Stale Source Role', 'integrity-stale-source-role',
     'A source listing whose provenance window already closed upstream.',
     'A source listing whose provenance window already closed upstream in this suite.',
+    null, null,
     'full_time', 'on_site', 'Lefkoşa', 'published',
     null, null,
     now() - interval '30 days', now() + interval '30 days', 'source_site'
