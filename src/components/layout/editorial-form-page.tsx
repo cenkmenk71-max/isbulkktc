@@ -8,7 +8,7 @@ type EditorialFormPageProps = {
   eyebrow: string;
   title: string;
   description: string;
-  backHref: "/" | "/login" | "/profile/dashboard";
+  backHref: "/" | "/login" | "/register" | "/profile/dashboard" | "/workspaces";
   backLabel: string;
   storyEyebrow: string;
   storyTitle: string;
