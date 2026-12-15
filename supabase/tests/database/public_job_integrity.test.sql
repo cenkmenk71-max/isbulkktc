@@ -112,7 +112,7 @@ values
     '92000000-0000-4000-8000-000000000002',
     null,
     'Integrity Mapped Source Role', 'integrity-mapped-source-role',
-    'A source listing with valid provenance remains public. 0533 987 65 43; source-summary@example.test; Address: 27 Import Sokak.',
+    'A source listing with valid provenance remains public. 0533 987 65 43; +357 99 123456; source-summary@example.test; Address: 27 Import Sokak.',
     'A source listing with valid provenance. Duties remain visible. WhatsApp: 0533 987 65 43. E-mail: source-job@example.test. Address: 27 Import Sokak, Girne.',
     'Source requirements remain visible. Tel: 0533 987 65 43; source-requirements@example.test; Address: 27 Import Sokak.',
     'Source responsibilities remain visible. 0533 987 65 43; source-responsibilities@example.test; Full address: 27 Import Sokak.',
@@ -258,8 +258,12 @@ select ok(
   and position('A source listing with valid provenance remains public.' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) > 0
   and position('source-summary@example.test' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
+  and position('+357 99 123456' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
+  and position('27 Import Sokak' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0,
-  'anonymous visitors see job summaries for all sources after contact redaction'
+  'anonymous visitors see job summaries for all sources after phone, e-mail and address redaction'
 );
 
 select ok(
@@ -288,12 +292,12 @@ select ok(
   (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' = 'Lefkoşa'
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null
-  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'municipality' is null,
-  'anonymous visitors cannot see employer phone, e-mail, street address or exact municipality for any job source'
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'municipality' = 'Girne',
+  'anonymous visitors can see company district but not employer phone, e-mail or street address for any job source'
 );
 
 select throws_ok(
@@ -689,7 +693,7 @@ select ok(
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' = 'Lefkoşa'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description'
     like '%A public platform employer profile.%'
   and position('integrity-profile@example.test' in
