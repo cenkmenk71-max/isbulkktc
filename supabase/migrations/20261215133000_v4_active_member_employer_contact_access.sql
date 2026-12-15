@@ -90,25 +90,16 @@ begin
     'title', j.title,
     'slug', j.slug,
     'summary',
-      case
-        when v_has_active_account then j.summary
-        else public.redact_unregistered_job_contacts(j.summary)
-      end,
+      case when v_has_active_account then j.summary else null end,
     'description',
       case
         when v_has_active_account then j.description
         else public.redact_unregistered_job_contacts(j.description)
       end,
     'requirements',
-      case
-        when v_has_active_account then j.requirements
-        else public.redact_unregistered_job_contacts(j.requirements)
-      end,
+      case when v_has_active_account then j.requirements else null end,
     'responsibilities',
-      case
-        when v_has_active_account then j.responsibilities
-        else public.redact_unregistered_job_contacts(j.responsibilities)
-      end,
+      case when v_has_active_account then j.responsibilities else null end,
     'job_type', j.job_type,
     'workplace_mode', j.workplace_mode,
     'district', j.district,
@@ -147,23 +138,24 @@ begin
       'address',
         case when v_has_active_account then c.address else null end,
       'profile_description',
-        nullif(
-          case
-            when v_has_active_account then c.profile_description
-            else public.redact_unregistered_job_contacts(c.profile_description)
-          end,
-          ''
-        ),
-      'categories', c.categories,
-      'website', c.website,
+        case
+          when v_has_active_account then nullif(c.profile_description, '')
+          else null
+        end,
+      'categories',
+        case when v_has_active_account then c.categories else '{}'::text[] end,
+      'website',
+        case when v_has_active_account then c.website else null end,
       'municipality',
         case when v_has_active_account then c.municipality else null end,
       'source_profile_url',
         case
-          when j.publication_source = 'source_site' then c.source_profile_url
+          when v_has_active_account and j.publication_source = 'source_site'
+            then c.source_profile_url
           else null
         end,
-      'logo_url', c.logo_url
+      'logo_url',
+        case when v_has_active_account then c.logo_url else null end
     )
   )
   into v_result
