@@ -55,6 +55,11 @@ values
     '{"display_name":"Locale He","locale":"he"}'
   );
 
+-- Candidate B is also a complete candidate account. Its independent profile
+-- marker is required for the member-only employer-contact policy exercised below.
+insert into public.candidate_profiles (user_id, headline)
+values ('00000000-0000-4000-8000-00000000000b', 'Candidate B');
+
 select is(
   (select display_name from public.profiles
    where id = '00000000-0000-4000-8000-00000000000d'),
