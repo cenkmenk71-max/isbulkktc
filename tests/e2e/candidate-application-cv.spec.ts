@@ -220,7 +220,6 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       `E2E Other Employer ${stamp}`,
     );
 
-    await insertRow<IdRow>(request, "candidate_profiles", { user_id: candidateId });
     const company = await insertRow<IdRow>(request, "companies", {
       name: `E2E Resume Company ${stamp}`,
       slug: companySlug,
@@ -349,6 +348,12 @@ test("candidate uploads and attaches a CV; only the employer can download that a
 
     await signIn(page, "candidate", "Email address", candidateEmail, candidatePassword, "Candidate sign in");
     await expect(page).toHaveURL(/\/en\/profile\/dashboard/, { timeout: 20_000 });
+    const provisionedCandidateProfiles = await readRows<{ user_id: string }>(
+      request,
+      "candidate_profiles",
+      { user_id: `eq.${candidateId}`, select: "user_id" },
+    );
+    expect(provisionedCandidateProfiles).toHaveLength(1);
 
     await page.goto("/en/profile/cvs");
     const resumeContents = Buffer.from("%PDF-1.4\nSynthetic CV fixture\n%%EOF\n", "ascii");
