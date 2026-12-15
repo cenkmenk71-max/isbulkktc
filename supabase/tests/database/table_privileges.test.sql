@@ -180,7 +180,9 @@ select ok(
 -- `search_public_job_previews` (their `execute` grant is pinned in
 -- `function_privileges.test.sql`), and
 -- `20261020195000_v4_public_job_preview_rpc.sql` revokes both the table- and the
--- column-level SELECT from anon. `authenticated` keeps the table read.
+-- column-level SELECT from anon and authenticated. Both roles can read only
+-- public company-directory metadata; private contacts are resolved only by
+-- guarded server-side paths (candidate detail, employer-owned workspace, admin).
 select ok(
   has_column_privilege('anon', 'public.companies', 'id', 'SELECT')
   and has_column_privilege('anon', 'public.companies', 'name', 'SELECT')
