@@ -540,17 +540,19 @@ select ok(
   'an active account receives complete job details and verified-company contact information'
 );
 
-select is(
-  (select phone from public.companies where slug = 'integrity-platform-co'),
-  '0533 123 45 67',
-  'an active authenticated account can read verified-company contact columns'
+select throws_ok(
+  $candidate_direct_company_contact$select phone from public.companies where slug = 'integrity-platform-co'$candidate_direct_company_contact$,
+  '42501',
+  null,
+  'even an active candidate cannot bypass the candidate-gated detail RPC to read company phone columns directly'
 );
 
-select is(
-  (select phone from public.company_directory_overrides
-   where directory_entry_id = 'ChIJIntegrityCompanyEntry001'),
-  '0533 123 45 67',
-  'an active account can read the approved company directory contact details'
+select throws_ok(
+  $candidate_direct_override_contact$select phone from public.company_directory_overrides
+    where directory_entry_id = 'ChIJIntegrityCompanyEntry001'$candidate_direct_override_contact$,
+  '42501',
+  null,
+  'active candidates cannot bypass the candidate-gated directory projection to read private overrides directly'
 );
 
 reset role;
@@ -565,10 +567,14 @@ select ok(
   and public.get_public_job_details('integrity-platform-role')->>'requirements'
     like '%Active members can read this requirement.%'
   and (select count(*)::integer from public.companies
-       where slug = 'integrity-platform-co') = 0
+       where slug = 'integrity-platform-co') = 1
+  and (select name from public.companies
+       where slug = 'integrity-platform-co') = 'Integrity Platform Co'
   and (select count(*)::integer from public.company_directory_overrides
-       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 0,
-  'an authenticated account without a candidate profile cannot fetch employer contacts through RPC or table APIs'
+       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 1
+  and (select company_name from public.company_directory_overrides
+       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 'Integrity Platform Co',
+  'an authenticated non-candidate can read public company metadata but cannot receive employer contacts from the detail RPC'
 );
 
 reset role;
