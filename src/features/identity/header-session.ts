@@ -1,14 +1,7 @@
 /**
- * Session state the global header renders, plus the pure routing rule behind it.
- *
- * The header lives in the shared locale layout, and several public routes
- * (`/about`, `/blog`, `/packages`, …) are statically prerendered. Reading the
- * session in the layout itself would call `cookies()` and turn every one of
- * those routes dynamic, so the header asks a server action instead and hydrates
- * client-side. The routing rule is kept here, free of `server-only`, so the unit
- * suite can pin it.
+ * Shared-header workspace state. Account types select available workspaces;
+ * company_members separately authorize access to company resources.
  */
-
 export const headerDashboardHrefs = {
   employer: "/company/dashboard",
   candidate: "/profile/dashboard",
@@ -16,12 +9,20 @@ export const headerDashboardHrefs = {
 
 export type HeaderSessionState =
   | { signedIn: false }
-  | { signedIn: true; displayName: string; dashboardHref: string; isPlatformAdmin: boolean };
+  | {
+      signedIn: true;
+      displayName: string;
+      dashboardHref: string;
+      isPlatformAdmin: boolean;
+      hasCandidateWorkspace: boolean;
+      hasEmployerWorkspace: boolean;
+    };
 
 export function resolveHeaderDashboardHref(
-  hasEmployerMembership: boolean,
+  hasEmployerWorkspace: boolean,
+  hasCandidateWorkspace: boolean,
 ): string {
-  return hasEmployerMembership
-    ? headerDashboardHrefs.employer
-    : headerDashboardHrefs.candidate;
+  if (hasEmployerWorkspace) return headerDashboardHrefs.employer;
+  if (hasCandidateWorkspace) return headerDashboardHrefs.candidate;
+  return "/login";
 }

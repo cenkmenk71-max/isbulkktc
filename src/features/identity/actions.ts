@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
+  accountAudienceSchema,
   oauthSignInSchema,
   requestPasswordResetSchema,
   resendConfirmationSchema,
@@ -21,6 +22,7 @@ import {
   resolveAuthDestination,
 } from "./auth-routing";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/server/db/supabase-server";
+import { getCurrentUser } from "@/server/dal/user";
 import { clientIp } from "@/features/abuse/request-context";
 import {
   deleteAccountThrottle,
@@ -227,6 +229,19 @@ export async function signIn(
     );
   }
 
+  // The chosen entry route is an explicit request to join this workspace.
+  // Activating it never removes another account type.
+  const { error: accountTypeError } = await supabase.rpc("activate_user_account_type", {
+    _account_type: result.data.audience,
+  });
+  if (accountTypeError) {
+    console.error("The selected account type could not be activated.", {
+      code: accountTypeError.code,
+    });
+    await supabase.auth.signOut();
+    return { status: "error", message: "signInFailed" };
+  }
+
   redirect(resolveAuthDestination(result.data.audience, result.data.locale));
 }
 
@@ -286,6 +301,17 @@ export async function signUp(
   }
 
   if (data.session) {
+    const { error: accountTypeError } = await supabase.rpc("activate_user_account_type", {
+      _account_type: result.data.audience,
+    });
+    if (accountTypeError) {
+      console.error("The new account type could not be stored.", {
+        code: accountTypeError.code,
+      });
+      await supabase.auth.signOut();
+      return { status: "error", message: "signUpFailed" };
+    }
+
     if (data.user) {
       // Best-effort and off the critical path: the account already exists, so a
       // mail problem must never stop the post-signup redirect, and the send is an
@@ -400,6 +426,36 @@ export async function resendConfirmation(
   }
 
   return { status: "success", message: "verificationResent" };
+}
+
+/**
+ * Adds a second workspace to the currently authenticated account.
+ * Candidate and employer are independent account types; this does not create
+ * company membership or grant company-scoped permissions.
+ */
+export async function activateAccountType(formData: FormData): Promise<void> {
+  const parsed = accountAudienceSchema.safeParse(formData.get("audience"));
+  if (!parsed.success) redirectLocalized("/register");
+
+  const user = await getCurrentUser();
+  if (!user) redirectLocalized(`/${parsed.data}/login`);
+  if (user.status !== "active") {
+    redirectLocalized(`/${parsed.data}/login?error=account`);
+  }
+
+  const supabase = await createSupabaseServerClient({ allowCookieWrites: true });
+  const { error } = await supabase.rpc("activate_user_account_type", {
+    _account_type: parsed.data,
+  });
+
+  if (error) {
+    console.error("The additional account type could not be activated.", {
+      code: error.code,
+    });
+    redirectLocalized(`/${parsed.data}/register?error=activation`);
+  }
+
+  redirect(resolveAuthDestination(parsed.data, user.locale));
 }
 
 export async function requestPasswordReset(

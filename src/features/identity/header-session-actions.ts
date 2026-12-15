@@ -21,25 +21,26 @@ export async function getHeaderSession(): Promise<HeaderSessionState> {
   if (!user || user.status !== "active") return { signedIn: false };
 
   const supabase = await createSupabaseServerClient();
-  const { count, error } = await supabase
-    .from("company_members")
-    .select("company_id", { count: "exact", head: true })
+  const { data: accountTypes, error } = await supabase
+    .from("user_account_types")
+    .select("account_type")
     .eq("user_id", user.id)
-    .eq("membership_role", "owner")
     .eq("status", "active");
 
   if (error) {
-    console.warn("The header employer membership lookup failed.", {
-      code: error.code,
-    });
+    console.warn("The header workspace lookup failed.", { code: error.code });
   }
-
+  const activeTypes = new Set((accountTypes ?? []).map(({ account_type }) => account_type));
+  const hasCandidateWorkspace = activeTypes.has("candidate");
+  const hasEmployerWorkspace = activeTypes.has("employer");
   const isPlatformAdmin = await hasAssignedPlatformRole("platform_admin");
 
   return {
     signedIn: true,
     displayName: user.displayName,
-    dashboardHref: resolveHeaderDashboardHref((count ?? 0) > 0),
+    dashboardHref: resolveHeaderDashboardHref(hasEmployerWorkspace, hasCandidateWorkspace),
     isPlatformAdmin,
+    hasCandidateWorkspace,
+    hasEmployerWorkspace,
   };
 }

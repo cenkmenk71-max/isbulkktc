@@ -43,7 +43,7 @@ export async function AccountAudienceGate({
             key={value}
             className="account-audience-option"
             aria-current={isCurrent ? "page" : undefined}
-            href={`${page}?audience=${value}`}
+            href={value === "candidate" ? (page === "/login" ? "/candidate/login" : "/candidate/register") : (page === "/login" ? "/employer/login" : "/employer/register")}
           >
             <span className="account-audience-icon" aria-hidden="true">
               <Icon size={20} />

@@ -137,6 +137,26 @@ async function redirectBlockedAccount(
  * exactly what this guard exists to withhold. A missing profile row (the trigger
  * has not created it yet) is not a suspension, matching `signIn`.
  */
+async function activateRequestedAccountType(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  audience: "candidate" | "employer",
+  locale: AppLocale,
+  appBaseUrl: URL,
+): Promise<NextResponse | null> {
+  const { error } = await supabase.rpc("activate_user_account_type", {
+    _account_type: audience,
+  });
+  if (!error) return null;
+
+  console.error("The callback account type could not be stored.", {
+    code: error.code,
+  });
+  await supabase.auth.signOut();
+  return redirectAndClearOAuthIntent(
+    new URL(`${getLocalePrefix(locale)}/login?audience=${audience}&error=activation`, appBaseUrl),
+  );
+}
+
 async function isCallbackAccountBlocked(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   userId: string,
@@ -276,6 +296,16 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const retryIntent = isOAuthFlow
+      ? parseOAuthSignupIntent(request.cookies.get(oauthSignupIntentCookieName)?.value)
+      : null;
+    if (!isOAuthFlow || retryIntent) {
+      const activationFailure = await activateRequestedAccountType(
+        supabase, audience, locale, appBaseUrl,
+      );
+      if (activationFailure) return activationFailure;
+    }
+
     return redirectAndClearOAuthIntent(
       new URL(resolveAuthDestination(audience, locale), appBaseUrl),
     );
@@ -324,6 +354,13 @@ export async function GET(request: NextRequest) {
     const intent = parseOAuthSignupIntent(
       request.cookies.get(oauthSignupIntentCookieName)?.value,
     );
+
+    if (user && intent) {
+      const activationFailure = await activateRequestedAccountType(
+        supabase, audience, locale, appBaseUrl,
+      );
+      if (activationFailure) return activationFailure;
+    }
 
     if (user && intent?.locale === locale) {
       // The email templates can only read `auth.users.user_metadata.locale`
@@ -376,6 +413,13 @@ export async function GET(request: NextRequest) {
       locale,
       user,
     });
+  }
+
+  if (!isOAuthFlow && user) {
+    const activationFailure = await activateRequestedAccountType(
+      supabase, audience, locale, appBaseUrl,
+    );
+    if (activationFailure) return activationFailure;
   }
 
   const destination = resolveAuthDestination(audience, locale);
