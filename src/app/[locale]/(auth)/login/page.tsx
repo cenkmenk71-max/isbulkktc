@@ -92,17 +92,22 @@ export default async function LoginPage({
         ]);
 
         if (!profile || profile.status === "active") {
-          // A live company membership always means employer. Otherwise keep
-          // the account mode persisted by its last successful sign-in; the URL
-          // audience is only a fallback for legacy accounts without one.
+          // The last successfully selected workspace mode is authoritative.
+          // A dual-role user may have an active company membership and still
+          // explicitly enter as a candidate. Use membership only for legacy
+          // profiles whose mode has not yet been persisted.
           const storedAudience =
             profile?.account_audience === "candidate" ||
             profile?.account_audience === "employer"
               ? profile.account_audience
               : null;
-          const resolvedAudience = membership
-            ? "employer"
-            : storedAudience ?? (audience.success ? audience.data : "candidate");
+          const resolvedAudience =
+            storedAudience ??
+            (audience.success
+              ? audience.data
+              : membership
+                ? "employer"
+                : "candidate");
           redirect(resolveAuthDestination(resolvedAudience, locale));
         }
       }
