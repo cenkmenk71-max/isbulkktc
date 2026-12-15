@@ -261,26 +261,26 @@ export async function JobDetailExperience({
                     </div>
                   </div>
                 ) : null}
-                <div className="job-detail-company-links">
-                  {isActiveMember ? (
+                {isActiveMember ? (
+                  <div className="job-detail-company-links">
                     <Link className="job-detail-company-link" href="/companies">
                       {t("companyDirectoryLink")}
                       <ArrowUpRight size={14} aria-hidden="true" />
                     </Link>
-                  ) : null}
-                  {job.publication_source === "source_site" && job.source_listing_url ? (
-                    <a
-                      aria-label={`${sourceListingHost} — ${t("sourceAttributionLink")}`}
-                      className="job-detail-source-link"
-                      href={job.source_listing_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {sourceListingHost}
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  ) : null}
+                    {job.publication_source === "source_site" && job.source_listing_url ? (
+                      <a
+                        aria-label={`${sourceListingHost} — ${t("sourceAttributionLink")}`}
+                        className="job-detail-source-link"
+                        href={job.source_listing_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {sourceListingHost}
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </a>
+                    ) : null}
                   </div>
+                ) : null}
                 </section>
               ) : null}
             </aside>
