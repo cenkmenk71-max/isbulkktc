@@ -128,37 +128,32 @@ export const getActiveCandidateViewerContact = cache(async (): Promise<{
   if (!candidate) return null;
 
   const user = await getCurrentUser();
-  if (!user || user.status !== "active") return null;
-
-  const supabase = await createSupabaseServerClient();
-  const { data: employerMembership, error } = await supabase
-    .from("company_members")
-    .select("company_id")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .limit(1)
-    .maybeSingle();
-
-  if (error) {
-    throw new Error("Employer membership could not be checked for contact access.", {
-      cause: error,
-    });
+  if (
+    !user ||
+    user.status !== "active" ||
+    user.accountAudience !== "candidate"
+  ) {
+    return null;
   }
 
-  return employerMembership ? null : candidate;
+  // The active account mode is selected explicitly at sign-in. A dual-role
+  // user can be a candidate on one session and an employer on another; the
+  // employer's company membership must not override an explicit candidate mode.
+  return candidate;
 });
 
 /**
  * Creates the minimal candidate marker for a user who has explicitly entered
- * through the candidate registration/sign-in flow. Employer accounts are
- * excluded by their active company membership. The row is idempotent and its
- * owner is always derived from the verified server session.
+ * through the candidate registration/sign-in flow. The row is idempotent and
+ * its owner is always derived from the verified server session. A dual-role
+ * user may have both candidate and employer memberships; the active account
+ * mode is what determines public contact visibility.
  */
 /**
  * Persists the explicitly selected account mode after successful authentication.
- * The identity is always obtained from the server-verified session. An active
- * employer membership overrides a candidate selection; changing account modes
- * is otherwise allowed at the next successful sign-in.
+ * The identity is always obtained from the server-verified session. Users with
+ * both workspaces may choose either mode at sign-in; the selection controls
+ * public employer-contact visibility for the authenticated session.
  */
 export async function persistAccountAudienceForCurrentUser(
   requestedAudience: AccountAudience,
@@ -187,23 +182,7 @@ export async function persistAccountAudienceForCurrentUser(
     });
   }
 
-  const { data: employerMembership, error: membershipError } = await supabase
-    .from("company_members")
-    .select("company_id")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .limit(1)
-    .maybeSingle();
-
-  if (membershipError) {
-    throw new Error("The account's employer membership could not be verified.", {
-      cause: membershipError,
-    });
-  }
-
-  const effectiveAudience: AccountAudience = employerMembership
-    ? "employer"
-    : requestedAudience;
+  const effectiveAudience: AccountAudience = requestedAudience;
   const serviceClient = createSupabaseServiceClient();
   const { error: updateError } = await serviceClient
     .from("profiles")
@@ -230,21 +209,6 @@ export async function ensureCandidateProfileForCurrentUser(): Promise<void> {
   }
 
   const supabase = await createSupabaseServerClient();
-  const { data: employerMembership, error: membershipError } = await supabase
-    .from("company_members")
-    .select("company_id")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .limit(1)
-    .maybeSingle();
-
-  if (membershipError) {
-    throw new Error("Employer membership could not be verified.", {
-      cause: membershipError,
-    });
-  }
-  if (employerMembership) return;
-
   const { error } = await supabase
     .from("candidate_profiles")
     .upsert(
