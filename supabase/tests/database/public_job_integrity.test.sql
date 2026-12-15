@@ -56,6 +56,18 @@ values
   ('91000000-0000-4000-8000-000000000003');
 
 update public.profiles
+set account_audience = 'candidate'
+where id = '91000000-0000-4000-8000-000000000001';
+
+update public.profiles
+set account_audience = 'employer'
+where id in (
+  '91000000-0000-4000-8000-000000000002',
+  '91000000-0000-4000-8000-000000000003',
+  '91000000-0000-4000-8000-000000000004'
+);
+
+update public.profiles
 set status = 'suspended'
 where id = '91000000-0000-4000-8000-000000000002';
 
@@ -618,7 +630,10 @@ set local "request.jwt.claims" =
 set local role authenticated;
 
 select ok(
-  public.get_public_job_details('integrity-platform-role')->>'description'
+  public.can_view_employer_contacts()
+  and (select account_audience from public.profiles
+       where id = '91000000-0000-4000-8000-000000000001') = 'candidate'
+  and public.get_public_job_details('integrity-platform-role')->>'description'
     like '%WhatsApp CV Başvuru: +90 548 850 53 09%'
   and public.get_public_job_details('integrity-platform-role')->>'requirements'
     like '%Active members can read this requirement.%'
@@ -775,6 +790,8 @@ select ok(
       and user_id = '91000000-0000-4000-8000-000000000003'
       and status = 'active'
   )
+  and (select account_audience from public.profiles
+       where id = '91000000-0000-4000-8000-000000000003') = 'employer'
   and not public.can_view_employer_contacts()
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null

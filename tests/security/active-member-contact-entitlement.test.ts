@@ -9,6 +9,9 @@ test("only active candidate accounts without an employer membership can view emp
   const migration = read(
     "supabase/migrations/20261215230000_v4_candidate_only_contact_visibility_no_markers.sql",
   );
+  const audienceMigration = read(
+    "supabase/migrations/20261215233000_v4_persist_account_audience_contact_entitlement.sql",
+  );
   const userDal = read("src/server/dal/user.ts");
   const jobPage = read("src/app/[locale]/(public)/jobs/[slug]/page.tsx");
   const companyPage = read("src/app/[locale]/(public)/companies/page.tsx");
@@ -28,6 +31,11 @@ test("only active candidate accounts without an employer membership can view emp
     migration,
     /create policy company_directory_overrides_read_active[\s\S]*?public\.can_view_employer_contacts\(\)/,
     "global company-directory overrides use the same candidate-only entitlement",
+  );
+  assert.match(
+    audienceMigration,
+    /add column if not exists account_audience[\s\S]*?account_audience = 'candidate'[\s\S]*?actor_profile\.account_audience = 'candidate'/,
+    "the stored account mode must be candidate before employer contacts can be exposed",
   );
   assert.doesNotMatch(
     migration,
@@ -69,13 +77,23 @@ test("candidate sign-up and sign-in initialize the candidate account marker", ()
   );
   assert.match(
     actions,
-    /result\.data\.audience === "candidate"[\s\S]*?ensureCandidateProfileForCurrentUser\(\)/,
-    "password sign-in and immediate sign-up must provision candidate access for candidate accounts",
+    /persistAccountAudienceForCurrentUser\([\s\S]*?result\.data\.audience[\s\S]*?ensureCandidateProfileForCurrentUser\(\)/,
+    "password sign-in must persist its chosen account mode before candidate provisioning",
+  );
+  assert.match(
+    actions,
+    /account_audience: result\.data\.audience/,
+    "password sign-up must put the validated account mode into the auth trigger metadata",
   );
   assert.match(
     callback,
-    /audience === "candidate"[\s\S]*?ensureCandidateProfileForCurrentUser\(\)/,
-    "email confirmation and OAuth callback must provision candidate access for candidate sign-ups",
+    /persistAccountAudienceForCurrentUser\(audience\)[\s\S]*?ensureCandidateProfileForCurrentUser\(\)/,
+    "email confirmation and OAuth callback must persist the selected mode before candidate provisioning",
+  );
+  assert.match(
+    read("src/app/[locale]/(auth)/login/page.tsx"),
+    /select\("status, account_audience"\)[\s\S]*?profile\.account_audience/,
+    "an already authenticated account must be routed using its stored mode",
   );
 });
 
