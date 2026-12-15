@@ -18,7 +18,7 @@ begin;
 -- grant fails CI until it is added here deliberately — the same contract the
 -- function ratchet already enforces.
 
-select plan(12);
+select plan(13);
 
 select is(
   (
@@ -70,6 +70,11 @@ select is(
     'support_messages',
     'support_threads',
     'talent_pool_entries',
+    case
+      when pg_catalog.to_regclass('public.user_account_types') is not null
+        then 'user_account_types'
+      else null
+    end,
     'user_roles'
   ]::text[],
   'only reviewed tables are reachable by anon/authenticated'
@@ -204,6 +209,29 @@ select ok(
   and has_table_privilege('authenticated', 'public.applications', 'SELECT')
   and has_table_privilege('authenticated', 'public.jobs', 'SELECT'),
   'signed-in sessions can read their profile but cannot forge the persisted account mode'
+);
+
+select ok(
+  case
+    when pg_catalog.to_regclass('public.user_account_types') is null then true
+    else
+      (select c.relrowsecurity
+       from pg_catalog.pg_class as c
+       where c.oid = 'public.user_account_types'::regclass)
+      and has_table_privilege('authenticated', 'public.user_account_types', 'SELECT')
+      and not has_table_privilege('anon', 'public.user_account_types', 'SELECT')
+      and not has_table_privilege('authenticated', 'public.user_account_types', 'INSERT')
+      and not has_table_privilege('authenticated', 'public.user_account_types', 'UPDATE')
+      and not has_table_privilege('authenticated', 'public.user_account_types', 'DELETE')
+      and exists (
+        select 1 from pg_catalog.pg_policy as p
+        where p.polrelid = 'public.user_account_types'::regclass
+          and p.polname = 'user_account_types_read_own'
+          and p.polcmd = 'r'
+          and pg_catalog.pg_get_expr(p.polqual, p.polrelid) like '%auth.uid%'
+      )
+  end,
+  'optional workspace-entitlement table is read-only to members and row-scoped'
 );
 
 -- The live-support read is a member-only table grant, scoped by RLS to the
