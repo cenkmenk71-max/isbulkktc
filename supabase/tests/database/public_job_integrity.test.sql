@@ -48,10 +48,12 @@ values
 insert into public.user_roles (user_id, role)
 values ('91000000-0000-4000-8000-000000000004', 'platform_admin');
 
--- The first fixture represents a dual candidate/employer account. The third
--- account is active and authenticated but has no candidate profile.
+-- User 1 is a candidate-only member. User 3 deliberately has both a
+-- candidate profile and an active employer membership: employer role wins.
 insert into public.candidate_profiles (user_id)
-values ('91000000-0000-4000-8000-000000000001');
+values
+  ('91000000-0000-4000-8000-000000000001'),
+  ('91000000-0000-4000-8000-000000000003');
 
 update public.profiles
 set status = 'suspended'
@@ -75,12 +77,13 @@ values
 
 insert into public.company_members (company_id, user_id, membership_role)
 values
-  ('92000000-0000-4000-8000-000000000001',
-   '91000000-0000-4000-8000-000000000001', 'owner'),
   -- This account is suspended at profiles.status but its membership row is
   -- intentionally left active to exercise the legacy policy bypass.
   ('92000000-0000-4000-8000-000000000001',
-   '91000000-0000-4000-8000-000000000002', 'recruiter');
+   '91000000-0000-4000-8000-000000000002', 'recruiter'),
+  -- User 3 has a dual candidate profile, but is an active employer member.
+  ('92000000-0000-4000-8000-000000000002',
+   '91000000-0000-4000-8000-000000000003', 'owner');
 
 insert into public.company_directory_overrides (
   directory_entry_id, directory_location_index, company_name,
@@ -758,27 +761,30 @@ set local "request.jwt.claims" =
 set local role authenticated;
 
 select ok(
-  not exists (
+  exists (
     select 1 from public.candidate_profiles
     where user_id = '91000000-0000-4000-8000-000000000003'
   )
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone'
-    = '0533 123 45 67'
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email'
-    = 'integrity@company.test'
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'address'
-    = '42 Test Caddesi'
-  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone'
-    = '0533 987 65 43'
-  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email'
-    = 'source@company.test'
-  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address'
-    = '27 Import Sokak'
+  and exists (
+    select 1 from public.company_members
+    where company_id = '92000000-0000-4000-8000-000000000002'
+      and user_id = '91000000-0000-4000-8000-000000000003'
+      and status = 'active'
+  )
+  and not public.can_view_employer_contacts()
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null
   and (select count(*)::integer from public.companies
-       where slug = 'integrity-platform-co') = 1
+       where slug = 'integrity-platform-co') = 0
   and (select count(*)::integer from public.company_directory_overrides
-       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 1,
-  'any active member can read employer contacts without needing a candidate profile'
+       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 0
+  and (select phone from public.companies
+       where slug = 'source-integrity-source-co') = '0533 987 65 43',
+  'an active employer cannot view other employers contacts even with a candidate profile, but can read its own workspace company record'
 );
 
 reset role;
