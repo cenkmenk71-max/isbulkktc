@@ -34,7 +34,10 @@ import { getAppBaseUrl } from "@/server/config/app-url";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import { sendWelcomeEmail } from "@/server/email/mailer";
-import { ensureCandidateProfileForCurrentUser } from "@/server/dal/user";
+import {
+  ensureCandidateProfileForCurrentUser,
+  persistAccountAudienceForCurrentUser,
+} from "@/server/dal/user";
 import {
   createOAuthSignupIntent,
   oauthSignupIntentCookieName,
@@ -228,19 +231,23 @@ export async function signIn(
     );
   }
 
-  if (result.data.audience === "candidate") {
-    try {
+  let effectiveAudience = result.data.audience;
+  try {
+    effectiveAudience = await persistAccountAudienceForCurrentUser(
+      result.data.audience,
+    );
+    if (effectiveAudience === "candidate") {
       await ensureCandidateProfileForCurrentUser();
-    } catch (profileError) {
-      console.error("Candidate profile initialization after sign-in failed.", {
-        error: profileError instanceof Error ? profileError.name : "unknown_error",
-      });
-      await supabase.auth.signOut();
-      return { status: "error", message: "signInFailed" };
     }
+  } catch (profileError) {
+    console.error("The account mode could not be initialized after sign-in.", {
+      error: profileError instanceof Error ? profileError.name : "unknown_error",
+    });
+    await supabase.auth.signOut();
+    return { status: "error", message: "signInFailed" };
   }
 
-  redirect(resolveAuthDestination(result.data.audience, result.data.locale));
+  redirect(resolveAuthDestination(effectiveAudience, result.data.locale));
 }
 
 export async function signUp(
@@ -279,6 +286,7 @@ export async function signUp(
       data: {
         display_name: result.data.displayName,
         locale: result.data.locale,
+        account_audience: result.data.audience,
       },
       emailRedirectTo: new URL(
         `${getLocalePrefix(result.data.locale)}/auth/callback?next=${callbackAudienceParam(
@@ -300,16 +308,19 @@ export async function signUp(
 
   if (data.session) {
     if (data.user) {
-      if (result.data.audience === "candidate") {
-        try {
+      try {
+        const effectiveAudience = await persistAccountAudienceForCurrentUser(
+          result.data.audience,
+        );
+        if (effectiveAudience === "candidate") {
           await ensureCandidateProfileForCurrentUser();
-        } catch (profileError) {
-          console.error("Candidate profile initialization after sign-up failed.", {
-            error: profileError instanceof Error ? profileError.name : "unknown_error",
-          });
-          await supabase.auth.signOut();
-          return { status: "error", message: "signUpFailed" };
         }
+      } catch (profileError) {
+        console.error("The account mode could not be initialized after sign-up.", {
+          error: profileError instanceof Error ? profileError.name : "unknown_error",
+        });
+        await supabase.auth.signOut();
+        return { status: "error", message: "signUpFailed" };
       }
 
       // Best-effort and off the critical path: the account already exists, so a
