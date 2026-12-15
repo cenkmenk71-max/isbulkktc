@@ -57,7 +57,7 @@ export function buildJobPostingStructuredData({
   // imported listings are a single collapsed line, so the raw text is reflowed
   // into `<p>`/`<ul>` here (see `toJobDescriptionHtml`).
   const description = toJobDescriptionHtml(
-    job.description.trim() || job.summary.trim(),
+    job.description?.trim() || job.summary?.trim() || "",
   );
   // Listings are stored in Turkish and served identically under every locale
   // prefix, so the JobPosting URL must be the default-locale canonical the page
