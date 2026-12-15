@@ -121,12 +121,6 @@ as $function$
       select 1
       from public.candidate_profiles as candidate_profile
       where candidate_profile.user_id = (select auth.uid())
-    )
-    and not exists (
-      select 1
-      from public.company_members as employer_membership
-      where employer_membership.user_id = (select auth.uid())
-        and employer_membership.status = 'active'
     );
 $function$;
 
