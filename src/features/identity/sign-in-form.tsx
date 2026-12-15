@@ -146,7 +146,7 @@ export function SignInForm({
         </button>
         <p className="editorial-form-footnote">
           {copy("noAccount")}{" "}
-          <Link href={{ pathname: "/register", query: { audience } }}>
+          <Link href={audience === "employer" ? "/employer/register" : "/candidate/register"}>
             {copy(
               audience === "employer"
                 ? "createEmployerAccountLink"
