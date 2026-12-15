@@ -103,6 +103,49 @@ export function applyCompanyDirectoryOverrides(
   });
 }
 
+/**
+ * Removes contact-only fields from the public company directory response.
+ * Preserve the recognised district so guests can still understand the general
+ * area without receiving a street address, phone number or e-mail address.
+ */
+export function redactCompanyDirectoryContacts(
+  entries: readonly CompanyDirectoryEntry[],
+  canViewContacts: boolean,
+): CompanyDirectoryEntry[] {
+  return entries.map((entry) => ({
+    ...entry,
+    description: canViewContacts
+      ? entry.description ?? null
+      : redactCompanyDirectoryText(entry.description ?? null),
+    locations: entry.locations.map((location) => {
+      if (canViewContacts) return { ...location };
+
+      const district = getNorthernCyprusDistrictForLocation(location);
+      return {
+        ...location,
+        address: null,
+        municipality: district,
+        phone: null,
+        email: null,
+      };
+    }),
+  }));
+}
+
+function redactCompanyDirectoryText(value: string | null): string | null {
+  if (!value) return value;
+  return value
+    .replace(
+      /(^|[^\p{L}\p{N}_])(?:Açık\s+adres|Tam\s+adres|Şirket(?:in)?\s+adresi|İş\s*yeri\s+adresi|İşyeri\s+adresi|Adres|Address|Full\s+address|Office\s+address|Company\s+address|Location)\s*[:：-]\s*[^;\r\n]+/giu,
+      "$1[Tam konum üyeler için gizlidir]",
+    )
+    .replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, "[E-posta üyeler için gizlidir]")
+    .replace(
+      /(^|[^\d])((?:\+|00)[\s()./-]*[1-9]\d{0,2}[\s()./-]*\d[\d\s()./-]{4,}\d|(?:90|357)[\s()./-]*\d[\d\s()./-]{5,}\d|0?5\d{2}[\s()./-]*\d{3}[\s()./-]*\d{2}[\s()./-]*\d{2}|0?392[\s()./-]*\d{3}[\s()./-]*\d{2}[\s()./-]*\d{2})(?=$|[^\d])/gu,
+      "$1[Telefon üyeler için gizlidir]",
+    );
+}
+
 export function normalizeCompanySearchText(value: string): string {
   return value
     .toLocaleLowerCase("tr")
