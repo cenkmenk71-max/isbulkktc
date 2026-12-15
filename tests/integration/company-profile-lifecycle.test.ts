@@ -114,23 +114,33 @@ function ownedCompanyRow(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function signedIn(script: Parameters<typeof resetBoundary>[0] = {}) {
+function signedIn(
+  script: Parameters<typeof resetBoundary>[0] = {},
+  serviceScript: Parameters<typeof resetBoundary>[1] = null,
+) {
   resetBoundary({
     user: fakeAuthUser({ id: USER }),
     tables: { profiles: { data: fakeProfileRow({ id: USER }), error: null } },
     ...script,
-  });
+  }, serviceScript);
 }
 
 /** The caller is the active owner of `COMPANY`; `getOwnedCompany` succeeds. */
 function activeOwner(extra: Parameters<typeof resetBoundary>[0] = {}) {
+  const companyResult =
+    extra.tables?.companies ?? { data: ownedCompanyRow(), error: null };
+
   signedIn({
     tables: {
       profiles: { data: fakeProfileRow({ id: USER }), error: null },
       company_members: { data: { company_id: COMPANY }, error: null },
-      companies: { data: ownedCompanyRow(), error: null },
+      companies: companyResult,
     },
     ...extra,
+  }, {
+    // getOwnedCompany deliberately uses the server-only service client for
+    // private contacts after proving active owner membership with the session.
+    tables: { companies: companyResult },
   });
 }
 

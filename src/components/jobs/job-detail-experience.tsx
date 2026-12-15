@@ -48,9 +48,7 @@ export async function JobDetailExperience({
   const companyStreetAddress = isActiveMember
     ? job.company.address?.trim() ?? ""
     : "";
-  const companyMunicipality = isActiveMember
-    ? job.company.municipality?.trim() ?? ""
-    : "";
+  const companyMunicipality = job.company.municipality?.trim() ?? "";
   const companyFullAddress = isActiveMember
     ? companyStreetAddress &&
       companyMunicipality &&
@@ -59,7 +57,7 @@ export async function JobDetailExperience({
         .includes(companyMunicipality.toLocaleLowerCase())
       ? `${companyStreetAddress}, ${companyMunicipality}`
       : companyStreetAddress || companyMunicipality
-    : null;
+    : companyMunicipality || null;
   const sourceListingHost =
     job.publication_source === "source_site" && job.source_listing_url
       ? new URL(job.source_listing_url).hostname
@@ -243,12 +241,10 @@ export async function JobDetailExperience({
                   </div>
                 ) : null}
                 <div className="job-detail-company-links">
-                  {isActiveMember ? (
-                    <Link className="job-detail-company-link" href="/companies">
-                      {t("companyDirectoryLink")}
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </Link>
-                  ) : null}
+                  <Link className="job-detail-company-link" href="/companies">
+                    {t("companyDirectoryLink")}
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </Link>
                   {job.publication_source === "source_site" && job.source_listing_url ? (
                     <a
                       aria-label={`${sourceListingHost} — ${t("sourceAttributionLink")}`}

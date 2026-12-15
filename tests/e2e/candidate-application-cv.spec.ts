@@ -323,6 +323,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-page")).not.toContainText("12 Example Sokak");
     await expect(page.locator(".job-detail-company-card")).toBeVisible();
     await expect(page.locator(".job-detail-company-card")).toContainText(`E2E Resume Company ${stamp}`);
+    await expect(page.locator(".job-detail-company-card")).toContainText("Girne");
+    await expect(page.locator(".job-detail-company-links a[href='/companies']")).toBeVisible();
     await expect(page.locator(".job-detail-section--bullets")).toHaveCount(2);
     await expect(page.getByRole("heading", { name: "Join to view company contact details and apply" })).toBeVisible();
 
@@ -336,6 +338,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-main")).toContainText("Imported role responsibilities remain public.");
     await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
     await expect(page.locator(".job-detail-employer-category")).toContainText("Retail");
+    await expect(page.locator(".job-detail-company-card")).toContainText("Girne");
+    await expect(page.locator(".job-detail-company-links a[href='/companies']")).toBeVisible();
     await expect(page.locator(".job-detail-page")).not.toContainText("+90 548 850 53 09");
     await expect(page.locator(".job-detail-page")).not.toContainText("0533 987 65 43");
     await expect(page.locator(".job-detail-page")).not.toContainText("member@example.test");
@@ -344,8 +348,12 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-page")).not.toContainText("source-work@example.test");
     await expect(page.locator(".job-detail-page")).not.toContainText("12 Example Sokak");
     await expect(page.getByText("Sign in to view the employer's phone number, e-mail address and full address.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
+    await expect(
+      page.locator(".job-detail-company-card").getByRole("link", { name: "Sign in" }),
+    ).toBeVisible();
+    await expect(
+      page.locator(".job-detail-company-card").getByRole("link", { name: "Create a free account" }),
+    ).toBeVisible();
 
     // An authenticated employer without a candidate profile must retain the
     // public-only projection; an auth session alone cannot unlock contacts.
@@ -356,6 +364,7 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     ] as const) {
       await page.goto(`/en/jobs/${slug}`);
       await expect(page.locator(".job-detail-main")).toContainText(publicDuty);
+      await expect(page.locator(".job-detail-company-card")).toContainText("Girne");
       await expect(page.locator(".job-detail-page")).not.toContainText("+90 548 850 53 09");
       await expect(page.locator(".job-detail-page")).not.toContainText("member@example.test");
       await expect(page.locator(".job-detail-page")).not.toContainText("source-member@example.test");

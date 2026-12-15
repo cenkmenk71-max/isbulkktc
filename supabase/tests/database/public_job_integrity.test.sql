@@ -32,7 +32,7 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(40);
+select plan(41);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -261,7 +261,7 @@ select ok(
   (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' = 'Lefkoşa'
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null
@@ -498,6 +498,24 @@ select ok(
 );
 
 reset role;
+set local role anon;
+
+select ok(
+  (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' = 'Lefkoşa'
+  and (
+    select item->'company'->>'municipality'
+    from pg_catalog.jsonb_array_elements(
+      public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs'
+    ) as entries(item)
+    where item->>'slug' = 'integrity-platform-role'
+  ) = 'Lefkoşa',
+  'anonymous visitors receive public city-level location in detail and search RPCs, but never private contacts'
+);
+
+reset role;
 set local "request.jwt.claims" =
   '{"sub":"91000000-0000-4000-8000-000000000001","role":"authenticated"}';
 set local role authenticated;
@@ -572,9 +590,10 @@ select ok(
        where slug = 'integrity-platform-co') = 'Integrity Platform Co'
   and (select count(*)::integer from public.company_directory_overrides
        where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 1
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' = 'Lefkoşa'
   and (select company_name from public.company_directory_overrides
        where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 'Integrity Platform Co',
-  'an authenticated non-candidate can read public company metadata but cannot receive employer contacts from the detail RPC'
+  'an authenticated non-candidate can read public company metadata and city location but cannot receive employer contacts from the detail RPC'
 );
 
 reset role;
@@ -604,7 +623,7 @@ select ok(
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' = 'Lefkoşa'
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null,

@@ -194,7 +194,7 @@ begin
                 ),
               'categories', p.company_categories,
               'website', p.company_website,
-              'municipality', null,
+              'municipality', p.company_municipality,
               'source_profile_url',
                 case
                   when p.publication_source = 'source_site'
@@ -371,8 +371,7 @@ begin
         ),
       'categories', c.categories,
       'website', c.website,
-      'municipality',
-        case when v_has_active_account then c.municipality else null end,
+      'municipality', c.municipality,
       'source_profile_url',
         case
           when j.publication_source = 'source_site' then c.source_profile_url
