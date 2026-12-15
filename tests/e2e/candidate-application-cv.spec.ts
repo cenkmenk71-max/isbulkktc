@@ -311,36 +311,39 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       { name: "ib_consent", value: "0:0", url: appUrl },
     ]);
 
-    // Guests see the complete role information and employer identity, but no
-    // phone, e-mail or street address from any part of the posting.
+    // Guests see only the job description, employer name and district.
+    // Summary, requirements, responsibilities and employer profile detail
+    // stay behind the active-member gate.
     await page.goto(`/en/jobs/${jobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
     await expect(page.locator(".job-detail-main")).toContainText("Daily duties include coordinating inventory.");
-    await expect(page.locator(".job-detail-main")).toContainText("Synthetic test requirement.");
-    await expect(page.locator(".job-detail-main")).toContainText("Synthetic test responsibility.");
+    await expect(page.locator(".job-detail-main")).not.toContainText("Synthetic test requirement.");
+    await expect(page.locator(".job-detail-main")).not.toContainText("Synthetic test responsibility.");
     await expect(page.locator(".job-detail-company")).toHaveText(`E2E Resume Company ${stamp}`);
-    await expect(page.locator(".job-detail-card")).toContainText("A verified local role for the candidate CV application flow.");
+    await expect(page.locator(".job-detail-card")).not.toContainText("A verified local role for the candidate CV application flow.");
+    await expect(page.locator(".job-detail-employer-logo")).toHaveCount(0);
+    await expect(page.locator(".job-detail-employer-category")).toHaveCount(0);
     await expect(page.locator(".job-detail-page")).not.toContainText("+90 548 850 53 09");
     await expect(page.locator(".job-detail-page")).not.toContainText("0533 987 65 43");
     await expect(page.locator(".job-detail-page")).not.toContainText("member@example.test");
     await expect(page.locator(".job-detail-page")).not.toContainText("requirements@example.test");
     await expect(page.locator(".job-detail-page")).not.toContainText("work@example.test");
     await expect(page.locator(".job-detail-page")).not.toContainText("12 Example Sokak");
-    await expect(page.locator(".job-detail-company-card")).toBeVisible();
-    await expect(page.locator(".job-detail-company-card")).toContainText(`E2E Resume Company ${stamp}`);
-    await expect(page.locator(".job-detail-section--bullets")).toHaveCount(2);
+    await expect(page.locator(".job-detail-company-card")).toHaveCount(0);
+    await expect(page.locator(".job-detail-section--bullets")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Join to view company contact details and apply" })).toBeVisible();
 
-    // Imported source jobs follow the same privacy boundary: the listing,
-    // employer identity and non-contact profile remain public, while employer
-    // phone, e-mail and street address are hidden until an active account signs in.
+    // Imported source jobs use the same narrow guest projection: description,
+    // employer name and district only. The contact sign-in prompt stays visible.
     await page.goto(`/en/jobs/${sourceJobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E Imported Contact Role ${stamp}` })).toBeVisible();
     await expect(page.locator(".job-detail-main")).toContainText("Imported role duties remain public.");
-    await expect(page.locator(".job-detail-main")).toContainText("Imported role requirement remains public.");
-    await expect(page.locator(".job-detail-main")).toContainText("Imported role responsibilities remain public.");
-    await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
-    await expect(page.locator(".job-detail-employer-category")).toContainText("Retail");
+    await expect(page.locator(".job-detail-main")).not.toContainText("Imported role requirement remains public.");
+    await expect(page.locator(".job-detail-main")).not.toContainText("Imported role responsibilities remain public.");
+    await expect(page.locator(".job-detail-company-card")).toContainText(`E2E Resume Company ${stamp}`);
+    await expect(page.locator(".job-detail-company-card")).not.toContainText("A verified local employer profile.");
+    await expect(page.locator(".job-detail-employer-category")).toHaveCount(0);
+    await expect(page.locator(".job-detail-employer-logo")).toHaveCount(0);
     await expect(page.locator(".job-detail-page")).not.toContainText("+90 548 850 53 09");
     await expect(page.locator(".job-detail-page")).not.toContainText("0533 987 65 43");
     await expect(page.locator(".job-detail-page")).not.toContainText("member@example.test");
@@ -382,7 +385,9 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-company-card")).toContainText("member@example.test");
     await expect(page.locator(".job-detail-company-card")).toContainText("12 Example Sokak, Girne");
     await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
-    await expect(page.locator(".job-detail-card")).toContainText("source-member@example.test");
+    await expect(page.locator(".job-detail-company-card")).toContainText("source-member@example.test");
+    await expect(page.locator(".job-detail-main")).toContainText("Imported role requirement remains public.");
+    await expect(page.locator(".job-detail-main")).toContainText("Imported role responsibilities remain public.");
     await expect(page.locator(".job-detail-main")).toContainText("Imported role duties remain public.");
 
     await page.goto(`/en/jobs/${jobSlug}`);
