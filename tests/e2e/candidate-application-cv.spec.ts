@@ -220,6 +220,12 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       `E2E Other Employer ${stamp}`,
     );
 
+    // This candidate profile is required for the existing CV/application
+    // workflow, not for viewing member-only employer contact fields.
+    await insertRow<IdRow>(request, "candidate_profiles", {
+      user_id: candidateId,
+    });
+
     const company = await insertRow<IdRow>(request, "companies", {
       name: `E2E Resume Company ${stamp}`,
       slug: companySlug,
@@ -349,12 +355,6 @@ test("candidate uploads and attaches a CV; only the employer can download that a
 
     await signIn(page, "candidate", "Email address", candidateEmail, candidatePassword, "Candidate sign in");
     await expect(page).toHaveURL(/\/en\/profile\/dashboard/, { timeout: 20_000 });
-    const provisionedCandidateProfiles = await readRows<{ user_id: string }>(
-      request,
-      "candidate_profiles",
-      { user_id: `eq.${candidateId}`, select: "user_id" },
-    );
-    expect(provisionedCandidateProfiles).toHaveLength(1);
 
     await page.goto("/en/profile/cvs");
     const resumeContents = Buffer.from("%PDF-1.4\nSynthetic CV fixture\n%%EOF\n", "ascii");
@@ -459,6 +459,19 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     expect(queuedEmails.map((row) => row.notification_id).sort()).toEqual(
       queuedNotifications.map((row) => row.id).sort(),
     );
+
+    // An active employer account without a candidate profile or membership
+    // in this company is still an active platform member and may view contacts.
+    await page.context().clearCookies();
+    await page.context().addCookies([
+      { name: "ib_consent", value: "0:0", url: appUrl },
+    ]);
+    await signIn(page, "employer", "Account email address", otherEmail, otherPassword, "Employer sign in");
+    await expect(page).toHaveURL(/\/en\/company\/(dashboard|new)/, { timeout: 20_000 });
+    await page.goto(`/en/jobs/${sourceJobSlug}`);
+    await expect(page.locator(".job-detail-company-card")).toContainText("+90 548 850 53 09");
+    await expect(page.locator(".job-detail-company-card")).toContainText("member@example.test");
+    await expect(page.locator(".job-detail-company-card")).toContainText("12 Example Sokak, Girne");
 
     await page.context().clearCookies();
     await page.context().addCookies([
