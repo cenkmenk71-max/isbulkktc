@@ -470,7 +470,9 @@
     "adminPanel": "Admin-Panel",
     "talentPool": "Talent-Pool",
     "homeLabel": "İşBul KKTC Startseite",
-    "currentLanguage": "Aktuelle Sprache"
+    "currentLanguage": "Aktuelle Sprache",
+    "candidateLogin": "Bewerber-Login",
+    "employerLogin": "Arbeitgeber-Login"
   },
   "Footer": {
     "tagline": "Registrierung für Bewerbende und Unternehmen in Nordzypern.",
@@ -721,7 +723,7 @@
   },
   "AccountPages": {
     "register": {
-      "back": "Zurück zur Startseite",
+      "back": "Zurück zu den Registrierungsoptionen",
       "sceneMediaLabel": "Nordzypern in Bildern und Videos",
       "sceneVideoUnavailable": "Dieses Video ist derzeit nicht verfügbar.",
       "candidate": {
@@ -742,7 +744,7 @@
       }
     },
     "login": {
-      "back": "Zurück zur Startseite",
+      "back": "Zurück zu den Anmeldeoptionen",
       "sceneMediaLabel": "Nordzypern in Bildern und Videos",
       "sceneVideoUnavailable": "Dieses Video ist derzeit nicht verfügbar.",
       "inactiveMessage": "Dieses Konto ist derzeit inaktiv. Wenden Sie sich wegen des Zugangs an die Projektadministration.",
@@ -875,7 +877,7 @@
     "eyebrow": "{name} · Arbeitgeberbereich",
     "title": "Registrieren Sie Ihr Unternehmen.",
     "description": "Ergänzen Sie Ihre Unternehmensdaten. Die Registrierung wird geprüft; Anzeigen können erst nach abgeschlossener Bestätigung veröffentlicht werden.",
-    "back": "Zurück zu meinem Bewerberprofil",
+    "back": "Zurück zu den Arbeitsbereichen",
     "nameLabel": "Unternehmensname",
     "namePlaceholder": "Name Ihres Unternehmens",
     "slugLabel": "Unternehmensname für die URL",
@@ -2240,5 +2242,57 @@
     "contentManagement": "Inhaltsverwaltung",
     "outreachEmails": "Marketing-E-Mails",
     "returnToSite": "Zur Website"
+  },
+  "AccountEntry": {
+    "loginEyebrow": "SICHERER KONTOZUGANG",
+    "loginHeading": "In welchem Arbeitsbereich möchten Sie sich anmelden?",
+    "loginDescription": "Bewerber- und Arbeitgeberbereich besitzen jeweils eigene Anmeldeseiten und separate Panels.",
+    "registerEyebrow": "KONTO ERSTELLEN",
+    "registerHeading": "Für welchen Arbeitsbereich möchten Sie sich registrieren?",
+    "registerDescription": "Beginnen Sie als Bewerber oder Arbeitgeber. Den anderen Arbeitsbereich können Sie später mit demselben Konto aktivieren.",
+    "chooseWorkspace": "Arbeitsbereich auswählen",
+    "homeLabel": "İşBul KKTC Startseite",
+    "sameAccountNote": "Beide Arbeitsbereiche können mit demselben Benutzerkonto genutzt werden; der Zugriff wird für jeden Bereich separat geprüft.",
+    "candidate": {
+      "eyebrow": "BEWERBERBEREICH",
+      "title": "Bewerber-Panel",
+      "description": "Verwalten Sie Ihren Lebenslauf, bewerben Sie sich auf Stellen und verfolgen Sie Ihre Bewerbungen zentral.",
+      "loginAction": "Bewerber-Login",
+      "registerAction": "Als Bewerber registrieren"
+    },
+    "employer": {
+      "eyebrow": "ARBEITGEBERBEREICH",
+      "title": "Arbeitgeber-Panel",
+      "description": "Verwalten Sie Ihr Unternehmensprofil, erstellen Sie Stellenanzeigen und prüfen Sie Bewerbungen.",
+      "loginAction": "Arbeitgeber-Login",
+      "registerAction": "Als Arbeitgeber registrieren"
+    }
+  },
+  "WorkspaceShell": {
+    "skipToWorkspace": "Zum Inhalt des Arbeitsbereichs springen",
+    "workspaceNavigation": "Arbeitsbereich-Navigation",
+    "candidateTitle": "Bewerber-Panel",
+    "employerTitle": "Arbeitgeber-Panel",
+    "candidateDashboard": "Übersicht",
+    "candidateCvs": "Meine Lebensläufe",
+    "publicJobs": "Stellenanzeigen",
+    "employerDashboard": "Übersicht",
+    "employerJobs": "Meine Anzeigen",
+    "talentPool": "Bewerberpool",
+    "accountMenu": "Kontomenü öffnen",
+    "workspaceCenter": "Arbeitsbereich-Zentrale",
+    "signOut": "Sicher abmelden",
+    "centerEyebrow": "ARBEITSBEREICHE",
+    "centerTitle": "Meine Arbeitsbereiche",
+    "centerDescription": "Wählen Sie, wo Sie fortfahren möchten. Bewerber- und Arbeitgeber-Panels haben getrennte Navigation und Zugriffsrechte.",
+    "candidateCardDescription": "Verwalten Sie Lebenslauf, berufliches Profil und Bewerbungen.",
+    "candidateStatusReady": "Ihr Bewerberprofil ist eingerichtet",
+    "candidateStatusSetup": "Hier können Sie Ihr Bewerberprofil erstellen",
+    "openCandidate": "Bewerber-Panel öffnen",
+    "employerCardDescription": "Verwalten Sie Unternehmensdaten, Stellenanzeigen und Bewerbungen.",
+    "employerStatusReady": "Sie haben eine aktive Unternehmensmitgliedschaft",
+    "employerStatusSetup": "Starten Sie den Arbeitgeberbereich mit der Unternehmensregistrierung",
+    "openEmployer": "Arbeitgeber-Panel öffnen",
+    "startEmployer": "Unternehmensregistrierung starten"
   }
 }
