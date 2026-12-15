@@ -14,7 +14,10 @@ import {
   resolveAuthFailurePath,
 } from "@/features/identity/auth-routing";
 import { isAccountBlocked } from "@/features/identity/account-status";
-import { ensureCandidateProfileForCurrentUser } from "@/server/dal/user";
+import {
+  ensureCandidateProfileForCurrentUser,
+  persistAccountAudienceForCurrentUser,
+} from "@/server/dal/user";
 import { inspectPkceVerifierCookies } from "@/features/identity/pkce-cookie-diagnostics";
 import {
   isNewOAuthAccount,
@@ -277,18 +280,20 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    if (audience === "candidate") {
-      try {
+    let effectiveAudience = audience;
+    try {
+      effectiveAudience = await persistAccountAudienceForCurrentUser(audience);
+      if (effectiveAudience === "candidate") {
         await ensureCandidateProfileForCurrentUser();
-      } catch (profileError) {
-        console.error("Candidate profile initialization on auth retry failed.", {
-          error: profileError instanceof Error ? profileError.name : "unknown_error",
-        });
       }
+    } catch (profileError) {
+      console.error("Account mode could not be persisted on auth retry.", {
+        error: profileError instanceof Error ? profileError.name : "unknown_error",
+      });
     }
 
     return redirectAndClearOAuthIntent(
-      new URL(resolveAuthDestination(audience, locale), appBaseUrl),
+      new URL(resolveAuthDestination(effectiveAudience, locale), appBaseUrl),
     );
   }
 
@@ -321,14 +326,16 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if (audience === "candidate") {
-    try {
+  let effectiveAudience = audience;
+  try {
+    effectiveAudience = await persistAccountAudienceForCurrentUser(audience);
+    if (effectiveAudience === "candidate") {
       await ensureCandidateProfileForCurrentUser();
-    } catch (profileError) {
-      console.error("Candidate profile initialization after auth callback failed.", {
-        error: profileError instanceof Error ? profileError.name : "unknown_error",
-      });
     }
+  } catch (profileError) {
+    console.error("Account mode could not be persisted after auth callback.", {
+      error: profileError instanceof Error ? profileError.name : "unknown_error",
+    });
   }
 
   if (isOAuthFlow) {
@@ -379,7 +386,7 @@ export async function GET(request: NextRequest) {
         if (user.email) {
           scheduleWelcomeEmail({
             email: user.email,
-            audience,
+            audience: effectiveAudience,
             locale,
             user,
           });
@@ -393,13 +400,13 @@ export async function GET(request: NextRequest) {
     createdAccount = true;
     scheduleWelcomeEmail({
       email: user.email,
-      audience,
+      audience: effectiveAudience,
       locale,
       user,
     });
   }
 
-  const destination = resolveAuthDestination(audience, locale);
+  const destination = resolveAuthDestination(effectiveAudience, locale);
   return redirectAndClearOAuthIntent(
     new URL(createdAccount ? `${destination}?signup=1` : destination, appBaseUrl),
   );
