@@ -1,12 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { CandidateProfileForm } from "@/features/candidates/candidate-profile-form";
-import { signOut } from "@/features/identity/actions";
 import { DeleteAccountButton } from "@/features/identity/delete-account-button";
 import {
   getCandidateWorkspace,
   requireAuthenticatedUser,
 } from "@/server/dal/user";
-import { BriefcaseBusiness, CalendarDays, Eye, LogOut } from "lucide-react";
+import { CalendarDays, Eye } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { noIndexMetadata } from "@/lib/seo";
 import { getMyApplications } from "@/server/dal/jobs";
@@ -14,7 +13,6 @@ import { getApplicationStatusMessageKey } from "@/features/jobs/presentation";
 import { PushPermissionControl } from "@/components/pwa/push-permission-control";
 import { getVapidPublicKey } from "@/server/push/vapid";
 import { MarkerConversion } from "@/lib/analytics/conversion-client";
-import { PendingActionSubmitButton } from "@/components/forms/pending-action-submit-button";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -55,18 +53,6 @@ export default async function CandidateDashboardPage() {
           <div>
             <h1>{copy("title", { name: user.displayName })}</h1>
             <p>{copy("description")}</p>
-          </div>
-          <div className="candidate-dashboard-heading-actions">
-            <Link className="button button-outline" href="/company/dashboard">
-              <BriefcaseBusiness size={16} aria-hidden="true" />
-              {copy("employerWorkspaceLink")}
-            </Link>
-            <form action={signOut} className="candidate-signout">
-              <PendingActionSubmitButton className="button button-outline">
-                <LogOut size={16} aria-hidden="true" />
-                {copy("signOut")}
-              </PendingActionSubmitButton>
-            </form>
           </div>
         </div>
       </header>
