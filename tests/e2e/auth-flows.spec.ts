@@ -243,6 +243,9 @@ test("sign-up, confirmation, sign-in and recovery all round-trip", async ({
   await page.getByLabel("Confirm new password").fill(newPassword);
   await page.getByRole("button", { name: "Update password" }).click();
   await expect(page).toHaveURL(/\/login\?reset=1/);
+  await expect(page.getByText(/your password has been updated/i)).toBeVisible();
+  await page.getByTestId("account-entry-login-candidate").click();
+  await expect(page).toHaveURL(/\/candidate\/login$/);
 
   await page.getByLabel("Email address").fill(address);
   await page.getByLabel("Password", { exact: true }).fill(newPassword);
@@ -261,7 +264,7 @@ test("sign-up, confirmation, sign-in and recovery all round-trip", async ({
     .toContainText("Start the employer workspace with company registration");
 
   await page.goto("/en/employer/register");
-  await expect(page).toHaveURL(/\\/en\\/company\\/new$/);
+  await expect(page).toHaveURL(/\/en\/company\/new$/);
   await expect(page.locator(".workspace-shell--employer"))
     .toHaveAttribute("data-workspace", "employer");
   await expect(page.locator(".workspace-shell--employer .workspace-shell-role"))
