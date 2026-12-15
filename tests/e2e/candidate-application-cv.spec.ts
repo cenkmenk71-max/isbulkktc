@@ -234,6 +234,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
         "A verified local employer profile. Contact: +90 548 850 53 09; member@example.test; Açık adres: 12 Example Sokak, Girne.",
       categories: ["Retail"],
       website: "https://example.test",
+      source_profile_url: "https://isbulkibris.com/firmalar/e2e-resume-company",
+      logo_url: "https://api.isbulkibris.com/api/employer/logo/2fbccd9f-9949-4297-bdcc-a951f0a759a3",
       phone: "+90 548 850 53 09",
       public_email: "member@example.test",
       address: "12 Example Sokak",
@@ -339,12 +341,14 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await page.goto(`/en/jobs/${sourceJobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E Imported Contact Role ${stamp}` })).toBeVisible();
     await expect(page.locator(".job-detail-main")).toContainText("Imported role duties remain public.");
-    await expect(page.locator(".job-detail-main")).not.toContainText("Imported role requirement remains public.");
-    await expect(page.locator(".job-detail-main")).not.toContainText("Imported role responsibilities remain public.");
+    await expect(page.locator(".job-detail-main")).toContainText("Imported role requirement remains public.");
+    await expect(page.locator(".job-detail-main")).toContainText("Imported role responsibilities remain public.");
     await expect(page.locator(".job-detail-company-card")).toContainText(`E2E Resume Company ${stamp}`);
-    await expect(page.locator(".job-detail-company-card")).not.toContainText("A verified local employer profile.");
-    await expect(page.locator(".job-detail-employer-category")).toHaveCount(0);
-    await expect(page.locator(".job-detail-employer-logo")).toHaveCount(0);
+    await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
+    await expect(page.locator(".job-detail-company-card")).toContainText("example.test");
+    await expect(page.locator(".job-detail-employer-category")).toContainText("Retail");
+    await expect(page.locator(".job-detail-employer-logo")).toBeVisible();
+    await expect(page.locator(`a[href="https://isbulkibris.com/firmalar/e2e-resume-company"]`)).toBeVisible();
     await expect(page.locator(".job-detail-page")).not.toContainText("+90 548 850 53 09");
     await expect(page.locator(".job-detail-page")).not.toContainText("0533 987 65 43");
     await expect(page.locator(".job-detail-page")).not.toContainText("member@example.test");
