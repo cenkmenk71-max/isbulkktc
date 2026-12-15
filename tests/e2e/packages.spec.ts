@@ -151,9 +151,15 @@ test("package proposals and the interactive vending machine are public", async (
     await page.keyboard.press("Enter");
     await expect(machine).toHaveAttribute("data-selected-package", "growth");
 
-    await page.locator(".packages-vend-accessible-controls button").last().focus();
-    await page.keyboard.press("Enter");
+    const insertCoinButton = page
+      .locator(".packages-vend-accessible-controls button")
+      .last();
+    await insertCoinButton.focus();
+    await expect(insertCoinButton).toBeFocused();
+    await insertCoinButton.press("Enter");
     await expect(machine).toHaveAttribute("data-duration", "1");
+    await insertCoinButton.click();
+    await expect(machine).toHaveAttribute("data-duration", "7");
   }
 });
 
