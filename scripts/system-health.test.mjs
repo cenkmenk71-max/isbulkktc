@@ -1237,3 +1237,75 @@ test("no jobs array is caller misuse and stays silent", () => {
 test("a failed live read proves nothing, so it stays silent rather than green", () => {
   assert.equal(cronRetentionFinding({ readError: "503" }), null);
 });
+
+
+test("redRunsOnMain ignores historical failures from removed workflows but keeps active failures", () => {
+  const redRuns = redRunsOnMain([
+    {
+      name: "Send engagement digest",
+      status: "completed",
+      conclusion: "failure",
+      createdAt: "2026-12-07T20:28:33Z",
+      workflowDatabaseId: 416490604,
+      databaseId: 47911813815,
+    },
+    {
+      name: "Verify production deployment",
+      status: "completed",
+      conclusion: "failure",
+      createdAt: "2026-12-15T11:26:06Z",
+      workflowDatabaseId: 402253628,
+      databaseId: 49529157331,
+    },
+    {
+      name: "System health",
+      status: "completed",
+      conclusion: "failure",
+      createdAt: "2026-12-15T12:39:34Z",
+      workflowDatabaseId: 408577558,
+      databaseId: 49542014036,
+    },
+  ], [402253628, 408577558]);
+
+  assert.deepEqual(redRuns.map((run) => run.name), ["Verify production deployment"]);
+  assert.equal(redRuns[0].databaseId, 49529157331);
+});
+
+test("redRunsOnMain keeps active workflows with the same display name independent", () => {
+  const redRuns = redRunsOnMain([
+    {
+      name: "Deployment",
+      status: "completed",
+      conclusion: "failure",
+      createdAt: "2026-12-15T10:00:00Z",
+      workflowDatabaseId: 100,
+      databaseId: 1000,
+    },
+    {
+      name: "Deployment",
+      status: "completed",
+      conclusion: "success",
+      createdAt: "2026-12-15T11:00:00Z",
+      workflowDatabaseId: 200,
+      databaseId: 2000,
+    },
+  ], [100, 200]);
+
+  assert.equal(redRuns.length, 1);
+  assert.equal(redRuns[0].workflowDatabaseId, 100);
+  assert.equal(redRuns[0].databaseId, 1000);
+});
+
+test("redRunsOnMain keeps historical reds visible when the active workflow inventory is unavailable", () => {
+  const redRuns = redRunsOnMain([
+    {
+      name: "Send engagement digest",
+      status: "completed",
+      conclusion: "failure",
+      createdAt: "2026-12-07T20:28:33Z",
+      workflowDatabaseId: 416490604,
+    },
+  ], null);
+
+  assert.deepEqual(redRuns.map((run) => run.name), ["Send engagement digest"]);
+});
