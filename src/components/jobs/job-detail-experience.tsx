@@ -248,25 +248,6 @@ export async function JobDetailExperience({
                     {t("companyLocation")}: {companyPublicDistrict}
                   </p>
                 ) : null}
-                {!isActiveMember ? (
-                  <div className="job-detail-contact-gate">
-                    <p>{t("contactsMembersOnly")}</p>
-                    <div className="job-detail-contact-gate-actions">
-                      <Link
-                        className="job-detail-company-link"
-                        href={`/login?next=${encodeURIComponent(`/jobs/${job.slug}`)}`}
-                      >
-                        {t("contactSignIn")}
-                      </Link>
-                      <Link
-                        className="job-detail-company-link"
-                        href={`/register?next=${encodeURIComponent(`/jobs/${job.slug}`)}`}
-                      >
-                        {t("contactSignUp")}
-                      </Link>
-                    </div>
-                  </div>
-                ) : null}
                 <div className="job-detail-company-links">
                   <Link className="job-detail-company-link" href="/companies">
                     {t("companyDirectoryLink")}
