@@ -5,7 +5,7 @@ import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import {
-  getActiveMemberContact,
+  getActiveCandidateViewerContact,
   getCurrentUser,
   requirePlatformRole,
 } from "./user";
@@ -312,8 +312,8 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
 > {
   try {
     const supabase = await createSupabaseServerClient();
-    const memberContact = await getActiveMemberContact().catch(() => null);
-    if (memberContact) {
+    const candidateContact = await getActiveCandidateViewerContact().catch(() => null);
+    if (candidateContact) {
       const { data, error } = await supabase
         .from("company_directory_overrides")
         .select(
@@ -383,9 +383,9 @@ export async function getAllVerifiedCompanies(): Promise<
   }[]
 > {
   const supabase = await createSupabaseServerClient();
-  const memberContact = await getActiveMemberContact().catch(() => null);
+  const candidateContact = await getActiveCandidateViewerContact().catch(() => null);
 
-  if (memberContact) {
+  if (candidateContact) {
     const { data, error } = await supabase
       .from("companies")
       .select(
