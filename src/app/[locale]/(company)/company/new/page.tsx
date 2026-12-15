@@ -25,7 +25,7 @@ export default async function NewCompanyPage() {
 
   return (
     <EditorialFormPage
-      backHref="/profile/dashboard"
+      backHref="/workspaces"
       backLabel={copy("back")}
       description={copy("description")}
       eyebrow={copy("eyebrow", { name: user.displayName })}
