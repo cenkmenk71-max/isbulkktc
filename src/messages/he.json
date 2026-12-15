@@ -564,7 +564,9 @@
     "adminPanel": "לוח ניהול",
     "talentPool": "מאגר מועמדים",
     "homeLabel": "דף הבית של İşBul KKTC",
-    "currentLanguage": "השפה הנוכחית"
+    "currentLanguage": "השפה הנוכחית",
+    "candidateLogin": "כניסת מועמדים",
+    "employerLogin": "כניסת מעסיקים"
   },
   "Footer": {
     "tagline": "Candidate and company registration for Northern Cyprus.",
@@ -684,7 +686,7 @@
   },
   "AccountPages": {
     "register": {
-      "back": "Back to home",
+      "back": "חזרה לאפשרויות ההרשמה",
       "sceneMediaLabel": "Northern Cyprus in pictures and video",
       "sceneVideoUnavailable": "This video is unavailable right now.",
       "candidate": {
@@ -705,7 +707,7 @@
       }
     },
     "login": {
-      "back": "Back to home",
+      "back": "חזרה לאפשרויות הכניסה",
       "sceneMediaLabel": "Northern Cyprus in pictures and video",
       "sceneVideoUnavailable": "This video is unavailable right now.",
       "inactiveMessage": "This account is currently inactive. Contact the project administrator for help with your access.",
@@ -838,7 +840,7 @@
     "eyebrow": "{name} · Employer workspace",
     "title": "Register your company.",
     "description": "Add your company details. Your registration will be reviewed; listings cannot be published until verification is complete.",
-    "back": "Back to my candidate profile",
+    "back": "חזרה לסביבות העבודה",
     "nameLabel": "Company name",
     "namePlaceholder": "Your company name",
     "slugLabel": "Company URL name",
@@ -2240,5 +2242,57 @@
     "contentManagement": "ניהול תוכן",
     "outreachEmails": "הודעות דוא״ל שיווקיות",
     "returnToSite": "חזרה לאתר"
+  },
+  "AccountEntry": {
+    "loginEyebrow": "גישה מאובטחת לחשבון",
+    "loginHeading": "לאיזו סביבת עבודה תרצו להיכנס?",
+    "loginDescription": "למועמדים ולמעסיקים יש מסכי כניסה נפרדים ולוחות עבודה ייעודיים.",
+    "registerEyebrow": "יצירת חשבון",
+    "registerHeading": "באיזו סביבת עבודה תרצו להירשם?",
+    "registerDescription": "התחילו כמועמדים או כמעסיקים. בהמשך תוכלו להפעיל את סביבת העבודה השנייה באמצעות אותו חשבון.",
+    "chooseWorkspace": "בחירת סביבת עבודה",
+    "homeLabel": "דף הבית של İşBul KKTC",
+    "sameAccountNote": "אפשר להשתמש בשתי סביבות העבודה עם אותו חשבון; ההרשאות נבדקות בנפרד לכל סביבה.",
+    "candidate": {
+      "eyebrow": "סביבת מועמדים",
+      "title": "לוח מועמדים",
+      "description": "נהלו את קורות החיים, הגישו מועמדות למשרות ועקבו אחר הבקשות במקום אחד.",
+      "loginAction": "כניסת מועמדים",
+      "registerAction": "הרשמה כמועמדים"
+    },
+    "employer": {
+      "eyebrow": "סביבת מעסיקים",
+      "title": "לוח מעסיקים",
+      "description": "נהלו את פרופיל החברה, צרו מודעות דרושים ובחנו פניות של מועמדים.",
+      "loginAction": "כניסת מעסיקים",
+      "registerAction": "הרשמה כמעסיקים"
+    }
+  },
+  "WorkspaceShell": {
+    "skipToWorkspace": "דילוג לתוכן סביבת העבודה",
+    "workspaceNavigation": "ניווט בסביבת העבודה",
+    "candidateTitle": "לוח מועמדים",
+    "employerTitle": "לוח מעסיקים",
+    "candidateDashboard": "סקירה כללית",
+    "candidateCvs": "קורות החיים שלי",
+    "publicJobs": "משרות",
+    "employerDashboard": "סקירה כללית",
+    "employerJobs": "המודעות שלי",
+    "talentPool": "מאגר מועמדים",
+    "accountMenu": "פתיחת תפריט החשבון",
+    "workspaceCenter": "מרכז סביבות העבודה",
+    "signOut": "יציאה מאובטחת",
+    "centerEyebrow": "סביבות עבודה",
+    "centerTitle": "סביבות העבודה שלי",
+    "centerDescription": "בחרו היכן להמשיך. ללוחות המועמדים והמעסיקים יש ניווט נפרד והרשאות גישה נפרדות.",
+    "candidateCardDescription": "נהלו את קורות החיים, הפרופיל המקצועי והגשות המועמדות שלכם.",
+    "candidateStatusReady": "פרופיל המועמד שלכם מוגדר",
+    "candidateStatusSetup": "אפשר ליצור כאן פרופיל מועמד",
+    "openCandidate": "פתיחת לוח מועמדים",
+    "employerCardDescription": "נהלו פרטי חברה, מודעות דרושים ופניות של מועמדים.",
+    "employerStatusReady": "יש לכם חברות פעילה",
+    "employerStatusSetup": "התחילו את סביבת המעסיקים ברישום חברה",
+    "openEmployer": "פתיחת לוח מעסיקים",
+    "startEmployer": "התחלת רישום חברה"
   }
 }
