@@ -444,6 +444,8 @@ select is(
     'get_my_push_preferences()',
     'get_order_payment_instructions(_order_id uuid)',
     'get_public_directory()',
+    'get_public_directory_companies()',
+    'get_public_directory_overrides()',
     'get_public_faq(_locale text)',
     'get_public_job_details(_slug text)',
     'get_public_listing_plans()',
