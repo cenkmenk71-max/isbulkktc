@@ -30,27 +30,36 @@ const locales = ["tr", "en", "ru", "el", "fa", "de", "he"];
 
 function baselineNames(): string[] {
   return readdirSync(baselinesDirectory)
-    .filter((file) => file.endsWith(".png"))
-    .map((file) => file.replace(/\.png$/, ""))
+    .filter((file) => /\.(png|webp)$/.test(file))
+    .map((file) => file.replace(/\.(png|webp)$/, ""))
     .sort();
 }
 
-test("every shot has a committed baseline and every baseline a shot", () => {
+test("every shot has a committed baseline in its declared format and every baseline a shot", () => {
   const shots = visualShots.map((shot) => shot.name).sort();
   const baselines = baselineNames();
+  const files = readdirSync(baselinesDirectory);
 
   const withoutBaseline = shots.filter((name) => !baselines.includes(name));
   const orphaned = baselines.filter((name) => !shots.includes(name));
+  const wrongFormat = visualShots
+    .filter((shot) => !files.includes(`${shot.name}.${shot.baselineFormat ?? "png"}`))
+    .map((shot) => `${shot.name}.${shot.baselineFormat ?? "png"}`);
 
   assert.deepEqual(
     withoutBaseline,
     [],
-    `shots with no baseline at tests/visual/baselines/<name>.png: ${withoutBaseline.join(", ")}`,
+    `shots with no baseline at tests/visual/baselines/: ${withoutBaseline.join(", ")}`,
   );
   assert.deepEqual(
     orphaned,
     [],
     `baselines with no shot in support/shots.ts (rename or delete them): ${orphaned.join(", ")}`,
+  );
+  assert.deepEqual(
+    wrongFormat,
+    [],
+    `shots with no baseline in their declared encoding: ${wrongFormat.join(", ")}`,
   );
 });
 

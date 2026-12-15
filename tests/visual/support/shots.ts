@@ -10,8 +10,10 @@
  */
 
 export type VisualShot = {
-  /** Stable id; also the baseline file name (`<name>.png`). */
+  /** Stable id; also the baseline file name (`<name>.<baselineFormat>`). */
   name: string;
+  /** Lossless baseline encoding. PNG is the default; WebP is used only when explicitly declared. */
+  baselineFormat?: "png" | "webp";
   /** Route to open. The default locale (`tr`) is unprefixed. */
   path: string;
   /** CSS selector for the region to capture. */
@@ -62,7 +64,8 @@ const coreShots: VisualShot[] = [
     path: "/jobs/source-iskibris-garson-pol-ay-investment-ltd",
     selector: ".job-detail-card",
     locale: "tr",
-    note: "Job-detail header, facts and body column.",
+    baselineFormat: "webp",
+    note: "Job-detail header, facts and body column; its reviewed baseline is lossless WebP.",
   },
   {
     name: "login-form",

@@ -53,3 +53,19 @@ test("tall visual shots align fractional crop origins without transforms", () =>
   assert.match(runner, /Math\.abs\(alignedGeometry\.top\) > 0\.01/);
   assert.match(runner, /alignedGeometry\.bottom > alignedGeometry\.viewportHeight/);
 });
+
+
+test("the job-detail visual baseline uses an explicit lossless WebP encoding", () => {
+  assert.match(shots, /name: "job-detail-card"[\\s\\S]*?baselineFormat: "webp"/);
+  assert.match(runner, /const baselineFormat = shot\\.baselineFormat \\?\\? "png"/);
+  const imageDiff = readFileSync(
+    new URL("../visual/support/image-diff.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    imageDiff,
+    /webp\\(\\{ lossless: true, quality: 100, effort: 6 \\}\\)/,
+  );
+  assert.match(shots, /defaultMaxDiffPixelRatio = 0\\.002/);
+  assert.match(shots, /defaultChannelTolerance = 12/);
+});

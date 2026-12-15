@@ -123,9 +123,14 @@ export async function readBaseline(baselinePath: string): Promise<RawImage> {
 export async function writeBaseline(
   baselinePath: string,
   png: Buffer,
+  format: "png" | "webp" = "png",
 ): Promise<void> {
   await mkdir(path.dirname(baselinePath), { recursive: true });
-  await writeFile(baselinePath, png);
+  const encoded =
+    format === "webp"
+      ? await sharp(png).webp({ lossless: true, quality: 100, effort: 6 }).toBuffer()
+      : png;
+  await writeFile(baselinePath, encoded);
 }
 
 export async function writeArtifact(

@@ -30,7 +30,11 @@ HOSTNAME=0.0.0.0 PORT=3000 node .next/standalone/server.js
 
 # 2. Verify (default) or (re)write the baselines.
 npx tsx tests/visual/run-visual.ts            # compare, exit 1 on a regression
-npx tsx tests/visual/run-visual.ts --update   # write baselines/<name>.png
+npx tsx tests/visual/run-visual.ts --update   # write each shot in its declared lossless format
+
+The critical job-detail card is committed as `job-detail-card.webp` (lossless WebP);
+all other baselines remain PNG. The runner decodes both formats into the same
+RGBA pixels before comparison, and the update mode preserves each shot's declared format.
 ```
 
 `PLAYWRIGHT_BASE_URL` overrides the target (default `http://localhost:3000`).
@@ -158,7 +162,7 @@ visual difference — never use a new baseline to hide an unexplained regression
 | `support/shots.ts` | The shot list and the default thresholds. Not a test file. |
 | `support/image-diff.ts` | RGBA decode, tolerance diff, red-over-dim diff render, baseline I/O. |
 | `run-visual.ts` | The browser runner: capture, diff, report, exit code. |
-| `baselines/*.png` | The committed reference renders. |
+| `baselines/*.png`, `baselines/*.webp` | The committed reference renders. PNG is the default; explicitly declared WebP baselines are stored losslessly and decoded by Sharp. |
 | `../../tests/unit/visual-image-diff.test.ts` | Unit coverage for the diff arithmetic, in the fast gate. |
 
 ## Rules

@@ -200,11 +200,12 @@ type Outcome = {
 };
 
 async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
-  const baselinePath = path.join(baselineDirectory, `${shot.name}.png`);
+  const baselineFormat = shot.baselineFormat ?? "png";
+  const baselinePath = path.join(baselineDirectory, `${shot.name}.${baselineFormat}`);
   const actual = await capture(browser, shot);
 
   if (update) {
-    await writeBaseline(baselinePath, actual);
+    await writeBaseline(baselinePath, actual, baselineFormat);
     return { shot, status: "created" };
   }
 
@@ -216,7 +217,7 @@ async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
     return {
       shot,
       status: "missing",
-      detail: `no baseline at tests/visual/baselines/${shot.name}.png — run with --update`,
+      detail: `no baseline at tests/visual/baselines/${shot.name}.${baselineFormat} — run with --update`,
     };
   }
 

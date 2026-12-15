@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import sharp from "sharp";
-import { diffRgba, renderDiff, type RawImage } from "../visual/support/image-diff";
+import {
+  diffRgba,
+  readBaseline,
+  renderDiff,
+  writeBaseline,
+  type RawImage,
+} from "../visual/support/image-diff";
 
 /**
  * The visual layer's diff engine is the one part that decides pass/fail, so it
@@ -117,4 +126,32 @@ test("the diff image dims pixels that are within tolerance", async () => {
     .toBuffer({ resolveWithObject: true });
   // 200 * 0.35 = 70, dimmed rather than red.
   assert.deepEqual([data[0], data[1], data[2]], [70, 70, 70]);
+});
+
+
+test("WebP baseline updates preserve every pixel losslessly", async () => {
+  const image = solid(7, 5, [24, 80, 52, 255]);
+  image.data[0] = 241;
+  image.data[1] = 213;
+  image.data[2] = 180;
+  const png = await sharp(image.data, {
+    raw: { width: image.width, height: image.height, channels: 4 },
+  }).png().toBuffer();
+  const directory = await mkdtemp(path.join(os.tmpdir(), "visual-baseline-"));
+  const baselinePath = path.join(directory, "job-detail-card.webp");
+
+  try {
+    await writeBaseline(baselinePath, png, "webp");
+    const encoded = await readFile(baselinePath);
+    assert.equal(encoded.subarray(0, 4).toString("ascii"), "RIFF");
+    assert.equal(encoded.subarray(8, 12).toString("ascii"), "WEBP");
+
+    const decoded = await readBaseline(baselinePath);
+    assert.equal(decoded.width, image.width);
+    assert.equal(decoded.height, image.height);
+    assert.deepEqual(decoded.data, image.data);
+    assert.equal(diffRgba(decoded, image, 0).diffPixels, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
