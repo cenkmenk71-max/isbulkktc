@@ -57,7 +57,7 @@ export default async function CandidateDashboardPage() {
             <p>{copy("description")}</p>
           </div>
           <div className="candidate-dashboard-heading-actions">
-            <Link className="button button-outline" href="/company/dashboard">
+            <Link className="button button-outline" href="/workspace">
               <BriefcaseBusiness size={16} aria-hidden="true" />
               {copy("employerWorkspaceLink")}
             </Link>
