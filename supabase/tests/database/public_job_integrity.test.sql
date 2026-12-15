@@ -112,7 +112,7 @@ values
     '92000000-0000-4000-8000-000000000002',
     null,
     'Integrity Mapped Source Role', 'integrity-mapped-source-role',
-    'A source listing with valid provenance remains public. 0533 987 65 43; +357 99 123456; source-summary@example.test; Address: 27 Import Sokak.',
+    'A source listing with valid provenance remains public. 0533 987 65 43; +357 99 123456; source-summary@example.test; E-posta: labelled-source@example.test; Address: 27 Import Sokak.',
     'A source listing with valid provenance. Duties remain visible. WhatsApp: 0533 987 65 43. E-mail: source-job@example.test. Address: 27 Import Sokak, Girne.',
     'Source requirements remain visible. Tel: 0533 987 65 43; source-requirements@example.test; Address: 27 Import Sokak.',
     'Source responsibilities remain visible. 0533 987 65 43; source-responsibilities@example.test; Full address: 27 Import Sokak.',
@@ -260,6 +260,10 @@ select ok(
   and position('source-summary@example.test' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
   and position('+357 99 123456' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
+  and position('labelled-source@example.test' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
+  and position('.test' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
   and position('27 Import Sokak' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0,
