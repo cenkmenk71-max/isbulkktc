@@ -352,12 +352,29 @@ test("public job RPC results are validated as narrow listing DTOs", () => {
       categories: [],
       website: null,
       municipality: null,
+      public_email: null,
       source_profile_url: null,
       logo_url: null,
     },
   };
 
   assert.equal(publicJobListingSchema.safeParse(listing).success, true);
+  assert.equal(
+    publicJobListingSchema.parse({
+      ...listing,
+      company: { ...listing.company, public_email: "hr@example.test" },
+    }).company.public_email,
+    "hr@example.test",
+    "the signed-in job detail DTO accepts the employer e-mail field",
+  );
+  assert.equal(
+    publicJobListingSchema.safeParse({
+      ...listing,
+      company: { ...listing.company, public_email: "not-an-email" },
+    }).success,
+    false,
+    "employer e-mail is validated before it reaches the job detail UI",
+  );
   assert.equal(
     publicJobListingSchema.safeParse({
       ...listing,

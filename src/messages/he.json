@@ -1120,7 +1120,11 @@
     "platformBadge": "İşBul platform",
     "sourceBadge": "External source",
     "companyPhone": "טלפון החברה",
-    "companyFullAddress": "כתובת מלאה"
+    "companyFullAddress": "כתובת מלאה",
+    "companyEmail": "דוא״ל החברה",
+    "contactsMembersOnly": "התחברו כדי לראות את מספר הטלפון, כתובת הדוא״ל והכתובת המלאה של המעסיק.",
+    "contactSignIn": "התחברות",
+    "contactSignUp": "הרשמה בחינם"
   },
   "JobApplication": {
     "title": "Apply for this role",
@@ -1136,7 +1140,7 @@
     "submitting": "Submitting…",
     "loginAction": "Sign in",
     "ctaTitle": "הצטרפו כדי לצפות בפרטי הקשר של החברה ולהגיש מועמדות",
-    "ctaDescription": "צרו חשבון חינמי כדי לראות את מספר הטלפון והכתובת המלאה של החברה ולהגיש מועמדות עם קורות החיים שלכם.",
+    "ctaDescription": "צרו חשבון חינמי כדי לראות את מספר הטלפון, כתובת הדוא״ל והכתובת המלאה של החברה ולהגיש מועמדות עם קורות החיים שלכם.",
     "ctaSignIn": "Sign in",
     "ctaSignUp": "Create free account",
     "ctaNote": "כבר יש לכם חשבון? התחברו כדי לראות את פרטי הקשר ואת טופס המועמדות.",

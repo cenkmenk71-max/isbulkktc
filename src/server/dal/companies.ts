@@ -4,7 +4,11 @@ import { redirect } from "next/navigation";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
-import { getCurrentUser, requirePlatformRole } from "./user";
+import {
+  getActiveCandidateContact,
+  getCurrentUser,
+  requirePlatformRole,
+} from "./user";
 import type { Database } from "@/types/database";
 
 type CompanyRow = Database["public"]["Tables"]["companies"]["Row"];
@@ -300,11 +304,11 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
 > {
   try {
     const supabase = await createSupabaseServerClient();
-    const viewer = await getCurrentUser().catch(() => null);
+    const candidateContact = await getActiveCandidateContact().catch(() => null);
     const selectColumns =
       "directory_entry_id, directory_location_index, company_name, profile_description, categories, website, municipality, updated_at";
 
-    if (viewer?.status === "active") {
+    if (candidateContact) {
       const { data, error } = await supabase
         .from("company_directory_overrides")
         .select(
@@ -372,9 +376,9 @@ export async function getAllVerifiedCompanies(): Promise<
   }[]
 > {
   const supabase = await createSupabaseServerClient();
-  const viewer = await getCurrentUser().catch(() => null);
+  const candidateContact = await getActiveCandidateContact().catch(() => null);
 
-  if (viewer?.status === "active") {
+  if (candidateContact) {
     const { data, error } = await supabase
       .from("companies")
       .select(

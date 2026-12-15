@@ -5,6 +5,7 @@ import {
   deduplicateCompanyDirectory,
   getCompanyDirectoryContacts,
   normalizeCompanySearchText,
+  redactCompanyDirectoryContacts,
   searchCompanyDirectory,
   sortCompanyDirectory,
   type CompanyDirectoryEntry,
@@ -590,6 +591,41 @@ test("merges same-name listings that resolve to the same district", () => {
     unique.slice(1).map((company) => company.id),
     ["girne-bookstore", "lefkosa-bookstore"],
   );
+});
+
+test("public company directory preserves district but withholds phone, e-mail and street address", () => {
+  const company: CompanyDirectoryEntry = {
+    id: "contact-gated-company",
+    name: "Contact Gated Ltd.",
+    categories: ["Retail"],
+    description:
+      "Local retail team. Telephone: +90 548 850 53 09; e-mail: hr@example.test; Full address: 12 Example Sokak, Girne.",
+    locations: [
+      {
+        address: "12 Example Sokak, Girne",
+        municipality: null,
+        phone: "+90 548 850 53 09",
+        website: "https://example.test/",
+        email: "hr@example.test",
+      },
+    ],
+  };
+
+  const guest = redactCompanyDirectoryContacts([company], false)[0];
+  assert.equal(guest.name, company.name);
+  assert.deepEqual(guest.categories, ["Retail"]);
+  assert.equal(guest.locations[0].address, null);
+  assert.equal(guest.locations[0].municipality, "Girne");
+  assert.equal(guest.locations[0].phone, null);
+  assert.equal(guest.locations[0].email, null);
+  assert.equal(guest.locations[0].website, "https://example.test/");
+  assert.doesNotMatch(guest.description ?? "", /\+90 548 850 53 09|hr@example\.test|12 Example Sokak/);
+  assert.match(guest.description ?? "", /Local retail team/);
+
+  const candidate = redactCompanyDirectoryContacts([company], true)[0];
+  assert.equal(candidate.locations[0].phone, company.locations[0].phone);
+  assert.equal(candidate.locations[0].email, company.locations[0].email);
+  assert.equal(candidate.locations[0].address, company.locations[0].address);
 });
 
 test("parses quoted commas, escaped quotes and line breaks in CSV fields", () => {

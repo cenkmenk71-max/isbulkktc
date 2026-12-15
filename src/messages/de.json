@@ -1120,7 +1120,11 @@
     "platformBadge": "İşBul Plattform",
     "sourceBadge": "Externe Quelle",
     "companyPhone": "Unternehmenstelefon",
-    "companyFullAddress": "Vollständige Adresse"
+    "companyFullAddress": "Vollständige Adresse",
+    "companyEmail": "Unternehmens-E-Mail",
+    "contactsMembersOnly": "Melden Sie sich an, um Telefonnummer, E-Mail-Adresse und vollständige Anschrift des Arbeitgebers zu sehen.",
+    "contactSignIn": "Anmelden",
+    "contactSignUp": "Kostenlos registrieren"
   },
   "JobApplication": {
     "title": "Auf diese Stelle bewerben",
@@ -1136,7 +1140,7 @@
     "submitting": "Wird gesendet…",
     "loginAction": "Anmelden",
     "ctaTitle": "Registrieren Sie sich, um die Kontaktdaten des Unternehmens zu sehen und sich zu bewerben",
-    "ctaDescription": "Erstellen Sie ein kostenloses Konto, um Telefonnummer und vollständige Adresse des Unternehmens zu sehen und sich mit Ihrem Lebenslauf zu bewerben.",
+    "ctaDescription": "Erstellen Sie ein kostenloses Konto, um Telefonnummer, E-Mail-Adresse und vollständige Anschrift des Unternehmens zu sehen und sich mit Ihrem Lebenslauf zu bewerben.",
     "ctaSignIn": "Anmelden",
     "ctaSignUp": "Kostenloses Konto erstellen",
     "ctaNote": "Sie haben bereits ein Konto? Melden Sie sich an, um Kontaktdaten und Bewerbungsformular zu sehen.",

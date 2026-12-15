@@ -76,6 +76,38 @@ function isMissingOrUnauthenticatedAuthError(error: unknown): boolean {
   return false;
 }
 
+/**
+ * Returns contact-view access only for a verified, active candidate account.
+ * An authenticated employer or a suspended account must not receive the
+ * member-only employer contacts rendered on public job and company pages.
+ */
+export const getActiveCandidateContact = cache(async (): Promise<{
+  email: string | null;
+  emailConfirmed: boolean;
+} | null> => {
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active") return null;
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("candidate_profiles")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Candidate contact access could not be verified.", {
+      cause: error,
+    });
+  }
+  if (!data) return null;
+
+  return {
+    email: user.email,
+    emailConfirmed: user.emailConfirmed,
+  };
+});
+
 export const getCurrentUser = cache(
   async (): Promise<CurrentUserDTO | null> => {
     const supabase = await createSupabaseServerClient();

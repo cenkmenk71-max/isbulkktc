@@ -1120,7 +1120,11 @@
     "platformBadge": "İşBul platformu",
     "sourceBadge": "Harici kaynak",
     "companyPhone": "Şirket telefonu",
-    "companyFullAddress": "Açık adres"
+    "companyFullAddress": "Açık adres",
+    "companyEmail": "Şirket e-postası",
+    "contactsMembersOnly": "İşverenin telefonunu, e-posta adresini ve açık adresini görmek için giriş yapın.",
+    "contactSignIn": "Giriş yap",
+    "contactSignUp": "Ücretsiz kayıt ol"
   },
   "JobApplication": {
     "title": "Bu ilana başvurun",
@@ -1136,7 +1140,7 @@
     "submitting": "Gönderiliyor…",
     "loginAction": "Giriş yapın",
     "ctaTitle": "Şirket iletişim bilgilerini görmek ve başvurmak için üye olun",
-    "ctaDescription": "Ücretsiz hesabınızla şirketin telefon numarasını ve açık adresini görüntüleyebilir, CV'nizle kolayca başvurabilirsiniz.",
+    "ctaDescription": "Ücretsiz hesabınızla şirketin telefon numarasını, e-posta adresini ve açık adresini görüntüleyebilir, CV'nizle kolayca başvurabilirsiniz.",
     "ctaSignIn": "Giriş yap",
     "ctaSignUp": "Ücretsiz kayıt ol",
     "ctaNote": "Zaten üye misiniz? Giriş yaparak şirket iletişim bilgilerine ve başvuru formuna ulaşın.",
