@@ -127,7 +127,7 @@ export function SignUpForm({
         )}
         <p className="editorial-form-footnote">
           {copy("alreadyHaveAccount")}{" "}
-          <Link href={{ pathname: "/login", query: { audience } }}>
+          <Link href={audience === "employer" ? "/employer/login" : "/candidate/login"}>
             {copy(
               audience === "employer"
                 ? "employerSignInLink"
