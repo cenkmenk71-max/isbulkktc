@@ -290,6 +290,8 @@ export async function GET(request: NextRequest) {
       console.error("Account mode could not be persisted on auth retry.", {
         error: profileError instanceof Error ? profileError.name : "unknown_error",
       });
+      await supabase.auth.signOut();
+      return redirectAndClearOAuthIntent(new URL(failurePath, appBaseUrl));
     }
 
     return redirectAndClearOAuthIntent(
@@ -336,6 +338,8 @@ export async function GET(request: NextRequest) {
     console.error("Account mode could not be persisted after auth callback.", {
       error: profileError instanceof Error ? profileError.name : "unknown_error",
     });
+    await supabase.auth.signOut();
+    return redirectAndClearOAuthIntent(new URL(failurePath, appBaseUrl));
   }
 
   if (isOAuthFlow) {
