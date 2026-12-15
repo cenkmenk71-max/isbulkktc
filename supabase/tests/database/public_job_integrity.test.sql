@@ -32,7 +32,7 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(47);
+select plan(48);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -47,7 +47,16 @@ values
   ('91000000-0000-4000-8000-000000000005', 'integrity-employer-candidate@example.test',
    '{"display_name":"Integrity Employer Candidate"}'),
   ('91000000-0000-4000-8000-000000000006', 'integrity-candidate-with-company@example.test',
-   '{"display_name":"Integrity Candidate With Company"}');
+   '{"display_name":"Integrity Candidate With Company"}'),
+  ('91000000-0000-4000-8000-000000000007', 'integrity-forged-account-mode@example.test',
+   '{"display_name":"Integrity Forged Mode","account_audience":"candidate"}');
+
+select is(
+  (select account_audience from public.profiles
+   where id = '91000000-0000-4000-8000-000000000007'),
+  null,
+  'client-controlled auth metadata cannot assign candidate contact visibility'
+);
 
 insert into public.user_roles (user_id, role)
 values ('91000000-0000-4000-8000-000000000004', 'platform_admin');
