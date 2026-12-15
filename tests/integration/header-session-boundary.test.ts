@@ -43,10 +43,12 @@ function fromCalls(table: string) {
 /** A signed-in, active visitor whose profile row loads normally. */
 function signedInTables(
   companyMembers: TableOutcome = { data: null, error: null, count: 0 },
+  candidateProfiles: TableOutcome = { data: null, error: null, count: 1 },
 ) {
   return {
     profiles: { data: fakeProfileRow(), error: null },
     company_members: companyMembers,
+    candidate_profiles: candidateProfiles,
   };
 }
 
@@ -59,6 +61,11 @@ test("a visitor with no session reports signed out and never reads the membershi
     fromCalls("company_members"),
     [],
     "a signed-out header must not query employer membership",
+  );
+  assert.deepEqual(
+    fromCalls("candidate_profiles"),
+    [],
+    "a signed-out header must not query a candidate profile",
   );
 });
 
@@ -79,7 +86,10 @@ test("a suspended account reports signed out", async () => {
 test("an employer owner gets the company dashboard and their display name", async () => {
   resetBoundary({
     user: fakeAuthUser(),
-    tables: signedInTables({ data: null, error: null, count: 2 }),
+    tables: signedInTables(
+      { data: null, error: null, count: 2 },
+      { data: null, error: null, count: 0 },
+    ),
   });
   const { getHeaderSession } = await headerSession();
 
@@ -100,6 +110,25 @@ test("an employer owner gets the company dashboard and their display name", asyn
   assert.ok(membership.ops.includes("eq:status=\"active\""));
 });
 
+test("an account with both workspaces is sent to the explicit workspace centre", async () => {
+  resetBoundary({
+    user: fakeAuthUser(),
+    tables: signedInTables(
+      { data: null, error: null, count: 1 },
+      { data: null, error: null, count: 1 },
+    ),
+  });
+  const { getHeaderSession } = await headerSession();
+
+  assert.deepEqual(await getHeaderSession(), {
+    signedIn: true,
+    displayName: "Ada Lovelace",
+    dashboardHref: "/workspaces",
+    isPlatformAdmin: false,
+  });
+  assert.equal(fromCalls("candidate_profiles").length, 1);
+});
+
 test("a candidate with no owner membership gets the candidate dashboard", async () => {
   resetBoundary({
     user: fakeAuthUser(),
@@ -115,7 +144,25 @@ test("a candidate with no owner membership gets the candidate dashboard", async 
   });
 });
 
-test("a failed membership lookup fails closed to the candidate dashboard", async () => {
+test("an authenticated account without either workspace starts at the workspace centre", async () => {
+  resetBoundary({
+    user: fakeAuthUser(),
+    tables: signedInTables(
+      { data: null, error: null, count: 0 },
+      { data: null, error: null, count: 0 },
+    ),
+  });
+  const { getHeaderSession } = await headerSession();
+
+  assert.deepEqual(await getHeaderSession(), {
+    signedIn: true,
+    displayName: "Ada Lovelace",
+    dashboardHref: "/workspaces",
+    isPlatformAdmin: false,
+  });
+});
+
+test("a failed membership lookup fails closed to the verified candidate workspace", async () => {
   resetBoundary({
     user: fakeAuthUser(),
     tables: signedInTables({ data: null, error: { code: "57014" }, count: null }),
