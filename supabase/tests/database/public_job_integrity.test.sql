@@ -32,7 +32,7 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(41);
+select plan(43);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -83,7 +83,7 @@ insert into public.company_directory_overrides (
 )
 values (
   'ChIJIntegrityCompanyEntry001', 0, 'Integrity Platform Co',
-  'An approved member company directory override.',
+  'An approved member company directory override. Phone: 0533 123 45 67; override-profile@example.test; Address: 42 Test Caddesi.',
   '{}'::text[], '0533 123 45 67', 'integrity@company.test',
   '42 Test Caddesi', 'Lefkoşa'
 );
@@ -203,8 +203,24 @@ select ok(
     )
   ) = 0
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'website' is null
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'logo_url' is null,
-  'anonymous visitors see only the job title/description, company name and job district'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'logo_url' is null
+  and (
+    select profile_description like '%A public platform employer profile.%'
+      and position('0533 123 45 67' in profile_description) = 0
+      and position('integrity-profile@example.test' in profile_description) = 0
+      and position('42 Test Caddesi' in profile_description) = 0
+    from public.get_public_directory_companies()
+    where slug = 'integrity-platform-co'
+  )
+  and (
+    select profile_description like '%An approved member company directory override.%'
+      and position('0533 123 45 67' in profile_description) = 0
+      and position('override-profile@example.test' in profile_description) = 0
+      and position('42 Test Caddesi' in profile_description) = 0
+    from public.get_public_directory_overrides()
+    where directory_entry_id = 'ChIJIntegrityCompanyEntry001'
+  ),
+  'anonymous visitors see only job details and receive redacted public company-directory descriptions'
 );
 
 select ok(
@@ -261,11 +277,27 @@ select throws_ok(
 );
 
 select throws_ok(
+  $anon_company_profile$select profile_description from public.companies
+    where slug = 'integrity-platform-co'$anon_company_profile$,
+  '42501',
+  null,
+  'anonymous visitors cannot read raw company profile descriptions with embedded contact data'
+);
+
+select throws_ok(
   $anon_override$select phone from public.company_directory_overrides
     where directory_entry_id = 'ChIJIntegrityCompanyEntry001'$anon_override$,
   '42501',
   null,
   'anonymous visitors cannot bypass company-directory overrides to read member phone data'
+);
+
+select throws_ok(
+  $anon_override_profile$select profile_description from public.company_directory_overrides
+    where directory_entry_id = 'ChIJIntegrityCompanyEntry001'$anon_override_profile$,
+  '42501',
+  null,
+  'anonymous visitors cannot read raw directory override profile descriptions with embedded contact data'
 );
 
 select ok(
