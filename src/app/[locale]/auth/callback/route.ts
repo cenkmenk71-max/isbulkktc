@@ -1,6 +1,6 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { getAppBaseUrl } from "@/server/config/app-url";
-import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import { createSupabaseServerClient, createSupabaseServiceClient } from "@/server/db/supabase-server";
 import { getLocalePrefix, routing, type AppLocale } from "@/i18n/routing";
 import { sendWelcomeEmail } from "@/server/email/mailer";
 import { deriveDisplayName } from "@/features/identity/oauth-claims";
@@ -326,24 +326,60 @@ export async function GET(request: NextRequest) {
     );
 
     if (user && intent?.locale === locale) {
-      // The email templates can only read `auth.users.user_metadata.locale`
-      // (`.Data.locale`), which only the password sign-up path sets. Without
-      // this an OAuth account is mailed in Turkish whatever language it used.
-      if (user.user_metadata?.locale !== intent.locale) {
+      const isNewAccount = isNewOAuthAccount(user.created_at, intent);
+      // Locale is retained for both new and returning OAuth users. Registration
+      // audience is persisted only for a genuinely new account, never inferred
+      // from an existing user's later sign-in choice.
+      const metadataNeedsUpdate =
+        user.user_metadata?.locale !== intent.locale ||
+        (isNewAccount && user.user_metadata?.registration_audience !== audience);
+
+      if (metadataNeedsUpdate) {
+        const localeMetadata = mergeLocaleIntoUserMetadata(user.user_metadata, intent.locale);
+        const metadata = isNewAccount
+          ? { ...localeMetadata, registration_audience: audience }
+          : localeMetadata;
         const { error: metadataError } = await supabase.auth.updateUser({
-          data: mergeLocaleIntoUserMetadata(user.user_metadata, intent.locale),
+          data: metadata,
         });
 
         if (metadataError) {
-          console.error(
-            "OAuth profile locale could not be stored in user metadata.",
-            { code: metadataError.code },
-          );
+          console.error("OAuth profile metadata could not be stored.", {
+            code: metadataError.code,
+          });
         }
       }
 
-      if (isNewOAuthAccount(user.created_at, intent)) {
+      if (isNewAccount) {
         createdAccount = true;
+
+        // This write is based on the verified OAuth session and the signed,
+        // short-lived signup intent. It is deliberately best-effort after the
+        // session has been established; a registry outage must not strand login.
+        try {
+          const serviceSupabase = createSupabaseServiceClient();
+          const { error: accountTypeError } = await serviceSupabase
+            .from("user_account_types")
+            .upsert(
+              {
+                user_id: user.id,
+                account_type: audience,
+                source: "oauth_signup",
+              },
+              { onConflict: "user_id,account_type", ignoreDuplicates: true },
+            );
+
+          if (accountTypeError) {
+            console.error("OAuth registration workspace evidence could not be stored.", {
+              code: accountTypeError.code,
+            });
+          }
+        } catch (accountTypeFailure) {
+          console.error("OAuth registration workspace evidence could not be stored.", {
+            error: accountTypeFailure instanceof Error ? accountTypeFailure.name : "unknown_error",
+          });
+        }
+
         const { error: profileError } = await supabase
           .from("profiles")
           .update({ locale: intent.locale })
