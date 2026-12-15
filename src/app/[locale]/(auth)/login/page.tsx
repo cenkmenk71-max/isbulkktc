@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { AccountEntryPage, accountEntryMetadata } from "@/components/layout/account-audience-picker";
 import { accountAudienceSchema } from "@/features/identity/schemas";
 import { getLocalePrefix, routing } from "@/i18n/routing";
@@ -39,5 +40,9 @@ export default async function LoginPage({
     const suffix = forwarded.size ? `?${forwarded.toString()}` : "";
     redirect(`${getLocalePrefix(locale)}/${audience.data}/login${suffix}`);
   }
-  return <AccountEntryPage mode="login" />;
+  const notice =
+    query.reset === "1"
+      ? (await getTranslations("AccountPages.login"))("resetSuccessMessage")
+      : undefined;
+  return <AccountEntryPage mode="login" notice={notice} />;
 }
