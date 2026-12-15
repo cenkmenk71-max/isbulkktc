@@ -243,11 +243,14 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       created_by: employerId,
       title: `E2E CV Application Role ${stamp}`,
       slug: jobSlug,
-      summary: "A verified local role for the candidate CV application flow.",
+      summary:
+        "A verified local role for the candidate CV application flow. Contact: +90 548 850 53 09; member@example.test; Açık adres: 12 Example Sokak, Girne.",
       description:
-        "A synthetic listing used to verify candidate upload, application attachment, and employer-authorized download end to end. Daily duties include coordinating inventory. WhatsApp CV Başvuru: +90 548 850 53 09. E-posta: member@example.test.",
-      requirements: "Synthetic test requirement.",
-      responsibilities: "Synthetic test responsibility.",
+        "A synthetic listing used to verify candidate upload, application attachment, and employer-authorized download end to end. Daily duties include coordinating inventory. WhatsApp CV Başvuru: +90 548 850 53 09. E-posta: member@example.test. Açık adres: 12 Example Sokak, Girne.",
+      requirements:
+        "Synthetic test requirement. Contact: 0533 987 65 43; requirements@example.test; Address: 12 Example Sokak.",
+      responsibilities:
+        "Synthetic test responsibility. 0533 987 65 43; work@example.test; Full address: 12 Example Sokak.",
       job_type: "full_time",
       workplace_mode: "remote",
       district: "Lefkoşa",
@@ -264,16 +267,24 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       { name: "ib_consent", value: "0:0", url: appUrl },
     ]);
 
-    // Guests see the role's duties and employer name/district, but no private
-    // requirements, contact data or company location.
+    // Guests see the complete role information and employer identity, but no
+    // phone, e-mail or street address from any part of the posting.
     await page.goto(`/en/jobs/${jobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
     await expect(page.locator(".job-detail-main")).toContainText("Daily duties include coordinating inventory.");
+    await expect(page.locator(".job-detail-main")).toContainText("Synthetic test requirement.");
+    await expect(page.locator(".job-detail-main")).toContainText("Synthetic test responsibility.");
     await expect(page.locator(".job-detail-company")).toHaveText(`E2E Resume Company ${stamp}`);
+    await expect(page.locator(".job-detail-card")).toContainText("A verified local role for the candidate CV application flow.");
     await expect(page.locator(".job-detail-page")).not.toContainText("+90 548 850 53 09");
+    await expect(page.locator(".job-detail-page")).not.toContainText("0533 987 65 43");
     await expect(page.locator(".job-detail-page")).not.toContainText("member@example.test");
-    await expect(page.locator(".job-detail-company-card")).toHaveCount(0);
-    await expect(page.locator(".job-detail-section--bullets")).toHaveCount(0);
+    await expect(page.locator(".job-detail-page")).not.toContainText("requirements@example.test");
+    await expect(page.locator(".job-detail-page")).not.toContainText("work@example.test");
+    await expect(page.locator(".job-detail-page")).not.toContainText("12 Example Sokak");
+    await expect(page.locator(".job-detail-company-card")).toBeVisible();
+    await expect(page.locator(".job-detail-company-card")).toContainText(`E2E Resume Company ${stamp}`);
+    await expect(page.locator(".job-detail-section--bullets")).toHaveCount(2);
     await expect(page.getByRole("heading", { name: "Join to view company contact details and apply" })).toBeVisible();
 
     await signIn(page, "candidate", "Email address", candidateEmail, candidatePassword, "Candidate sign in");
@@ -302,8 +313,11 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await page.goto(`/en/jobs/${jobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
     await expect(page.locator(".job-detail-company-card")).toContainText("+90 548 850 53 09");
+    await expect(page.locator(".job-detail-company-card")).toContainText("member@example.test");
     await expect(page.locator(".job-detail-company-card")).toContainText("12 Example Sokak, Girne");
     await expect(page.locator(".job-detail-main")).toContainText("WhatsApp CV Başvuru: +90 548 850 53 09");
+    await expect(page.locator(".job-detail-main")).toContainText("member@example.test");
+    await expect(page.locator(".job-detail-main")).toContainText("12 Example Sokak, Girne");
     await expect(page.locator(".job-detail-section--bullets")).toHaveCount(2);
     await page.getByLabel("Cover letter (ön yazı)").fill("I am applying with my selected CV.");
     await page.getByLabel("CV / résumé (optional)").selectOption({ label: resumeFilename });
