@@ -31,7 +31,7 @@ export async function generateMetadata({
     locale,
     pathname: `/jobs/${job.slug}`,
     title: job.title,
-    description: job.summary,
+    description: job.summary ?? job.description ?? job.title,
     // Imported listings carry Turkish text in every locale, so each localized
     // URL canonicalises to the default-locale page rather than publishing six
     // copies of the same vacancy.
@@ -59,7 +59,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   let viewerContact: { email: string | null; emailConfirmed: boolean } | null = null;
   try {
     const viewer = await getCurrentUser();
-    if (viewer) {
+    if (viewer?.status === "active") {
       viewerContact = {
         email: viewer.email,
         emailConfirmed: viewer.emailConfirmed,
