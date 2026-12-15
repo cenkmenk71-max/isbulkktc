@@ -47,16 +47,23 @@ export async function JobDetailExperience({
       : null;
   const normalizedCompanyPhone = companyPhone?.replace(/[^\d+]/g, "") ?? "";
   const canCallCompany = /^\+?\d{7,15}$/.test(normalizedCompanyPhone);
-  const companyStreetAddress = job.company.address?.trim() ?? "";
-  const companyMunicipality = job.company.municipality?.trim() ?? "";
-  const companyFullAddress =
-    companyStreetAddress &&
-    companyMunicipality &&
-    !companyStreetAddress
-      .toLocaleLowerCase()
-      .includes(companyMunicipality.toLocaleLowerCase())
+  const canViewPlatformContacts =
+    isActiveMember && job.publication_source === "platform";
+  const companyStreetAddress = canViewPlatformContacts
+    ? job.company.address?.trim() ?? ""
+    : "";
+  const companyMunicipality = canViewPlatformContacts
+    ? job.company.municipality?.trim() ?? ""
+    : "";
+  const companyFullAddress = canViewPlatformContacts
+    ? companyStreetAddress &&
+      companyMunicipality &&
+      !companyStreetAddress
+        .toLocaleLowerCase()
+        .includes(companyMunicipality.toLocaleLowerCase())
       ? `${companyStreetAddress}, ${companyMunicipality}`
-      : companyStreetAddress || companyMunicipality;
+      : companyStreetAddress || companyMunicipality
+    : null;
   const sourceListingHost =
     job.publication_source === "source_site" && job.source_listing_url
       ? new URL(job.source_listing_url).hostname
@@ -119,17 +126,17 @@ export async function JobDetailExperience({
               ) : null}
             </div>
             <div className="job-detail-facts">
-              <span>
-                <MapPin size={16} aria-hidden="true" />
-                {job.district
-                  ? searchCopy(getDistrictMessageKey(job.district))
-                  : t("locationNotSpecified")}
-              </span>
               {!isPublicPlatformGuest ? (
                 <>
                   <span>
                     <BriefcaseBusiness size={16} aria-hidden="true" />
                     {searchCopy(getJobTypeMessageKey(job.job_type))}
+                  </span>
+                  <span>
+                    <MapPin size={16} aria-hidden="true" />
+                    {job.district
+                      ? searchCopy(getDistrictMessageKey(job.district))
+                      : t("locationNotSpecified")}
                   </span>
                   {job.workplace_mode ? (
                     <span>
@@ -147,7 +154,14 @@ export async function JobDetailExperience({
                     </span>
                   ) : null}
                 </>
-              ) : null}
+              ) : (
+                <span>
+                  <MapPin size={16} aria-hidden="true" />
+                  {job.district
+                    ? searchCopy(getDistrictMessageKey(job.district))
+                    : t("locationNotSpecified")}
+                </span>
+              )}
             </div>
             {!isPublicPlatformGuest && job.summary && !summaryIsRedundant ? (
               <p className="job-detail-summary">{job.summary}</p>
@@ -205,7 +219,9 @@ export async function JobDetailExperience({
                 {!isPublicPlatformGuest && job.company.profile_description ? (
                   <p>{job.company.profile_description}</p>
                 ) : null}
-                {!isPublicPlatformGuest && job.company.municipality ? (
+                {!isPublicPlatformGuest &&
+                !companyFullAddress &&
+                job.company.municipality ? (
                   <p>
                     {t("companyLocation")}: {job.company.municipality}
                   </p>
