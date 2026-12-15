@@ -49,7 +49,7 @@ export default async function WorkspacesPage() {
   const hasEmployerMembership = employerMembership !== null;
 
   return (
-    <main className="workspace-hub page-container">
+    <div className="workspace-hub page-container">
       <header className="workspace-hub-topbar">
         <Link href="/" aria-label="İşBul KKTC">
           <Logo tone="light" />
@@ -106,6 +106,6 @@ export default async function WorkspacesPage() {
           </Link>
         </article>
       </section>
-    </main>
+    </div>
   );
 }
