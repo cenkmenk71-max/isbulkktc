@@ -347,6 +347,23 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
 
+    // An authenticated employer without a candidate profile must retain the
+    // public-only projection; an auth session alone cannot unlock contacts.
+    await signIn(page, "employer", "Email address", employerEmail, employerPassword, "Employer sign in");
+    for (const slug of [jobSlug, sourceJobSlug]) {
+      await page.goto(`/en/jobs/${slug}`);
+      await expect(page.locator(".job-detail-main")).toContainText("Imported role duties remain public.");
+      await expect(page.locator(".job-detail-page")).not.toContainText("+90 548 850 53 09");
+      await expect(page.locator(".job-detail-page")).not.toContainText("member@example.test");
+      await expect(page.locator(".job-detail-page")).not.toContainText("source-member@example.test");
+      await expect(page.locator(".job-detail-page")).not.toContainText("12 Example Sokak");
+    }
+
+    // Start the candidate journey with a fresh browser session.
+    await page.context().clearCookies();
+    await page.context().addCookies([
+      { name: "ib_consent", value: "0:0", url: appUrl },
+    ]);
     await signIn(page, "candidate", "Email address", candidateEmail, candidatePassword, "Candidate sign in");
     await expect(page).toHaveURL(/\/en\/profile\/dashboard/, { timeout: 20_000 });
 
