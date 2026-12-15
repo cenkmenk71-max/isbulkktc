@@ -312,26 +312,12 @@ begin
               'name', p.company_name,
               'slug', p.company_slug,
               'profile_description',
-                case
-                  when p.publication_source = 'source_site'
-                    then nullif(
-                      public.redact_unregistered_job_contacts(p.company_profile_description),
-                      ''
-                    )
-                  else null
-                end,
-              'categories',
-                case
-                  when p.publication_source = 'source_site'
-                    then p.company_categories
-                  else '{}'::text[]
-                end,
-              'website',
-                case
-                  when p.publication_source = 'source_site'
-                    then p.company_website
-                  else null
-                end,
+                nullif(
+                  public.redact_unregistered_job_contacts(p.company_profile_description),
+                  ''
+                ),
+              'categories', p.company_categories,
+              'website', p.company_website,
               'municipality', null,
               'source_profile_url',
                 case
@@ -339,12 +325,7 @@ begin
                     then p.company_source_profile_url
                   else null
                 end,
-              'logo_url',
-                case
-                  when p.publication_source = 'source_site'
-                    then p.company_logo_url
-                  else null
-                end
+              'logo_url', p.company_logo_url
             )
           )
           order by p.published_at desc, p.id desc
@@ -461,27 +442,15 @@ begin
       'address',
         case when v_has_active_account then c.address else null end,
       'profile_description',
-        case
-          when j.publication_source = 'source_site' then nullif(
-            case
-              when v_has_active_account then c.profile_description
-              else public.redact_unregistered_job_contacts(c.profile_description)
-            end,
-            ''
-          )
-          else null
-        end,
-      'categories',
-        case
-          when j.publication_source = 'source_site'
-            then c.categories
-          else '{}'::text[]
-        end,
-      'website',
-        case
-          when j.publication_source = 'source_site' then c.website
-          else null
-        end,
+        nullif(
+          case
+            when v_has_active_account then c.profile_description
+            else public.redact_unregistered_job_contacts(c.profile_description)
+          end,
+          ''
+        ),
+      'categories', c.categories,
+      'website', c.website,
       'municipality',
         case when v_has_active_account then c.municipality else null end,
       'source_profile_url',
@@ -489,11 +458,7 @@ begin
           when j.publication_source = 'source_site' then c.source_profile_url
           else null
         end,
-      'logo_url',
-        case
-          when j.publication_source = 'source_site' then c.logo_url
-          else null
-        end
+      'logo_url', c.logo_url
     )
   )
   into v_result
