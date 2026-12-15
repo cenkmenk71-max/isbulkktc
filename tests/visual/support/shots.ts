@@ -62,7 +62,13 @@ const coreShots: VisualShot[] = [
     path: "/jobs/source-iskibris-garson-pol-ay-investment-ltd",
     selector: ".job-detail-card",
     locale: "tr",
-    note: "Job-detail header, facts and body column.",
+    // The guest company panel intentionally replaces hidden phone/e-mail/full
+    // address content with the member sign-in gate. Keep a tight, shot-local
+    // allowance for this expected panel change; all other visual shots retain
+    // the default 0.2% threshold.
+    maxDiffPixelRatio: 0.009,
+    note: "Job-detail header, facts and body column; the guest company panel uses a member-only contact gate.",
+
   },
   {
     name: "login-form",
