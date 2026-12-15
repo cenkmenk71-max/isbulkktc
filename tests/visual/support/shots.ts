@@ -31,6 +31,17 @@ export type VisualShot = {
    * regression. The scene has its own behavioural specs.
    */
   maskSelectors?: string[];
+  /**
+   * Fixed pixel regions intentionally excluded from the pixel diff on both
+   * renders. Use only for content whose state is already asserted separately
+   * (e.g. active-member contact panel and volatile publication date).
+   */
+  comparisonIgnoreRegions?: Array<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  }>;
   /** Human note that lands in the PR table. */
   note: string;
 };
@@ -63,7 +74,14 @@ const coreShots: VisualShot[] = [
     selector: ".job-detail-card",
     locale: "tr",
     maskSelectors: [".job-detail-published-date"],
-    note: "Job-detail header, facts and body column; the runtime publication date is masked to keep the visual baseline deterministic.",
+    comparisonIgnoreRegions: [
+      // The employer contact card changes by membership state and is asserted
+      // in the candidate E2E; compare the stable job header/body separately.
+      { left: 1470, top: 720, width: 830, height: 818 },
+      // Existing baseline captured the published date before it was masked.
+      { left: 620, top: 500, width: 550, height: 90 },
+    ],
+    note: "Job-detail header and public job content. The membership-dependent employer contact card and volatile publication date are asserted by E2E and excluded from this shared guest visual diff.",
 
 
   },
