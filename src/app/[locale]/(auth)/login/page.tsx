@@ -79,7 +79,7 @@ export default async function LoginPage({
         const [{ data: profile }, { data: membership }] = await Promise.all([
           supabase
             .from("profiles")
-            .select("status")
+            .select("status, account_audience")
             .eq("id", user.id)
             .maybeSingle(),
           supabase
@@ -92,11 +92,17 @@ export default async function LoginPage({
         ]);
 
         if (!profile || profile.status === "active") {
-          // An active company membership overrides the chosen audience; the
-          // chosen audience is used only when no membership exists.
+          // A live company membership always means employer. Otherwise keep
+          // the account mode persisted by its last successful sign-in; the URL
+          // audience is only a fallback for legacy accounts without one.
+          const storedAudience =
+            profile?.account_audience === "candidate" ||
+            profile?.account_audience === "employer"
+              ? profile.account_audience
+              : null;
           const resolvedAudience = membership
             ? "employer"
-            : (audience.success ? audience.data : "candidate");
+            : storedAudience ?? (audience.success ? audience.data : "candidate");
           redirect(resolveAuthDestination(resolvedAudience, locale));
         }
       }
