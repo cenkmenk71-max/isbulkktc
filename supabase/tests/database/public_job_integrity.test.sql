@@ -32,14 +32,26 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(39);
+select plan(44);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
   ('91000000-0000-4000-8000-000000000001', 'integrity-owner@example.test',
    '{"display_name":"Integrity Owner"}'),
   ('91000000-0000-4000-8000-000000000002', 'integrity-suspended@example.test',
-   '{"display_name":"Integrity Suspended"}');
+   '{"display_name":"Integrity Suspended"}'),
+  ('91000000-0000-4000-8000-000000000003', 'integrity-employer-only@example.test',
+   '{"display_name":"Integrity Employer Only"}'),
+  ('91000000-0000-4000-8000-000000000004', 'integrity-platform-admin@example.test',
+   '{"display_name":"Integrity Platform Admin"}');
+
+insert into public.user_roles (user_id, role)
+values ('91000000-0000-4000-8000-000000000004', 'platform_admin');
+
+-- The first fixture represents a dual candidate/employer account. The third
+-- account is active and authenticated but has no candidate profile.
+insert into public.candidate_profiles (user_id)
+values ('91000000-0000-4000-8000-000000000001');
 
 update public.profiles
 set status = 'suspended'
@@ -71,7 +83,7 @@ insert into public.company_directory_overrides (
 )
 values (
   'ChIJIntegrityCompanyEntry001', 0, 'Integrity Platform Co',
-  'An approved member company directory override.',
+  'An approved member company directory override. Phone: 0533 123 45 67; override-profile@example.test; Address: 42 Test Caddesi.',
   '{}'::text[], '0533 123 45 67', 'integrity@company.test',
   '42 Test Caddesi', 'Lefkoşa'
 );
@@ -100,7 +112,7 @@ values
     '92000000-0000-4000-8000-000000000002',
     null,
     'Integrity Mapped Source Role', 'integrity-mapped-source-role',
-    'A source listing with valid provenance remains public. 0533 987 65 43; source-summary@example.test; Address: 27 Import Sokak.',
+    'A source listing with valid provenance remains public. 0533 987 65 43; +357 99 123456; source-summary@example.test; E-posta: labelled-source@example.test; Address: 27 Import Sokak.',
     'A source listing with valid provenance. Duties remain visible. WhatsApp: 0533 987 65 43. E-mail: source-job@example.test. Address: 27 Import Sokak, Girne.',
     'Source requirements remain visible. Tel: 0533 987 65 43; source-requirements@example.test; Address: 27 Import Sokak.',
     'Source responsibilities remain visible. 0533 987 65 43; source-responsibilities@example.test; Full address: 27 Import Sokak.',
@@ -185,13 +197,33 @@ select ok(
   and public.get_public_job_details('integrity-platform-role')->>'district' = 'Lefkoşa'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description'
     like '%A public platform employer profile.%'
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description'
-    not like '%integrity-profile@example.test%'
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'categories' is not null
-  and (public.get_public_job_details('integrity-platform-role')->'company')->'categories' ? 'Retail'
+  and position('0533 123 45 67' in
+    coalesce((public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description', '')) = 0
+  and position('integrity-profile@example.test' in
+    coalesce((public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description', '')) = 0
+  and position('42 Test Caddesi' in
+    coalesce((public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description', '')) = 0
+  and ((public.get_public_job_details('integrity-platform-role')->'company')->'categories') ? 'Retail'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'website'
-    = 'https://platform.example.test',
-  'anonymous visitors can see public job and non-contact employer details'
+    = 'https://platform.example.test'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'logo_url' is null
+  and (
+    select profile_description like '%A public platform employer profile.%'
+      and position('0533 123 45 67' in profile_description) = 0
+      and position('integrity-profile@example.test' in profile_description) = 0
+      and position('42 Test Caddesi' in profile_description) = 0
+    from public.get_public_directory_companies()
+    where slug = 'integrity-platform-co'
+  )
+  and (
+    select profile_description like '%An approved member company directory override.%'
+      and position('0533 123 45 67' in profile_description) = 0
+      and position('override-profile@example.test' in profile_description) = 0
+      and position('42 Test Caddesi' in profile_description) = 0
+    from public.get_public_directory_overrides()
+    where directory_entry_id = 'ChIJIntegrityCompanyEntry001'
+  ),
+  'anonymous visitors see only job details and receive redacted public company-directory descriptions'
 );
 
 select ok(
@@ -226,20 +258,30 @@ select ok(
   and position('A source listing with valid provenance remains public.' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) > 0
   and position('source-summary@example.test' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
+  and position('+357 99 123456' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
+  and position('labelled-source@example.test' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
+  and position('.test' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0
+  and position('27 Import Sokak' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'summary', '')) = 0,
-  'anonymous visitors keep both platform and source summaries without their contact data'
+  'anonymous visitors see job summaries for all sources after phone, e-mail and address redaction'
 );
 
 select ok(
-  public.get_public_job_details('integrity-platform-role')->>'requirements'
-    like '%Active members can read this requirement.%'
-  and public.get_public_job_details('integrity-platform-role')->>'responsibilities'
-    like '%Active members can read these responsibilities.%'
-  and public.get_public_job_details('integrity-mapped-source-role')->>'requirements'
-    like '%Source requirements remain visible.%'
-  and public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities'
-    like '%Source responsibilities remain visible.%'
+  position('Active members can read this requirement.' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) > 0
+  and position('Active members can read these responsibilities.' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'responsibilities', '')) > 0
+  and position('Source requirements remain visible.' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'requirements', '')) > 0
+  and position('Source responsibilities remain visible.' in
+    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities', '')) > 0
   and position('0533 123 45 67' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) = 0
+  and position('integrity-requirements@example.test' in
     coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) = 0
   and position('integrity-work@example.test' in
     coalesce(public.get_public_job_details('integrity-platform-role')->>'responsibilities', '')) = 0
@@ -247,19 +289,19 @@ select ok(
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'requirements', '')) = 0
   and position('source-responsibilities@example.test' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities', '')) = 0,
-  'requirements and responsibilities remain public while embedded employer contacts are redacted'
+  'anonymous visitors see job requirements and responsibilities for all sources after contact redaction'
 );
 
 select ok(
   (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' = 'Lefkoşa'
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null
-  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'municipality' is null,
-  'anonymous visitors cannot see employer phone, e-mail, street address or exact municipality for any job source'
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'municipality' = 'Girne',
+  'anonymous visitors can see company district but not employer phone, e-mail or street address for any job source'
 );
 
 select throws_ok(
@@ -270,11 +312,27 @@ select throws_ok(
 );
 
 select throws_ok(
+  $anon_company_profile$select profile_description from public.companies
+    where slug = 'integrity-platform-co'$anon_company_profile$,
+  '42501',
+  null,
+  'anonymous visitors cannot read raw company profile descriptions with embedded contact data'
+);
+
+select throws_ok(
   $anon_override$select phone from public.company_directory_overrides
     where directory_entry_id = 'ChIJIntegrityCompanyEntry001'$anon_override$,
   '42501',
   null,
   'anonymous visitors cannot bypass company-directory overrides to read member phone data'
+);
+
+select throws_ok(
+  $anon_override_profile$select profile_description from public.company_directory_overrides
+    where directory_entry_id = 'ChIJIntegrityCompanyEntry001'$anon_override_profile$,
+  '42501',
+  null,
+  'anonymous visitors cannot read raw directory override profile descriptions with embedded contact data'
 );
 
 select ok(
@@ -295,6 +353,58 @@ select ok(
   and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->'company')->>'website'
     = 'https://platform.example.test',
   'the anonymous search RPC preserves public company metadata while redacting contact data'
+);
+
+select ok(
+  position('A platform listing used to anchor the public visibility assertions.' in
+    coalesce((
+      select job_summary
+      from public.search_public_job_previews('Integrity Platform Role', null, null, null, 1)
+      limit 1
+    ), '')) > 0
+  and position('integrity-summary@example.test' in
+    coalesce((
+      select job_summary
+      from public.search_public_job_previews('Integrity Platform Role', null, null, null, 1)
+      limit 1
+    ), '')) = 0
+  and position('0533 987 65 43' in
+    coalesce((
+      select job_summary
+      from public.search_public_job_previews('Integrity Mapped Source Role', null, null, null, 1)
+      limit 1
+    ), '')) = 0
+  and position('source-job@example.test' in
+    coalesce((
+      select job_summary
+      from public.search_public_job_previews('Integrity Mapped Source Role', null, null, null, 1)
+      limit 1
+    ), '')) = 0
+  and position('27 Import Sokak' in
+    coalesce((
+      select job_summary
+      from public.search_public_job_previews('Integrity Mapped Source Role', null, null, null, 1)
+      limit 1
+    ), '')) = 0
+  and position('A public imported employer profile.' in
+    coalesce((
+      select profile_description
+      from public.search_public_job_companies()
+      where company_slug = 'source-integrity-source-co'
+    ), '')) > 0
+  and position('source-profile@example.test' in
+    coalesce((
+      select profile_description
+      from public.search_public_job_companies()
+      where company_slug = 'source-integrity-source-co'
+    ), '')) = 0
+  and position('27 Import Sokak' in
+    coalesce((
+      select profile_description
+      from public.search_public_job_companies()
+      where company_slug = 'source-integrity-source-co'
+    ), '')) = 0,
+  'anonymous homepage previews and imported company directory preserve public text but redact embedded contacts'
 );
 
 reset role;
@@ -529,7 +639,17 @@ select ok(
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'municipality'
     = 'Girne'
   and public.get_public_job_details('integrity-mapped-source-role')->>'description'
-    like '%source-job@example.test%',
+    like '%source-job@example.test%'
+  and (
+    select job_summary like '%integrity-summary@example.test%'
+    from public.search_public_job_previews('Integrity Platform Role', null, null, null, 1)
+    limit 1
+  )
+  and (
+    select profile_description like '%source-profile@example.test%'
+    from public.search_public_job_companies()
+    where company_slug = 'source-integrity-source-co'
+  ),
   'an active account receives complete job details and verified-company contact information'
 );
 
@@ -552,20 +672,24 @@ set local "request.jwt.claims" =
 set local role authenticated;
 
 select ok(
-  public.get_public_job_details('integrity-platform-role')->>'requirements'
+  position('Daily inventory and customer support duties.' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'description', '')) > 0
+  and position('+90 548 850 53 09' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'description', '')) = 0
+  and public.get_public_job_details('integrity-platform-role')->>'summary'
+    like '%A platform listing used to anchor the public visibility assertions.%'
+  and public.get_public_job_details('integrity-platform-role')->>'requirements'
     like '%Active members can read this requirement.%'
   and public.get_public_job_details('integrity-platform-role')->>'responsibilities'
     like '%Active members can read these responsibilities.%'
-  and position('0533 123 45 67' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) = 0
-  and position('integrity-requirements@example.test' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) = 0
-  and position('integrity-work@example.test' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'responsibilities', '')) = 0
   and public.get_public_job_details('integrity-mapped-source-role')->>'requirements'
     like '%Source requirements remain visible.%'
   and public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities'
     like '%Source responsibilities remain visible.%'
+  and position('0533 123 45 67' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) = 0
+  and position('integrity-work@example.test' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'responsibilities', '')) = 0
   and position('0533 987 65 43' in
     coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'requirements', '')) = 0
   and position('source-responsibilities@example.test' in
@@ -573,11 +697,29 @@ select ok(
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
-  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' = 'Lefkoşa'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description'
+    like '%A public platform employer profile.%'
+  and position('integrity-profile@example.test' in
+    coalesce((public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description', '')) = 0
+  and ((public.get_public_job_details('integrity-platform-role')->'company')->'categories') ? 'Retail'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'website'
+    = 'https://platform.example.test'
+  and not exists (
+    select 1
+    from public.search_public_job_previews('Integrity Platform Role', null, null, null, 1)
+    where position('integrity-summary@example.test' in coalesce(job_summary, '')) > 0
+  )
+  and not exists (
+    select 1
+    from public.search_public_job_companies()
+    where company_slug = 'source-integrity-source-co'
+      and position('source-profile@example.test' in coalesce(profile_description, '')) > 0
+  )
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null,
-  'a suspended account keeps public job content but receives no employer contact details'
+  'a suspended account receives only the guest job projection with no employer contacts'
 );
 
 select is(
@@ -591,6 +733,48 @@ select is(
    where directory_entry_id = 'ChIJIntegrityCompanyEntry001'),
   0,
   'a suspended account cannot read company directory overrides'
+);
+
+reset role;
+set local "request.jwt.claims" =
+  '{"sub":"91000000-0000-4000-8000-000000000003","role":"authenticated"}';
+set local role authenticated;
+
+select ok(
+  not exists (
+    select 1 from public.candidate_profiles
+    where user_id = '91000000-0000-4000-8000-000000000003'
+  )
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone'
+    = '0533 123 45 67'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email'
+    = 'integrity@company.test'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'address'
+    = '42 Test Caddesi'
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone'
+    = '0533 987 65 43'
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email'
+    = 'source@company.test'
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address'
+    = '27 Import Sokak'
+  and (select count(*)::integer from public.companies
+       where slug = 'integrity-platform-co') = 1
+  and (select count(*)::integer from public.company_directory_overrides
+       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 1,
+  'any active member can read employer contacts without needing a candidate profile'
+);
+
+reset role;
+set local "request.jwt.claims" =
+  '{"sub":"91000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2"}';
+set local role authenticated;
+
+select ok(
+  (select count(*)::integer from public.companies
+   where slug = 'integrity-platform-co') = 1
+  and (select count(*)::integer from public.company_directory_overrides
+       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 1,
+  'an active MFA platform admin retains company and directory access'
 );
 
 reset role;

@@ -145,10 +145,15 @@ export async function submitCompanyProfile(
   const company = await getOwnedCompany(user.id, result.data.companyId);
   if (!company) return { status: "error", message: "unauthorized" };
 
-  const directoryTarget = getDirectoryTarget(
-    result.data.directoryTarget,
-    await getDirectoryEntries(),
-  );
+  // No directory lookup is needed when the employer has not selected a
+  // directory branch. Avoid depending on the managed-directory service for the
+  // common empty-selection path; only validate a real submitted target.
+  const directoryTarget = result.data.directoryTarget
+    ? getDirectoryTarget(
+        result.data.directoryTarget,
+        await getDirectoryEntries(),
+      )
+    : null;
   if (result.data.directoryTarget && !directoryTarget) {
     return { status: "error", message: "invalid" };
   }

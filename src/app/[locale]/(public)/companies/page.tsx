@@ -14,7 +14,7 @@ import {
   redactCompanyDirectoryContacts,
 } from "@/features/companies/directory";
 import { getAllVerifiedCompanies, getPublicCompanyDirectoryOverrides } from "@/server/dal/companies";
-import { getActiveCandidateContact } from "@/server/dal/user";
+import { getActiveMemberContact } from "@/server/dal/user";
 import { getManagedDirectoryEntries } from "@/server/dal/content";
 import {
   PublicJobDataUnavailableError,
@@ -59,8 +59,8 @@ export default async function CompaniesPage({ params }: CompaniesPageProps) {
 
   setRequestLocale(locale);
   await connection();
-  const candidateContact = await getActiveCandidateContact().catch(() => null);
-  const canViewEmployerContacts = candidateContact !== null;
+  const memberContact = await getActiveMemberContact().catch(() => null);
+  const canViewEmployerContacts = memberContact !== null;
   const [t, overrides, jobCompaniesResult, managedDirectory, verifiedCompanies] =
     await Promise.all([
       getTranslations("CompanyDirectory"),

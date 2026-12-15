@@ -132,7 +132,10 @@ test("source employer details stay separate and link back to their public source
   await expect(page.getByText("İşKıbrıs")).toHaveCount(0);
   await expect(page.locator(".jobs-source-note")).toHaveCount(0);
   await expect(page.locator(".jobs-source-application-note")).toHaveCount(0);
-  const iskibrisSourceLink = page.locator(".job-detail-source-link");
+  const iskibrisSourceLink = page.locator(
+    'a.job-detail-source-link[href="https://www.iskibris.com/jobs/25822"]',
+  );
+  await expect(iskibrisSourceLink).toHaveCount(1);
   await expect(iskibrisSourceLink).toHaveAttribute(
     "href",
     "https://www.iskibris.com/jobs/25822",
@@ -149,7 +152,10 @@ test("source employer details stay separate and link back to their public source
   await expect(
     page.locator(".jobs-source-note, .jobs-source-application-note"),
   ).toHaveCount(0);
-  const isbulkibrisSourceLink = page.locator(".job-detail-source-link");
+  const isbulkibrisSourceLink = page.locator(
+    'a.job-detail-source-link[href="https://isbulkibris.com/jobs/548e245b-2c28-46e0-8b9a-63f2e99ab51b"]',
+  );
+  await expect(isbulkibrisSourceLink).toHaveCount(1);
   await expect(isbulkibrisSourceLink).toHaveAttribute(
     "href",
     "https://isbulkibris.com/jobs/548e245b-2c28-46e0-8b9a-63f2e99ab51b",

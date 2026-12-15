@@ -9,6 +9,11 @@ values
   ('a1000000-0000-4000-8000-000000000003', 'core-candidate-c@example.test', '{"display_name":"Core Candidate C"}'),
   ('a1000000-0000-4000-8000-000000000004', 'core-employer-d@example.test', '{"display_name":"Core Employer D"}');
 
+insert into public.candidate_profiles (user_id, headline)
+values
+  ('a1000000-0000-4000-8000-000000000001', 'Core Candidate A'),
+  ('a1000000-0000-4000-8000-000000000003', 'Core Candidate C');
+
 insert into public.companies (id, name, slug, verification_status)
 values
   ('a2000000-0000-4000-8000-000000000001', 'Core Company B', 'core-company-b', 'verified'),

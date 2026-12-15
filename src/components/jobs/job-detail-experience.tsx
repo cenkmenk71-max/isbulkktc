@@ -25,10 +25,12 @@ export async function JobDetailExperience({
   locale,
   job,
   viewerContact,
+  applicationContact,
 }: {
   locale: AppLocale;
   job: PublicJobListing;
   viewerContact: { email: string | null; emailConfirmed: boolean } | null;
+  applicationContact: { email: string | null; emailConfirmed: boolean } | null;
 }) {
   const [t, searchCopy] = await Promise.all([
     getTranslations({ locale, namespace: "JobDetail" }),
@@ -48,28 +50,38 @@ export async function JobDetailExperience({
   const companyStreetAddress = isActiveMember
     ? job.company.address?.trim() ?? ""
     : "";
-  const companyMunicipality = isActiveMember
-    ? job.company.municipality?.trim() ?? ""
-    : "";
-  const companyFullAddress = isActiveMember
-    ? companyStreetAddress &&
-      companyMunicipality &&
-      !companyStreetAddress
-        .toLocaleLowerCase()
-        .includes(companyMunicipality.toLocaleLowerCase())
-      ? `${companyStreetAddress}, ${companyMunicipality}`
-      : companyStreetAddress || companyMunicipality
-    : null;
+  const companyMunicipality = job.company.municipality?.trim() ?? "";
+  const companyFullAddress =
+    isActiveMember && companyStreetAddress
+      ? companyMunicipality &&
+        !companyStreetAddress
+          .toLocaleLowerCase()
+          .includes(companyMunicipality.toLocaleLowerCase())
+        ? `${companyStreetAddress}, ${companyMunicipality}`
+        : companyStreetAddress
+      : null;
+  const companyPublicDistrict =
+    companyMunicipality && companyMunicipality !== job.district
+      ? companyMunicipality
+      : null;
   const sourceListingHost =
     job.publication_source === "source_site" && job.source_listing_url
       ? new URL(job.source_listing_url).hostname
       : null;
+  const sourceProfileHost = job.company.source_profile_url
+    ? new URL(job.company.source_profile_url).hostname
+    : null;
+  const companyWebsiteHost = job.company.website
+    ? new URL(job.company.website).hostname
+    : null;
+  const canShowEmployerLogo =
+    job.publication_source === "source_site" && Boolean(job.company.logo_url);
 
-  // Only an authenticated candidate can attach a resume, so only fetch the
-  // candidate's registered resumes when the viewer is signed in. Parsed
-  // resumes are offered for attachment; everything else stays hidden here.
+  // Only an active candidate with a candidate profile can apply and attach a
+  // resume. Active employers still see company contacts but not the candidate
+  // application form or candidate-owned resume list.
   let resumes: Awaited<ReturnType<typeof listMyResumes>> = [];
-  if (viewerContact) {
+  if (applicationContact) {
     try {
       resumes = (await listMyResumes()) ?? [];
     } catch {
@@ -92,21 +104,19 @@ export async function JobDetailExperience({
             <p className="jobs-section-kicker">{t("eyebrow")}</p>
             <h1>{job.title}</h1>
             <div className="job-detail-identity">
-              <EmployerLogo
-                companyName={job.company.name}
-                logoUrl={job.company.logo_url}
-                className="job-detail-employer-logo"
-                sizes="76px"
-              />
+              {canShowEmployerLogo ? (
+                <EmployerLogo
+                  companyName={job.company.name}
+                  logoUrl={job.company.logo_url}
+                  className="job-detail-employer-logo"
+                  sizes="76px"
+                />
+              ) : null}
               <div>
-                {isActiveMember ? (
-                  <Link className="job-detail-company" href="/companies">
-                    {job.company.name}
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <span className="job-detail-company">{job.company.name}</span>
-                )}
+                <Link className="job-detail-company" href="/companies">
+                  {job.company.name}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </Link>
                 {job.company.categories.length > 0 ? (
                   <p className="job-detail-employer-category">
                     {job.company.categories.join(" · ")}
@@ -134,7 +144,7 @@ export async function JobDetailExperience({
                 </span>
               ) : null}
               {job.published_at ? (
-                <span>
+                <span className="job-detail-published-date">
                   <CalendarDays size={16} aria-hidden="true" />
                   {t("publishedOn", {
                     date: new Intl.DateTimeFormat(locale, {
@@ -183,9 +193,10 @@ export async function JobDetailExperience({
               ) : null}
             </div>
             <aside className="job-detail-aside">
-              {job.publication_source === "platform" ? (
+              {job.publication_source === "platform" &&
+              (!isActiveMember || applicationContact) ? (
                 <JobApplicationForm
-                  contact={viewerContact}
+                  contact={applicationContact}
                   jobId={job.id}
                   slug={job.slug}
                   jobTitle={job.title}
@@ -194,11 +205,20 @@ export async function JobDetailExperience({
                 />
               ) : null}
               <section className="job-detail-company-card">
-                <span>{t("companyLabel")}</span>
-                <strong>{job.company.name}</strong>
-                {job.company.profile_description ? (
-                  <p>{job.company.profile_description}</p>
-                ) : null}
+                  <span>{t("companyLabel")}</span>
+                  <strong>{job.company.name}</strong>
+                  {job.company.profile_description ? (
+                    <p>{job.company.profile_description}</p>
+                  ) : null}
+                  {companyWebsiteHost && job.company.website ? (
+                    <p>
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                      {t("companyWebsite")}:{" "}
+                      <a href={job.company.website} target="_blank" rel="noopener noreferrer">
+                        {companyWebsiteHost}
+                      </a>
+                    </p>
+                  ) : null}
                 {companyPhone ? (
                   <p>
                     <Phone size={15} aria-hidden="true" />
@@ -222,8 +242,13 @@ export async function JobDetailExperience({
                     <MapPin size={15} aria-hidden="true" />
                     {t("companyFullAddress")}: {companyFullAddress}
                   </p>
+                ) : companyPublicDistrict ? (
+                  <p>
+                    <MapPin size={15} aria-hidden="true" />
+                    {t("companyLocation")}: {companyPublicDistrict}
+                  </p>
                 ) : null}
-                {!isActiveMember && job.publication_source === "source_site" ? (
+                {!isActiveMember ? (
                   <div className="job-detail-contact-gate">
                     <p>{t("contactsMembersOnly")}</p>
                     <div className="job-detail-contact-gate-actions">
@@ -243,11 +268,21 @@ export async function JobDetailExperience({
                   </div>
                 ) : null}
                 <div className="job-detail-company-links">
-                  {isActiveMember ? (
-                    <Link className="job-detail-company-link" href="/companies">
-                      {t("companyDirectoryLink")}
+                  <Link className="job-detail-company-link" href="/companies">
+                    {t("companyDirectoryLink")}
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </Link>
+                  {job.publication_source === "source_site" && job.company.source_profile_url ? (
+                    <a
+                      aria-label={`${sourceProfileHost} — ${t("sourceAttributionLink")}`}
+                      className="job-detail-source-link"
+                      href={job.company.source_profile_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {sourceProfileHost}
                       <ArrowUpRight size={14} aria-hidden="true" />
-                    </Link>
+                    </a>
                   ) : null}
                   {job.publication_source === "source_site" && job.source_listing_url ? (
                     <a

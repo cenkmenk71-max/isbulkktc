@@ -1357,6 +1357,38 @@ export type Database = {
         Args: { _slug: string };
         Returns: Json;
       };
+      get_public_directory_companies: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          name: string;
+          slug: string;
+          verification_status: string;
+          profile_description: string | null;
+          categories: string[];
+          website: string | null;
+          municipality: string | null;
+          directory_entry_id: string | null;
+          directory_location_index: number | null;
+          source_profile_url: string | null;
+          logo_url: string | null;
+          created_at: string;
+          updated_at: string;
+        }[];
+      };
+      get_public_directory_overrides: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          directory_entry_id: string;
+          directory_location_index: number;
+          company_name: string;
+          profile_description: string | null;
+          categories: string[];
+          website: string | null;
+          municipality: string | null;
+          updated_at: string;
+        }[];
+      };
       submit_feedback: {
         Args: {
           _name: string | null;

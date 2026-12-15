@@ -30,7 +30,7 @@ HOSTNAME=0.0.0.0 PORT=3000 node .next/standalone/server.js
 
 # 2. Verify (default) or (re)write the baselines.
 npx tsx tests/visual/run-visual.ts            # compare, exit 1 on a regression
-npx tsx tests/visual/run-visual.ts --update   # write baselines/<name>.png
+npx tsx tests/visual/run-visual.ts --update   # write PNG baselines + job-detail-card.png
 ```
 
 `PLAYWRIGHT_BASE_URL` overrides the target (default `http://localhost:3000`).
@@ -45,8 +45,11 @@ A failing run writes `test-results/visual/<name>.actual.png` and
 > (not a transform) to the captured section; application styles and normal flow are
 > untouched. Width and crop dimensions remain unchanged. Consent and support
 > launchers remain hidden; provider-owned Turnstile UI is screenshot-masked without
-> blocking its iframe. Regenerate baselines **from CI** only after visual review,
-> never from a local workstation.
+> blocking its iframe. The job-detail publication date is masked because it is
+> seeded relative to the test run; the surrounding job metadata remains under
+> pixel comparison. That one high-resolution baseline is stored as lossless WebP;
+> the remaining reference images stay PNG. Regenerate baselines **from CI** only
+> after visual review, never from a local workstation.
 
 > **Required CI gate.** The visual regression step runs on `E2E (1/4)` against the
 > production standalone build and seeded database. A missing baseline, pixel
@@ -123,8 +126,8 @@ A baseline is a reviewed artifact. To change one deliberately:
    meant to make shows up as a bounded, explainable diff on the shots you
    touched — and **only** those shots.
 2. Run `npx tsx tests/visual/run-visual.ts --update`.
-3. Commit the changed PNGs in the same PR as the change, and say in the PR body
-   which shots moved and why.
+3. Commit the changed PNG/WebP baseline(s) in the same PR as the change, and say
+   in the PR body which shots moved and why.
 4. Re-run the verify mode to confirm the tree is green.
 
 Never widen `defaultMaxDiffPixelRatio` to silence a real change; fix the render or
@@ -138,12 +141,14 @@ baselines, read them out of the CI artifacts rather than writing them locally:
 
 1. Push the change; the advisory `Visual regression` step fails and uploads
    `visual-regression-artifacts` (the `*.actual.png` for every shot).
-2. Download the artifact and copy each `*.actual.png` over
-   `tests/visual/baselines/<name>.png`.
-3. Confirm the copy is the render you meant: `diffRgba(ci, newBaseline, 12)`
-   must be `0`, and the dimensions must be unchanged unless the layout changed.
-4. Commit the PNGs. The next CI run is green, and a *later* unintended change is
-   now caught against a reference the runner actually produces.
+2. Download the artifact and copy each reviewed `*.actual.png` into
+   `tests/visual/baselines/<name>.png`; the job-detail crop uses
+   `tests/visual/baselines/job-detail-card.png` instead.
+3. For the WebP crop, encode losslessly; verify decoded dimensions are unchanged
+   and the per-channel delta from the captured PNG is no greater than the runner's
+   channel tolerance of 12. The comparison must report zero changed pixels.
+4. Commit the baseline file(s). The next CI run is green, and a *later*
+   unintended change is now caught against a reference the runner actually produces.
 
 The original baseline was verified byte-for-byte across two CI runs on the same
 runner image (issue #210). Hosted-runner images and CPU capabilities can change;
@@ -158,7 +163,7 @@ visual difference — never use a new baseline to hide an unexplained regression
 | `support/shots.ts` | The shot list and the default thresholds. Not a test file. |
 | `support/image-diff.ts` | RGBA decode, tolerance diff, red-over-dim diff render, baseline I/O. |
 | `run-visual.ts` | The browser runner: capture, diff, report, exit code. |
-| `baselines/*.png` | The committed reference renders. |
+| `baselines/*.png`, `baselines/job-detail-card.png` | The committed reference renders. |
 | `../../tests/unit/visual-image-diff.test.ts` | Unit coverage for the diff arithmetic, in the fast gate. |
 
 ## Rules

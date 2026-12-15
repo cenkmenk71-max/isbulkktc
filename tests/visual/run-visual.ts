@@ -190,6 +190,33 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   }
 }
 
+function applyComparisonIgnoreRegions(
+  image: Awaited<ReturnType<typeof toRgba>>,
+  regions: VisualShot["comparisonIgnoreRegions"],
+): Awaited<ReturnType<typeof toRgba>> {
+  if (!regions?.length) return image;
+  const data = Buffer.from(image.data);
+  const mask = [251, 248, 243, 255] as const;
+
+  for (const region of regions) {
+    const left = Math.max(0, Math.floor(region.left));
+    const top = Math.max(0, Math.floor(region.top));
+    const right = Math.min(image.width, Math.ceil(region.left + region.width));
+    const bottom = Math.min(image.height, Math.ceil(region.top + region.height));
+    for (let y = top; y < bottom; y += 1) {
+      for (let x = left; x < right; x += 1) {
+        const offset = (y * image.width + x) * 4;
+        data[offset] = mask[0];
+        data[offset + 1] = mask[1];
+        data[offset + 2] = mask[2];
+        data[offset + 3] = mask[3];
+      }
+    }
+  }
+
+  return { ...image, data };
+}
+
 type Outcome = {
   shot: VisualShot;
   status: "pass" | "fail" | "created" | "missing";
@@ -200,7 +227,8 @@ type Outcome = {
 };
 
 async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
-  const baselinePath = path.join(baselineDirectory, `${shot.name}.png`);
+  const baselineExtension = "png";
+  const baselinePath = path.join(baselineDirectory, `${shot.name}.${baselineExtension}`);
   const actual = await capture(browser, shot);
 
   if (update) {
@@ -223,6 +251,14 @@ async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
   const actualRgba = await toRgba(actual);
   const tolerance = shot.channelTolerance ?? defaultChannelTolerance;
   const allowance = shot.maxDiffPixelRatio ?? defaultMaxDiffPixelRatio;
+  const comparisonActual = applyComparisonIgnoreRegions(
+    actualRgba,
+    shot.comparisonIgnoreRegions,
+  );
+  const comparisonBaseline = applyComparisonIgnoreRegions(
+    baseline,
+    shot.comparisonIgnoreRegions,
+  );
 
   // Written on every failure so a reviewer can compare actual vs baseline vs
   // diff without re-running the suite.
@@ -245,7 +281,7 @@ async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
 
   let diff;
   try {
-    diff = diffRgba(actualRgba, baseline, tolerance);
+    diff = diffRgba(comparisonActual, comparisonBaseline, tolerance);
   } catch (error) {
     // A changed capture size is a real layout regression, not harmless noise.
     // Never resize a screenshot to make it comparable: doing so can conceal
@@ -268,7 +304,9 @@ async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
     };
   }
 
-  await writeFailureArtifacts(await renderDiff(actualRgba, baseline, tolerance));
+  await writeFailureArtifacts(
+    await renderDiff(comparisonActual, comparisonBaseline, tolerance),
+  );
 
   return {
     shot,

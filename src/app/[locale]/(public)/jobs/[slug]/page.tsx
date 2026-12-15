@@ -8,7 +8,10 @@ import { routing } from "@/i18n/routing";
 import { createLocalizedPageMetadata } from "@/lib/seo";
 import { getAppBaseUrl } from "@/server/config/app-url";
 import { getPublicJobBySlug } from "@/server/dal/jobs";
-import { getActiveCandidateContact } from "@/server/dal/user";
+import {
+  getActiveCandidateContact,
+  getActiveMemberContact,
+} from "@/server/dal/user";
 
 type JobDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -51,14 +54,19 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   const job = await getPublicJobBySlug(validSlug.data);
   if (!job) notFound();
 
-  // Only an active account with a candidate profile can unlock employer
-  // contacts or the in-platform candidate application form. Other signed-in
-  // audiences continue to receive the same public job projection as guests.
+  // Any active account may view employer contact details. The application form
+  // remains candidate-only because applying requires a candidate profile.
   let viewerContact: { email: string | null; emailConfirmed: boolean } | null = null;
+  let applicationContact: { email: string | null; emailConfirmed: boolean } | null = null;
   try {
-    viewerContact = await getActiveCandidateContact();
+    viewerContact = await getActiveMemberContact();
   } catch {
     viewerContact = null;
+  }
+  try {
+    applicationContact = await getActiveCandidateContact();
+  } catch {
+    applicationContact = null;
   }
 
   const jobPostingStructuredData = buildJobPostingStructuredData({
@@ -81,6 +89,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
         locale={locale}
         job={job}
         viewerContact={viewerContact}
+        applicationContact={applicationContact}
       />
     </>
   );

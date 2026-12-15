@@ -5,7 +5,7 @@ import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import {
-  getActiveCandidateContact,
+  getActiveMemberContact,
   getCurrentUser,
   requirePlatformRole,
 } from "./user";
@@ -16,6 +16,14 @@ type CompanyProfileSubmission =
   Database["public"]["Tables"]["company_profile_submissions"]["Row"];
 type CompanyDirectoryOverride =
   Database["public"]["Tables"]["company_directory_overrides"]["Row"];
+type PublicDirectoryOverride = Omit<
+  CompanyDirectoryOverride,
+  "phone" | "public_email" | "address"
+>;
+type PublicDirectoryCompany = Omit<
+  CompanyRow,
+  "phone" | "public_email" | "address"
+>;
 type CompanyVerificationQueue =
   Database["public"]["Functions"]["admin_list_company_verifications"]["Returns"];
 
@@ -304,11 +312,8 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
 > {
   try {
     const supabase = await createSupabaseServerClient();
-    const candidateContact = await getActiveCandidateContact().catch(() => null);
-    const selectColumns =
-      "directory_entry_id, directory_location_index, company_name, profile_description, categories, website, municipality, updated_at";
-
-    if (candidateContact) {
+    const memberContact = await getActiveMemberContact().catch(() => null);
+    if (memberContact) {
       const { data, error } = await supabase
         .from("company_directory_overrides")
         .select(
@@ -324,11 +329,12 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
       return data;
     }
 
-    // Public directory overrides remain discoverable, but company-submitted
-    // contact fields are not included in the anonymous query or its response.
-    const { data, error } = await supabase
-      .from("company_directory_overrides")
-      .select(selectColumns);
+    // Anonymous callers use a SECURITY DEFINER projection that redacts
+    // embedded phone, e-mail and labelled street-address values from the
+    // public free-text profile description.
+    const { data, error } = await supabase.rpc(
+      "get_public_directory_overrides",
+    );
 
     if (error) {
       throw new Error("Approved company directory updates could not be loaded.", {
@@ -336,7 +342,8 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
       });
     }
 
-    return (data ?? []).map((override) => ({
+    const publicOverrides = (data ?? []) as PublicDirectoryOverride[];
+    return publicOverrides.map((override) => ({
       ...override,
       phone: null,
       public_email: null,
@@ -376,9 +383,9 @@ export async function getAllVerifiedCompanies(): Promise<
   }[]
 > {
   const supabase = await createSupabaseServerClient();
-  const candidateContact = await getActiveCandidateContact().catch(() => null);
+  const memberContact = await getActiveMemberContact().catch(() => null);
 
-  if (candidateContact) {
+  if (memberContact) {
     const { data, error } = await supabase
       .from("companies")
       .select(
@@ -394,21 +401,17 @@ export async function getAllVerifiedCompanies(): Promise<
     return data ?? [];
   }
 
-  // The anonymous projection intentionally does not even request contact
-  // columns; Postgres also denies those columns to the anon role.
-  const { data, error } = await supabase
-    .from("companies")
-    .select(
-      "id, name, slug, verification_status, profile_description, categories, website, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at",
-    )
-    .eq("verification_status", "verified")
-    .order("name");
+  // Anonymous callers cannot read raw profile_description. This public RPC
+  // returns the same non-contact company fields with embedded contact values
+  // redacted in the database, before PostgREST serializes the result.
+  const { data, error } = await supabase.rpc("get_public_directory_companies");
 
   if (error) {
     throw new Error("Verified companies could not be loaded.", { cause: error });
   }
 
-  return (data ?? []).map((company) => ({
+  const publicCompanies = (data ?? []) as PublicDirectoryCompany[];
+  return publicCompanies.map((company) => ({
     ...company,
     phone: null,
     public_email: null,
