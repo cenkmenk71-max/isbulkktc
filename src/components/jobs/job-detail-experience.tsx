@@ -25,10 +25,12 @@ export async function JobDetailExperience({
   locale,
   job,
   viewerContact,
+  applicationContact,
 }: {
   locale: AppLocale;
   job: PublicJobListing;
   viewerContact: { email: string | null; emailConfirmed: boolean } | null;
+  applicationContact: { email: string | null; emailConfirmed: boolean } | null;
 }) {
   const [t, searchCopy] = await Promise.all([
     getTranslations({ locale, namespace: "JobDetail" }),
@@ -65,11 +67,11 @@ export async function JobDetailExperience({
       ? new URL(job.source_listing_url).hostname
       : null;
 
-  // Only an authenticated candidate can attach a resume, so only fetch the
-  // candidate's registered resumes when the viewer is signed in. Parsed
-  // resumes are offered for attachment; everything else stays hidden here.
+  // Only an active candidate with a candidate profile can apply and attach a
+  // resume. Active employers still see company contacts but not the candidate
+  // application form or candidate-owned resume list.
   let resumes: Awaited<ReturnType<typeof listMyResumes>> = [];
-  if (viewerContact) {
+  if (applicationContact) {
     try {
       resumes = (await listMyResumes()) ?? [];
     } catch {
@@ -183,9 +185,10 @@ export async function JobDetailExperience({
               ) : null}
             </div>
             <aside className="job-detail-aside">
-              {job.publication_source === "platform" ? (
+              {job.publication_source === "platform" &&
+              (!isActiveMember || applicationContact) ? (
                 <JobApplicationForm
-                  contact={viewerContact}
+                  contact={applicationContact}
                   jobId={job.id}
                   slug={job.slug}
                   jobTitle={job.title}
