@@ -24,10 +24,9 @@ create policy company_directory_overrides_read_platform_admin
     )
   );
 
--- Only an active account with a persisted candidate profile may read all
--- verified-employer contact fields through the public directory/company APIs.
--- An employer account still reads its own company's row through
--- companies_read_active_member; platform admins keep their separate policy.
+-- Any authenticated active member may read verified-employer contact fields.
+-- Candidate profiles are separate professional data and are not an account
+-- membership/activation flag. The active profile-status check is authoritative.
 drop policy if exists companies_read_verified_active on public.companies;
 create policy companies_read_verified_active
   on public.companies for select to authenticated
@@ -38,14 +37,10 @@ create policy companies_read_verified_active
       where actor_profile.id = (select auth.uid())
         and actor_profile.status = 'active'
     )
-    and exists (
-      select 1 from public.candidate_profiles as candidate_profile
-      where candidate_profile.user_id = (select auth.uid())
-    )
   );
 
--- Directory overrides contain the same phone/e-mail/address columns. Keep
--- their full authenticated projection candidate-only as well.
+-- Directory overrides contain the same phone/e-mail/address columns. Use the
+-- same active-account boundary as the verified-company directory.
 drop policy if exists company_directory_overrides_read_active
   on public.company_directory_overrides;
 create policy company_directory_overrides_read_active
@@ -57,14 +52,10 @@ create policy company_directory_overrides_read_active
       where actor_profile.id = (select auth.uid())
         and actor_profile.status = 'active'
     )
-    and exists (
-      select 1 from public.candidate_profiles as candidate_profile
-      where candidate_profile.user_id = (select auth.uid())
-    )
   );
 
--- The SECURITY DEFINER job-detail RPC must use the same candidate entitlement
--- as the table policies; a generic authenticated session is not sufficient.
+-- The SECURITY DEFINER job-detail RPC uses the same active-account boundary
+-- as the table policies; unauthenticated and suspended users stay redacted.
 create or replace function public.get_public_job_details(_slug text)
 returns jsonb
 language plpgsql
@@ -74,7 +65,7 @@ set search_path = ''
 as $$
 declare
   v_actor_id uuid := (select auth.uid());
-  v_has_active_candidate boolean := false;
+  v_has_active_account boolean := false;
   v_result jsonb;
 begin
   select exists (
@@ -83,12 +74,7 @@ begin
     where actor_profile.id = v_actor_id
       and actor_profile.status = 'active'
   )
-  and exists (
-    select 1
-    from public.candidate_profiles as candidate_profile
-    where candidate_profile.user_id = v_actor_id
-  )
-  into v_has_active_candidate;
+  into v_has_active_account;
   if _slug is null
     or pg_catalog.char_length(_slug) not between 2 and 100
     or _slug !~ '^[a-z0-9]+(-[a-z0-9]+)*$'
@@ -105,22 +91,22 @@ begin
     'slug', j.slug,
     'summary',
       case
-        when v_has_active_candidate then j.summary
+        when v_has_active_account then j.summary
         else public.redact_unregistered_job_contacts(j.summary)
       end,
     'description',
       case
-        when v_has_active_candidate then j.description
+        when v_has_active_account then j.description
         else public.redact_unregistered_job_contacts(j.description)
       end,
     'requirements',
       case
-        when v_has_active_candidate then j.requirements
+        when v_has_active_account then j.requirements
         else public.redact_unregistered_job_contacts(j.requirements)
       end,
     'responsibilities',
       case
-        when v_has_active_candidate then j.responsibilities
+        when v_has_active_account then j.responsibilities
         else public.redact_unregistered_job_contacts(j.responsibilities)
       end,
     'job_type', j.job_type,
@@ -155,15 +141,15 @@ begin
       'name', c.name,
       'slug', c.slug,
       'phone',
-        case when v_has_active_candidate then c.phone else null end,
+        case when v_has_active_account then c.phone else null end,
       'public_email',
-        case when v_has_active_candidate then c.public_email else null end,
+        case when v_has_active_account then c.public_email else null end,
       'address',
-        case when v_has_active_candidate then c.address else null end,
+        case when v_has_active_account then c.address else null end,
       'profile_description',
         nullif(
           case
-            when v_has_active_candidate then c.profile_description
+            when v_has_active_account then c.profile_description
             else public.redact_unregistered_job_contacts(c.profile_description)
           end,
           ''
@@ -171,7 +157,7 @@ begin
       'categories', c.categories,
       'website', c.website,
       'municipality',
-        case when v_has_active_candidate then c.municipality else null end,
+        case when v_has_active_account then c.municipality else null end,
       'source_profile_url',
         case
           when j.publication_source = 'source_site' then c.source_profile_url
