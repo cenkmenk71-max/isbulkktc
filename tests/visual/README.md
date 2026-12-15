@@ -41,6 +41,13 @@ RGBA pixels before comparison, and the update mode preserves each shot's declare
 A failing run writes `test-results/visual/<name>.actual.png` and
 `<name>.diff.png` (changed pixels in red over a dimmed baseline).
 
+> **Job-detail privacy baseline.** The guest-state reference keeps the
+> employer's public name and city visible and retains the company-directory
+> link. Phone, e-mail and street address remain hidden behind the sign-in /
+> registration prompt. The `job-detail-card.webp` file was captured by the
+> Ubuntu 26.04 CI visual runner, visually reviewed, converted to lossless WebP,
+> and decoded again to verify pixel-for-pixel identity with the source PNG.
+
 > **Baseline discipline.** CI uses branded Google Chrome Stable
 > `159.0.8154.58`, matching the successful 14/14 baseline verification in PR #800.
 > The tall packages lead shot uses a 1200px viewport and anchors the full section
