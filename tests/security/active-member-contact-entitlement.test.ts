@@ -7,7 +7,7 @@ const read = (relative: string) =>
 
 test("any active authenticated member receives employer contacts without a candidate profile", () => {
   const migration = read(
-    "supabase/migrations/20261215133000_v4_candidate_only_employer_contact_access.sql",
+    "supabase/migrations/20261215133000_v4_active_member_employer_contact_access.sql",
   );
 
   assert.doesNotMatch(
