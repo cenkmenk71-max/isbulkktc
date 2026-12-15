@@ -324,6 +324,7 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-company-card")).toBeVisible();
     await expect(page.locator(".job-detail-company-card")).toContainText(`E2E Resume Company ${stamp}`);
     await expect(page.locator(".job-detail-company-card")).toContainText("Girne");
+    await expect(page.locator(".job-detail-company-card")).toContainText("Company location: Girne");
     await expect(page.locator(".job-detail-company-links a[href='/companies']")).toBeVisible();
     await expect(page.locator(".job-detail-section--bullets")).toHaveCount(2);
     await expect(page.getByRole("heading", { name: "Join to view company contact details and apply" })).toBeVisible();
@@ -339,6 +340,7 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
     await expect(page.locator(".job-detail-employer-category")).toContainText("Retail");
     await expect(page.locator(".job-detail-company-card")).toContainText("Girne");
+    await expect(page.locator(".job-detail-company-card")).toContainText("Company location: Girne");
     await expect(page.locator(".job-detail-company-links a[href='/companies']")).toBeVisible();
     await expect(page.locator(".job-detail-page")).not.toContainText("+90 548 850 53 09");
     await expect(page.locator(".job-detail-page")).not.toContainText("0533 987 65 43");

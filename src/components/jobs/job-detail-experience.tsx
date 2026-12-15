@@ -97,14 +97,10 @@ export async function JobDetailExperience({
                 sizes="76px"
               />
               <div>
-                {isActiveMember ? (
-                  <Link className="job-detail-company" href="/companies">
-                    {job.company.name}
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <span className="job-detail-company">{job.company.name}</span>
-                )}
+                <Link className="job-detail-company" href="/companies">
+                  {job.company.name}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </Link>
                 {job.company.categories.length > 0 ? (
                   <p className="job-detail-employer-category">
                     {job.company.categories.join(" · ")}
@@ -218,7 +214,7 @@ export async function JobDetailExperience({
                 {companyFullAddress ? (
                   <p>
                     <MapPin size={15} aria-hidden="true" />
-                    {t("companyFullAddress")}: {companyFullAddress}
+                    {isActiveMember ? t("companyFullAddress") : t("companyLocation")}: {companyFullAddress}
                   </p>
                 ) : null}
                 {!isActiveMember && job.publication_source === "source_site" ? (
