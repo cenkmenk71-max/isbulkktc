@@ -190,12 +190,14 @@ test("candidate uploads and attaches a CV; only the employer can download that a
   const otherEmail = `e2e-unrelated-employer-${stamp}@example.test`;
   const companySlug = `e2e-resume-company-${stamp}`;
   const jobSlug = `e2e-resume-role-${stamp}`;
+  const sourceJobSlug = `e2e-source-role-${stamp}`;
   const resumeFilename = `e2e-candidate-cv-${stamp}.pdf`;
   let candidateId: string | null = null;
   let employerId: string | null = null;
   let otherEmployerId: string | null = null;
   let companyId: string | null = null;
   let jobId: string | null = null;
+  let sourceJobId: string | null = null;
   let candidateDataCleaned = true;
 
   try {
@@ -223,6 +225,10 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       name: `E2E Resume Company ${stamp}`,
       slug: companySlug,
       verification_status: "verified",
+      profile_description:
+        "A verified local employer profile. Contact: +90 548 850 53 09; member@example.test; Açık adres: 12 Example Sokak, Girne.",
+      categories: ["Retail"],
+      website: "https://example.test",
       phone: "+90 548 850 53 09",
       public_email: "member@example.test",
       address: "12 Example Sokak",
@@ -263,6 +269,39 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     });
     jobId = job.id;
 
+    const sourceJobExpiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const sourceJob = await insertRow<IdRow>(request, "jobs", {
+      company_id: companyId,
+      created_by: null,
+      title: `E2E Imported Contact Role ${stamp}`,
+      slug: sourceJobSlug,
+      summary:
+        "An imported source listing keeps its public role information. Contact: 0533 987 65 43; source-member@example.test; Address: 12 Example Sokak.",
+      description:
+        "Imported role duties remain public. WhatsApp: 0533 987 65 43. E-mail: source-member@example.test. Açık adres: 12 Example Sokak, Girne.",
+      requirements:
+        "Imported role requirement remains public. Tel: 0533 987 65 43; source-requirements@example.test; Address: 12 Example Sokak.",
+      responsibilities:
+        "Imported role responsibilities remain public. 0533 987 65 43; source-work@example.test; Full address: 12 Example Sokak.",
+      job_type: "full_time",
+      workplace_mode: "on_site",
+      district: "Girne",
+      status: "published",
+      reviewed_by: null,
+      reviewed_at: null,
+      published_at: publishedAt,
+      expires_at: sourceJobExpiresAt,
+      publication_source: "source_site",
+    });
+    sourceJobId = sourceJob.id;
+    await insertRow<IdRow>(request, "job_source_imports", {
+      job_id: sourceJobId,
+      source: "isbulkibris",
+      source_job_id: sourceJobId,
+      source_published_at: publishedAt,
+      source_expires_at: sourceJobExpiresAt,
+    });
+
     await page.context().addCookies([
       { name: "ib_consent", value: "0:0", url: appUrl },
     ]);
@@ -287,6 +326,27 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-section--bullets")).toHaveCount(2);
     await expect(page.getByRole("heading", { name: "Join to view company contact details and apply" })).toBeVisible();
 
+    // Imported source jobs follow the same privacy boundary: the listing,
+    // employer identity and non-contact profile remain public, while employer
+    // phone, e-mail and street address are hidden until an active account signs in.
+    await page.goto(`/en/jobs/${sourceJobSlug}`);
+    await expect(page.getByRole("heading", { name: `E2E Imported Contact Role ${stamp}` })).toBeVisible();
+    await expect(page.locator(".job-detail-main")).toContainText("Imported role duties remain public.");
+    await expect(page.locator(".job-detail-main")).toContainText("Imported role requirement remains public.");
+    await expect(page.locator(".job-detail-main")).toContainText("Imported role responsibilities remain public.");
+    await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
+    await expect(page.locator(".job-detail-employer-category")).toContainText("Retail");
+    await expect(page.locator(".job-detail-page")).not.toContainText("+90 548 850 53 09");
+    await expect(page.locator(".job-detail-page")).not.toContainText("0533 987 65 43");
+    await expect(page.locator(".job-detail-page")).not.toContainText("member@example.test");
+    await expect(page.locator(".job-detail-page")).not.toContainText("source-member@example.test");
+    await expect(page.locator(".job-detail-page")).not.toContainText("source-requirements@example.test");
+    await expect(page.locator(".job-detail-page")).not.toContainText("source-work@example.test");
+    await expect(page.locator(".job-detail-page")).not.toContainText("12 Example Sokak");
+    await expect(page.getByText("Sign in to view the employer's phone number, e-mail address and full address.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
+
     await signIn(page, "candidate", "Email address", candidateEmail, candidatePassword, "Candidate sign in");
     await expect(page).toHaveURL(/\/en\/profile\/dashboard/, { timeout: 20_000 });
 
@@ -309,6 +369,15 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       /candidate-cv-status--uploaded/,
     );
     await expect(resumeItem.locator(".candidate-cv-status")).toHaveText("Uploaded");
+
+    await page.goto(`/en/jobs/${sourceJobSlug}`);
+    await expect(page.getByRole("heading", { name: `E2E Imported Contact Role ${stamp}` })).toBeVisible();
+    await expect(page.locator(".job-detail-company-card")).toContainText("+90 548 850 53 09");
+    await expect(page.locator(".job-detail-company-card")).toContainText("member@example.test");
+    await expect(page.locator(".job-detail-company-card")).toContainText("12 Example Sokak, Girne");
+    await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
+    await expect(page.locator(".job-detail-card")).toContainText("source-member@example.test");
+    await expect(page.locator(".job-detail-main")).toContainText("Imported role duties remain public.");
 
     await page.goto(`/en/jobs/${jobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
@@ -448,6 +517,14 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       } catch {
         candidateDataCleaned = false;
         console.error("Synthetic resume cleanup failed; candidate account retained for retry.");
+      }
+    }
+    if (sourceJobId) {
+      try {
+        await deleteRows(request, "job_source_imports", { job_id: `eq.${sourceJobId}` });
+        await deleteRows(request, "jobs", { id: `eq.${sourceJobId}` });
+      } catch {
+        console.error("Synthetic source job cleanup failed.");
       }
     }
     if (jobId) {
