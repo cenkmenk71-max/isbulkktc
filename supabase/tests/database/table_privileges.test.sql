@@ -11,7 +11,7 @@ begin;
 -- only closed when a migration explicitly revokes it. This ratchet makes that
 -- requirement enforceable.
 --
--- The reachable set is computed from `has_table_privilege` OR
+-- The reachable set is computed from table-level privileges OR column-level SELECT/INSERT/UPDATE grants OR
 -- `has_any_column_privilege`, so a column-scoped grant counts too (the
 -- `job_packages` read is column-level). Any table a client role can touch must
 -- be on the reviewed list below; a new table is closed by default, and a new
@@ -188,12 +188,23 @@ select ok(
   and not has_column_privilege('anon', 'public.companies', 'phone', 'SELECT')
   and not has_column_privilege('anon', 'public.companies', 'public_email', 'SELECT')
   and not has_column_privilege('anon', 'public.companies', 'address', 'SELECT')
+  and has_column_privilege('authenticated', 'public.companies', 'id', 'SELECT')
+  and has_column_privilege('authenticated', 'public.companies', 'name', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.companies', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.companies', 'phone', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.companies', 'public_email', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.companies', 'address', 'SELECT')
   and has_column_privilege('anon', 'public.company_directory_overrides', 'directory_entry_id', 'SELECT')
   and has_column_privilege('anon', 'public.company_directory_overrides', 'company_name', 'SELECT')
   and not has_column_privilege('anon', 'public.company_directory_overrides', 'phone', 'SELECT')
   and not has_column_privilege('anon', 'public.company_directory_overrides', 'public_email', 'SELECT')
-  and not has_column_privilege('anon', 'public.company_directory_overrides', 'address', 'SELECT'),
-  'anonymous visitors can read public company-directory fields but not member contact columns'
+  and not has_column_privilege('anon', 'public.company_directory_overrides', 'address', 'SELECT')
+  and has_column_privilege('authenticated', 'public.company_directory_overrides', 'directory_entry_id', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.company_directory_overrides', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.company_directory_overrides', 'phone', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.company_directory_overrides', 'public_email', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.company_directory_overrides', 'address', 'SELECT'),
+  'anonymous and signed-in visitors can read public directory fields but never contact columns'
 );
 
 select ok(
