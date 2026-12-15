@@ -1,36 +1,45 @@
 "use server";
 
-import { getCurrentUser } from "@/server/dal/user";
+import { getCurrentUser, hasAssignedPlatformRole } from "@/server/dal/user";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import {
   resolveHeaderDashboardHref,
   type HeaderSessionState,
 } from "./header-session";
-import { hasAssignedPlatformRole } from "@/server/dal/user";
 
 /**
- * Session state for the global header.
- *
- * A server action (not a layout read) so the statically prerendered public
- * routes keep their static shell: the layout never calls `cookies()`, and the
- * header hydrates the signed-in variant on the client. Fails closed — any
- * lookup problem reports the signed-out state rather than a broken header.
+ * Hydrate the public header with the user's available workspaces without
+ * turning statically rendered public pages into request-time routes.
  */
 export async function getHeaderSession(): Promise<HeaderSessionState> {
   const user = await getCurrentUser();
   if (!user || user.status !== "active") return { signedIn: false };
 
   const supabase = await createSupabaseServerClient();
-  const { count, error } = await supabase
-    .from("company_members")
-    .select("company_id", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .eq("membership_role", "owner")
-    .eq("status", "active");
+  const [
+    { count: employerCount, error: employerError },
+    { count: candidateCount, error: candidateError },
+  ] = await Promise.all([
+    supabase
+      .from("company_members")
+      .select("company_id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("membership_role", "owner")
+      .eq("status", "active"),
+    supabase
+      .from("candidate_profiles")
+      .select("user_id", { count: "exact", head: true })
+      .eq("user_id", user.id),
+  ]);
 
-  if (error) {
+  if (employerError) {
     console.warn("The header employer membership lookup failed.", {
-      code: error.code,
+      code: employerError.code,
+    });
+  }
+  if (candidateError) {
+    console.warn("The header candidate workspace lookup failed.", {
+      code: candidateError.code,
     });
   }
 
@@ -39,7 +48,10 @@ export async function getHeaderSession(): Promise<HeaderSessionState> {
   return {
     signedIn: true,
     displayName: user.displayName,
-    dashboardHref: resolveHeaderDashboardHref((count ?? 0) > 0),
+    dashboardHref: resolveHeaderDashboardHref(
+      !employerError && (employerCount ?? 0) > 0,
+      !candidateError && (candidateCount ?? 0) > 0,
+    ),
     isPlatformAdmin,
   };
 }
