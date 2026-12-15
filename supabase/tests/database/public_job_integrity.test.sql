@@ -32,18 +32,25 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(39);
+select plan(40);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
   ('91000000-0000-4000-8000-000000000001', 'integrity-owner@example.test',
    '{"display_name":"Integrity Owner"}'),
   ('91000000-0000-4000-8000-000000000002', 'integrity-suspended@example.test',
-   '{"display_name":"Integrity Suspended"}');
+   '{"display_name":"Integrity Suspended"}'),
+  ('91000000-0000-4000-8000-000000000003', 'integrity-employer-only@example.test',
+   '{"display_name":"Integrity Employer Only"}');
 
 update public.profiles
 set status = 'suspended'
 where id = '91000000-0000-4000-8000-000000000002';
+
+-- Only the owner test user represents an active candidate account; the third
+-- authenticated fixture deliberately has no candidate_profiles row.
+insert into public.candidate_profiles (user_id)
+values ('91000000-0000-4000-8000-000000000001');
 
 insert into public.companies (
   id, name, slug, verification_status, profile_description, categories, website,
@@ -544,6 +551,24 @@ select is(
    where directory_entry_id = 'ChIJIntegrityCompanyEntry001'),
   '0533 123 45 67',
   'an active account can read the approved company directory contact details'
+);
+
+reset role;
+set local "request.jwt.claims" =
+  '{"sub":"91000000-0000-4000-8000-000000000003","role":"authenticated"}';
+set local role authenticated;
+
+select ok(
+  (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
+  and public.get_public_job_details('integrity-platform-role')->>'requirements'
+    like '%Active members can read this requirement.%'
+  and (select count(*)::integer from public.companies
+       where slug = 'integrity-platform-co') = 0
+  and (select count(*)::integer from public.company_directory_overrides
+       where directory_entry_id = 'ChIJIntegrityCompanyEntry001') = 0,
+  'an authenticated account without a candidate profile cannot fetch employer contacts through RPC or table APIs'
 );
 
 reset role;
