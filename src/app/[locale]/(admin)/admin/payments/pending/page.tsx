@@ -210,7 +210,7 @@ async function reviewPaymentAction(formData: FormData) {
   const { redirect } = await import("next/navigation");
   const { revalidatePath } = await import("next/cache");
   const { getPlatformAdminMfaStatus } = await import("@/server/dal/user");
-  const { createSupabaseServerClient } = await import("@/server/db/supabase-server");
+  const { createSupabaseServerClient, createSupabaseServiceClient } = await import("@/server/db/supabase-server");
   const { getLocalePrefix, routing } = await import("@/i18n/routing");
 
   // Re-check AAL2 inside the mutation; the page gate alone is not authorization.
@@ -274,7 +274,10 @@ async function reviewPaymentAction(formData: FormData) {
       );
     }
 
-    const { data: company, error: companyError } = await supabase
+    // The AAL2 platform-admin check above permits this server-only lookup;
+    // private company columns are not exposed through the authenticated API.
+    const service = createSupabaseServiceClient();
+    const { data: company, error: companyError } = await service
       .from("companies")
       .select("name, public_email")
       .eq("id", payment.company_id)
