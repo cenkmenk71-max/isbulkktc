@@ -46,15 +46,20 @@ set status = 'suspended'
 where id = '91000000-0000-4000-8000-000000000002';
 
 insert into public.companies (
-  id, name, slug, verification_status, phone, public_email, address, municipality
+  id, name, slug, verification_status, profile_description, categories, website,
+  phone, public_email, address, municipality
 )
 values
   ('92000000-0000-4000-8000-000000000001', 'Integrity Platform Co',
-   'integrity-platform-co', 'verified', '0533 123 45 67',
-   'integrity@company.test', '42 Test Caddesi', 'Lefkoşa'),
+   'integrity-platform-co', 'verified',
+   'A public platform employer profile. Contact: 0533 123 45 67; integrity-profile@example.test; Address: 42 Test Caddesi.',
+   array['Retail']::text[], 'https://platform.example.test',
+   '0533 123 45 67', 'integrity@company.test', '42 Test Caddesi', 'Lefkoşa'),
   ('92000000-0000-4000-8000-000000000002', 'Integrity Source Co',
-   'source-integrity-source-co', 'pending', '0533 987 65 43',
-   'source@company.test', '27 Import Sokak', 'Girne');
+   'source-integrity-source-co', 'pending',
+   'A public imported employer profile. Phone: 0533 987 65 43; source-profile@example.test; Full address: 27 Import Sokak.',
+   array['Hospitality']::text[], 'https://source.example.test',
+   '0533 987 65 43', 'source@company.test', '27 Import Sokak', 'Girne');
 
 insert into public.company_members (company_id, user_id, membership_role)
 values ('92000000-0000-4000-8000-000000000001',
@@ -177,8 +182,16 @@ select is(
 select ok(
   public.get_public_job_details('integrity-platform-role')->>'title' = 'Integrity Platform Role'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'name' = 'Integrity Platform Co'
-  and public.get_public_job_details('integrity-platform-role')->>'district' = 'Lefkoşa',
-  'anonymous visitors can see the job title, company name and district'
+  and public.get_public_job_details('integrity-platform-role')->>'district' = 'Lefkoşa'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description'
+    like '%A public platform employer profile.%'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description'
+    not like '%integrity-profile@example.test%'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'categories' is not null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->'categories' ? 'Retail'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'website'
+    = 'https://platform.example.test',
+  'anonymous visitors can see public job and non-contact employer details'
 );
 
 select ok(
@@ -277,8 +290,11 @@ select ok(
   and position('source-summary@example.test' in
     coalesce((((public.search_public_jobs('Integrity Mapped Source Role', null, null, null, 1)->'jobs')->0)->>'summary'), '')) = 0
   and position('0533 987 65 43' in
-    coalesce((((public.search_public_jobs('Integrity Mapped Source Role', null, null, null, 1)->'jobs')->0)->>'summary'), '')) = 0,
-  'the anonymous search RPC preserves card text while redacting contact details for platform and source listings'
+    coalesce((((public.search_public_jobs('Integrity Mapped Source Role', null, null, null, 1)->'jobs')->0)->>'summary'), '')) = 0
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->'company')->'categories' ? 'Retail'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->'company')->>'website'
+    = 'https://platform.example.test',
+  'the anonymous search RPC preserves public company metadata while redacting contact data'
 );
 
 reset role;
@@ -500,6 +516,10 @@ select ok(
     = 'Lefkoşa'
   and public.get_public_job_details('integrity-platform-role')->>'summary'
     like '%integrity-summary@example.test%'
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description'
+    like '%integrity-profile@example.test%'
+  and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'profile_description'
+    like '%source-profile@example.test%'
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone'
     = '0533 987 65 43'
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email'
