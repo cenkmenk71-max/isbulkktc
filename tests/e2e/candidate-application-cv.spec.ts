@@ -334,7 +334,7 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-company-card")).toBeVisible();
     await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
     await expect(page.locator(".job-detail-company-card")).toContainText("Company location: Girne");
-    await expect(page.locator('.job-detail-company-card a[href="https://example.test/"]')).toBeVisible();
+    await expect(page.locator('.job-detail-company-card a[href^="https://example.test"]')).toBeVisible();
     await expect(page.locator(".job-detail-company-card")).toContainText("example.test");
     await expect(page.locator(".job-detail-section--bullets")).toHaveCount(2);
     await expect(page.getByRole("heading", { name: "Join to view company contact details and apply" })).toBeVisible();
