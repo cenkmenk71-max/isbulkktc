@@ -435,6 +435,7 @@ select is(
     'create_payment_confirmation(_company_id uuid, _package_id uuid, _duration_days integer)',
     'create_resume(_candidate_id uuid, _storage_path text, _original_filename text, _file_size_bytes bigint, _mime_type text, _page_count integer)',
     'finalize_company_profile(_company_id uuid, _company_name text, _profile_description text, _categories text[], _website text, _phone text, _public_email text, _address text, _municipality text, _directory_entry_id text, _directory_location_index integer)',
+    'get_active_member_directory()',
     'get_application_contact_email(_application_id uuid)',
     'get_candidate_contact(_company_id uuid, _user_id uuid)',
     'get_company_application_detail(_application_id uuid)',
