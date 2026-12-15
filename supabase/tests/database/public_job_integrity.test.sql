@@ -32,7 +32,7 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(44);
+select plan(45);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -74,8 +74,13 @@ values
    '0533 987 65 43', 'source@company.test', '27 Import Sokak', 'Girne');
 
 insert into public.company_members (company_id, user_id, membership_role)
-values ('92000000-0000-4000-8000-000000000001',
-        '91000000-0000-4000-8000-000000000001', 'owner');
+values
+  ('92000000-0000-4000-8000-000000000001',
+   '91000000-0000-4000-8000-000000000001', 'owner'),
+  -- This account is suspended at profiles.status but its membership row is
+  -- intentionally left active to exercise the legacy policy bypass.
+  ('92000000-0000-4000-8000-000000000001',
+   '91000000-0000-4000-8000-000000000002', 'recruiter');
 
 insert into public.company_directory_overrides (
   directory_entry_id, directory_location_index, company_name,
@@ -723,9 +728,21 @@ select ok(
 );
 
 select is(
+  (
+    select count(*)::integer
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'companies'
+      and policyname = 'companies_read_member_or_admin'
+  ),
+  0,
+  'the legacy company member policy that bypassed profile status is removed'
+);
+
+select is(
   (select count(*)::integer from public.companies where slug = 'integrity-platform-co'),
   0,
-  'a suspended account cannot read verified-company rows through the table API'
+  'a suspended account with an active company-membership row cannot read verified-company contacts'
 );
 
 select is(
