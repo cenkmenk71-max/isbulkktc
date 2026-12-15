@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CalendarDays, MapPin, Phone } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CalendarDays, Mail, MapPin, Phone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EmployerLogo } from "@/components/jobs/employer-logo";
 import { JobApplicationForm } from "@/components/jobs/job-application-form";
@@ -36,26 +36,22 @@ export async function JobDetailExperience({
   ]);
 
   const isActiveMember = viewerContact !== null;
-  const isPublicPlatformGuest =
-    job.publication_source === "platform" && !isActiveMember;
   const summaryIsRedundant = job.summary
     ? isRedundantJobSummary(job.summary, job.description ?? "")
     : true;
-  const companyPhone =
-    isActiveMember && job.publication_source === "platform"
-      ? job.company.phone?.trim() || null
-      : null;
+  const companyPhone = isActiveMember ? job.company.phone?.trim() || null : null;
+  const companyEmail = isActiveMember
+    ? job.company.public_email?.trim() || null
+    : null;
   const normalizedCompanyPhone = companyPhone?.replace(/[^\d+]/g, "") ?? "";
   const canCallCompany = /^\+?\d{7,15}$/.test(normalizedCompanyPhone);
-  const canViewPlatformContacts =
-    isActiveMember && job.publication_source === "platform";
-  const companyStreetAddress = canViewPlatformContacts
+  const companyStreetAddress = isActiveMember
     ? job.company.address?.trim() ?? ""
     : "";
-  const companyMunicipality = canViewPlatformContacts
+  const companyMunicipality = isActiveMember
     ? job.company.municipality?.trim() ?? ""
     : "";
-  const companyFullAddress = canViewPlatformContacts
+  const companyFullAddress = isActiveMember
     ? companyStreetAddress &&
       companyMunicipality &&
       !companyStreetAddress
@@ -96,74 +92,59 @@ export async function JobDetailExperience({
             <p className="jobs-section-kicker">{t("eyebrow")}</p>
             <h1>{job.title}</h1>
             <div className="job-detail-identity">
-              {!isPublicPlatformGuest ? (
-                <EmployerLogo
-                  companyName={job.company.name}
-                  logoUrl={job.company.logo_url}
-                  className="job-detail-employer-logo"
-                  sizes="76px"
-                />
-              ) : null}
+              <EmployerLogo
+                companyName={job.company.name}
+                logoUrl={job.company.logo_url}
+                className="job-detail-employer-logo"
+                sizes="76px"
+              />
               <div>
-                {isPublicPlatformGuest ? (
-                  <span className="job-detail-company">{job.company.name}</span>
-                ) : (
+                {isActiveMember ? (
                   <Link className="job-detail-company" href="/companies">
                     {job.company.name}
                     <ArrowUpRight size={15} aria-hidden="true" />
                   </Link>
+                ) : (
+                  <span className="job-detail-company">{job.company.name}</span>
                 )}
-                {!isPublicPlatformGuest && job.company.categories.length > 0 ? (
+                {job.company.categories.length > 0 ? (
                   <p className="job-detail-employer-category">
                     {job.company.categories.join(" · ")}
                   </p>
                 ) : null}
               </div>
-              {!isPublicPlatformGuest ? (
-                <span className="job-detail-badge">
-                  {job.publication_source === "platform" ? t("platformBadge") : t("sourceBadge")}
+              <span className="job-detail-badge">
+                {job.publication_source === "platform" ? t("platformBadge") : t("sourceBadge")}
+              </span>
+            </div>
+            <div className="job-detail-facts">
+              <span>
+                <BriefcaseBusiness size={16} aria-hidden="true" />
+                {searchCopy(getJobTypeMessageKey(job.job_type))}
+              </span>
+              <span>
+                <MapPin size={16} aria-hidden="true" />
+                {job.district
+                  ? searchCopy(getDistrictMessageKey(job.district))
+                  : t("locationNotSpecified")}
+              </span>
+              {job.workplace_mode ? (
+                <span>
+                  {searchCopy(getWorkplaceModeMessageKey(job.workplace_mode))}
+                </span>
+              ) : null}
+              {job.published_at ? (
+                <span>
+                  <CalendarDays size={16} aria-hidden="true" />
+                  {t("publishedOn", {
+                    date: new Intl.DateTimeFormat(locale, {
+                      dateStyle: "medium",
+                    }).format(new Date(job.published_at)),
+                  })}
                 </span>
               ) : null}
             </div>
-            <div className="job-detail-facts">
-              {!isPublicPlatformGuest ? (
-                <>
-                  <span>
-                    <BriefcaseBusiness size={16} aria-hidden="true" />
-                    {searchCopy(getJobTypeMessageKey(job.job_type))}
-                  </span>
-                  <span>
-                    <MapPin size={16} aria-hidden="true" />
-                    {job.district
-                      ? searchCopy(getDistrictMessageKey(job.district))
-                      : t("locationNotSpecified")}
-                  </span>
-                  {job.workplace_mode ? (
-                    <span>
-                      {searchCopy(getWorkplaceModeMessageKey(job.workplace_mode))}
-                    </span>
-                  ) : null}
-                  {job.published_at ? (
-                    <span>
-                      <CalendarDays size={16} aria-hidden="true" />
-                      {t("publishedOn", {
-                        date: new Intl.DateTimeFormat(locale, {
-                          dateStyle: "medium",
-                        }).format(new Date(job.published_at)),
-                      })}
-                    </span>
-                  ) : null}
-                </>
-              ) : (
-                <span>
-                  <MapPin size={16} aria-hidden="true" />
-                  {job.district
-                    ? searchCopy(getDistrictMessageKey(job.district))
-                    : t("locationNotSpecified")}
-                </span>
-              )}
-            </div>
-            {!isPublicPlatformGuest && job.summary && !summaryIsRedundant ? (
+            {job.summary && !summaryIsRedundant ? (
               <p className="job-detail-summary">{job.summary}</p>
             ) : null}
           </header>
@@ -176,7 +157,7 @@ export async function JobDetailExperience({
                   <p className="job-detail-body">{job.description}</p>
                 </section>
               ) : null}
-              {!isPublicPlatformGuest && responsibilities.length > 0 ? (
+              {responsibilities.length > 0 ? (
                 <section className="job-detail-section job-detail-section--bullets" data-reveal>
                   <h2>{t("responsibilitiesTitle")}</h2>
                   <ul className="job-detail-list">
@@ -188,7 +169,7 @@ export async function JobDetailExperience({
                   </ul>
                 </section>
               ) : null}
-              {!isPublicPlatformGuest && requirements.length > 0 ? (
+              {requirements.length > 0 ? (
                 <section className="job-detail-section job-detail-section--bullets" data-reveal>
                   <h2>{t("requirementsTitle")}</h2>
                   <ul className="job-detail-list">
@@ -212,19 +193,11 @@ export async function JobDetailExperience({
                   resumes={resumes}
                 />
               ) : null}
-              {!isPublicPlatformGuest ? (
-                <section className="job-detail-company-card">
+              <section className="job-detail-company-card">
                 <span>{t("companyLabel")}</span>
                 <strong>{job.company.name}</strong>
-                {!isPublicPlatformGuest && job.company.profile_description ? (
+                {job.company.profile_description ? (
                   <p>{job.company.profile_description}</p>
-                ) : null}
-                {!isPublicPlatformGuest &&
-                !companyFullAddress &&
-                job.company.municipality ? (
-                  <p>
-                    {t("companyLocation")}: {job.company.municipality}
-                  </p>
                 ) : null}
                 {companyPhone ? (
                   <p>
@@ -237,14 +210,40 @@ export async function JobDetailExperience({
                     )}
                   </p>
                 ) : null}
+                {companyEmail ? (
+                  <p>
+                    <Mail size={15} aria-hidden="true" />
+                    {t("companyEmail")}:{" "}
+                    <a href={`mailto:${companyEmail}`}>{companyEmail}</a>
+                  </p>
+                ) : null}
                 {companyFullAddress ? (
                   <p>
                     <MapPin size={15} aria-hidden="true" />
                     {t("companyFullAddress")}: {companyFullAddress}
                   </p>
                 ) : null}
+                {!isActiveMember && job.publication_source === "source_site" ? (
+                  <div className="job-detail-contact-gate">
+                    <p>{t("contactsMembersOnly")}</p>
+                    <div className="job-detail-contact-gate-actions">
+                      <Link
+                        className="job-detail-company-link"
+                        href={`/login?next=${encodeURIComponent(`/jobs/${job.slug}`)}`}
+                      >
+                        {t("contactSignIn")}
+                      </Link>
+                      <Link
+                        className="job-detail-company-link"
+                        href={`/register?next=${encodeURIComponent(`/jobs/${job.slug}`)}`}
+                      >
+                        {t("contactSignUp")}
+                      </Link>
+                    </div>
+                  </div>
+                ) : null}
                 <div className="job-detail-company-links">
-                  {!isPublicPlatformGuest ? (
+                  {isActiveMember ? (
                     <Link className="job-detail-company-link" href="/companies">
                       {t("companyDirectoryLink")}
                       <ArrowUpRight size={14} aria-hidden="true" />
@@ -263,8 +262,7 @@ export async function JobDetailExperience({
                     </a>
                   ) : null}
                 </div>
-                </section>
-              ) : null}
+              </section>
             </aside>
           </div>
         </article>
