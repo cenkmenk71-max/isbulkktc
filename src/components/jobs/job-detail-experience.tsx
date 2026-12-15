@@ -134,7 +134,7 @@ export async function JobDetailExperience({
                 </span>
               ) : null}
               {job.published_at ? (
-                <span>
+                <span className="job-detail-published-date">
                   <CalendarDays size={16} aria-hidden="true" />
                   {t("publishedOn", {
                     date: new Intl.DateTimeFormat(locale, {
