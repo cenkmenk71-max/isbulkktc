@@ -312,8 +312,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     ]);
 
     // Guests see only the job description, employer name and district.
-    // Summary, requirements, responsibilities and employer profile detail
-    // stay behind the active-member gate.
+    // All non-contact job and employer details remain public. Only employer
+    // phone, e-mail and full street address are gated to active members.
     await page.goto(`/en/jobs/${jobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E CV Application Role ${stamp}` })).toBeVisible();
     await expect(page.locator(".job-detail-main")).toContainText("Daily duties include coordinating inventory.");
@@ -333,8 +333,7 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-section--bullets")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Join to view company contact details and apply" })).toBeVisible();
 
-    // Imported source jobs use the same narrow guest projection: description,
-    // employer name and district only. The contact sign-in prompt stays visible.
+    // Imported source jobs use the same public-data / private-contact boundary.
     await page.goto(`/en/jobs/${sourceJobSlug}`);
     await expect(page.getByRole("heading", { name: `E2E Imported Contact Role ${stamp}` })).toBeVisible();
     await expect(page.locator(".job-detail-main")).toContainText("Imported role duties remain public.");
