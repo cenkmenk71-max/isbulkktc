@@ -470,7 +470,9 @@
     "adminPanel": "پنل مدیریت",
     "talentPool": "حوزه استعدادها",
     "homeLabel": "صفحه اصلی İşBul KKTC",
-    "currentLanguage": "زبان فعلی"
+    "currentLanguage": "زبان فعلی",
+    "candidateLogin": "ورود کارجو",
+    "employerLogin": "ورود کارفرما"
   },
   "Footer": {
     "tagline": "ثبت‌نام متقاضیان و شرکت‌ها در قبرس شمالی.",
@@ -721,7 +723,7 @@
   },
   "AccountPages": {
     "register": {
-      "back": "بازگشت به خانه",
+      "back": "بازگشت به گزینه‌های ثبت‌نام",
       "sceneMediaLabel": "قبرس شمالی در تصویر و ویدئو",
       "sceneVideoUnavailable": "این ویدئو در حال حاضر در دسترس نیست.",
       "candidate": {
@@ -742,7 +744,7 @@
       }
     },
     "login": {
-      "back": "بازگشت به خانه",
+      "back": "بازگشت به گزینه‌های ورود",
       "sceneMediaLabel": "قبرس شمالی در تصویر و ویدئو",
       "sceneVideoUnavailable": "این ویدئو در حال حاضر در دسترس نیست.",
       "inactiveMessage": "این حساب در حال حاضر غیرفعال است. برای راهنمایی درباره دسترسی با مدیر پروژه تماس بگیرید.",
@@ -875,7 +877,7 @@
     "eyebrow": "{name} · فضای کارفرما",
     "title": "شرکت خود را ثبت کنید.",
     "description": "اطلاعات شرکت را اضافه کنید. ثبت‌نام بررسی می‌شود؛ تا تکمیل تأیید امکان انتشار آگهی وجود ندارد.",
-    "back": "بازگشت به پروفایل متقاضی من",
+    "back": "بازگشت به فضاهای کاری",
     "nameLabel": "نام شرکت",
     "namePlaceholder": "نام شرکت شما",
     "slugLabel": "نام شرکت در نشانی وب",
@@ -2240,5 +2242,57 @@
     "contentManagement": "مدیریت محتوا",
     "outreachEmails": "ایمیل‌های تبلیغاتی",
     "returnToSite": "بازگشت به سایت"
+  },
+  "AccountEntry": {
+    "loginEyebrow": "دسترسی امن به حساب",
+    "loginHeading": "می‌خواهید وارد کدام فضای کاری شوید؟",
+    "loginDescription": "فضای کاری کارجو و کارفرما صفحه ورود و پنل اختصاصی جداگانه دارند.",
+    "registerEyebrow": "ایجاد حساب",
+    "registerHeading": "می‌خواهید در کدام فضای کاری ثبت‌نام کنید؟",
+    "registerDescription": "به‌عنوان کارجو یا کارفرما شروع کنید. بعداً می‌توانید فضای دیگر را با همان حساب فعال کنید.",
+    "chooseWorkspace": "انتخاب فضای کاری",
+    "homeLabel": "صفحه اصلی İşBul KKTC",
+    "sameAccountNote": "هر دو فضای کاری می‌توانند از یک حساب کاربری استفاده کنند؛ دسترسی هر فضا جداگانه بررسی می‌شود.",
+    "candidate": {
+      "eyebrow": "فضای کاری کارجو",
+      "title": "پنل کارجو",
+      "description": "رزومه خود را مدیریت کنید، برای فرصت‌ها درخواست بفرستید و درخواست‌ها را پیگیری کنید.",
+      "loginAction": "ورود کارجو",
+      "registerAction": "ثبت‌نام به‌عنوان کارجو"
+    },
+    "employer": {
+      "eyebrow": "فضای کاری کارفرما",
+      "title": "پنل کارفرما",
+      "description": "پروفایل شرکت را مدیریت کنید، آگهی شغلی بسازید و درخواست‌ها را بررسی کنید.",
+      "loginAction": "ورود کارفرما",
+      "registerAction": "ثبت‌نام به‌عنوان کارفرما"
+    }
+  },
+  "WorkspaceShell": {
+    "skipToWorkspace": "رفتن به محتوای فضای کاری",
+    "workspaceNavigation": "پیمایش فضای کاری",
+    "candidateTitle": "پنل کارجو",
+    "employerTitle": "پنل کارفرما",
+    "candidateDashboard": "نمای کلی",
+    "candidateCvs": "رزومه‌های من",
+    "publicJobs": "آگهی‌های شغلی",
+    "employerDashboard": "نمای کلی",
+    "employerJobs": "آگهی‌های من",
+    "talentPool": "مخزن کارجویان",
+    "accountMenu": "باز کردن منوی حساب",
+    "workspaceCenter": "مرکز فضاهای کاری",
+    "signOut": "خروج امن",
+    "centerEyebrow": "فضاهای کاری",
+    "centerTitle": "فضاهای کاری من",
+    "centerDescription": "فضایی را که می‌خواهید در آن ادامه دهید انتخاب کنید. پنل کارجو و کارفرما ناوبری و مرزهای دسترسی جداگانه دارند.",
+    "candidateCardDescription": "رزومه، پروفایل حرفه‌ای و درخواست‌های شغلی خود را مدیریت کنید.",
+    "candidateStatusReady": "پروفایل کارجو آماده است",
+    "candidateStatusSetup": "می‌توانید پروفایل کارجو را در این بخش بسازید",
+    "openCandidate": "باز کردن پنل کارجو",
+    "employerCardDescription": "اطلاعات شرکت، آگهی‌ها و درخواست‌های کارجویان را مدیریت کنید.",
+    "employerStatusReady": "عضویت فعال در شرکت دارید",
+    "employerStatusSetup": "فضای کارفرما را با ثبت شرکت آغاز کنید",
+    "openEmployer": "باز کردن پنل کارفرما",
+    "startEmployer": "شروع ثبت شرکت"
   }
 }
