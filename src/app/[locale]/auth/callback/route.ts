@@ -14,6 +14,7 @@ import {
   resolveAuthFailurePath,
 } from "@/features/identity/auth-routing";
 import { isAccountBlocked } from "@/features/identity/account-status";
+import { ensureCandidateProfileForCurrentUser } from "@/server/dal/user";
 import { inspectPkceVerifierCookies } from "@/features/identity/pkce-cookie-diagnostics";
 import {
   isNewOAuthAccount,
@@ -72,6 +73,23 @@ function redirectAndClearOAuthIntent(url: URL): NextResponse {
   const response = NextResponse.redirect(url);
   response.cookies.delete(oauthSignupIntentCookieName);
   return response;
+}
+
+async function ensureCandidateProfileWhenSelected(
+  audience: ReturnType<typeof audienceFromCallbackParam>,
+): Promise<void> {
+  if (audience !== "candidate") return;
+
+  try {
+    await ensureCandidateProfileForCurrentUser();
+  } catch (error) {
+    // The session has already been established. Keep the auth callback
+    // successful, but fail closed for contact data until the candidate profile
+    // can be initialized; the candidate can retry by signing in again.
+    console.error("Candidate profile initialization in auth callback failed.", {
+      error: error instanceof Error ? error.name : "unknown_error",
+    });
+  }
 }
 
 function getPkceCookieDiagnostics(
@@ -276,6 +294,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    await ensureCandidateProfileWhenSelected(audience);
     return redirectAndClearOAuthIntent(
       new URL(resolveAuthDestination(audience, locale), appBaseUrl),
     );
@@ -309,6 +328,8 @@ export async function GET(request: NextRequest) {
       new URL(`${getLocalePrefix(locale)}/reset-password`, appBaseUrl),
     );
   }
+
+  await ensureCandidateProfileWhenSelected(audience);
 
   if (isOAuthFlow) {
     // Pull the provider's own claims (avatar, given/family name) onto the
