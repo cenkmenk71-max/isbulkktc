@@ -266,6 +266,7 @@ export async function signUp(
       data: {
         display_name: result.data.displayName,
         locale: result.data.locale,
+        registration_audience: result.data.audience,
       },
       emailRedirectTo: new URL(
         `${getLocalePrefix(result.data.locale)}/auth/callback?next=${callbackAudienceParam(
