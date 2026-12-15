@@ -2,11 +2,13 @@ import "server-only";
 
 import { resolvePaymentCompany, type PaymentCompany } from "@/features/billing/admin-payment-company";
 import { requirePlatformRole } from "@/server/dal/user";
-import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import { createSupabaseServiceClient } from "@/server/db/supabase-server";
 
 export async function getPendingPayments() {
   await requirePlatformRole("platform_admin");
-  const supabase = await createSupabaseServerClient();
+  // This is an administrative review surface. The role check above is
+  // completed before the service client reads the private company e-mail.
+  const supabase = createSupabaseServiceClient();
 
   const { data, error } = await supabase
     .from("payment_confirmations")
