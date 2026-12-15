@@ -390,7 +390,7 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-company-card")).toContainText("member@example.test");
     await expect(page.locator(".job-detail-company-card")).toContainText("12 Example Sokak, Girne");
     await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
-    await expect(page.locator(".job-detail-company-card")).toContainText("source-member@example.test");
+    await expect(page.locator(".job-detail-main")).toContainText("source-member@example.test");
     await expect(page.locator(".job-detail-main")).toContainText("Imported role requirement remains public.");
     await expect(page.locator(".job-detail-main")).toContainText("Imported role responsibilities remain public.");
     await expect(page.locator(".job-detail-main")).toContainText("Imported role duties remain public.");
