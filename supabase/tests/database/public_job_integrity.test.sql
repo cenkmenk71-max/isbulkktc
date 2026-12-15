@@ -32,7 +32,7 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(43);
+select plan(44);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -347,6 +347,58 @@ select ok(
   'the anonymous search RPC preserves public company metadata while redacting contact data'
 );
 
+select ok(
+  position('A platform listing used to anchor the public visibility assertions.' in
+    coalesce((
+      select job_summary
+      from public.search_public_job_previews('Integrity Platform Role', null, null, null, 1)
+      limit 1
+    ), '')) > 0
+  and position('integrity-summary@example.test' in
+    coalesce((
+      select job_summary
+      from public.search_public_job_previews('Integrity Platform Role', null, null, null, 1)
+      limit 1
+    ), '')) = 0
+  and position('0533 987 65 43' in
+    coalesce((
+      select job_summary
+      from public.search_public_job_previews('Integrity Mapped Source Role', null, null, null, 1)
+      limit 1
+    ), '')) = 0
+  and position('source-job@example.test' in
+    coalesce((
+      select job_summary
+      from public.search_public_job_previews('Integrity Mapped Source Role', null, null, null, 1)
+      limit 1
+    ), '')) = 0
+  and position('27 Import Sokak' in
+    coalesce((
+      select job_summary
+      from public.search_public_job_previews('Integrity Mapped Source Role', null, null, null, 1)
+      limit 1
+    ), '')) = 0
+  and position('A public imported employer profile.' in
+    coalesce((
+      select profile_description
+      from public.search_public_job_companies()
+      where company_slug = 'source-integrity-source-co'
+    ), '')) > 0
+  and position('source-profile@example.test' in
+    coalesce((
+      select profile_description
+      from public.search_public_job_companies()
+      where company_slug = 'source-integrity-source-co'
+    ), '')) = 0
+  and position('27 Import Sokak' in
+    coalesce((
+      select profile_description
+      from public.search_public_job_companies()
+      where company_slug = 'source-integrity-source-co'
+    ), '')) = 0,
+  'anonymous homepage previews and imported company directory preserve public text but redact embedded contacts'
+);
+
 reset role;
 
 -- An unattributed source listing is invisible, yet it still holds its unique
@@ -579,7 +631,17 @@ select ok(
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'municipality'
     = 'Girne'
   and public.get_public_job_details('integrity-mapped-source-role')->>'description'
-    like '%source-job@example.test%',
+    like '%source-job@example.test%'
+  and (
+    select job_summary like '%integrity-summary@example.test%'
+    from public.search_public_job_previews('Integrity Platform Role', null, null, null, 1)
+    limit 1
+  )
+  and (
+    select profile_description like '%source-profile@example.test%'
+    from public.search_public_job_companies()
+    where company_slug = 'source-integrity-source-co'
+  ),
   'an active account receives complete job details and verified-company contact information'
 );
 
@@ -635,6 +697,17 @@ select ok(
   and ((public.get_public_job_details('integrity-platform-role')->'company')->'categories') ? 'Retail'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'website'
     = 'https://platform.example.test'
+  and not exists (
+    select 1
+    from public.search_public_job_previews('Integrity Platform Role', null, null, null, 1)
+    where position('integrity-summary@example.test' in coalesce(job_summary, '')) > 0
+  )
+  and not exists (
+    select 1
+    from public.search_public_job_companies()
+    where company_slug = 'source-integrity-source-co'
+      and position('source-profile@example.test' in coalesce(profile_description, '')) > 0
+  )
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null,
