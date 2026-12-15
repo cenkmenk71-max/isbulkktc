@@ -3,7 +3,10 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { PlatformRole } from "@/types/database";
-import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import {
+  createSupabaseServerClient,
+  createSupabaseServiceClient,
+} from "@/server/db/supabase-server";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix, isAppLocale, type AppLocale } from "@/i18n/routing";
 import { isCorruptedSupabaseAuthError } from "@/server/auth/supabase-guards";
@@ -23,6 +26,7 @@ export type CurrentUserDTO = {
   displayName: string;
   locale: AppLocale;
   status: "active" | "suspended" | "closed";
+  accountAudience: AccountAudience | null;
   /**
    * Provider-sourced identity claims (Google/LinkedIn), written by the auth
    * trigger and `sync_oauth_profile`. Read-only for the user — the columns are
@@ -103,7 +107,11 @@ export const getActiveCandidateContact = cache(async (): Promise<{
   emailConfirmed: boolean;
 } | null> => {
   const user = await getCurrentUser();
-  if (!user || user.status !== "active") return null;
+  if (
+    !user ||
+    user.status !== "active" ||
+    user.accountAudience !== "candidate"
+  ) return null;
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -164,10 +172,79 @@ export const getActiveCandidateViewerContact = cache(async (): Promise<{
  * excluded by their active company membership. The row is idempotent and its
  * owner is always derived from the verified server session.
  */
+/**
+ * Persists the explicitly selected account mode after successful authentication.
+ * The identity is always obtained from the server-verified session. An active
+ * employer membership overrides a candidate selection; changing account modes
+ * is otherwise allowed at the next successful sign-in.
+ */
+export async function persistAccountAudienceForCurrentUser(
+  requestedAudience: AccountAudience,
+): Promise<AccountAudience> {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error("The authenticated account could not be verified.", {
+      cause: authError,
+    });
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("status")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileError || profile?.status !== "active") {
+    throw new Error("An active profile is required to persist account mode.", {
+      cause: profileError,
+    });
+  }
+
+  const { data: employerMembership, error: membershipError } = await supabase
+    .from("company_members")
+    .select("company_id")
+    .eq("user_id", user.id)
+    .eq("status", "active")
+    .limit(1)
+    .maybeSingle();
+
+  if (membershipError) {
+    throw new Error("The account's employer membership could not be verified.", {
+      cause: membershipError,
+    });
+  }
+
+  const effectiveAudience: AccountAudience = employerMembership
+    ? "employer"
+    : requestedAudience;
+  const serviceClient = createSupabaseServiceClient();
+  const { error: updateError } = await serviceClient
+    .from("profiles")
+    .update({ account_audience: effectiveAudience })
+    .eq("id", user.id);
+
+  if (updateError) {
+    throw new Error("The account mode could not be persisted.", {
+      cause: updateError,
+    });
+  }
+
+  return effectiveAudience;
+}
+
 export async function ensureCandidateProfileForCurrentUser(): Promise<void> {
   const user = await getCurrentUser();
-  if (!user || user.status !== "active") {
-    throw new Error("An active authenticated account is required.");
+  if (
+    !user ||
+    user.status !== "active" ||
+    user.accountAudience !== "candidate"
+  ) {
+    throw new Error("An active candidate account is required.");
   }
 
   const supabase = await createSupabaseServerClient();
@@ -237,7 +314,7 @@ export const getCurrentUser = cache(
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select(
-        "id, display_name, locale, status, avatar_url, given_name, family_name",
+        "id, display_name, locale, status, account_audience, avatar_url, given_name, family_name",
       )
       .eq("id", user.id)
       .maybeSingle();
@@ -273,6 +350,11 @@ export const getCurrentUser = cache(
       displayName: profile.display_name,
       locale: profile.locale,
       status: profile.status,
+      accountAudience:
+        profile.account_audience === "candidate" ||
+        profile.account_audience === "employer"
+          ? profile.account_audience
+          : null,
       avatarUrl: profile.avatar_url,
       givenName: profile.given_name,
       familyName: profile.family_name,
