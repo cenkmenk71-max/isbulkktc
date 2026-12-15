@@ -543,32 +543,27 @@ set local "request.jwt.claims" =
 set local role authenticated;
 
 select ok(
-  public.get_public_job_details('integrity-platform-role')->>'requirements'
-    like '%Active members can read this requirement.%'
-  and public.get_public_job_details('integrity-platform-role')->>'responsibilities'
-    like '%Active members can read these responsibilities.%'
-  and position('0533 123 45 67' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) = 0
-  and position('integrity-requirements@example.test' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'requirements', '')) = 0
-  and position('integrity-work@example.test' in
-    coalesce(public.get_public_job_details('integrity-platform-role')->>'responsibilities', '')) = 0
-  and public.get_public_job_details('integrity-mapped-source-role')->>'requirements'
-    like '%Source requirements remain visible.%'
-  and public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities'
-    like '%Source responsibilities remain visible.%'
-  and position('0533 987 65 43' in
-    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'requirements', '')) = 0
-  and position('source-responsibilities@example.test' in
-    coalesce(public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities', '')) = 0
+  position('Daily inventory and customer support duties.' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'description', '')) > 0
+  and position('+90 548 850 53 09' in
+    coalesce(public.get_public_job_details('integrity-platform-role')->>'description', '')) = 0
+  and public.get_public_job_details('integrity-platform-role')->>'summary' is null
+  and public.get_public_job_details('integrity-platform-role')->>'requirements' is null
+  and public.get_public_job_details('integrity-platform-role')->>'responsibilities' is null
+  and public.get_public_job_details('integrity-mapped-source-role')->>'requirements' is null
+  and public.get_public_job_details('integrity-mapped-source-role')->>'responsibilities' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' is null
+  and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description' is null
+  and jsonb_array_length(
+    coalesce((public.get_public_job_details('integrity-platform-role')->'company')->'categories', '[]'::jsonb)
+  ) = 0
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null,
-  'a suspended account keeps public job content but receives no employer contact details'
+  'a suspended account receives only the guest job projection with no employer contacts'
 );
 
 select is(
