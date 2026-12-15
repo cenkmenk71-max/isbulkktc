@@ -158,7 +158,8 @@ test("package proposals and the interactive vending machine are public", async (
     await expect(insertCoinButton).toBeFocused();
     await insertCoinButton.press("Enter");
     await expect(machine).toHaveAttribute("data-duration", "1");
-    await insertCoinButton.click();
+    await expect(insertCoinButton).toBeFocused();
+    await insertCoinButton.press("Enter");
     await expect(machine).toHaveAttribute("data-duration", "7");
   }
 });
