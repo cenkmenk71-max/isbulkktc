@@ -343,8 +343,9 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-page")).not.toContainText("source-work@example.test");
     await expect(page.locator(".job-detail-page")).not.toContainText("12 Example Sokak");
     await expect(page.getByText("Sign in to view the employer's phone number, e-mail address and full address.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
+    const contactGate = page.locator(".job-detail-contact-gate");
+    await expect(contactGate.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(contactGate.getByRole("link", { name: "Create a free account" })).toBeVisible();
 
     await signIn(page, "candidate", "Email address", candidateEmail, candidatePassword, "Candidate sign in");
     await expect(page).toHaveURL(/\/en\/profile\/dashboard/, { timeout: 20_000 });
