@@ -16,6 +16,14 @@ type CompanyProfileSubmission =
   Database["public"]["Tables"]["company_profile_submissions"]["Row"];
 type CompanyDirectoryOverride =
   Database["public"]["Tables"]["company_directory_overrides"]["Row"];
+type PublicDirectoryOverride = Omit<
+  CompanyDirectoryOverride,
+  "phone" | "public_email" | "address"
+>;
+type PublicDirectoryCompany = Omit<
+  CompanyRow,
+  "phone" | "public_email" | "address"
+>;
 type CompanyVerificationQueue =
   Database["public"]["Functions"]["admin_list_company_verifications"]["Returns"];
 
@@ -334,7 +342,8 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
       });
     }
 
-    return (data ?? []).map((override) => ({
+    const publicOverrides = (data ?? []) as PublicDirectoryOverride[];
+    return publicOverrides.map((override) => ({
       ...override,
       phone: null,
       public_email: null,
@@ -401,7 +410,8 @@ export async function getAllVerifiedCompanies(): Promise<
     throw new Error("Verified companies could not be loaded.", { cause: error });
   }
 
-  return (data ?? []).map((company) => ({
+  const publicCompanies = (data ?? []) as PublicDirectoryCompany[];
+  return publicCompanies.map((company) => ({
     ...company,
     phone: null,
     public_email: null,
