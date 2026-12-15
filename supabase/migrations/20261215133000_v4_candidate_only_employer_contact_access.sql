@@ -1,5 +1,29 @@
 begin;
 
+-- Authenticated SELECT is row-scoped by the policies below. It is necessary
+-- for active candidates to read employer contacts and for active employer
+-- members/admins to read only the company rows their own policies permit.
+-- Anonymous callers retain their narrower, column-only public projection from
+-- the preceding privacy migration.
+grant select on table public.companies to authenticated;
+grant select on table public.company_directory_overrides to authenticated;
+
+-- Keep active platform administrators able to inspect approved directory
+-- overrides without making those rows visible to ordinary employer accounts.
+drop policy if exists company_directory_overrides_read_platform_admin
+  on public.company_directory_overrides;
+create policy company_directory_overrides_read_platform_admin
+  on public.company_directory_overrides
+  for select to authenticated
+  using (
+    public.has_platform_role('platform_admin')
+    and exists (
+      select 1 from public.profiles as actor_profile
+      where actor_profile.id = (select auth.uid())
+        and actor_profile.status = 'active'
+    )
+  );
+
 -- Only an active account with a persisted candidate profile may read all
 -- verified-employer contact fields through the public directory/company APIs.
 -- An employer account still reads its own company's row through
