@@ -158,32 +158,52 @@ export const getCurrentUser = cache(
   },
 );
 
+export async function getActiveAccountTypes(userId: string): Promise<AccountAudience[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("user_account_types")
+    .select("account_type")
+    .eq("user_id", userId)
+    .eq("status", "active");
+
+  if (error) {
+    throw new Error("The user's account types could not be verified.", { cause: error });
+  }
+
+  return (data ?? [])
+    .map(({ account_type }) => account_type)
+    .filter((value): value is AccountAudience =>
+      value === "candidate" || value === "employer",
+    );
+}
+
+export async function hasActiveAccountType(
+  userId: string,
+  accountType: AccountAudience,
+): Promise<boolean> {
+  const types = await getActiveAccountTypes(userId);
+  return types.includes(accountType);
+}
+
 export async function getSignedInAuthDestination(
   fallbackAudience: AccountAudience,
   locale: AppLocale,
 ): Promise<string | null> {
   const user = await getCurrentUser();
-  if (!user) return null;
+  if (!user || user.status !== "active") return null;
 
-  const supabase = await createSupabaseServerClient();
-  const { data: membership, error } = await supabase
-    .from("company_members")
-    .select("company_id")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .limit(1)
-    .maybeSingle();
-
-  if (error) {
-    throw new Error("The signed-in user's company destination could not be resolved.", {
-      cause: error,
-    });
+  const activeTypes = await getActiveAccountTypes(user.id);
+  if (activeTypes.includes(fallbackAudience)) {
+    return resolveAuthDestination(fallbackAudience, locale);
   }
 
-  return resolveAuthDestination(
-    membership ? "employer" : fallbackAudience,
-    locale,
-  );
+  // A single available workspace is an unambiguous destination. When both
+  // account types exist, preserve the visitor's explicit audience choice.
+  if (activeTypes.length === 1) {
+    return resolveAuthDestination(activeTypes[0], locale);
+  }
+
+  return null;
 }
 
 export const requireAuthenticatedUser = cache(
@@ -191,11 +211,15 @@ export const requireAuthenticatedUser = cache(
     const user = await getCurrentUser();
 
     if (!user) {
-      const path = options?.audience ? `/login?audience=${options.audience}` : "/login";
+      const path = options?.audience ? `/${options.audience}/login` : "/login";
       return redirectLocalized(path);
     }
     if (user.status !== "active") {
       redirect(`${getLocalePrefix(user.locale)}/login?error=account`);
+    }
+
+    if (options?.audience && !(await hasActiveAccountType(user.id, options.audience))) {
+      return redirectLocalized(`/${options.audience}/register?activate=1`);
     }
 
     return user;
@@ -206,7 +230,7 @@ export async function getCandidateWorkspace(): Promise<{
   user: CurrentUserDTO;
   profile: CandidateProfileWorkspaceValues;
 }> {
-  const user = await requireAuthenticatedUser();
+  const user = await requireAuthenticatedUser({ audience: "candidate" });
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("candidate_profiles")
