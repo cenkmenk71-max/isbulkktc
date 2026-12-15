@@ -11,6 +11,7 @@ import { getPublicJobBySlug } from "@/server/dal/jobs";
 import {
   getActiveCandidateContact,
   getActiveCandidateViewerContact,
+  getCurrentUser,
 } from "@/server/dal/user";
 
 type JobDetailPageProps = {
@@ -58,6 +59,13 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   // Employer accounts remain able to manage their own company in the workspace.
   let viewerContact: { email: string | null; emailConfirmed: boolean } | null = null;
   let applicationContact: { email: string | null; emailConfirmed: boolean } | null = null;
+  let isAuthenticatedMember = false;
+  try {
+    const currentUser = await getCurrentUser();
+    isAuthenticatedMember = currentUser?.status === "active";
+  } catch {
+    isAuthenticatedMember = false;
+  }
   try {
     viewerContact = await getActiveCandidateViewerContact();
   } catch {
@@ -90,6 +98,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
         job={job}
         viewerContact={viewerContact}
         applicationContact={applicationContact}
+        isAuthenticatedMember={isAuthenticatedMember}
       />
     </>
   );
