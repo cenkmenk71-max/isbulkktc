@@ -81,10 +81,10 @@ function isMissingOrUnauthenticatedAuthError(error: unknown): boolean {
  * An authenticated employer or a suspended account must not receive the
  * member-only employer contacts rendered on public job and company pages.
  */
-export async function getActiveCandidateContact(): Promise<{
+export const getActiveCandidateContact = cache(async (): Promise<{
   email: string | null;
   emailConfirmed: boolean;
-} | null> {
+} | null> => {
   const user = await getCurrentUser();
   if (!user || user.status !== "active") return null;
 
@@ -106,7 +106,7 @@ export async function getActiveCandidateContact(): Promise<{
     email: user.email,
     emailConfirmed: user.emailConfirmed,
   };
-}
+});
 
 export const getCurrentUser = cache(
   async (): Promise<CurrentUserDTO | null> => {
