@@ -6,14 +6,12 @@ import {
   Building2,
   Clock3,
   FileCheck2,
-  LogOut,
   MapPin,
   Plus,
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { CompanyWorkspaceNav } from "@/components/company/company-workspace-nav";
-import { signOut } from "@/features/identity/actions";
 import { DeleteAccountButton } from "@/features/identity/delete-account-button";
 import { AccountPanel } from "@/features/identity/account-panel";
 import { CompanyProfileForm } from "@/features/companies/company-profile-form";
@@ -35,7 +33,6 @@ import { noIndexMetadata } from "@/lib/seo";
 import { PushPermissionControl } from "@/components/pwa/push-permission-control";
 import { getVapidPublicKey } from "@/server/push/vapid";
 import { MarkerConversion } from "@/lib/analytics/conversion-client";
-import { PendingActionSubmitButton } from "@/components/forms/pending-action-submit-button";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -180,19 +177,10 @@ export default async function CompanyDashboardPage({
             <p>{copy("description")}</p>
           </div>
           <div className="company-management-heading-actions">
-            <Link className="button button-outline" href="/profile/dashboard">
-              {copy("candidateWorkspaceLink")}
-            </Link>
             <Link className="button button-outline" href="/company/new">
               <Plus size={16} aria-hidden="true" />
               {copy("addCompany")}
             </Link>
-            <form action={signOut}>
-              <PendingActionSubmitButton className="button button-outline">
-                <LogOut size={16} aria-hidden="true" />
-                {copy("signOut")}
-              </PendingActionSubmitButton>
-            </form>
           </div>
         </div>
         {companies.length > 1 ? (
