@@ -200,11 +200,18 @@ type Outcome = {
 };
 
 async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
-  const baselinePath = path.join(baselineDirectory, `${shot.name}.png`);
+  // The job-detail crop is stored as lossless WebP to keep this large,
+  // high-resolution baseline compact; sharp detects the format by its header.
+  const baselineExtension = shot.name === "job-detail-card" ? "webp" : "png";
+  const baselinePath = path.join(baselineDirectory, `${shot.name}.${baselineExtension}`);
   const actual = await capture(browser, shot);
 
   if (update) {
-    await writeBaseline(baselinePath, actual);
+    const baselineBytes =
+      baselineExtension === "webp"
+        ? await sharp(actual).webp({ lossless: true, quality: 90 }).toBuffer()
+        : actual;
+    await writeBaseline(baselinePath, baselineBytes);
     return { shot, status: "created" };
   }
 
