@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
-import { getCurrentUser, requirePlatformRole } from "./user";
+import { getCurrentUser, requireAuthenticatedUser, requirePlatformRole } from "./user";
 import type { Database } from "@/types/database";
 
 type CompanyRow = Database["public"]["Tables"]["companies"]["Row"];
@@ -78,11 +78,7 @@ export async function getEmployerWorkspace(requestedCompanyId?: string): Promise
   company: CompanyRow;
   latestSubmission: CompanyProfileSubmission | null;
 }> {
-  const user = await getCurrentUser();
-  if (!user) return redirectLocalized("/login?audience=employer");
-  if (user.status !== "active") {
-    redirect(`${getLocalePrefix(user.locale)}/login?audience=employer&error=account`);
-  }
+  const user = await requireAuthenticatedUser({ audience: "employer" });
 
   const supabase = await createSupabaseServerClient();
   const { data: memberships, error: membershipError } = await supabase

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocalePrefix } from "@/i18n/routing";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/server/db/supabase-server"
-import { getCurrentUser } from "@/server/dal/user"
+import { getCurrentUser, hasActiveAccountType } from "@/server/dal/user"
 import {
   type CandidateProfileFormState,
   type RegisterCandidateResumeState,
@@ -16,6 +16,9 @@ export async function saveCandidateProfile(
   formData: FormData,
 ): Promise<CandidateProfileFormState> {
   const user = await getCurrentUser();
+  if (user && !(await hasActiveAccountType(user.id, "candidate"))) {
+    return { status: "error", message: "unauthorized" };
+  }
   if (!user) {
     return { status: "error", message: "unauthorized" };
   }
@@ -144,6 +147,9 @@ export async function setCandidateTalentPoolVisibility(
 ): Promise<CandidateTalentPoolVisibilityState> {
   const previouslyVisible = previousState?.visible ?? false;
   const user = await getCurrentUser();
+  if (user && !(await hasActiveAccountType(user.id, "candidate"))) {
+    return { status: "error", message: "visibilityUnauthorized", visible: previouslyVisible };
+  }
   if (!user || user.status !== "active") {
     return { status: "error", message: "visibilityUnauthorized", visible: previouslyVisible };
   }
@@ -188,6 +194,9 @@ export async function registerCandidateResume(
   formData: FormData,
 ): Promise<RegisterCandidateResumeState> {
   const user = await getCurrentUser();
+  if (user && !(await hasActiveAccountType(user.id, "candidate"))) {
+    return { status: "error", message: "unauthorized" };
+  }
   if (!user) {
     return { status: "error", message: "unauthorized" };
   }
@@ -257,6 +266,9 @@ export async function deleteCandidateResume(
   formData: FormData,
 ): Promise<ResumeActionState> {
   const user = await getCurrentUser();
+  if (user && !(await hasActiveAccountType(user.id, "candidate"))) {
+    return { status: "error", message: "unauthorized" };
+  }
   if (!user || user.status !== "active") {
     return { status: "error", message: "unauthorized" };
   }
@@ -296,6 +308,9 @@ export async function updateCandidateResumeTitle(
   formData: FormData,
 ): Promise<ResumeActionState> {
   const user = await getCurrentUser();
+  if (user && !(await hasActiveAccountType(user.id, "candidate"))) {
+    return { status: "error", message: "unauthorized" };
+  }
   if (!user || user.status !== "active") {
     return { status: "error", message: "unauthorized" };
   }
@@ -328,6 +343,9 @@ export async function updateCandidateResumeTitle(
 }
 export async function updateCandidateResume(resumeId: string, updates: { title?: string; is_primary?: boolean }) {
   const user = await getCurrentUser();
+  if (user && !(await hasActiveAccountType(user.id, "candidate"))) {
+    throw new Error("Unauthorized: candidate workspace access is required");
+  }
   if (!user) {
     throw new Error('Unauthorized: You must be logged in to update a CV');
   }
@@ -360,6 +378,9 @@ export async function updateCandidateResume(resumeId: string, updates: { title?:
 
 export async function reorderCandidateResumes(resumeIds: string[]) {
   const user = await getCurrentUser();
+  if (user && !(await hasActiveAccountType(user.id, "candidate"))) {
+    throw new Error("Unauthorized: candidate workspace access is required");
+  }
   if (!user) {
     throw new Error('Unauthorized: You must be logged in to reorder CVs');
   }

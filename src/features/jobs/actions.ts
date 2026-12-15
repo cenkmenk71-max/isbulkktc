@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/server/db/supabase-server";
-import { getCurrentUser, getPlatformAdminMfaStatus } from "@/server/dal/user";
+import { getCurrentUser, getPlatformAdminMfaStatus, hasActiveAccountType } from "@/server/dal/user";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import {
@@ -499,6 +499,9 @@ export async function applyToJob(
   if (!user) return { ...initialApplicationFormState, status: "error", message: "unauthorized" };
   const accountError = activeUserError(user.status);
   if (accountError) return { ...initialApplicationFormState, ...accountError };
+  if (!(await hasActiveAccountType(user.id, "candidate"))) {
+    return { ...initialApplicationFormState, status: "error", message: "unauthorized" };
+  }
 
   const result = applyToJobSchema.safeParse({
     jobId: formData.get("jobId"),

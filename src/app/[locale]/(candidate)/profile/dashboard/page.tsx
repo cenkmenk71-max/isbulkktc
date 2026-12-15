@@ -30,7 +30,7 @@ type MyApplication = {
 };
 
 export default async function CandidateDashboardPage() {
-  await requireAuthenticatedUser();
+  await requireAuthenticatedUser({ audience: "candidate" });
   const { user, profile } = await getCandidateWorkspace();
   const [copy, applicationData] = await Promise.all([
     getTranslations("CandidateDashboard"),
@@ -57,10 +57,6 @@ export default async function CandidateDashboardPage() {
             <p>{copy("description")}</p>
           </div>
           <div className="candidate-dashboard-heading-actions">
-            <Link className="button button-outline" href="/company/dashboard">
-              <BriefcaseBusiness size={16} aria-hidden="true" />
-              {copy("employerWorkspaceLink")}
-            </Link>
             <form action={signOut} className="candidate-signout">
               <PendingActionSubmitButton className="button button-outline">
                 <LogOut size={16} aria-hidden="true" />

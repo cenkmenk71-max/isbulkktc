@@ -20,7 +20,7 @@ export default async function CVManagementPage({
   );
   if (!locale) notFound();
 
-  await requireAuthenticatedUser();
+  await requireAuthenticatedUser({ audience: "candidate" });
   const resumes = await listMyResumes();
 
   return (
