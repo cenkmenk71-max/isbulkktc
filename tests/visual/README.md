@@ -30,7 +30,7 @@ HOSTNAME=0.0.0.0 PORT=3000 node .next/standalone/server.js
 
 # 2. Verify (default) or (re)write the baselines.
 npx tsx tests/visual/run-visual.ts            # compare, exit 1 on a regression
-npx tsx tests/visual/run-visual.ts --update   # write PNG baselines + job-detail-card.webp
+npx tsx tests/visual/run-visual.ts --update   # write PNG baselines + job-detail-card.png
 ```
 
 `PLAYWRIGHT_BASE_URL` overrides the target (default `http://localhost:3000`).
@@ -143,7 +143,7 @@ baselines, read them out of the CI artifacts rather than writing them locally:
    `visual-regression-artifacts` (the `*.actual.png` for every shot).
 2. Download the artifact and copy each reviewed `*.actual.png` into
    `tests/visual/baselines/<name>.png`; the job-detail crop uses
-   `tests/visual/baselines/job-detail-card.webp` instead.
+   `tests/visual/baselines/job-detail-card.png` instead.
 3. For the WebP crop, encode losslessly; verify decoded dimensions are unchanged
    and the per-channel delta from the captured PNG is no greater than the runner's
    channel tolerance of 12. The comparison must report zero changed pixels.
@@ -163,7 +163,7 @@ visual difference — never use a new baseline to hide an unexplained regression
 | `support/shots.ts` | The shot list and the default thresholds. Not a test file. |
 | `support/image-diff.ts` | RGBA decode, tolerance diff, red-over-dim diff render, baseline I/O. |
 | `run-visual.ts` | The browser runner: capture, diff, report, exit code. |
-| `baselines/*.png`, `baselines/job-detail-card.webp` | The committed reference renders. |
+| `baselines/*.png`, `baselines/job-detail-card.png` | The committed reference renders. |
 | `../../tests/unit/visual-image-diff.test.ts` | Unit coverage for the diff arithmetic, in the fast gate. |
 
 ## Rules
