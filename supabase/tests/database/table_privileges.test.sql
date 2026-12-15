@@ -188,11 +188,13 @@ select ok(
   and not has_column_privilege('anon', 'public.companies', 'phone', 'SELECT')
   and not has_column_privilege('anon', 'public.companies', 'public_email', 'SELECT')
   and not has_column_privilege('anon', 'public.companies', 'address', 'SELECT')
+  and not has_column_privilege('anon', 'public.companies', 'profile_description', 'SELECT')
   and has_column_privilege('anon', 'public.company_directory_overrides', 'directory_entry_id', 'SELECT')
   and has_column_privilege('anon', 'public.company_directory_overrides', 'company_name', 'SELECT')
   and not has_column_privilege('anon', 'public.company_directory_overrides', 'phone', 'SELECT')
   and not has_column_privilege('anon', 'public.company_directory_overrides', 'public_email', 'SELECT')
-  and not has_column_privilege('anon', 'public.company_directory_overrides', 'address', 'SELECT'),
+  and not has_column_privilege('anon', 'public.company_directory_overrides', 'address', 'SELECT')
+  and not has_column_privilege('anon', 'public.company_directory_overrides', 'profile_description', 'SELECT'),
   'anonymous visitors can read public company-directory fields but not member contact columns'
 );
 
