@@ -159,7 +159,7 @@ test("job-detail visual fixture keeps an absolute published date across seed reg
   const slugPosition = seedSql.indexOf(`'${visualSlug}'`);
   assert.notEqual(slugPosition, -1, "the visual route's seed job must exist");
   const rowStart = seedSql.lastIndexOf("  (", slugPosition);
-  const rowEnd = seedSql.indexOf("\\n  )", slugPosition);
+  const rowEnd = seedSql.indexOf("\n  )", slugPosition);
   assert.ok(rowStart >= 0 && rowEnd > rowStart, "the visual job tuple must be readable");
   const visualJobRow = seedSql.slice(rowStart, rowEnd);
 
