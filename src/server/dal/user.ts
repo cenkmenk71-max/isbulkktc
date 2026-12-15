@@ -81,26 +81,8 @@ function isMissingOrUnauthenticatedAuthError(error: unknown): boolean {
 }
 
 /**
- * Returns the contact-view entitlement for any authenticated active member.
- * Candidate-profile completion is intentionally not required to view employer
- * contact information; candidate profiles only unlock the application workflow.
- */
-export const getActiveMemberContact = cache(async (): Promise<{
-  email: string | null;
-  emailConfirmed: boolean;
-} | null> => {
-  const user = await getCurrentUser();
-  if (!user || user.status !== "active") return null;
-
-  return {
-    email: user.email,
-    emailConfirmed: user.emailConfirmed,
-  };
-});
-
-/**
- * Returns candidate-only application entitlement. A valid active account must
- * also have its candidate profile before the CV/application flow is rendered.
+ * Returns a candidate account's active contact/application entitlement.
+ * A persisted candidate account mode and candidate profile are both required.
  */
 export const getActiveCandidateContact = cache(async (): Promise<{
   email: string | null;

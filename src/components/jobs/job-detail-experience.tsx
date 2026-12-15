@@ -39,22 +39,22 @@ export async function JobDetailExperience({
     getTranslations({ locale, namespace: "HomeJobSearch" }),
   ]);
 
-  const isActiveMember = viewerContact !== null;
+  const canViewEmployerContacts = viewerContact !== null;
   const summaryIsRedundant = job.summary
     ? isRedundantJobSummary(job.summary, job.description ?? "")
     : true;
-  const companyPhone = isActiveMember ? job.company.phone?.trim() || null : null;
-  const companyEmail = isActiveMember
+  const companyPhone = canViewEmployerContacts ? job.company.phone?.trim() || null : null;
+  const companyEmail = canViewEmployerContacts
     ? job.company.public_email?.trim() || null
     : null;
   const normalizedCompanyPhone = companyPhone?.replace(/[^\d+]/g, "") ?? "";
   const canCallCompany = /^\+?\d{7,15}$/.test(normalizedCompanyPhone);
-  const companyStreetAddress = isActiveMember
+  const companyStreetAddress = canViewEmployerContacts
     ? job.company.address?.trim() ?? ""
     : "";
   const companyMunicipality = job.company.municipality?.trim() ?? "";
   const companyFullAddress =
-    isActiveMember && companyStreetAddress
+    canViewEmployerContacts && companyStreetAddress
       ? companyMunicipality &&
         !companyStreetAddress
           .toLocaleLowerCase()
@@ -196,7 +196,7 @@ export async function JobDetailExperience({
             </div>
             <aside className="job-detail-aside">
               {job.publication_source === "platform" &&
-              (!isAuthenticatedMember || isActiveMember) ? (
+              (!isAuthenticatedMember || canViewEmployerContacts) ? (
                 <JobApplicationForm
                   contact={applicationContact}
                   jobId={job.id}
