@@ -81,7 +81,9 @@ export default async function RegisterPage({
       title={copy(`${resolvedAudience}.title`)}
     >
       <AccountAudienceGate page="/register" currentAudience={resolvedAudience} />
-      <SignUpForm audience={resolvedAudience} providers={providers} />
+      {audience.success ? (
+        <SignUpForm audience={audience.data} providers={providers} />
+      ) : null}
     </EditorialFormPage>
   );
 }
