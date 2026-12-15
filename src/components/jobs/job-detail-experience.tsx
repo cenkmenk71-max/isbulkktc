@@ -94,12 +94,14 @@ export async function JobDetailExperience({
             <p className="jobs-section-kicker">{t("eyebrow")}</p>
             <h1>{job.title}</h1>
             <div className="job-detail-identity">
-              <EmployerLogo
-                companyName={job.company.name}
-                logoUrl={job.company.logo_url}
-                className="job-detail-employer-logo"
-                sizes="76px"
-              />
+              {isActiveMember ? (
+                <EmployerLogo
+                  companyName={job.company.name}
+                  logoUrl={job.company.logo_url}
+                  className="job-detail-employer-logo"
+                  sizes="76px"
+                />
+              ) : null}
               <div>
                 {isActiveMember ? (
                   <Link className="job-detail-company" href="/companies">
@@ -109,44 +111,57 @@ export async function JobDetailExperience({
                 ) : (
                   <span className="job-detail-company">{job.company.name}</span>
                 )}
-                {job.company.categories.length > 0 ? (
+                {isActiveMember && job.company.categories.length > 0 ? (
                   <p className="job-detail-employer-category">
                     {job.company.categories.join(" · ")}
                   </p>
                 ) : null}
               </div>
-              <span className="job-detail-badge">
-                {job.publication_source === "platform" ? t("platformBadge") : t("sourceBadge")}
-              </span>
+              {isActiveMember ? (
+                <span className="job-detail-badge">
+                  {job.publication_source === "platform" ? t("platformBadge") : t("sourceBadge")}
+                </span>
+              ) : null}
             </div>
             <div className="job-detail-facts">
-              <span>
-                <BriefcaseBusiness size={16} aria-hidden="true" />
-                {searchCopy(getJobTypeMessageKey(job.job_type))}
-              </span>
-              <span>
-                <MapPin size={16} aria-hidden="true" />
-                {job.district
-                  ? searchCopy(getDistrictMessageKey(job.district))
-                  : t("locationNotSpecified")}
-              </span>
-              {job.workplace_mode ? (
+              {isActiveMember ? (
+                <>
+                  <span>
+                    <BriefcaseBusiness size={16} aria-hidden="true" />
+                    {searchCopy(getJobTypeMessageKey(job.job_type))}
+                  </span>
+                  <span>
+                    <MapPin size={16} aria-hidden="true" />
+                    {job.district
+                      ? searchCopy(getDistrictMessageKey(job.district))
+                      : t("locationNotSpecified")}
+                  </span>
+                  {job.workplace_mode ? (
+                    <span>
+                      {searchCopy(getWorkplaceModeMessageKey(job.workplace_mode))}
+                    </span>
+                  ) : null}
+                  {job.published_at ? (
+                    <span className="job-detail-published-date">
+                      <CalendarDays size={16} aria-hidden="true" />
+                      {t("publishedOn", {
+                        date: new Intl.DateTimeFormat(locale, {
+                          dateStyle: "medium",
+                        }).format(new Date(job.published_at)),
+                      })}
+                    </span>
+                  ) : null}
+                </>
+              ) : (
                 <span>
-                  {searchCopy(getWorkplaceModeMessageKey(job.workplace_mode))}
+                  <MapPin size={16} aria-hidden="true" />
+                  {job.district
+                    ? searchCopy(getDistrictMessageKey(job.district))
+                    : t("locationNotSpecified")}
                 </span>
-              ) : null}
-              {job.published_at ? (
-                <span className="job-detail-published-date">
-                  <CalendarDays size={16} aria-hidden="true" />
-                  {t("publishedOn", {
-                    date: new Intl.DateTimeFormat(locale, {
-                      dateStyle: "medium",
-                    }).format(new Date(job.published_at)),
-                  })}
-                </span>
-              ) : null}
+              )}
             </div>
-            {job.summary && !summaryIsRedundant ? (
+            {isActiveMember && job.summary && !summaryIsRedundant ? (
               <p className="job-detail-summary">{job.summary}</p>
             ) : null}
           </header>
@@ -159,7 +174,7 @@ export async function JobDetailExperience({
                   <p className="job-detail-body">{job.description}</p>
                 </section>
               ) : null}
-              {responsibilities.length > 0 ? (
+              {isActiveMember && responsibilities.length > 0 ? (
                 <section className="job-detail-section job-detail-section--bullets" data-reveal>
                   <h2>{t("responsibilitiesTitle")}</h2>
                   <ul className="job-detail-list">
@@ -171,7 +186,7 @@ export async function JobDetailExperience({
                   </ul>
                 </section>
               ) : null}
-              {requirements.length > 0 ? (
+              {isActiveMember && requirements.length > 0 ? (
                 <section className="job-detail-section job-detail-section--bullets" data-reveal>
                   <h2>{t("requirementsTitle")}</h2>
                   <ul className="job-detail-list">
@@ -196,12 +211,13 @@ export async function JobDetailExperience({
                   resumes={resumes}
                 />
               ) : null}
-              <section className="job-detail-company-card">
-                <span>{t("companyLabel")}</span>
-                <strong>{job.company.name}</strong>
-                {job.company.profile_description ? (
-                  <p>{job.company.profile_description}</p>
-                ) : null}
+              {isActiveMember || job.publication_source === "source_site" ? (
+                <section className="job-detail-company-card">
+                  <span>{t("companyLabel")}</span>
+                  <strong>{job.company.name}</strong>
+                  {isActiveMember && job.company.profile_description ? (
+                    <p>{job.company.profile_description}</p>
+                  ) : null}
                 {companyPhone ? (
                   <p>
                     <Phone size={15} aria-hidden="true" />
@@ -264,8 +280,9 @@ export async function JobDetailExperience({
                       <ArrowUpRight size={14} aria-hidden="true" />
                     </a>
                   ) : null}
-                </div>
-              </section>
+                  </div>
+                </section>
+              ) : null}
             </aside>
           </div>
         </article>
