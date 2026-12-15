@@ -50,18 +50,20 @@ export async function JobDetailExperience({
   const companyStreetAddress = isActiveMember
     ? job.company.address?.trim() ?? ""
     : "";
-  const companyMunicipality = isActiveMember
-    ? job.company.municipality?.trim() ?? ""
-    : "";
-  const companyFullAddress = isActiveMember
-    ? companyStreetAddress &&
-      companyMunicipality &&
-      !companyStreetAddress
-        .toLocaleLowerCase()
-        .includes(companyMunicipality.toLocaleLowerCase())
-      ? `${companyStreetAddress}, ${companyMunicipality}`
-      : companyStreetAddress || companyMunicipality
-    : null;
+  const companyMunicipality = job.company.municipality?.trim() ?? "";
+  const companyFullAddress =
+    isActiveMember && companyStreetAddress
+      ? companyMunicipality &&
+        !companyStreetAddress
+          .toLocaleLowerCase()
+          .includes(companyMunicipality.toLocaleLowerCase())
+        ? `${companyStreetAddress}, ${companyMunicipality}`
+        : companyStreetAddress
+      : null;
+  const companyPublicDistrict =
+    companyMunicipality && companyMunicipality !== job.district
+      ? companyMunicipality
+      : null;
   const sourceListingHost =
     job.publication_source === "source_site" && job.source_listing_url
       ? new URL(job.source_listing_url).hostname
@@ -239,6 +241,11 @@ export async function JobDetailExperience({
                   <p>
                     <MapPin size={15} aria-hidden="true" />
                     {t("companyFullAddress")}: {companyFullAddress}
+                  </p>
+                ) : companyPublicDistrict ? (
+                  <p>
+                    <MapPin size={15} aria-hidden="true" />
+                    {t("companyLocation")}: {companyPublicDistrict}
                   </p>
                 ) : null}
                 {!isActiveMember ? (
