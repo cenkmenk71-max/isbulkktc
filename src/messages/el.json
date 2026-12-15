@@ -1121,10 +1121,7 @@
     "sourceBadge": "Εξωτερική πηγή",
     "companyPhone": "Τηλέφωνο εταιρείας",
     "companyFullAddress": "Πλήρης διεύθυνση",
-    "companyEmail": "Email εταιρείας",
-    "contactsMembersOnly": "Συνδεθείτε για να δείτε το τηλέφωνο, τη διεύθυνση email και την πλήρη διεύθυνση του εργοδότη.",
-    "contactSignIn": "Σύνδεση",
-    "contactSignUp": "Δωρεάν εγγραφή"
+    "companyEmail": "Email εταιρείας"
   },
   "JobApplication": {
     "title": "Υποβάλετε αίτηση για τη θέση",
