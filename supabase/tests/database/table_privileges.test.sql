@@ -200,9 +200,10 @@ select ok(
 
 select ok(
   has_table_privilege('authenticated', 'public.profiles', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.profiles', 'account_audience', 'UPDATE')
   and has_table_privilege('authenticated', 'public.applications', 'SELECT')
   and has_table_privilege('authenticated', 'public.jobs', 'SELECT'),
-  'signed-in sessions keep their own-row reads'
+  'signed-in sessions can read their profile but cannot forge the persisted account mode'
 );
 
 -- The live-support read is a member-only table grant, scoped by RLS to the
