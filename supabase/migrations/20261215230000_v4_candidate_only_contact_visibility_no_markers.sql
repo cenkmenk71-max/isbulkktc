@@ -69,33 +69,38 @@ as $function$
             pg_catalog.regexp_replace(
               pg_catalog.regexp_replace(
                 pg_catalog.regexp_replace(
-                  _value,
-                  '(^|[^[:alnum:]_])((Açık[[:space:]]+adres|Açık[[:space:]]+konum|Tam[[:space:]]+adres|Şirket(in)?[[:space:]]+adresi|İş[[:space:]]*yeri[[:space:]]+adresi|İşyeri[[:space:]]+adresi|Adres|Address|Full[[:space:]]+address|Office[[:space:]]+address|Company[[:space:]]+address|Registered[[:space:]]+address|Head[[:space:]]+office)[[:space:]]*[:：-][[:space:]]*)[^;.!?\r\n]+',
+                  pg_catalog.regexp_replace(
+                    _value,
+                    '(^|[^[:alnum:]_])((Açık[[:space:]]+adres|Açık[[:space:]]+konum|Tam[[:space:]]+adres|Şirket(in)?[[:space:]]+adresi|İş[[:space:]]*yeri[[:space:]]+adresi|İşyeri[[:space:]]+adresi|Adres|Address|Full[[:space:]]+address|Office[[:space:]]+address|Company[[:space:]]+address|Registered[[:space:]]+address|Head[[:space:]]+office)[[:space:]]*[:：-][[:space:]]*)[^;.!?\r\n]+',
+                    '\1',
+                    'gi'
+                  ),
+                  '(^|[^[:alnum:]_])((E-?posta|E-?mail|Email)[[:space:]]*[:：-][[:space:]]*)',
                   '\1',
                   'gi'
                 ),
-                '(^|[^[:alnum:]_])((E-?posta|E-?mail|Email)[[:space:]]*[:：-][[:space:]]*)',
+                '(^|[^[:alnum:]_])((İletişim([[:space:]]+ve[[:space:]]+başvuru)?|Başvuru([[:space:]]+Tel)?|WhatsApp([[:space:]]+CV)?([[:space:]]+Başvuru)?|Telefon([[:space:]]+numarası)?|Tel\.?|GSM|Phone([[:space:]]+number)?|Telephone|Call|Contact([[:space:]]+(details|information))?)[[:space:]]*[:：-][[:space:]]*)[^;.!?\r\n]+',
                 '\1',
                 'gi'
               ),
-              '(^|[^[:alnum:]_])((İletişim([[:space:]]+ve[[:space:]]+başvuru)?|Başvuru([[:space:]]+Tel)?|WhatsApp([[:space:]]+CV)?([[:space:]]+Başvuru)?|Telefon([[:space:]]+numarası)?|Tel\.?|GSM|Phone([[:space:]]+number)?|Telephone|Call)[[:space:]]*[:：-][[:space:]]*)[^;.!?\r\n]+',
-              '\1',
+              '[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}',
+              '',
               'gi'
             ),
-            '[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}',
-            '',
-            'gi'
+            '(^|[^[:digit:]])((\+|00)[[:space:].()/-]*[1-9][0-9]{0,2}[[:space:].()/-]*[0-9][0-9[:space:].()/-]{4,}[0-9])([^[:digit:]]|$)',
+            '\1\4',
+            'g'
           ),
-          '(^|[^[:digit:]])((\+|00)[[:space:].()/-]*[1-9][0-9]{0,2}[[:space:].()/-]*[0-9][0-9[:space:].()/-]{4,}[0-9])([^[:digit:]]|$)',
+          '(^|[^[:digit:]])((90|357)[[:space:].()/-]*[0-9][0-9[:space:].()/-]{5,}[0-9])([^[:digit:]]|$)',
           '\1\4',
           'g'
         ),
-        '(^|[^[:digit:]])((90|357)[[:space:].()/-]*[0-9][0-9[:space:].()/-]{5,}[0-9])([^[:digit:]]|$)',
-        '\1\4',
+        '(^|[^[:digit:]])(0?5[0-9]{2}[[:space:].()/-]*[0-9]{3}[[:space:].()/-]*[0-9]{2}[[:space:].()/-]*[0-9]{2}|0?392[[:space:].()/-]*[0-9]{3}[[:space:].()/-]*[0-9]{2}[[:space:].()/-]*[0-9]{2})([^[:digit:]]|$)',
+        '\1\3',
         'g'
       ),
-      '(^|[^[:digit:]])(0?5[0-9]{2}[[:space:].()/-]*[0-9]{3}[[:space:].()/-]*[0-9]{2}[[:space:].()/-]*[0-9]{2}|0?392[[:space:].()/-]*[0-9]{3}[[:space:].()/-]*[0-9]{2}[[:space:].()/-]*[0-9]{2})([^[:digit:]]|$)',
-      '\1\3',
+      '[[:blank:]]*[;,:|][[:blank:]]*([;,:|][[:blank:]]*)+',
+      ' ',
       'g'
     ),
     E' \t\r\n;,:|'
