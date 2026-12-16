@@ -1126,7 +1126,15 @@
     "sourceBadge": "External source",
     "companyPhone": "טלפון החברה",
     "companyFullAddress": "כתובת מלאה",
-    "companyEmail": "דוא״ל החברה"
+    "companyEmail": "דוא״ל החברה",
+    "workLocationLabel": "מיקום העבודה",
+    "applicationContactTitle": "איך מגישים מועמדות",
+    "applicationContactPerson": "איש קשר להגשת מועמדות",
+    "applicationInstructionsLabel": "הנחיות להגשת מועמדות",
+    "callToApply": "להתקשר להגשת מועמדות",
+    "whatsappToApply": "להגיש מועמדות ב‑WhatsApp",
+    "emailToApply": "להגיש מועמדות בדוא״ל",
+    "openApplicationForm": "פתיחת דף הגשת מועמדות"
   },
   "JobApplication": {
     "title": "Apply for this role",
