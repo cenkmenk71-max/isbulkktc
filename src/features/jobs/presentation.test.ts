@@ -11,6 +11,16 @@ test("cleanPublicJobText removes internal source-verification notes", () => {
   );
 });
 
+
+test("cleanPublicJobText removes embedded phone numbers and e-mail addresses from public copy", () => {
+  assert.equal(
+    cleanPublicJobText(
+      "Müşteri taleplerini yanıtlayın. Telefon: +90 533 885 65 45. E-posta: jobs@example.com.",
+    ),
+    "Müşteri taleplerini yanıtlayın.",
+  );
+});
+
 test("cleanPublicJobText keeps useful application directions and removes internal notes", () => {
   assert.equal(
     cleanPublicJobText(
