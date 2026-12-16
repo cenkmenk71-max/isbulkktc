@@ -4,38 +4,51 @@ const locales = [
   {
     path: "/tr/packages",
     locale: "tr",
+    direction: "ltr",
     title: "Firmanız için en uygun ilan paketini seçin.",
     removedCatalog: "İlan yayınlama hakları",
   },
   {
     path: "/en/packages",
     locale: "en",
+    direction: "ltr",
     title: "Choose the right job package for your company.",
     removedCatalog: "Job posting rights",
   },
   {
     path: "/ru/packages",
     locale: "ru",
+    direction: "ltr",
     title: "Выберите подходящий пакет вакансий для вашей компании.",
     removedCatalog: "Права на публикацию вакансий",
   },
   {
     path: "/el/packages",
     locale: "el",
+    direction: "ltr",
     title: "Επιλέξτε το κατάλληλο πακέτο αγγελιών για την εταιρεία σας.",
     removedCatalog: "Δικαιώματα δημοσίευσης θέσεων",
   },
   {
     path: "/fa/packages",
     locale: "fa",
+    direction: "rtl",
     title: "بسته آگهی شغلی مناسب برای شرکت خود انتخاب کنید.",
     removedCatalog: "حقوق انتشار آگهی شغلی",
   },
   {
     path: "/de/packages",
     locale: "de",
+    direction: "ltr",
     title: "Wählen Sie das passende Stellenanzeigen-Paket für Ihr Unternehmen.",
     removedCatalog: "Rechte für Stellenanzeigen",
+  },
+  {
+    path: "/he/packages",
+    locale: "he",
+    direction: "rtl",
+    title: "בחרו את חבילת המשרות המתאימה לחברה שלכם.",
+    removedCatalog: "זכויות פרסום משרות",
   },
 ];
 
@@ -48,6 +61,7 @@ test("package proposals and the interactive vending machine are public", async (
     await page.goto(copy.path);
 
     await expect(page.locator("html")).toHaveAttribute("lang", copy.locale);
+    await expect(page.locator("html")).toHaveAttribute("dir", copy.direction);
     await expect(page.locator(".packages-hero-image")).toHaveAttribute(
       "fetchpriority",
       "high",

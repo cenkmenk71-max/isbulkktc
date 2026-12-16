@@ -884,3 +884,38 @@ test("Hebrew homepage, navigation and job search use localized interface copy", 
   }
 });
 
+
+
+test("Hebrew public pages and account-entry flows use Hebrew copy with intact placeholders", () => {
+  const hebrew = flatten(readMessages("he"));
+  const english = flatten(readMessages("en"));
+  const namespaces = [
+    "PackagesMeta.", "PackagesPage.", "JobsMeta.", "JobsPage.", "InstallMeta.", "Install.",
+    "CompaniesMeta.", "CompanyDirectory.", "AboutMeta.", "AboutPage.",
+    "ContactMeta.", "ContactPage.", "Footer.", "AccountPages.",
+    "AccountAudience.", "CompanyRegistration.", "AuthForms.", "HomeJourney.",
+    "NotFound.", "AppError.",
+  ];
+  const intentionalLatinOnly = new Set(["Footer.supportWhatsAppLabel", "Footer.information"]);
+  const namedPlaceholders = (value: string) =>
+    [...value.matchAll(/\{(\w+)(?:\s*,[^}]*)?\}/g)].map((match) => match[1]).sort();
+  const percentPlaceholders = (value: string) =>
+    [...value.matchAll(/%[A-Z_]+%/g)].map((match) => match[0]).sort();
+
+  for (const [key, source] of Object.entries(english)) {
+    if (!namespaces.some((prefix) => key.startsWith(prefix))) continue;
+    if (intentionalLatinOnly.has(key)) continue;
+    assert.notEqual(hebrew[key], source, `he.${key} must not fall back to English`);
+    assert.match(hebrew[key], /[֐-׿]/u, `he.${key} must contain Hebrew copy`);
+    assert.deepEqual(
+      namedPlaceholders(hebrew[key]),
+      namedPlaceholders(source),
+      `he.${key} must preserve named and ICU placeholders`,
+    );
+    assert.deepEqual(
+      percentPlaceholders(hebrew[key]),
+      percentPlaceholders(source),
+      `he.${key} must preserve package template placeholders`,
+    );
+  }
+});

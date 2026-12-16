@@ -5,7 +5,7 @@ import test from "node:test";
 import { NextIntlClientProvider } from "next-intl";
 import LocaleError from "../../src/app/[locale]/error";
 
-const locales = ["tr", "en", "ru", "el", "fa", "de"] as const;
+const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 
 test("localized route error gives recovery actions without exposing server errors", () => {
   for (const locale of locales) {
