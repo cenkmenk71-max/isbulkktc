@@ -18,7 +18,6 @@ import {
   applyToJobSchema,
   companyJobPackageAssignmentSchema,
   jobDraftSchema,
-  jobIdSchema,
   jobPackageSchema,
   jobReviewSchema,
   updatePublishedJobSchema,
