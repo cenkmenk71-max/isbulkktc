@@ -2,8 +2,8 @@ import { toJobDescriptionHtml } from "@/content/ai-visibility/job-description-ht
 import { jobLocationPostalAddress } from "@/content/ai-visibility/postal-codes";
 import { regionNames, SITE_NAME } from "@/content/ai-visibility/site";
 import { routing } from "@/i18n/routing";
-import { cleanPublicJobText } from "./presentation";
 import { getLocalizedPageUrl } from "@/lib/seo";
+import { cleanPublicJobText } from "./presentation";
 import type { PublicJobListing } from "@/server/dal/jobs";
 import { resolveJobDateModified } from "./job-modified-at";
 
