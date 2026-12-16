@@ -1216,6 +1216,14 @@ export type Database = {
         Args: { _company_id: string };
         Returns: undefined;
       };
+      admin_get_job_moderation_context: {
+        Args: { _job_ids: string[] };
+        Returns: {
+          job_id: string;
+          creator_display_name: string | null;
+          company_verification_status: string;
+        }[];
+      };
       admin_list_company_verifications: {
         Args: Record<PropertyKey, never>;
         Returns: {

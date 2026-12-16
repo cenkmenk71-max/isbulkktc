@@ -630,6 +630,8 @@ export async function getPendingJobsForReview(input?: {
 }): Promise<{
   jobs: JobRow[];
   companyNames: Record<string, string>;
+  creatorNames: Record<string, string>;
+  companyVerificationStatuses: Record<string, string>;
   nextCursor: { createdAt: string; id: string } | null;
 }> {
   await requirePlatformRole("platform_admin");
@@ -673,6 +675,8 @@ export async function getPendingJobsForReview(input?: {
   const last = jobs.at(-1);
   const companyIds = [...new Set(jobs.map(({ company_id }) => company_id))];
   const companyNames: Record<string, string> = {};
+  const creatorNames: Record<string, string> = {};
+  const companyVerificationStatuses: Record<string, string> = {};
 
   if (companyIds.length > 0) {
     const { data: companies, error: companiesError } = await supabase
@@ -689,9 +693,32 @@ export async function getPendingJobsForReview(input?: {
     for (const company of companies) companyNames[company.id] = company.name;
   }
 
+  if (jobs.length > 0) {
+    // Profiles are intentionally not directly readable by platform admins under
+    // RLS. This narrowly scoped RPC returns display names only, and independently
+    // re-checks the platform-admin AAL2 boundary inside PostgreSQL.
+    const { data: moderationContext, error: contextError } = await supabase.rpc(
+      "admin_get_job_moderation_context",
+      { _job_ids: jobs.map(({ id }) => id) },
+    );
+
+    if (contextError) {
+      throw new Error("Moderation queue provenance could not be loaded.", {
+        cause: contextError,
+      });
+    }
+
+    for (const context of moderationContext ?? []) {
+      if (context.creator_display_name) creatorNames[context.job_id] = context.creator_display_name;
+      companyVerificationStatuses[context.job_id] = context.company_verification_status;
+    }
+  }
+
   return {
     jobs,
     companyNames,
+    creatorNames,
+    companyVerificationStatuses,
     nextCursor: hasMore && last
       ? { createdAt: last.created_at, id: last.id }
       : null,
