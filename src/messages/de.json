@@ -2179,7 +2179,8 @@
       "aiPreCheck": "KI-Vorprüfung",
       "aiChecking": "Wird geprüft…",
       "aiPreCheckResult": "Ergebnis der KI-Vorprüfung",
-      "aiDecisionNote": "Entscheidungsnotiz"
+      "aiDecisionNote": "Entscheidungsnotiz",
+      "moderationNoteTitle": "Hinweise zur Admin-Prüfung"
     }
   },
   "TalentPool": {
