@@ -140,7 +140,6 @@ const internalJobCopyPatterns = [
   /\bnumaranın.*?(?:eşleş|doğrulan)/i,
   /(?:^|[\s:])(?:telefon|tel\.?|gsm|cep telefonu|e-?posta|email|mail|whatsapp)\s*[:：-]\s*[^\n]{4,}/i,
   /\b(?:\+?\d[\d\s().-]{7,}\d)\b/,
-  /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
   /\b(?:işveren|işletme|pozisyonun)\b.{0,100}\b(?:güncelliği|teyit|doğrula).{0,60}\b(?:teyit|doğrula|edilmelidir|beklemektedir)/i,
 ];
 
