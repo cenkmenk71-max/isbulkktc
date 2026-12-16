@@ -12,21 +12,6 @@ import {
 
 installBoundaryMocks();
 
-/**
- * `getHeaderSession` — the session state the global header hydrates with.
- *
- * The header sits in the shared locale layout, so this action runs on nearly
- * every page, and its doc-comment states the contract explicitly: *fails closed —
- * any lookup problem reports the signed-out state rather than a broken header.*
- * The pure routing rule is pinned by `tests/unit/header-session.test.ts`, but the
- * action itself — the part that decides signed-in vs signed-out and queries the
- * employer membership — had no test at all. A regression here is invisible to the
- * unit layer and only shows up as a wrong dashboard link (or a blank header) in a
- * browser.
- *
- * The action body, `getCurrentUser` and the DAL all run as written.
- */
-
 const ID = "00000000-0000-4000-8000-000000000001";
 
 function headerSession() {
@@ -40,46 +25,77 @@ function fromCalls(table: string) {
   );
 }
 
-/** A signed-in, active visitor whose profile row loads normally. */
 function signedInTables(
-  companyMembers: TableOutcome = { data: null, error: null, count: 0 },
+  accountTypes: TableOutcome = { data: [], error: null, count: 0 },
 ) {
   return {
     profiles: { data: fakeProfileRow(), error: null },
-    company_members: companyMembers,
+    user_account_types: accountTypes,
+    user_roles: { data: null, error: null, count: 0 },
   };
 }
 
-test("a visitor with no session reports signed out and never reads the membership", async () => {
+test("a visitor with no session reports signed out without reading workspace data", async () => {
   resetBoundary({ user: undefined, tables: signedInTables() });
   const { getHeaderSession } = await headerSession();
 
   assert.deepEqual(await getHeaderSession(), { signedIn: false });
-  assert.deepEqual(
-    fromCalls("company_members"),
-    [],
-    "a signed-out header must not query employer membership",
-  );
+  assert.deepEqual(fromCalls("user_account_types"), []);
 });
 
-test("a suspended account reports signed out", async () => {
+test("a suspended profile reports signed out", async () => {
   resetBoundary({
     user: fakeAuthUser(),
     tables: {
       profiles: { data: fakeProfileRow({ status: "suspended" }), error: null },
-      company_members: { data: null, error: null, count: 1 },
+      user_account_types: {
+        data: [{ account_type: "candidate", status: "active" }],
+        error: null,
+        count: 1,
+      },
     },
   });
   const { getHeaderSession } = await headerSession();
 
   assert.deepEqual(await getHeaderSession(), { signedIn: false });
-  assert.deepEqual(fromCalls("company_members"), []);
+  assert.deepEqual(fromCalls("user_account_types"), []);
 });
 
-test("an employer owner gets the company dashboard and their display name", async () => {
+test("a candidate-only account exposes only the candidate workspace", async () => {
   resetBoundary({
     user: fakeAuthUser(),
-    tables: signedInTables({ data: null, error: null, count: 2 }),
+    tables: signedInTables({
+      data: [{ account_type: "candidate", status: "active" }],
+      error: null,
+      count: 1,
+    }),
+  });
+  const { getHeaderSession } = await headerSession();
+
+  assert.deepEqual(await getHeaderSession(), {
+    signedIn: true,
+    displayName: "Ada Lovelace",
+    dashboardHref: "/profile/dashboard",
+    isPlatformAdmin: false,
+    candidateWorkspace: true,
+    employerWorkspace: false,
+    candidateWorkspaceSuspended: false,
+    employerWorkspaceSuspended: false,
+  });
+
+  const [query] = fromCalls("user_account_types");
+  assert.ok(query, "the header must read the signed-in user's own workspace rows");
+  assert.ok(query.ops.includes(`eq:user_id="${ID}"`));
+});
+
+test("an employer-only account exposes the employer workspace without company data access", async () => {
+  resetBoundary({
+    user: fakeAuthUser(),
+    tables: signedInTables({
+      data: [{ account_type: "employer", status: "active" }],
+      error: null,
+      count: 1,
+    }),
   });
   const { getHeaderSession } = await headerSession();
 
@@ -88,47 +104,91 @@ test("an employer owner gets the company dashboard and their display name", asyn
     displayName: "Ada Lovelace",
     dashboardHref: "/company/dashboard",
     isPlatformAdmin: false,
+    candidateWorkspace: false,
+    employerWorkspace: true,
+    candidateWorkspaceSuspended: false,
+    employerWorkspaceSuspended: false,
   });
-
-  // The membership lookup must be scoped to the session user and to *owner*
-  // membership: a recruiter (or another company's owner) must not land the
-  // visitor on the employer dashboard.
-  const [membership] = fromCalls("company_members");
-  assert.ok(membership, "the membership lookup was not issued");
-  assert.ok(membership.ops.some((op) => op === `eq:user_id="${ID}"`));
-  assert.ok(membership.ops.includes("eq:membership_role=\"owner\""));
-  assert.ok(membership.ops.includes("eq:status=\"active\""));
+  assert.deepEqual(
+    fromCalls("company_members"),
+    [],
+    "header workspace participation must not imply access to a company membership",
+  );
 });
 
-test("a candidate with no owner membership gets the candidate dashboard", async () => {
+test("a dual-workspace account exposes both workspaces with a stable candidate default", async () => {
   resetBoundary({
     user: fakeAuthUser(),
-    tables: signedInTables({ data: null, error: null, count: 0 }),
+    tables: signedInTables({
+      data: [
+        { account_type: "candidate", status: "active" },
+        { account_type: "employer", status: "active" },
+      ],
+      error: null,
+      count: 2,
+    }),
   });
   const { getHeaderSession } = await headerSession();
 
-  assert.deepEqual(await getHeaderSession(), {
-    signedIn: true,
-    displayName: "Ada Lovelace",
-    dashboardHref: "/profile/dashboard",
-    isPlatformAdmin: false,
-  });
+  const session = await getHeaderSession();
+  assert.equal(session.signedIn, true);
+  if (!session.signedIn) throw new Error("expected a signed-in session");
+  assert.equal(session.candidateWorkspace, true);
+  assert.equal(session.employerWorkspace, true);
+  assert.equal(session.dashboardHref, "/profile/dashboard");
 });
 
-test("a failed membership lookup fails closed to the candidate dashboard", async () => {
+test("unclassified accounts get an activation entry instead of an inferred workspace", async () => {
   resetBoundary({
     user: fakeAuthUser(),
-    tables: signedInTables({ data: null, error: { code: "57014" }, count: null }),
+    tables: signedInTables(),
   });
   const { getHeaderSession } = await headerSession();
 
-  // Signed in (the session is valid) but the membership could not be read, so the
-  // visitor is routed to the safe candidate dashboard rather than being denied a
-  // header or handed the employer view on an unknown membership.
-  assert.deepEqual(await getHeaderSession(), {
-    signedIn: true,
-    displayName: "Ada Lovelace",
-    dashboardHref: "/profile/dashboard",
-    isPlatformAdmin: false,
+  const session = await getHeaderSession();
+  assert.equal(session.signedIn, true);
+  if (!session.signedIn) throw new Error("expected a signed-in session");
+  assert.equal(session.dashboardHref, "/");
+  assert.equal(session.candidateWorkspace, false);
+  assert.equal(session.employerWorkspace, false);
+});
+
+test("admin-suspended workspace flags remain visible but never active", async () => {
+  resetBoundary({
+    user: fakeAuthUser(),
+    tables: signedInTables({
+      data: [
+        { account_type: "candidate", status: "suspended" },
+        { account_type: "employer", status: "active" },
+      ],
+      error: null,
+      count: 2,
+    }),
   });
+  const { getHeaderSession } = await headerSession();
+
+  const session = await getHeaderSession();
+  assert.equal(session.signedIn, true);
+  if (!session.signedIn) throw new Error("expected a signed-in session");
+  assert.equal(session.candidateWorkspace, false);
+  assert.equal(session.candidateWorkspaceSuspended, true);
+  assert.equal(session.employerWorkspace, true);
+  assert.equal(session.employerWorkspaceSuspended, false);
+});
+
+test("a workspace lookup failure fails closed to the unclassified state", async () => {
+  resetBoundary({
+    user: fakeAuthUser(),
+    tables: {
+      profiles: { data: fakeProfileRow(), error: null },
+      user_account_types: { data: null, error: { code: "57014" }, count: null },
+      user_roles: { data: null, error: null, count: 0 },
+    },
+  });
+  const { getHeaderSession } = await headerSession();
+
+  await assert.rejects(
+    getHeaderSession(),
+    /workspace memberships could not be loaded/i,
+  );
 });
