@@ -40,7 +40,8 @@ values (
 
 insert into public.jobs (
   id, company_id, created_by, title, slug, summary, description,
-  job_type, workplace_mode, status, publication_source, reviewed_by, reviewed_at
+  job_type, workplace_mode, status, publication_source, reviewed_by, reviewed_at,
+  published_at, expires_at
 )
 values
   (
@@ -51,7 +52,7 @@ values
     'platform-draft-position',
     'A sufficiently long summary for the platform draft regression test.',
     'A sufficiently long description for the platform-owned draft job update policy regression test.',
-    'full_time', 'on_site', 'draft', 'platform', null, null
+    'full_time', 'on_site', 'draft', 'platform', null, null, null, null
   ),
   (
     '99000000-0000-4000-8000-000000000102',
@@ -62,7 +63,7 @@ values
     'A sufficiently long summary for the rejected platform job regression test.',
     'A sufficiently long description for the platform-owned rejected job update policy regression test.',
     'full_time', 'hybrid', 'rejected', 'platform',
-    '99000000-0000-4000-8000-000000000001', now()
+    '99000000-0000-4000-8000-000000000001', now(), null, null
   ),
   (
     '99000000-0000-4000-8000-000000000103',
@@ -73,7 +74,7 @@ values
     'A sufficiently long summary for the source listing update boundary regression test.',
     'A sufficiently long description for the source imported published listing policy regression test.',
     'full_time', 'on_site', 'published', 'source_site',
-    null, null
+    null, null, now(), now() + interval '30 days'
   );
 
 select ok(
