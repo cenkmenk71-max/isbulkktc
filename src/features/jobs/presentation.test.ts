@@ -11,6 +11,25 @@ test("cleanPublicJobText removes internal source-verification notes", () => {
   );
 });
 
+
+test("cleanPublicJobText preserves phone and e-mail details as plain text", () => {
+  assert.equal(
+    cleanPublicJobText(
+      "Müşteri taleplerini yanıtlayın.\nTelefon: +90 533 885 65 45.\nE-posta: jobs@example.com.",
+    ),
+    "Müşteri taleplerini yanıtlayın.\nTelefon: +90 533 885 65 45.\nE-posta: jobs@example.com.",
+  );
+});
+
+test("cleanPublicJobText preserves dates and contact details while removing internal notes", () => {
+  assert.equal(
+    cleanPublicJobText(
+      "Başvurular 26 Aralık 2026 tarihine kadar kabul edilir.\nTelefon: +90 533 885 65 45.\nE-posta: jobs@example.com.",
+    ),
+    "Başvurular 26 Aralık 2026 tarihine kadar kabul edilir.\nTelefon: +90 533 885 65 45.\nE-posta: jobs@example.com.",
+  );
+});
+
 test("cleanPublicJobText keeps useful application directions and removes internal notes", () => {
   assert.equal(
     cleanPublicJobText(
