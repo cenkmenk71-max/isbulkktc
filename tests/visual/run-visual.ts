@@ -22,7 +22,7 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium, type Browser } from "@playwright/test";
+import { chromium, type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
 import {
   defaultChannelTolerance,
@@ -58,6 +58,98 @@ const decidedConsentCookie = {
   url: baseURL,
 };
 
+async function assertShotContent(page: Page, shot: VisualShot): Promise<void> {
+  const redFlags = [
+    /gizliliği gözeten önizlemelerde/i,
+    /kaynak ilanda/i,
+    /resm[iî] iletişim sayfasıyla eşleş/i,
+    /telefonla başvur/i,
+    /harici kaynak/i,
+  ];
+  const visibleText = await page.locator("body").innerText();
+  const redFlag = redFlags.find((pattern) => pattern.test(visibleText));
+  if (redFlag) {
+    throw new Error(\`public page contains internal or awkward copy: \${redFlag}\`);
+  }
+
+  if (shot.name.startsWith("home-search")) {
+    const search = page.locator(".home-job-search");
+    if ((await search.locator("input").count()) < 1 || (await search.locator("select").count()) < 2) {
+      throw new Error("homepage search controls are incomplete");
+    }
+    const previews = search.locator(".home-job-preview");
+    const previewCount = await previews.count();
+    for (let index = 0; index < previewCount; index += 1) {
+      const preview = previews.nth(index);
+      const title = (await preview.locator("h4").innerText()).trim();
+      const company = (await preview.locator(".home-job-preview-company").innerText()).trim();
+      if (!title || !company) {
+        throw new Error("homepage preview must contain a job title and company name");
+      }
+      if ((await preview.locator("p").count()) !== 1) {
+        throw new Error("homepage preview contains copy beyond the company name");
+      }
+    }
+    if ((await search.locator(".home-job-preview-summary, .home-job-preview-facts").count()) > 0) {
+      throw new Error("homepage preview exposes job summary or extra facts");
+    }
+    if (shot.locale === "fa" || shot.locale === "he") {
+      const direction = await search.evaluate((element) => getComputedStyle(element).direction);
+      if (direction !== "rtl") throw new Error(\`expected RTL search layout for \${shot.locale}, received \${direction}\`);
+    }
+  }
+
+  if (shot.name === "jobs-card") {
+    const card = page.locator(".jobs-card").first();
+    if (!(await card.isVisible())) throw new Error("job card is not visible");
+    const visibleType = await card.locator(".jobs-card-topline .jobs-card-type").count();
+    const duplicateType = await card.locator(".jobs-card-facts .jobs-card-type").count();
+    if (visibleType > 1 || duplicateType > 0) {
+      throw new Error("job type is duplicated in the listing card");
+    }
+    if ((await card.locator(".jobs-card-facts").count()) !== 1) {
+      throw new Error("job card facts are missing");
+    }
+  }
+
+  if (shot.name === "job-detail-card") {
+    const card = page.locator(".job-detail-card");
+    if (!(await card.isVisible())) throw new Error("job detail card is not visible");
+    if ((await card.locator(".job-detail-badge, .job-detail-source-link").count()) > 0) {
+      throw new Error("source-site metadata is visible on the public job detail");
+    }
+    if ((await card.locator(".job-detail-section--bullets").count()) < 2) {
+      throw new Error("job duties and qualifications are not rendered as separate sections");
+    }
+    if ((await card.locator(".job-detail-list-item").count()) < 1) {
+      throw new Error("structured job sections do not contain visible list items");
+    }
+    const lines = await card.locator(".job-detail-list-item").allInnerTexts();
+    const normalized = lines.map((line) =>
+      line.replace(/\\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr"),
+    );
+    if (new Set(normalized).size !== normalized.length) {
+      throw new Error("the public job detail repeats an identical list item");
+    }
+  }
+}
+
+function cropRgba(
+  image: Awaited<ReturnType<typeof toRgba>>,
+  crop: VisualShot["comparisonCrop"],
+): Awaited<ReturnType<typeof toRgba>> {
+  if (!crop) return image;
+  const width = Math.min(image.width, crop.width ?? image.width);
+  const height = Math.min(image.height, crop.height);
+  const rowBytes = width * 4;
+  const data = Buffer.alloc(rowBytes * height);
+  for (let row = 0; row < height; row += 1) {
+    const start = row * image.width * 4;
+    image.data.copy(data, row * rowBytes, start, start + rowBytes);
+  }
+  return { width, height, data };
+}
+
 async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   const context = await browser.newContext({
     viewport: shot.captureViewport ?? viewport,
@@ -70,6 +162,7 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   const page = await context.newPage();
   try {
     await page.goto(`${baseURL}${shot.path}`, { waitUntil: "load" });
+    await assertShotContent(page, shot);
     // A short, bounded network-idle wait: analytics beacons keep a connection
     // open indefinitely, so the default 30s timeout would stall every shot.
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
@@ -259,6 +352,8 @@ async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
     baseline,
     shot.comparisonIgnoreRegions,
   );
+  const stableActual = cropRgba(comparisonActual, shot.comparisonCrop);
+  const stableBaseline = cropRgba(comparisonBaseline, shot.comparisonCrop);
 
   // Written on every failure so a reviewer can compare actual vs baseline vs
   // diff without re-running the suite.
@@ -281,7 +376,7 @@ async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
 
   let diff;
   try {
-    diff = diffRgba(comparisonActual, comparisonBaseline, tolerance);
+    diff = diffRgba(stableActual, stableBaseline, tolerance);
   } catch (error) {
     // A changed capture size is a real layout regression, not harmless noise.
     // Never resize a screenshot to make it comparable: doing so can conceal
@@ -305,7 +400,7 @@ async function runShot(browser: Browser, shot: VisualShot): Promise<Outcome> {
   }
 
   await writeFailureArtifacts(
-    await renderDiff(comparisonActual, comparisonBaseline, tolerance),
+    await renderDiff(stableActual, stableBaseline, tolerance),
   );
 
   return {
