@@ -1,11 +1,11 @@
 const employerLogoUrlPatterns = [
   {
     hostname: "www.taskinhomes.com",
-    pathname: /^\\/images\\/logo\\.png$/,
+    pathname: /^\/images\/logo\.png$/,
   },
   {
     hostname: "www.akfinansbank.com.tr",
-    pathname: /^\\/img\\/logo-dark\\.png$/,
+    pathname: /^\/img\/logo-dark\.png$/,
   },
   {
     hostname: "api.isbulkibris.com",
