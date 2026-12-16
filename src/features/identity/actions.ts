@@ -165,11 +165,11 @@ export async function startOAuthSignIn(
  */
 export async function activateAccountWorkspace(formData: FormData): Promise<void> {
   const parsed = accountAudienceSchema.safeParse(formData.get("accountAudience"));
-  if (!parsed.success) redirectLocalized("/login");
+  if (!parsed.success) await redirectLocalized("/login");
 
   const user = await getCurrentUser();
   if (!user || user.status !== "active") {
-    redirectLocalized(`/login?audience=${parsed.data}&error=account`);
+    await redirectLocalized(`/login?audience=${parsed.data}&error=account`);
   }
 
   try {
@@ -181,7 +181,7 @@ export async function activateAccountWorkspace(formData: FormData): Promise<void
     console.error("The requested account workspace could not be activated.", {
       error: error instanceof Error ? error.name : "unknown_error",
     });
-    redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
+    await redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
   }
 
   redirect(resolveAuthDestination(parsed.data, user.locale));
@@ -194,11 +194,11 @@ export async function activateAccountWorkspace(formData: FormData): Promise<void
  */
 export async function selectAccountWorkspace(formData: FormData): Promise<void> {
   const parsed = accountAudienceSchema.safeParse(formData.get("accountAudience"));
-  if (!parsed.success) redirectLocalized("/login");
+  if (!parsed.success) await redirectLocalized("/login");
 
   const user = await getCurrentUser();
   if (!user || user.status !== "active") {
-    redirectLocalized(`/login?audience=${parsed.data}&error=account`);
+    await redirectLocalized(`/login?audience=${parsed.data}&error=account`);
   }
 
   let workspaces;
@@ -208,11 +208,11 @@ export async function selectAccountWorkspace(formData: FormData): Promise<void> 
     console.error("The account workspaces could not be verified before switching.", {
       error: error instanceof Error ? error.name : "unknown_error",
     });
-    redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
+    await redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
   }
 
   if (!workspaces.active.includes(parsed.data)) {
-    redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
+    await redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
   }
 
   try {
@@ -224,7 +224,7 @@ export async function selectAccountWorkspace(formData: FormData): Promise<void> 
     console.error("The selected account workspace could not be persisted.", {
       error: error instanceof Error ? error.name : "unknown_error",
     });
-    redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
+    await redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
   }
 
   redirect(resolveAuthDestination(parsed.data, user.locale));
