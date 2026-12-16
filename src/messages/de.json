@@ -2247,7 +2247,7 @@
     "searchPlaceholder": "Name oder Benutzer-ID",
     "searchButton": "Suchen",
     "resetFilters": "Suche zurücksetzen",
-    "resultCount": "{count} Benutzer",
+    "resultCount": "{count, number} Benutzer",
     "pageOf": "Seite {current} von {total}",
     "previousPage": "Zurück",
     "nextPage": "Weiter",
