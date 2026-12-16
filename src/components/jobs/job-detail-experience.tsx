@@ -9,6 +9,7 @@ import {
   getWorkplaceModeMessageKey,
   isRedundantJobSummary,
   cleanPublicJobText,
+  splitPublicJobCopySections,
 } from "@/features/jobs/presentation";
 import type { AppLocale } from "@/i18n/routing";
 import type { PublicJobListing } from "@/server/dal/jobs";
@@ -166,9 +167,17 @@ export async function JobDetailExperience({
     }
   }
 
-  const alreadyShown = [description, summary].filter((value): value is string => Boolean(value));
-  const responsibilities = bulletLines(job.responsibilities, alreadyShown);
-  const requirements = bulletLines(job.requirements, [...alreadyShown, ...responsibilities]);
+  const descriptionSections = splitPublicJobCopySections(description);
+  const displayDescription = descriptionSections.description;
+  const alreadyShown = [displayDescription, summary].filter((value): value is string => Boolean(value));
+  const responsibilities = bulletLines(
+    [...descriptionSections.responsibilities, job.responsibilities ?? ""].join("\\n"),
+    alreadyShown,
+  );
+  const requirements = bulletLines(
+    [...descriptionSections.requirements, job.requirements ?? ""].join("\\n"),
+    [...alreadyShown, ...responsibilities],
+  );
 
 
   return (
@@ -250,10 +259,10 @@ export async function JobDetailExperience({
 
           <div className={`job-detail-columns${shouldShowAside ? "" : " job-detail-columns--full-width"}`}>
             <div className="job-detail-main">
-              {description ? (
+              {displayDescription ? (
                 <section className="job-detail-section" data-reveal>
                   <h2>{t("descriptionTitle")}</h2>
-                  <p className="job-detail-body">{description}</p>
+                  <p className="job-detail-body">{displayDescription}</p>
                 </section>
               ) : null}
               {responsibilities.length > 0 ? (
