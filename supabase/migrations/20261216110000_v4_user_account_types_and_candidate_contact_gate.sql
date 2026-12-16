@@ -25,6 +25,11 @@ create table public.user_account_types (
   primary key (user_id, account_type)
 );
 
+create index if not exists user_account_types_created_by_idx
+  on public.user_account_types (created_by);
+create index if not exists user_account_types_updated_by_idx
+  on public.user_account_types (updated_by);
+
 create index user_account_types_active_type_idx
   on public.user_account_types (account_type, status, user_id);
 
