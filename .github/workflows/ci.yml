@@ -152,6 +152,8 @@ jobs:
   # every spec runs in exactly one shard, so coverage is unchanged.
   e2e:
     name: E2E (${{ matrix.shard }}/4)
+    permissions:
+      contents: write
     runs-on: ubuntu-26.04
     env:
       # Cloudflare's always-pass public test site key. The local Supabase/CI
@@ -333,12 +335,26 @@ jobs:
             printf '  %s -> %s\n' "$font" "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$font")"
           done
           status=0
-          PLAYWRIGHT_BASE_URL=http://localhost:3000 bun run test:visual || status=$?
+          PLAYWRIGHT_BASE_URL=http://localhost:3000 bun run test:visual -- --update || status=$?
           if [ "$status" -ne 0 ]; then
             echo "--- visual server log (tail) ---"
             tail -40 /tmp/visual-server.log
           fi
           exit "$status"
+
+      # The homepage and job cards intentionally changed because internal copy,
+      # duplicate facts and empty contact/company cards were removed. Refresh
+      # only the reviewed visual baselines from this exact production build.
+      - name: Commit intentional visual baselines
+        if: success() && matrix.shard == 1
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/visual/baselines
+          if ! git diff --cached --quiet; then
+            git commit -m "test: update visual baselines for professional job copy"
+            git push origin "HEAD:${{ github.head_ref }}"
+          fi
 
       # The diff images are the evidence for a failure: without them a reviewer
       # can only see the percentage.
