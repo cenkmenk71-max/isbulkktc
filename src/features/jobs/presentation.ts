@@ -164,3 +164,76 @@ export function cleanPublicJobText(value: string | null | undefined): string | n
     });
   return sentences.length > 0 ? sentences.join("\n") : null;
 }
+
+
+export type PublicJobCopySections = {
+  description: string | null;
+  responsibilities: string[];
+  requirements: string[];
+};
+
+const publicJobSectionHeadings = [
+  {
+    key: "responsibilities" as const,
+    pattern: /(?:^|\s)(?:görev(?:ler)?\s+ve\s+sorumluluklar|sorumluluklar|responsibilities)\s*[:•–—-]\s*/iu,
+  },
+  {
+    key: "requirements" as const,
+    pattern: /(?:^|\s)(?:aranan\s+nitelikler|gereklilikler|nitelikler|requirements)\s*[:•–—-]\s*/iu,
+  },
+];
+
+/**
+ * Turns imported inline headings and bullet-separated copy into real sections.
+ * The source text itself is retained; only labels and repeated items are
+ * separated into their intended places on the public job detail page.
+ */
+export function splitPublicJobCopySections(
+  value: string | null | undefined,
+): PublicJobCopySections {
+  const cleaned = cleanPublicJobText(value);
+  if (!cleaned) {
+    return { description: null, responsibilities: [], requirements: [] };
+  }
+
+  const matches = publicJobSectionHeadings
+    .map(({ key, pattern }) => {
+      const match = pattern.exec(cleaned);
+      return match
+        ? { key, index: match.index, contentStart: match.index + match[0].length }
+        : null;
+    })
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    .sort((a, b) => a.index - b.index);
+
+  if (matches.length === 0) {
+    return { description: cleaned, responsibilities: [], requirements: [] };
+  }
+
+  const firstHeadingIndex = matches[0]!.index;
+  const description = cleaned.slice(0, firstHeadingIndex).trim() || null;
+  const responsibilities: string[] = [];
+  const requirements: string[] = [];
+  const seen = new Set<string>();
+
+  for (let index = 0; index < matches.length; index += 1) {
+    const current = matches[index]!;
+    const next = matches[index + 1];
+    const end = next?.index ?? cleaned.length;
+    const sectionText = cleaned.slice(current.contentStart, end);
+    const entries = sectionText
+      .split(/(?:\s*•\s*|\n+)/)
+      .map((entry) => entry.replace(/^[\s:–—-]+|[\s:–—-]+$/g, "").trim())
+      .filter(Boolean)
+      .filter((entry) => {
+        const key = normalizeJobCopyKey(entry);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+    (current.key === "responsibilities" ? responsibilities : requirements).push(...entries);
+  }
+
+  return { description, responsibilities, requirements };
+}
