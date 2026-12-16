@@ -665,12 +665,12 @@
       "localTitle": "Lokale Bedürfnisse zuerst",
       "localBody": "Sprache, Geografie und den lokalen Arbeitskontext stellen wir in den Mittelpunkt.",
       "clearTitle": "Klarheit und Ehrlichkeit",
-      "clearBody": "Wir unterscheiden verfügbare Funktionen und Quellen von noch nicht aktiven Schritten.",
+      "clearBody": "Wir gestalten Jobsuche und Personalgewinnung klar, verständlich und einfach.",
       "careTitle": "Ein durchdachtes Erlebnis",
       "careBody": "Barrierefreiheit, verständliche Sprache und sorgfältiges Design sind uns bei jedem Schritt wichtig."
     },
     "realityKicker": "AKTUELLER STAND",
-    "realityTitle": "Wir zeigen klar, was verfügbar ist und woran noch gearbeitet wird.",
+    "realityTitle": "Wir erklären unsere Leistungen und deren Ablauf verständlich.",
     "realityBody": "Das Unternehmensverzeichnis macht Einträge durchsuchbar; ein Eintrag bedeutet nicht, dass İşBul KKTC das Unternehmen geprüft hat. Pakete können auf der Website angesehen werden; die Zahlung per IBAN erfolgt außerhalb der Website. IBAN und Zahlungsanweisungen werden nach Besprechung der Konditionen privat per E-Mail oder WhatsApp mitgeteilt.",
     "packagesLink": "Aktuellen Paketstatus ansehen",
     "closingKicker": "GEMEINSAM ENTWICKELT",
@@ -716,7 +716,7 @@
   "FeatureStrip": {
     "ariaLabel": "Funktionen von İşBul KKTC",
     "trustedTitle": "Aktuelle Stellen entdecken",
-    "trustedBody": "Vorschauen zeigen Stellentitel und verifizierte Unternehmen.",
+    "trustedBody": "Suchen Sie nach Standort und Ihrem bevorzugten Arbeitsmodell.",
     "localTitle": "Vom Lebenslauf zum Profilentwurf",
     "localBody": "Prüfen Sie die übernommenen Angaben vor dem Speichern.",
     "applyTitle": "Ihr Profil bleibt in Ihrer Hand",
@@ -1014,14 +1014,14 @@
         },
         "resume": {
           "title": "Lebenslauf auswählen",
-          "description": "Ihr Lebenslauf wird auf unserem Server verarbeitet. Türkisch, Englisch, Russisch und weitere Sprachen werden unterstützt; gescannte PDFs können mit einem konfigurierten Vision-Anbieter verarbeitet werden."
+          "description": "Laden Sie Ihren Lebenslauf hoch, um aus Ihren Erfahrungen und Fähigkeiten einen Profilentwurf zu erstellen."
         },
         "profile": {
           "title": "Prüfen und speichern",
           "description": "Bearbeiten Sie Ihre Angaben. Ihr Profil wird erst nach Ihrer Speicheraktion aktualisiert."
         }
       },
-      "privacy": "Die Datei wird zur Verarbeitung an unseren Server gesendet und kann bei entsprechender Konfiguration von Gemini oder Groq verarbeitet werden. İşBul KKTC speichert die Datei nicht.",
+      "privacy": "Ihr Lebenslauf wird zur Erstellung eines Profilentwurfs analysiert. Bei Bedarf können Dienste wie Gemini oder Groq verwendet werden; İşBul KKTC speichert die Datei nicht.",
       "action": "Bewerberkonto erstellen"
     },
     "employer": {
@@ -1049,7 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "AKTUELLE STELLENANGEBOTE",
     "title": "Entdecken Sie Chancen ohne Anmeldung.",
-    "description": "Datenschutzfreundliche Vorschauen zeigen nur Stellentitel und verifizierte Unternehmen.",
+    "description": "Finden Sie aktuelle Stellenangebote in Nordzypern nach Standort und bevorzugtem Arbeitsmodell.",
     "keywordLabel": "Position oder Unternehmen",
     "keywordPlaceholder": "Stellentitel, Unternehmensname oder Stichwort",
     "districtLabel": "Standort",
@@ -1362,7 +1362,7 @@
     "signOut": "Sicher abmelden",
     "deleteAccount": {
       "title": "Konto löschen",
-      "description": "Vor dem Löschen werden verknüpfte Datensätze geprüft. Bestehende Bewerbungen, Anzeigenhistorie oder administrative Einträge, die aufbewahrt werden müssen, können den Vorgang verhindern.",
+      "description": "Vor der Löschung prüfen wir, ob Bewerbungen oder andere Einträge aufbewahrt werden müssen. Diese können die Kontolöschung verhindern.",
       "buttonLabel": "Mein Konto löschen",
       "confirmLabel": "Mein Konto endgültig löschen",
       "warningText": "Diese Aktion kann nicht rückgängig gemacht werden. Aufzubewahrende Bewerbungs-, Anzeigen- oder Verwaltungsdaten können die Löschung verhindern. In diesem Fall bleiben Ihr Konto und dessen Daten bestehen.",
@@ -1600,7 +1600,7 @@
       "listingPrivacyNote": "Diese Karte zeigt Ihre eingereichten Angaben. Vor der Freigabe sind sie nicht öffentlich.",
       "listingPublishedNote": "Diese Angaben wurden geprüft, freigegeben und im Unternehmensverzeichnis veröffentlicht.",
       "verificationNoticeTitle": "Prüfung und Verifizierung sind verschieden",
-      "verificationNoticeDescription": "Die Freigabe eines Verzeichniseintrags ändert nicht den offiziellen Prüfstatus des Unternehmens. Dokument-Uploads bleiben deaktiviert, bis sichere Speicher- und Löschregeln festgelegt sind.",
+      "verificationNoticeDescription": "Die Freigabe Ihres Firmeneintrags schließt die Unternehmensprüfung nicht ab. Diese wird separat durchgeführt.",
       "identitySection": "Unternehmensdaten",
       "contactSection": "Kontaktdaten",
       "locationSection": "Standort und Verzeichniseintrag",
