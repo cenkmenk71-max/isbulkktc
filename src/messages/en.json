@@ -2237,5 +2237,17 @@
     "contentManagement": "Content Management",
     "outreachEmails": "Promotional Emails",
     "returnToSite": "Return to Site"
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Workspaces",
+    "candidate": "Candidate",
+    "employer": "Employer",
+    "switchCandidate": "Switch to candidate",
+    "switchEmployer": "Switch to employer",
+    "activateCandidate": "Add candidate workspace",
+    "activateEmployer": "Add employer workspace",
+    "selected": "Selected",
+    "suspended": "Suspended by an administrator",
+    "adminAccounts": "Account classification"
   }
 }
