@@ -28,15 +28,29 @@ where id in (
   '10000000-0000-4000-8000-000000000005'
 );
 
-select plan(81);
+select plan(85);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
-  ('10000000-0000-4000-8000-000000000001', 'candidate-a@example.test', '{"display_name":"Candidate A"}'),
-  ('10000000-0000-4000-8000-000000000002', 'candidate-b@example.test', '{"display_name":"Candidate B"}'),
-  ('10000000-0000-4000-8000-000000000003', 'company-a@example.test', '{"display_name":"Company A"}'),
-  ('10000000-0000-4000-8000-000000000004', 'company-b@example.test', '{"display_name":"Company B"}'),
+  ('10000000-0000-4000-8000-000000000001', 'candidate-a@example.test', '{"display_name":"Candidate A","account_type":"candidate"}'),
+  ('10000000-0000-4000-8000-000000000002', 'candidate-b@example.test', '{"display_name":"Candidate B","account_type":"candidate"}'),
+  ('10000000-0000-4000-8000-000000000003', 'company-a@example.test', '{"display_name":"Company A","account_type":"employer"}'),
+  ('10000000-0000-4000-8000-000000000004', 'company-b@example.test', '{"display_name":"Company B","account_type":"employer"}'),
   ('10000000-0000-4000-8000-000000000005', 'admin@example.test', '{"display_name":"Admin"}');
+
+update public.profiles
+set account_audience = 'candidate'
+where id in (
+  '10000000-0000-4000-8000-000000000001',
+  '10000000-0000-4000-8000-000000000002'
+);
+
+update public.profiles
+set account_audience = 'employer'
+where id in (
+  '10000000-0000-4000-8000-000000000003',
+  '10000000-0000-4000-8000-000000000004'
+);
 
 insert into public.user_roles (user_id, role)
 values ('10000000-0000-4000-8000-000000000005', 'platform_admin');
@@ -462,6 +476,11 @@ set local "request.jwt.claims" =
   '{"sub":"10000000-0000-4000-8000-000000000003","role":"authenticated"}';
 
 select lives_ok(
+  $$select public.activate_user_account_type('employer'::public.account_type)$$,
+  'the dual identity selects employer workspace before company job operations'
+);
+
+select lives_ok(
   $$update public.jobs
     set title = 'Updated Draft Accountant'
     where id = '30000000-0000-4000-8000-000000000002'$$,
@@ -482,6 +501,11 @@ select throws_ok(
   '42501',
   null,
   'company members cannot reassign a job to another company'
+);
+
+select lives_ok(
+  $$select public.activate_user_account_type('candidate'::public.account_type)$$,
+  'the dual identity switches to candidate workspace before submitting its own application'
 );
 
 select set_config(
@@ -509,6 +533,19 @@ select is(
    where id = current_setting('test.application_owner_id')::uuid),
   'submitted',
   'self-review rejection leaves the application unchanged'
+);
+
+select is(
+  (select count(*)::integer
+   from public.applications
+   where job_id = '30000000-0000-4000-8000-000000000001'),
+  1,
+  'the dual identity in candidate workspace sees only its own application, not the company applicant pool'
+);
+
+select lives_ok(
+  $$select public.activate_user_account_type('employer'::public.account_type)$$,
+  'the dual identity switches back to employer workspace before reviewing company applications'
 );
 
 select is(
