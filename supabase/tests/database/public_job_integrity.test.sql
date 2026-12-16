@@ -32,7 +32,7 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(56);
+select plan(57);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
