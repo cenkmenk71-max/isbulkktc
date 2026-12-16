@@ -865,7 +865,6 @@
   "FeatureStrip": {
     "ariaLabel": "Возможности İşBul KKTC",
     "trustedTitle": "Изучайте актуальные вакансии",
-    "trustedBody": "В превью показаны название вакансии и проверенная компания.",
     "localTitle": "От резюме к черновику профиля",
     "localBody": "Проверьте извлечённые данные перед сохранением.",
     "applyTitle": "Профиль под вашим контролем",
@@ -1049,7 +1048,6 @@
   "HomeJobSearch": {
     "eyebrow": "АКТУАЛЬНЫЕ ВАКАНСИИ",
     "title": "Ищите возможности без регистрации.",
-    "description": "В превью для защиты конфиденциальности указаны только название вакансии и проверенная компания.",
     "keywordLabel": "Должность или компания",
     "keywordPlaceholder": "Должность, название компании или ключевое слово",
     "districtLabel": "Местоположение",
@@ -1111,7 +1109,6 @@
   "JobDetail": {
     "eyebrow": "КАРЬЕРНАЯ ВОЗМОЖНОСТЬ",
     "backToListings": "Вернуться ко всем вакансиям",
-    "locationNotSpecified": "Местоположение не указано",
     "publishedOn": "Опубликовано: {date}",
     "descriptionTitle": "О вакансии",
     "responsibilitiesTitle": "Обязанности",
@@ -1120,20 +1117,17 @@
     "companyLocation": "Местоположение компании",
     "companyWebsite": "Сайт компании",
     "companyDirectoryLink": "Открыть в каталоге компаний",
-    "sourceAttributionLink": "Открыть на сайте публикации",
-    "platformBadge": "Платформа İşBul",
-    "sourceBadge": "Внешний источник",
     "companyPhone": "Телефон компании",
     "companyFullAddress": "Полный адрес",
     "companyEmail": "Электронная почта компании",
     "workLocationLabel": "Место работы",
-    "applicationContactTitle": "Как подать заявку",
-    "applicationContactPerson": "Контакт для отклика",
-    "applicationInstructionsLabel": "Инструкции по отклику",
-    "callToApply": "Позвонить для отклика",
-    "whatsappToApply": "Откликнуться через WhatsApp",
-    "emailToApply": "Отправить заявку по email",
-    "openApplicationForm": "Открыть страницу отклика"
+    "applicationContactTitle": "Контактная информация",
+    "callToApply": "Телефон",
+    "whatsappToApply": "WhatsApp",
+    "emailToApply": "Эл. почта",
+    "openApplicationForm": "Открыть страницу отклика",
+    "companySourceProfileLink": "Открыть профиль компании",
+    "originalListingLink": "Открыть исходное объявление"
   },
   "JobApplication": {
     "title": "Откликнуться на вакансию",

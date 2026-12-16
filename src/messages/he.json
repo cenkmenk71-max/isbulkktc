@@ -865,7 +865,6 @@
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC features",
     "trustedTitle": "Explore live vacancies",
-    "trustedBody": "Previews show verified company names and job titles.",
     "localTitle": "From CV to profile draft",
     "localBody": "Review the extracted details before saving them.",
     "applyTitle": "Your profile stays in your hands",
@@ -1049,7 +1048,6 @@
   "HomeJobSearch": {
     "eyebrow": "משרות פתוחות לצעד הבא בקריירה",
     "title": "גלו הזדמנויות תעסוקה ללא הרשמה.",
-    "description": "התצוגה המקדימה שומרת על פרטיות ומציגה רק את שם המשרה ואת שם החברה המאומתת.",
     "keywordLabel": "תפקיד או חברה",
     "keywordPlaceholder": "שם משרה, שם חברה או מילת חיפוש",
     "districtLabel": "מיקום",
@@ -1111,7 +1109,6 @@
   "JobDetail": {
     "eyebrow": "CAREER OPPORTUNITY",
     "backToListings": "Back to all jobs",
-    "locationNotSpecified": "Location not specified",
     "publishedOn": "Posted {date}",
     "descriptionTitle": "About the role",
     "responsibilitiesTitle": "Responsibilities",
@@ -1120,20 +1117,17 @@
     "companyLocation": "Company location",
     "companyWebsite": "אתר החברה",
     "companyDirectoryLink": "View in company directory",
-    "sourceAttributionLink": "Open on the publishing site",
-    "platformBadge": "İşBul platform",
-    "sourceBadge": "External source",
     "companyPhone": "טלפון החברה",
     "companyFullAddress": "כתובת מלאה",
     "companyEmail": "דוא״ל החברה",
     "workLocationLabel": "מיקום העבודה",
-    "applicationContactTitle": "איך מגישים מועמדות",
-    "applicationContactPerson": "איש קשר להגשת מועמדות",
-    "applicationInstructionsLabel": "הנחיות להגשת מועמדות",
-    "callToApply": "להתקשר להגשת מועמדות",
-    "whatsappToApply": "להגיש מועמדות ב‑WhatsApp",
-    "emailToApply": "להגיש מועמדות בדוא״ל",
-    "openApplicationForm": "פתיחת דף הגשת מועמדות"
+    "applicationContactTitle": "פרטי קשר",
+    "callToApply": "טלפון",
+    "whatsappToApply": "WhatsApp",
+    "emailToApply": "דוא״ל",
+    "openApplicationForm": "פתיחת דף הגשת מועמדות",
+    "companySourceProfileLink": "פתיחת פרופיל החברה",
+    "originalListingLink": "פתיחת המודעה המקורית"
   },
   "JobApplication": {
     "title": "Apply for this role",

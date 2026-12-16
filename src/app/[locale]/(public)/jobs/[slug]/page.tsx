@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { JobDetailExperience } from "@/components/jobs/job-detail-experience";
 import { buildJobPostingStructuredData } from "@/features/jobs/job-posting-structured-data";
+import { cleanPublicJobText } from "@/features/jobs/presentation";
 import { publicJobSlugSchema } from "@/features/jobs/schemas";
 import { routing } from "@/i18n/routing";
 import { createLocalizedPageMetadata } from "@/lib/seo";
@@ -35,7 +36,7 @@ export async function generateMetadata({
     locale,
     pathname: `/jobs/${job.slug}`,
     title: job.title,
-    description: job.summary ?? job.description ?? job.title,
+    description: cleanPublicJobText(job.summary) ?? cleanPublicJobText(job.description) ?? job.title,
     // Imported listings carry Turkish text in every locale, so each localized
     // URL canonicalises to the default-locale page rather than publishing six
     // copies of the same vacancy.

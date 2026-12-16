@@ -9,6 +9,7 @@ import { requireAuthenticatedUser } from "@/server/dal/user";
 import { getCompanyJobsPage, getCompanyJobEntitlements } from "@/server/dal/jobs";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
+import { cleanPublicJobText } from "@/features/jobs/presentation";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -95,6 +96,7 @@ export default async function EmployerJobsPage({
       {jobs.length > 0 ? (
         <ul className="employer-job-list">
           {jobs.map((job) => {
+            const summary = cleanPublicJobText(job.summary);
             const status = job.status;
             const editable = status === "draft" || status === "rejected";
             return (
@@ -105,7 +107,7 @@ export default async function EmployerJobsPage({
                       {copy(status as "draft" | "pending_review" | "approved" | "rejected" | "published" | "closed" | "expired")}
                     </p>
                     <h2>{job.title}</h2>
-                    <p>{job.summary}</p>
+                    {summary ? <p>{summary}</p> : null}
                     <p className="employer-job-card-date">
                       {copy("createdAt")}: {dateFormatter.format(new Date(job.created_at))}
                     </p>

@@ -716,7 +716,6 @@
   "FeatureStrip": {
     "ariaLabel": "Λειτουργίες του İşBul KKTC",
     "trustedTitle": "Ανακαλύψτε ενεργές θέσεις",
-    "trustedBody": "Οι προεπισκοπήσεις δείχνουν τίτλο και επαληθευμένη εταιρεία.",
     "localTitle": "Από το βιογραφικό στο προσχέδιο",
     "localBody": "Ελέγξτε τα στοιχεία πριν τα αποθηκεύσετε.",
     "applyTitle": "Το προφίλ σας, υπό τον έλεγχό σας",
@@ -1049,7 +1048,6 @@
   "HomeJobSearch": {
     "eyebrow": "ΕΝΕΡΓΕΣ ΘΕΣΕΙΣ ΕΡΓΑΣΙΑΣ",
     "title": "Ανακαλύψτε ευκαιρίες χωρίς εγγραφή.",
-    "description": "Οι προεπισκοπήσεις εμφανίζουν μόνο τον τίτλο της θέσης και την επαληθευμένη εταιρεία.",
     "keywordLabel": "Θέση ή εταιρεία",
     "keywordPlaceholder": "Τίτλος θέσης, εταιρεία ή λέξη-κλειδί",
     "districtLabel": "Τοποθεσία",
@@ -1111,7 +1109,6 @@
   "JobDetail": {
     "eyebrow": "ΕΥΚΑΙΡΙΑ ΚΑΡΙΕΡΑΣ",
     "backToListings": "Επιστροφή σε όλες τις θέσεις",
-    "locationNotSpecified": "Δεν καθορίστηκε τοποθεσία",
     "publishedOn": "Δημοσιεύτηκε {date}",
     "descriptionTitle": "Σχετικά με τη θέση",
     "responsibilitiesTitle": "Καθήκοντα και αρμοδιότητες",
@@ -1120,20 +1117,17 @@
     "companyLocation": "Τοποθεσία εταιρείας",
     "companyWebsite": "Ιστότοπος εταιρείας",
     "companyDirectoryLink": "Προβολή στον κατάλογο εταιρειών",
-    "sourceAttributionLink": "Άνοιγμα στον ιστότοπο δημοσίευσης",
-    "platformBadge": "İşBul platform",
-    "sourceBadge": "Εξωτερική πηγή",
     "companyPhone": "Τηλέφωνο εταιρείας",
     "companyFullAddress": "Πλήρης διεύθυνση",
     "companyEmail": "Email εταιρείας",
     "workLocationLabel": "Τοποθεσία εργασίας",
-    "applicationContactTitle": "Τρόπος υποβολής αίτησης",
-    "applicationContactPerson": "Υπεύθυνος επικοινωνίας",
-    "applicationInstructionsLabel": "Οδηγίες αίτησης",
-    "callToApply": "Τηλεφωνική επικοινωνία",
-    "whatsappToApply": "Αίτηση μέσω WhatsApp",
-    "emailToApply": "Αίτηση μέσω email",
-    "openApplicationForm": "Άνοιγμα σελίδας αίτησης"
+    "applicationContactTitle": "Στοιχεία επικοινωνίας",
+    "callToApply": "Τηλέφωνο",
+    "whatsappToApply": "WhatsApp",
+    "emailToApply": "Email",
+    "openApplicationForm": "Άνοιγμα σελίδας αίτησης",
+    "companySourceProfileLink": "Άνοιγμα προφίλ εταιρείας",
+    "originalListingLink": "Άνοιγμα αρχικής αγγελίας"
   },
   "JobApplication": {
     "title": "Υποβάλετε αίτηση για τη θέση",

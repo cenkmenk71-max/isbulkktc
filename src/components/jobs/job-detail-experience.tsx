@@ -8,6 +8,8 @@ import {
   getJobTypeMessageKey,
   getWorkplaceModeMessageKey,
   isRedundantJobSummary,
+  cleanPublicJobText,
+  splitPublicJobCopySections,
 } from "@/features/jobs/presentation";
 import type { AppLocale } from "@/i18n/routing";
 import type { PublicJobListing } from "@/server/dal/jobs";
@@ -31,12 +33,25 @@ function normaliseContactPhone(phone: string): { tel: string; whatsapp: string }
   return { tel: `tel:${international}`, whatsapp: `https://wa.me/${whatsapp}` };
 }
 
-function bulletLines(value: string | null | undefined): string[] {
-  if (!value) return [];
-  return value
-    .split(/\n/)
+function bulletLines(
+  value: string | null | undefined,
+  alreadyShown: string[] = [],
+): string[] {
+  const visibleText = cleanPublicJobText(value);
+  if (!visibleText) return [];
+  const existing = new Set(
+    alreadyShown.map((line) => line.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr")),
+  );
+  const seen = new Set<string>();
+  return visibleText
+    .split(/\n+|\s*•\s*/)
     .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+    .filter((line) => {
+      const key = line.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr");
+      if (!key || existing.has(key) || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }
 
 export async function JobDetailExperience({
@@ -58,8 +73,10 @@ export async function JobDetailExperience({
   ]);
 
   const canViewEmployerContacts = viewerContact !== null;
-  const summaryIsRedundant = job.summary
-    ? isRedundantJobSummary(job.summary, job.description ?? "")
+  const summary = cleanPublicJobText(job.summary);
+  const description = cleanPublicJobText(job.description);
+  const summaryIsRedundant = summary
+    ? isRedundantJobSummary(summary, description ?? "")
     : true;
   const companyPhone = canViewEmployerContacts ? job.company.phone?.trim() || null : null;
   const companyEmail = canViewEmployerContacts
@@ -84,28 +101,29 @@ export async function JobDetailExperience({
     companyMunicipality && companyMunicipality !== job.district
       ? companyMunicipality
       : null;
-  const sourceListingHost =
-    job.publication_source === "source_site" && job.source_listing_url
-      ? new URL(job.source_listing_url).hostname
-      : null;
-  const sourceProfileHost = job.company.source_profile_url
-    ? new URL(job.company.source_profile_url).hostname
-    : null;
   const companyWebsiteHost = job.company.website
     ? new URL(job.company.website).hostname
     : null;
+  const companySourceProfileUrl = job.company.source_profile_url;
+  const originalListingUrl =
+    job.publication_source === "source_site" ? job.source_listing_url : null;
   const canShowEmployerLogo = Boolean(job.company.logo_url);
-  const workLocation = job.work_location_address?.trim() || null;
+  const workLocation = cleanPublicJobText(job.work_location_address);
   const applicationPhone = job.application_contact_phone?.trim() || null;
   const applicationEmail = job.application_contact_email?.trim() || null;
   const applicationUrl = job.application_url?.trim() || null;
-  const applicationContactName = job.application_contact_name?.trim() || null;
-  const applicationInstructions = job.application_instructions?.trim() || null;
+  const rawApplicationContactName = cleanPublicJobText(job.application_contact_name);
+  const applicationContactName = rawApplicationContactName &&
+    !job.company.name.toLocaleLowerCase("tr").includes(rawApplicationContactName.toLocaleLowerCase("tr"))
+      ? rawApplicationContactName
+      : null;
+  const applicationInstructions = cleanPublicJobText(job.application_instructions);
   const applicationPhoneLinks = applicationPhone
     ? normaliseContactPhone(applicationPhone)
     : null;
   const applicationSupportsWhatsApp =
     applicationInstructions?.toLocaleLowerCase().includes("whatsapp") ?? false;
+  const companyProfileDescription = cleanPublicJobText(job.company.profile_description);
   const hasPublicApplicationContact = Boolean(
     applicationPhone ||
     applicationEmail ||
@@ -113,6 +131,23 @@ export async function JobDetailExperience({
     applicationInstructions ||
     applicationContactName,
   );
+  const hasCompanyPublicDetails = Boolean(
+    companyProfileDescription ||
+    (companyWebsiteHost && job.company.website) ||
+    companySourceProfileUrl ||
+    originalListingUrl ||
+    companyPhone ||
+    companyEmail ||
+    companyFullAddress ||
+    companyPublicDistrict,
+  );
+  const shouldShowApplicationForm =
+    job.publication_source === "platform" &&
+    (!isAuthenticatedMember || canViewEmployerContacts);
+  const shouldShowAside =
+    shouldShowApplicationForm ||
+    hasPublicApplicationContact ||
+    hasCompanyPublicDetails;
   const workLocationIsSpecific = Boolean(
     workLocation &&
     !workLocation.includes(";") &&
@@ -137,8 +172,18 @@ export async function JobDetailExperience({
     }
   }
 
-  const responsibilities = bulletLines(job.responsibilities);
-  const requirements = bulletLines(job.requirements);
+  const descriptionSections = splitPublicJobCopySections(description);
+  const displayDescription = descriptionSections.description;
+  const alreadyShown = [displayDescription, summary].filter((value): value is string => Boolean(value));
+  const responsibilities = bulletLines(
+    [...descriptionSections.responsibilities, job.responsibilities ?? ""].join("\n"),
+    alreadyShown,
+  );
+  const requirements = bulletLines(
+    [...descriptionSections.requirements, job.requirements ?? ""].join("\n"),
+    [...alreadyShown, ...responsibilities],
+  );
+
 
   return (
     <div className="job-detail-page">
@@ -171,37 +216,32 @@ export async function JobDetailExperience({
                   </p>
                 ) : null}
               </div>
-              <span className="job-detail-badge">
-                {job.publication_source === "platform" ? t("platformBadge") : t("sourceBadge")}
-              </span>
             </div>
             <div className="job-detail-facts">
-              <span>
-                <BriefcaseBusiness size={16} aria-hidden="true" />
-                {searchCopy(getJobTypeMessageKey(job.job_type))}
-              </span>
-              <span className="job-detail-work-location">
-                <MapPin size={16} aria-hidden="true" />
-                {workLocation ? (
-                  <span>{workLocation}</span>
-                ) : job.district ? (
-                  searchCopy(getDistrictMessageKey(job.district))
-                ) : (
-                  t("locationNotSpecified")
-                )}
-                {workLocationMapUrl ? (
-                  <a
-                    className="job-detail-map-link"
-                    href={workLocationMapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t("workLocationLabel")}
-                  >
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                  </a>
-                ) : null}
-              </span>
-              {job.workplace_mode ? (
+              {job.job_type !== "unspecified" ? (
+                <span>
+                  <BriefcaseBusiness size={16} aria-hidden="true" />
+                  {searchCopy(getJobTypeMessageKey(job.job_type))}
+                </span>
+              ) : null}
+              {workLocation || job.district ? (
+                <span className="job-detail-work-location">
+                  <MapPin size={16} aria-hidden="true" />
+                  {workLocation ?? searchCopy(getDistrictMessageKey(job.district!))}
+                  {workLocationMapUrl ? (
+                    <a
+                      className="job-detail-map-link"
+                      href={workLocationMapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t("workLocationLabel")}
+                    >
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </span>
+              ) : null}
+              {job.workplace_mode && job.workplace_mode !== "unspecified" ? (
                 <span>
                   {searchCopy(getWorkplaceModeMessageKey(job.workplace_mode))}
                 </span>
@@ -217,17 +257,17 @@ export async function JobDetailExperience({
                 </span>
               ) : null}
             </div>
-            {job.summary && !summaryIsRedundant ? (
-              <p className="job-detail-summary">{job.summary}</p>
+            {summary && !summaryIsRedundant ? (
+              <p className="job-detail-summary">{summary}</p>
             ) : null}
           </header>
 
-          <div className="job-detail-columns">
+          <div className={`job-detail-columns${shouldShowAside ? "" : " job-detail-columns--full-width"}`}>
             <div className="job-detail-main">
-              {job.description ? (
+              {displayDescription ? (
                 <section className="job-detail-section" data-reveal>
                   <h2>{t("descriptionTitle")}</h2>
-                  <p className="job-detail-body">{job.description}</p>
+                  <p className="job-detail-body">{displayDescription}</p>
                 </section>
               ) : null}
               {responsibilities.length > 0 ? (
@@ -255,145 +295,137 @@ export async function JobDetailExperience({
                 </section>
               ) : null}
             </div>
-            <aside className="job-detail-aside">
-              {job.publication_source === "platform" &&
-              (!isAuthenticatedMember || canViewEmployerContacts) ? (
-                <JobApplicationForm
-                  contact={applicationContact}
-                  jobId={job.id}
-                  slug={job.slug}
-                  jobTitle={job.title}
-                  companyName={job.company.name}
-                  resumes={resumes}
-                />
-              ) : null}
-              {hasPublicApplicationContact ? (
-                <section className="job-application-contact-card">
-                  <span className="job-application-contact-eyebrow">
-                    {t("applicationContactTitle")}
-                  </span>
-                  {applicationContactName ? (
-                    <strong>{applicationContactName}</strong>
-                  ) : null}
-                  {applicationInstructions ? (
-                    <p className="job-application-contact-instructions">
-                      {t("applicationInstructionsLabel")}: {applicationInstructions}
-                    </p>
-                  ) : null}
-                  {applicationPhone && applicationPhoneLinks ? (
-                    <div className="job-application-contact-actions">
-                      <a href={applicationPhoneLinks.tel}>
-                        <Phone size={15} aria-hidden="true" />
-                        {t("callToApply")}: {applicationPhone}
-                      </a>
-                      {applicationSupportsWhatsApp ? (
-                        <a
-                          href={applicationPhoneLinks.whatsapp}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <MessageCircle size={15} aria-hidden="true" />
-                          {t("whatsappToApply")}
-                          <ArrowUpRight size={13} aria-hidden="true" />
+            {shouldShowAside ? (
+              <aside className="job-detail-aside">
+                {shouldShowApplicationForm ? (
+                  <JobApplicationForm
+                    contact={applicationContact}
+                    jobId={job.id}
+                    slug={job.slug}
+                    jobTitle={job.title}
+                    companyName={job.company.name}
+                    resumes={resumes}
+                  />
+                ) : null}
+                {hasPublicApplicationContact ? (
+                  <section className="job-application-contact-card">
+                    <span className="job-application-contact-eyebrow">
+                      {t("applicationContactTitle")}
+                    </span>
+                    {applicationContactName ? (
+                      <strong>{applicationContactName}</strong>
+                    ) : null}
+                    {applicationInstructions ? (
+                      <p className="job-application-contact-instructions">
+                        {applicationInstructions}
+                      </p>
+                    ) : null}
+                    {applicationPhone && applicationPhoneLinks ? (
+                      <div className="job-application-contact-actions">
+                        <a href={applicationPhoneLinks.tel}>
+                          <Phone size={15} aria-hidden="true" />
+                          {t("callToApply")}: {applicationPhone}
                         </a>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  {applicationEmail ? (
-                    <a className="job-application-contact-link" href={`mailto:${applicationEmail}`}>
-                      <Mail size={15} aria-hidden="true" />
-                      {t("emailToApply")}: {applicationEmail}
-                    </a>
-                  ) : null}
-                  {applicationUrl ? (
-                    <a
-                      className="job-application-contact-link"
-                      href={applicationUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                      {t("openApplicationForm")}
-                    </a>
-                  ) : null}
-                </section>
-              ) : null}
-              <section className="job-detail-company-card">
-                  <span>{t("companyLabel")}</span>
-                  <strong>{job.company.name}</strong>
-                  {job.company.profile_description ? (
-                    <p>{job.company.profile_description}</p>
-                  ) : null}
-                  {companyWebsiteHost && job.company.website ? (
-                    <p>
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                      {t("companyWebsite")}:{" "}
-                      <a href={job.company.website} target="_blank" rel="noopener noreferrer">
-                        {companyWebsiteHost}
+                        {applicationSupportsWhatsApp ? (
+                          <a
+                            href={applicationPhoneLinks.whatsapp}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <MessageCircle size={15} aria-hidden="true" />
+                            {t("whatsappToApply")}
+                            <ArrowUpRight size={13} aria-hidden="true" />
+                          </a>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {applicationEmail ? (
+                      <a className="job-application-contact-link" href={`mailto:${applicationEmail}`}>
+                        <Mail size={15} aria-hidden="true" />
+                        {t("emailToApply")}: {applicationEmail}
                       </a>
-                    </p>
-                  ) : null}
-                {companyPhone ? (
-                  <p>
-                    <Phone size={15} aria-hidden="true" />
-                    {t("companyPhone")}:{" "}
-                    {canCallCompany ? (
-                      <a href={`tel:${normalizedCompanyPhone}`}>{companyPhone}</a>
-                    ) : (
-                      companyPhone
-                    )}
-                  </p>
+                    ) : null}
+                    {applicationUrl ? (
+                      <a
+                        className="job-application-contact-link"
+                        href={applicationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                        {t("openApplicationForm")}
+                      </a>
+                    ) : null}
+                  </section>
                 ) : null}
-                {companyEmail ? (
-                  <p>
-                    <Mail size={15} aria-hidden="true" />
-                    {t("companyEmail")}:{" "}
-                    <a href={`mailto:${companyEmail}`}>{companyEmail}</a>
-                  </p>
+                {hasCompanyPublicDetails ? (
+                  <section className="job-detail-company-card">
+                    <span>{t("companyLabel")}</span>
+                    {companyProfileDescription ? <p>{companyProfileDescription}</p> : null}
+                    {companySourceProfileUrl ? (
+                      <a
+                        aria-label={t("companySourceProfileLink")}
+                        className="job-detail-source-link"
+                        href={companySourceProfileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                    ) : null}
+                    {originalListingUrl ? (
+                      <a
+                        aria-label={t("originalListingLink")}
+                        className="job-detail-source-link"
+                        href={originalListingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                    ) : null}
+                    {companyWebsiteHost && job.company.website ? (
+                      <p>
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                        {t("companyWebsite")}:{" "}
+                        <a href={job.company.website} target="_blank" rel="noopener noreferrer">
+                          {companyWebsiteHost}
+                        </a>
+                      </p>
+                    ) : null}
+                    {companyPhone ? (
+                      <p>
+                        <Phone size={15} aria-hidden="true" />
+                        {t("companyPhone")}:{" "}
+                        {canCallCompany ? (
+                          <a href={`tel:${normalizedCompanyPhone}`}>{companyPhone}</a>
+                        ) : (
+                          companyPhone
+                        )}
+                      </p>
+                    ) : null}
+                    {companyEmail ? (
+                      <p>
+                        <Mail size={15} aria-hidden="true" />
+                        {t("companyEmail")}:{" "}
+                        <a href={`mailto:${companyEmail}`}>{companyEmail}</a>
+                      </p>
+                    ) : null}
+                    {companyFullAddress ? (
+                      <p>
+                        <MapPin size={15} aria-hidden="true" />
+                        {t("companyFullAddress")}: {companyFullAddress}
+                      </p>
+                    ) : companyPublicDistrict ? (
+                      <p>
+                        <MapPin size={15} aria-hidden="true" />
+                        {t("companyLocation")}: {companyPublicDistrict}
+                      </p>
+                    ) : null}
+                  </section>
                 ) : null}
-                {companyFullAddress ? (
-                  <p>
-                    <MapPin size={15} aria-hidden="true" />
-                    {t("companyFullAddress")}: {companyFullAddress}
-                  </p>
-                ) : companyPublicDistrict ? (
-                  <p>
-                    <MapPin size={15} aria-hidden="true" />
-                    {t("companyLocation")}: {companyPublicDistrict}
-                  </p>
-                ) : null}
-                <div className="job-detail-company-links">
-                  <Link className="job-detail-company-link" href="/companies">
-                    {t("companyDirectoryLink")}
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </Link>
-                  {job.publication_source === "source_site" && job.company.source_profile_url ? (
-                    <a
-                      aria-label={`${sourceProfileHost} — ${t("sourceAttributionLink")}`}
-                      className="job-detail-source-link"
-                      href={job.company.source_profile_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {sourceProfileHost}
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  ) : null}
-                  {job.publication_source === "source_site" && job.source_listing_url ? (
-                    <a
-                      aria-label={`${sourceListingHost} — ${t("sourceAttributionLink")}`}
-                      className="job-detail-source-link"
-                      href={job.source_listing_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {sourceListingHost}
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  ) : null}
-                </div>
-              </section>
-            </aside>
+              </aside>
+            ) : null}
           </div>
         </article>
       </div>

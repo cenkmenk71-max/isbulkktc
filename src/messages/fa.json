@@ -716,7 +716,6 @@
   "FeatureStrip": {
     "ariaLabel": "امکانات İşBul KKTC",
     "trustedTitle": "فرصت‌های شغلی فعال را ببینید",
-    "trustedBody": "پیش‌نمایش فقط عنوان شغل و نام شرکت تأییدشده را نشان می‌دهد.",
     "localTitle": "از رزومه تا پیش‌نویس پروفایل",
     "localBody": "پیش از ذخیره، اطلاعات استخراج‌شده را بررسی کنید.",
     "applyTitle": "پروفایل در اختیار شماست",
@@ -1049,7 +1048,6 @@
   "HomeJobSearch": {
     "eyebrow": "فرصت‌های شغلی فعال",
     "title": "بدون ثبت‌نام فرصت‌ها را ببینید.",
-    "description": "برای حفظ حریم خصوصی، پیش‌نمایش فقط عنوان شغل و نام شرکت تأییدشده را نشان می‌دهد.",
     "keywordLabel": "عنوان شغل یا شرکت",
     "keywordPlaceholder": "عنوان شغل، نام شرکت یا کلیدواژه",
     "districtLabel": "موقعیت مکانی",
@@ -1111,7 +1109,6 @@
   "JobDetail": {
     "eyebrow": "فرصت شغلی",
     "backToListings": "بازگشت به همه آگهی‌ها",
-    "locationNotSpecified": "موقعیت مشخص نشده",
     "publishedOn": "تاریخ انتشار: {date}",
     "descriptionTitle": "درباره موقعیت",
     "responsibilitiesTitle": "وظایف و مسئولیت‌ها",
@@ -1120,20 +1117,17 @@
     "companyLocation": "موقعیت شرکت",
     "companyWebsite": "وب‌سایت شرکت",
     "companyDirectoryLink": "مشاهده در فهرست شرکت‌ها",
-    "sourceAttributionLink": "باز کردن در وب‌سایت منتشرکننده",
-    "platformBadge": "پلتفرم İşBul",
-    "sourceBadge": "منبع خارجی",
     "companyPhone": "تلفن شرکت",
     "companyFullAddress": "نشانی کامل",
     "companyEmail": "ایمیل شرکت",
     "workLocationLabel": "محل کار",
-    "applicationContactTitle": "نحوه درخواست",
-    "applicationContactPerson": "راه ارتباط برای درخواست",
-    "applicationInstructionsLabel": "راهنمای درخواست",
-    "callToApply": "تماس برای درخواست",
-    "whatsappToApply": "درخواست از طریق واتساپ",
-    "emailToApply": "ارسال درخواست از طریق ایمیل",
-    "openApplicationForm": "باز کردن صفحه درخواست"
+    "applicationContactTitle": "اطلاعات تماس",
+    "callToApply": "تلفن",
+    "whatsappToApply": "WhatsApp",
+    "emailToApply": "ایمیل",
+    "openApplicationForm": "باز کردن صفحه درخواست",
+    "companySourceProfileLink": "مشاهده صفحه شرکت",
+    "originalListingLink": "مشاهده آگهی اصلی"
   },
   "JobApplication": {
     "title": "برای این موقعیت درخواست دهید",

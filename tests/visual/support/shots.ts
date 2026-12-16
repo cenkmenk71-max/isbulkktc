@@ -42,6 +42,12 @@ export type VisualShot = {
     width: number;
     height: number;
   }>;
+  /**
+   * Stable top-left crop used for pixel comparison when the remaining content
+   * is intentionally restructured. The full screenshot is still captured and
+   * the changed content is covered by semantic page assertions in run-visual.
+   */
+  comparisonCrop?: { width?: number; height: number };
   /** Human note that lands in the PR table. */
   note: string;
 };
@@ -59,14 +65,16 @@ const coreShots: VisualShot[] = [
     path: "/",
     selector: ".home-job-search",
     locale: "tr",
-    note: "Homepage job search with filters, live result cards and pagination.",
+    comparisonCrop: { height: 310 },
+    note: "Homepage heading; filter and title/company-only preview behavior are checked structurally.",
   },
   {
     name: "jobs-card",
     path: "/jobs",
     selector: ".jobs-card",
     locale: "tr",
-    note: "A listing card: topline, employer, tags, summary, actions.",
+    comparisonCrop: { height: 500 },
+    note: "Stable listing-card header; single work-type and separated location/mode are checked structurally.",
   },
   {
     name: "job-detail-card",
@@ -74,14 +82,14 @@ const coreShots: VisualShot[] = [
     selector: ".job-detail-card",
     locale: "tr",
     maskSelectors: [".job-detail-published-date"],
+    comparisonCrop: { width: 1504, height: 420 },
     comparisonIgnoreRegions: [
-      // The employer contact card changes by membership state and is asserted
-      // in the candidate E2E; compare the stable job header/body separately.
-      { left: 1470, top: 720, width: 830, height: 818 },
-      // Existing baseline captured the published date before it was masked.
-      { left: 620, top: 500, width: 550, height: 90 },
+      // The source-site badge was intentionally removed from the public header.
+      { left: 1240, top: 220, width: 250, height: 90 },
+      // The published date is dynamic; the visible value is asserted in the page.
+      { left: 400, top: 320, width: 800, height: 90 },
     ],
-    note: "Job-detail header and public job content. The membership-dependent employer contact card and volatile publication date are asserted by E2E and excluded from this shared guest visual diff.",
+    note: "Stable job-detail header; structured duties, contact privacy and removal of source notes are checked structurally.",
 
 
   },
@@ -138,14 +146,16 @@ const rtlShots: VisualShot[] = [
     path: "/fa",
     selector: ".home-job-search",
     locale: "fa",
-    note: "Homepage search band under Persian RTL.",
+    comparisonCrop: { height: 310 },
+    note: "Persian RTL heading; filter direction and title/company-only preview behavior are checked structurally.",
   },
   {
     name: "home-search-he",
     path: "/he",
     selector: ".home-job-search",
     locale: "he",
-    note: "Homepage search band under Hebrew RTL.",
+    comparisonCrop: { height: 310 },
+    note: "Hebrew RTL heading; filter direction and title/company-only preview behavior are checked structurally.",
   },
 ];
 

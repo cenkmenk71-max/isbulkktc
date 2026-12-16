@@ -23,7 +23,6 @@ export function SignatureBanner() {
           <ShieldCheck aria-hidden="true" />
           <span>
             <strong>{copy('trustedTitle')}</strong>
-            <small>{copy('trustedBody')}</small>
           </span>
         </li>
         <li className="signature-feature">

@@ -350,7 +350,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-main")).toContainText("Imported role duties remain public.");
     await expect(page.locator(".job-detail-main")).toContainText("Imported role requirement remains public.");
     await expect(page.locator(".job-detail-main")).toContainText("Imported role responsibilities remain public.");
-    await expect(page.locator(".job-detail-company-card")).toContainText(`E2E Resume Company ${stamp}`);
+    await expect(page.locator(".job-detail-company")).toContainText(`E2E Resume Company ${stamp}`);
+    await expect(page.locator(".job-detail-company-card")).not.toContainText(`E2E Resume Company ${stamp}`);
     await expect(page.locator(".job-detail-company-card")).toContainText("A verified local employer profile.");
     await expect(page.locator(".job-detail-company-card")).toContainText("example.test");
     await expect(page.locator(".job-detail-employer-category")).toContainText("Retail");

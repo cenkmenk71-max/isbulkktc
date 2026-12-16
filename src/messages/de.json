@@ -716,7 +716,6 @@
   "FeatureStrip": {
     "ariaLabel": "Funktionen von İşBul KKTC",
     "trustedTitle": "Aktuelle Stellen entdecken",
-    "trustedBody": "Vorschauen zeigen Stellentitel und verifizierte Unternehmen.",
     "localTitle": "Vom Lebenslauf zum Profilentwurf",
     "localBody": "Prüfen Sie die übernommenen Angaben vor dem Speichern.",
     "applyTitle": "Ihr Profil bleibt in Ihrer Hand",
@@ -1049,7 +1048,6 @@
   "HomeJobSearch": {
     "eyebrow": "AKTUELLE STELLENANGEBOTE",
     "title": "Entdecken Sie Chancen ohne Anmeldung.",
-    "description": "Datenschutzfreundliche Vorschauen zeigen nur Stellentitel und verifizierte Unternehmen.",
     "keywordLabel": "Position oder Unternehmen",
     "keywordPlaceholder": "Stellentitel, Unternehmensname oder Stichwort",
     "districtLabel": "Standort",
@@ -1111,7 +1109,6 @@
   "JobDetail": {
     "eyebrow": "KARRIERECHANCE",
     "backToListings": "Zurück zu allen Stellen",
-    "locationNotSpecified": "Standort nicht angegeben",
     "publishedOn": "Veröffentlicht am {date}",
     "descriptionTitle": "Über die Stelle",
     "responsibilitiesTitle": "Aufgaben und Verantwortlichkeiten",
@@ -1120,20 +1117,17 @@
     "companyLocation": "Unternehmensstandort",
     "companyWebsite": "Unternehmenswebsite",
     "companyDirectoryLink": "Im Unternehmensverzeichnis ansehen",
-    "sourceAttributionLink": "Auf der Veröffentlichungswebsite öffnen",
-    "platformBadge": "İşBul Plattform",
-    "sourceBadge": "Externe Quelle",
     "companyPhone": "Unternehmenstelefon",
     "companyFullAddress": "Vollständige Adresse",
     "companyEmail": "Unternehmens-E-Mail",
     "workLocationLabel": "Arbeitsort",
-    "applicationContactTitle": "So bewerben Sie sich",
-    "applicationContactPerson": "Kontakt für Bewerbungen",
-    "applicationInstructionsLabel": "Bewerbungshinweise",
-    "callToApply": "Telefonisch bewerben",
-    "whatsappToApply": "Per WhatsApp bewerben",
-    "emailToApply": "Per E-Mail bewerben",
-    "openApplicationForm": "Bewerbungsseite öffnen"
+    "applicationContactTitle": "Kontaktdaten",
+    "callToApply": "Telefon",
+    "whatsappToApply": "WhatsApp",
+    "emailToApply": "E-Mail",
+    "openApplicationForm": "Bewerbungsseite öffnen",
+    "companySourceProfileLink": "Unternehmensprofil öffnen",
+    "originalListingLink": "Originalanzeige öffnen"
   },
   "JobApplication": {
     "title": "Auf diese Stelle bewerben",

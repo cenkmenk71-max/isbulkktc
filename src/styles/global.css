@@ -14066,6 +14066,10 @@ html[dir="rtl"] input[name="slug"] {
   gap: clamp(26px, 5vw, 56px);
   padding: clamp(26px, 5vw, 54px);
 }
+
+.job-detail-columns.job-detail-columns--full-width {
+  grid-template-columns: minmax(0, 1fr);
+}
 .job-detail-main {
   min-width: 0;
 }
@@ -14122,6 +14126,12 @@ html[dir="rtl"] input[name="slug"] {
   text-underline-offset: 3px;
 }
 .job-detail-source-link {
+  display: inline-flex;
+  min-width: 24px;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: 4px;
   overflow-wrap: anywhere;
 }
 .job-application-card h2 {
