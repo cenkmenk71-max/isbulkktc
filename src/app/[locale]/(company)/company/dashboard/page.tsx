@@ -105,14 +105,15 @@ export default async function CompanyDashboardPage({
   const directoryTargetRows = directoryEntries.flatMap((entry) =>
     entry.locations.map((location, index) => {
       const district = getNorthernCyprusDistrictForLocation(location);
+      const districtLabel = district ? districtLabels.get(district) ?? null : null;
+      const locationLabel = [districtLabel, location.address]
+        .filter(Boolean)
+        .join(" · ");
       return {
         value: `${entry.id}:${index}`,
-        baseLabel: [
-          entry.name,
-          district ? districtLabels.get(district) : null,
-          location.address,
-          `${index + 1}`,
-        ]
+        name: entry.name,
+        locationLabel,
+        baseLabel: [entry.name, locationLabel, `${index + 1}`]
           .filter(Boolean)
           .join(" · "),
         categories: entry.categories,
