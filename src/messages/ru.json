@@ -2248,7 +2248,7 @@
     "searchButton": "Найти",
     "resetFilters": "Сбросить поиск",
     "resultCount": "Пользователей: {count, number}",
-    "pageOf": "Страница {current} из {total}",
+    "pageOf": "Страница {current, number} из {total, number}",
     "previousPage": "Назад",
     "nextPage": "Далее",
     "emptyTitle": "Пользователи не найдены",
