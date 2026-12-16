@@ -18,7 +18,16 @@ import {
   ensureCandidateProfileForCurrentUser,
   persistAccountAudienceForCurrentUser,
 } from "@/server/dal/user";
-import { inspectPkceVerifierCookies } from "@/features/identity/pkce-cookie-diagnostics";
+import {
+  hasPkceFlowVerifierCookie,
+  inspectPkceVerifierCookies,
+} from "@/features/identity/pkce-cookie-diagnostics";
+import {
+  claimOAuthCallbackReceipt,
+  completeOAuthCallbackReceipt,
+  failOAuthCallbackReceipt,
+  waitForOAuthCallbackReceipt,
+} from "@/server/auth/oauth-callback-receipts";
 import {
   isNewOAuthAccount,
   mergeLocaleIntoUserMetadata,
@@ -78,23 +87,25 @@ function redirectAndClearOAuthIntent(url: URL): NextResponse {
   return response;
 }
 
+function getPkceStorageKey(): string | null {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!supabaseUrl) return null;
+
+  try {
+    const projectRef = new URL(supabaseUrl).hostname.split(".")[0];
+    return projectRef ? `sb-${projectRef}-auth-token` : null;
+  } catch {
+    // Keep diagnostics non-fatal if deployment configuration is malformed.
+    return null;
+  }
+}
+
 function getPkceCookieDiagnostics(
   request: NextRequest,
   flowId: string | undefined,
   appBaseUrl: URL,
 ) {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  let storageKey: string | null = null;
-
-  if (supabaseUrl) {
-    try {
-      const projectRef = new URL(supabaseUrl).hostname.split(".")[0];
-      if (projectRef) storageKey = `sb-${projectRef}-auth-token`;
-    } catch {
-      // Keep diagnostics non-fatal if deployment configuration is malformed.
-    }
-  }
-
+  const storageKey = getPkceStorageKey();
   const cookieNames = request.cookies.getAll().map(({ name }) => name);
 
   return {
@@ -107,6 +118,27 @@ function getPkceCookieDiagnostics(
         }),
     callbackHostMatchesAppOrigin: request.nextUrl.host === appBaseUrl.host,
   };
+}
+
+async function finalizePkceReceipt(
+  flowId: string | undefined,
+  state: "completed" | "failed",
+): Promise<void> {
+  if (!flowId) return;
+
+  try {
+    if (state === "completed") {
+      await completeOAuthCallbackReceipt(flowId);
+    } else {
+      await failOAuthCallbackReceipt(flowId);
+    }
+  } catch (error) {
+    // Receipt persistence must never turn an established session into failure.
+    console.error("PKCE callback receipt could not be finalized.", {
+      state,
+      error: error instanceof Error ? error.name : "unknown_error",
+    });
+  }
 }
 
 /**
@@ -227,16 +259,118 @@ export async function GET(request: NextRequest) {
   const supabase = await createSupabaseServerClient({
     allowCookieWrites: true,
   });
-  const { error } = await supabase.auth.exchangeCodeForSession(
-    code,
-    flowId ? { flowId } : undefined,
-  );
+
+  // Supabase PKCE codes are single-use. Reserve each explicit flow id before
+  // sending the exchange request so concurrent/replayed callbacks cannot
+  // consume the same code a second time. A new reservation requires the exact
+  // flow verifier cookie; an existing completed receipt is safe to replay even
+  // though Supabase has already cleared that cookie.
+  let receiptClaimed = false;
+  let receiptReplay = false;
+  if (flowId) {
+    const storageKey = getPkceStorageKey();
+    const hasVerifierCookie = Boolean(
+      storageKey &&
+        hasPkceFlowVerifierCookie(
+          request.cookies.getAll(),
+          storageKey,
+          flowId,
+        ),
+    );
+
+    try {
+      let receiptState = await claimOAuthCallbackReceipt({
+        flowId,
+        flow,
+        locale,
+        audience,
+        hasVerifierCookie,
+      });
+
+      if (receiptState === "processing") {
+        receiptState = await waitForOAuthCallbackReceipt(flowId);
+      }
+
+      if (receiptState === "claimed") {
+        receiptClaimed = true;
+      } else if (receiptState === "completed") {
+        receiptReplay = true;
+      } else if (receiptState === "processing") {
+        // The original request is still in flight. Check the current request
+        // cookie once, but never start a second exchange while the lease exists.
+        const {
+          data: { user: pendingUser },
+        } = await supabase.auth.getUser();
+
+        if (pendingUser) {
+          receiptReplay = true;
+        } else {
+          console.warn("Duplicate PKCE callback suppressed while the first request is processing.", {
+            flow,
+          });
+          failurePath = resolveAuthFailurePath(
+            flow,
+            locale,
+            audience,
+            "flow_state_not_found",
+          );
+          return redirectAndClearOAuthIntent(new URL(failurePath, appBaseUrl));
+        }
+      } else {
+        console.warn("PKCE callback rejected by the one-time flow guard.", {
+          code: "flow_state_not_found",
+          flow,
+          ...getPkceCookieDiagnostics(request, flowId, appBaseUrl),
+        });
+        failurePath = resolveAuthFailurePath(
+          flow,
+          locale,
+          audience,
+          "flow_state_not_found",
+        );
+        return redirectAndClearOAuthIntent(new URL(failurePath, appBaseUrl));
+      }
+    } catch (receiptError) {
+      // Fail closed on an idempotency-store error. If a session is already
+      // present, recover it without exchanging the single-use code again.
+      console.error("PKCE callback idempotency check failed.", {
+        error: receiptError instanceof Error ? receiptError.name : "unknown_error",
+      });
+      const {
+        data: { user: existingUser },
+      } = await supabase.auth.getUser();
+      if (existingUser) {
+        receiptReplay = true;
+      } else {
+        failurePath = resolveAuthFailurePath(
+          flow,
+          locale,
+          audience,
+          "flow_state_not_found",
+        );
+        return redirectAndClearOAuthIntent(new URL(failurePath, appBaseUrl));
+      }
+    }
+  }
+
+  let exchangeErrorCode: string | null = null;
+  if (receiptReplay) {
+    // Re-enter the existing-session recovery path below without asking GoTrue
+    // to consume the authorization code again.
+    exchangeErrorCode = "flow_state_not_found";
+  } else {
+    const { error } = await supabase.auth.exchangeCodeForSession(
+      code,
+      flowId ? { flowId } : undefined,
+    );
+    exchangeErrorCode = error?.code ?? null;
+  }
 
   // A flow id is an isolation boundary: if its verifier is missing, never retry
   // with the shared legacy verifier. Supabase explicitly rejects this fallback
   // because it can select another in-flight flow's verifier and consume the
   // single-use auth code. Diagnose cookie presence without exposing its value.
-  if (error) {
+  if (exchangeErrorCode) {
     // A PKCE code is single-use. When the same `/auth/callback` request is
     // delivered twice (an edge/proxy retry, a preflight, or the user reopening
     // the link), the first exchange already wrote the session cookies and the
@@ -250,24 +384,26 @@ export async function GET(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (!sessionUser) {
+      if (receiptClaimed) await finalizePkceReceipt(flowId, "failed");
       // Reduce the raw code to a closed reason for the URL (never echo it), but
       // keep the raw code in the log — that is where an operator diagnoses it.
       console.error("Supabase auth callback failed.", {
-        code: error.code,
+        code: exchangeErrorCode,
         flow,
         ...getPkceCookieDiagnostics(request, flowId, appBaseUrl),
       });
-      failurePath = resolveAuthFailurePath(flow, locale, audience, error.code);
+      failurePath = resolveAuthFailurePath(flow, locale, audience, exchangeErrorCode);
       return redirectAndClearOAuthIntent(new URL(failurePath, appBaseUrl));
     }
 
     console.warn("Supabase auth code was already exchanged.", {
-      code: error.code,
+      code: exchangeErrorCode,
     });
 
     // The retry path minted (or found) a live session too, so the kill switch
     // applies here as well.
     if (await isCallbackAccountBlocked(supabase, sessionUser.id)) {
+      if (flowId) await finalizePkceReceipt(flowId, "completed");
       return redirectBlockedAccount(
         supabase,
         new URL(resolveAccountBlockedPath(locale, audience), appBaseUrl),
@@ -275,6 +411,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (isResetFlow) {
+      if (flowId) await finalizePkceReceipt(flowId, "completed");
       return redirectAndClearOAuthIntent(
         new URL(`${getLocalePrefix(locale)}/reset-password`, appBaseUrl),
       );
@@ -287,6 +424,7 @@ export async function GET(request: NextRequest) {
         await ensureCandidateProfileForCurrentUser();
       }
     } catch (profileError) {
+      if (flowId) await finalizePkceReceipt(flowId, "failed");
       console.error("Account mode could not be persisted on auth retry.", {
         error: profileError instanceof Error ? profileError.name : "unknown_error",
       });
@@ -294,6 +432,7 @@ export async function GET(request: NextRequest) {
       return redirectAndClearOAuthIntent(new URL(failurePath, appBaseUrl));
     }
 
+    if (flowId) await finalizePkceReceipt(flowId, "completed");
     return redirectAndClearOAuthIntent(
       new URL(resolveAuthDestination(effectiveAudience, locale), appBaseUrl),
     );
@@ -316,6 +455,7 @@ export async function GET(request: NextRequest) {
   // left for the visitor to clear: the login page's `error=account` branch
   // explains the refusal, but only this client can actually revoke the cookie.
   if (user && (await isCallbackAccountBlocked(supabase, user.id))) {
+    if (flowId) await finalizePkceReceipt(flowId, "completed");
     return redirectBlockedAccount(
       supabase,
       new URL(resolveAccountBlockedPath(locale, audience), appBaseUrl),
@@ -323,6 +463,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (isResetFlow) {
+    if (flowId) await finalizePkceReceipt(flowId, "completed");
     return redirectAndClearOAuthIntent(
       new URL(`${getLocalePrefix(locale)}/reset-password`, appBaseUrl),
     );
@@ -335,12 +476,17 @@ export async function GET(request: NextRequest) {
       await ensureCandidateProfileForCurrentUser();
     }
   } catch (profileError) {
+    if (flowId) await finalizePkceReceipt(flowId, "failed");
     console.error("Account mode could not be persisted after auth callback.", {
       error: profileError instanceof Error ? profileError.name : "unknown_error",
     });
     await supabase.auth.signOut();
     return redirectAndClearOAuthIntent(new URL(failurePath, appBaseUrl));
   }
+
+  // The account is active and its audience/profile state is durable. Mark the
+  // receipt complete before any best-effort metadata sync or welcome mail.
+  if (flowId) await finalizePkceReceipt(flowId, "completed");
 
   if (isOAuthFlow) {
     // Pull the provider's own claims (avatar, given/family name) onto the
