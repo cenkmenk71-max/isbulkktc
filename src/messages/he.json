@@ -2179,7 +2179,8 @@
       "aiPreCheck": "AI Pre-check",
       "aiChecking": "Checking…",
       "aiPreCheckResult": "Pre-check Result",
-      "aiDecisionNote": "Decision note"
+      "aiDecisionNote": "Decision note",
+      "moderationNoteTitle": "הערות בדיקת מנהל"
     }
   },
   "TalentPool": {
