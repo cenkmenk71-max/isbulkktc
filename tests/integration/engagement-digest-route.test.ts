@@ -123,6 +123,7 @@ function configured(): () => void {
   return withEnv({
     ENGAGEMENT_CRON_SECRET: CRON_SECRET,
     ENGAGEMENT_UNSUBSCRIBE_SECRET: UNSUB_SECRET,
+    NEXT_PUBLIC_APP_URL: "https://isbulkktc.com",
   });
 }
 
