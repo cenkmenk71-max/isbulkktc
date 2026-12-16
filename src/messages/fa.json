@@ -1085,12 +1085,14 @@
       "contract": "قراردادی",
       "temporary": "موقت",
       "internship": "کارآموزی",
-      "freelance": "آزادکاری"
+      "freelance": "آزادکاری",
+      "unspecified": "مشخص نشده"
     },
     "workplaceModes": {
       "on_site": "حضوری",
       "hybrid": "ترکیبی",
-      "remote": "دورکاری"
+      "remote": "دورکاری",
+      "unspecified": "مشخص نشده"
     },
     "unavailable": "آگهی‌های شغلی موقتاً در دسترس نیستند. لطفاً کمی بعد دوباره تلاش کنید."
   },
@@ -2148,7 +2150,8 @@
       "packageUnavailable": "شرکت شما بسته فعال آگهی ندارد. برای انتشار شغل یک بسته انتخاب کنید.",
       "viewPackages": "مشاهده بسته‌ها",
       "publishApproved": "انتشار آگهی تأییدشده",
-      "publishing": "در حال انتشار…"
+      "publishing": "در حال انتشار…",
+      "unspecified": "مشخص نشده"
     },
     "admin": {
       "title": "صف بررسی آگهی‌ها",
