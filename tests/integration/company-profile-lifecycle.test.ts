@@ -249,7 +249,10 @@ test("submitCompanyProfile inserts a new submission bound to the owned company a
     () => submitCompanyProfile({ status: "idle", message: "idle" }, companyProfileForm()),
     (error: unknown) => isRedirect(error),
   );
-  assert.deepEqual(recorded.redirects, ["/packages?companySetup=completed"]);
+  assert.deepEqual(
+    recorded.redirects,
+    [`/company/dashboard?company=${COMPANY}&profileSubmitted=1`],
+  );
 
   const rpcCall = rpcCalls("finalize_company_profile");
   assert.equal(rpcCall.length, 1, "exactly one finalize_company_profile RPC call is expected");
@@ -274,7 +277,10 @@ test("submitCompanyProfile updates the open pending submission instead of openin
     () => submitCompanyProfile({ status: "idle", message: "idle" }, companyProfileForm()),
     (error: unknown) => isRedirect(error),
   );
-  assert.deepEqual(recorded.redirects, ["/packages?companySetup=completed"]);
+  assert.deepEqual(
+    recorded.redirects,
+    [`/company/dashboard?company=${COMPANY}&profileSubmitted=1`],
+  );
 
   const rpcCall = rpcCalls("finalize_company_profile");
   assert.equal(rpcCall.length, 1, "the finalize_company_profile RPC must be called exactly once");
@@ -349,7 +355,10 @@ test("submitCompanyProfile carries a resolved directory branch onto the submissi
     () => submitCompanyProfile({ status: "idle", message: "idle" }, companyProfileForm({ directoryTarget: `${DIRECTORY_ENTRY}:0` })),
     (error: unknown) => isRedirect(error),
   );
-  assert.deepEqual(recorded.redirects, ["/packages?companySetup=completed"]);
+  assert.deepEqual(
+    recorded.redirects,
+    [`/company/dashboard?company=${COMPANY}&profileSubmitted=1`],
+  );
 
   const rpcCall = rpcCalls("finalize_company_profile");
   assert.equal(rpcCall.length, 1, "an insert is expected");

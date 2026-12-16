@@ -479,6 +479,7 @@ select is(
     'start_conversation(_participant_ids uuid[], _subject text)',
     'submit_feedback(_name text, _email text, _category text, _rating integer, _message text, _locale text)',
     'submit_job_for_review(_job_id uuid)',
+    'submit_package_payment(_confirmation_id uuid, _sender_name text, _transfer_reference text, _transferred_at timestamp with time zone)',
     'submit_payment(_order_id uuid, _sender_name text, _transfer_reference text, _amount_minor integer, _currency text, _transferred_at timestamp with time zone, _receipt_storage_path text)',
     'submit_sales_lead(_company_name text, _contact_name text, _email text, _phone text, _plan text, _duration_days integer, _note text, _locale text)',
     'submit_sales_lead(_company_name text, _contact_name text, _email text, _phone text, _plan text, _duration_days integer, _note text, _locale text, _marketing_consent boolean)',

@@ -249,7 +249,10 @@
     },
     "bankReferenceLabel": "Transaktions-/Referenznummer des Kontoauszugs",
     "reviewNoteLabel": "Ablehnungsgrund / Admin-Notiz",
-    "rejectButton": "Anfrage ablehnen"
+    "rejectButton": "Anfrage ablehnen",
+    "transferDetails": "Überweisungsmitteilung",
+    "waitingTransfer": "Überweisungsmitteilung des Arbeitgebers steht aus",
+    "transferSubmitted": "Überweisungsmitteilung eingereicht"
   },
   "AdminContent": {
     "eyebrow": "INHALTSVERWALTUNG",
@@ -1581,7 +1584,8 @@
       "verificationNoticeDescription": "Die Freigabe eines Verzeichniseintrags ändert nicht den offiziellen Prüfstatus des Unternehmens. Dokument-Uploads bleiben deaktiviert, bis sichere Speicher- und Löschregeln festgelegt sind.",
       "identitySection": "Unternehmensdaten",
       "contactSection": "Kontaktdaten",
-      "locationSection": "Standort und Verzeichniseintrag"
+      "locationSection": "Standort und Verzeichniseintrag",
+      "billing": "Zahlungen und Pakete"
     },
     "addCompany": "Unternehmen hinzufügen",
     "signOut": "Sicher abmelden",
@@ -2132,7 +2136,9 @@
       "packageEntitlementTitle": "Aktives Anzeigenpaket",
       "jobDurationWithDays": "Neue Anzeigen laufen {days} Tage",
       "packageUnavailable": "Ihr Unternehmen hat kein aktives Anzeigenpaket. Wählen Sie ein Paket, um Stellen zu veröffentlichen.",
-      "viewPackages": "Pakete anzeigen"
+      "viewPackages": "Pakete anzeigen",
+      "publishApproved": "Freigegebene Anzeige veröffentlichen",
+      "publishing": "Wird veröffentlicht…"
     },
     "admin": {
       "title": "Prüfwarteschlange für Stellenanzeigen",
@@ -2237,7 +2243,8 @@
     "contentManagement": "Inhaltsverwaltung",
     "outreachEmails": "Marketing-E-Mails",
     "returnToSite": "Zur Website",
-    "accountDirectory": "Kontoklassifizierung"
+    "accountDirectory": "Kontoklassifizierung",
+    "paymentInstructions": "IBAN-Zahlungsdaten"
   },
   "AdminAccountDirectory": {
     "eyebrow": "Benutzer- und Identitätsverwaltung",
@@ -2276,5 +2283,50 @@
     "statusSuspended": "Gesperrt",
     "statusClosed": "Geschlossen",
     "statusUnknown": "Unbekannt"
+  },
+  "CompanyBilling": {
+    "title": "Zahlungen und Anzeigenpakete",
+    "description": "Verfolgen Sie Paketbestellungen, IBAN-Bankdaten und Zahlungsstatus. Zahlungen sind ausschließlich per IBAN-Banküberweisung möglich. Ein Paket wird erst aktiviert, nachdem ein Administrator den Zahlungseingang anhand des Kontoauszugs geprüft hat.",
+    "backToPackages": "Anzeigenpakete ansehen",
+    "verificationRequiredTitle": "Unternehmensprüfung erforderlich",
+    "verificationRequired": "Ihr Firmenprofil muss bestätigt werden, bevor ein Paket angefragt oder per IBAN bezahlt werden kann.",
+    "historyEyebrow": "PAKET- UND ZAHLUNGSVERLAUF",
+    "historyTitle": "Zahlungen Ihres Unternehmens",
+    "emptyTitle": "Noch keine Paket-Zahlungsanfragen",
+    "emptyDescription": "Wählen Sie ein Paket und eine Anzeigendauer und kontaktieren Sie uns über WhatsApp oder E-Mail. Eine gespeicherte Anfrage erscheint hier.",
+    "requestReference": "Anfragenummer",
+    "duration": "Anzeigendauer",
+    "days": "Tage",
+    "capacity": "Gleichzeitig aktive Anzeigen",
+    "amount": "Betrag",
+    "requestedAt": "Anfragedatum",
+    "bankDetails": "Banküberweisungsdaten",
+    "bank": "Bank",
+    "beneficiary": "Kontoinhaber",
+    "iban": "IBAN",
+    "currency": "Währung",
+    "transferDescription": "Verwendungszweck / Referenz",
+    "transferTitle": "Überweisungsmitteilung senden",
+    "transferHelp": "Tragen Sie nach der Überweisung die Angaben Ihres Bankbelegs ein. Dies ist nur eine Mitteilung, keine Zahlungsbestätigung. Das Paket wird erst nach Prüfung des Kontoumsatzes durch einen Administrator aktiviert.",
+    "senderName": "Name auf dem sendenden Bankkonto",
+    "transferReference": "Transaktions- / Belegreferenz",
+    "transferredAt": "Überweisungsdatum",
+    "submitTransfer": "Überweisung durchgeführt",
+    "noInstructions": "Für diese Anfrage sind keine Bankdaten hinterlegt. Bitte kontaktieren Sie den Support.",
+    "transferUnderReview": "Ihre Überweisungsmitteilung ist eingegangen. Absender: {sender}; Referenz: {reference}. Bankprüfung ausstehend.",
+    "packageActivated": "Die Zahlung wurde anhand des Kontoauszugs bestätigt und Ihr Anzeigenpaket ist aktiv. Sie können einen Anzeigenentwurf erstellen und zur Prüfung einreichen.",
+    "paymentRejected": "Die Überweisungsmitteilung wurde abgelehnt. Lesen Sie die Administratornotiz und kontaktieren Sie den Support.",
+    "status": {
+      "pending": "IBAN-Überweisung ausstehend",
+      "payment_submitted": "Bankprüfung ausstehend",
+      "confirmed": "Zahlung bestätigt · Paket aktiv",
+      "rejected": "Abgelehnt"
+    },
+    "messages": {
+      "reported": "Ihre Überweisungsmitteilung wurde gespeichert. Das Paket wird nach der Bankprüfung aktiviert.",
+      "failed": "Die Mitteilung konnte nicht gespeichert werden. Prüfen Sie die Angaben.",
+      "invalid": "Prüfen Sie Absendername, Transaktionsreferenz und Überweisungsdatum.",
+      "duplicateReference": "Diese Referenz wurde bereits verwendet."
+    }
   }
 }

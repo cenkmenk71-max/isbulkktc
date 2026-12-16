@@ -11,6 +11,7 @@ type AdminConsoleLabelKey =
   | "jobModeration"
   | "jobPackages"
   | "pendingPayments"
+  | "paymentInstructions"
   | "contentManagement"
   | "outreachEmails";
 
@@ -26,6 +27,7 @@ const TABS = [
   { href: "/admin/jobs", labelKey: "jobModeration" },
   { href: "/admin/packages", labelKey: "jobPackages" },
   { href: "/admin/payments/pending", labelKey: "pendingPayments" },
+  { href: "/admin/payments/instructions", labelKey: "paymentInstructions" },
   { href: "/admin/content", labelKey: "contentManagement" },
   { href: "/admin/outreach", labelKey: "outreachEmails" },
 ] as const satisfies readonly AdminConsoleTab[];
