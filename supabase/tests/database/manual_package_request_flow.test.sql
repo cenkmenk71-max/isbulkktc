@@ -35,6 +35,13 @@ values
   ('f2000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000001', 'owner', 'active'),
   ('f2000000-0000-4000-8000-000000000002', 'f1000000-0000-4000-8000-000000000002', 'owner', 'active');
 
+update public.profiles
+set account_audience = 'employer'
+where id in (
+  'f1000000-0000-4000-8000-000000000001',
+  'f1000000-0000-4000-8000-000000000002'
+);
+
 insert into public.job_packages (
   id, code, display_name, description, max_active_jobs,
   job_duration_days, is_active
