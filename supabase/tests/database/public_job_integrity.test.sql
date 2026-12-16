@@ -189,6 +189,15 @@ values
     now() - interval '30 days', now() + interval '30 days', 'source_site'
   );
 
+update public.jobs
+set work_location_address = '42 Test Caddesi',
+    application_contact_name = 'Integrity Hiring',
+    application_contact_phone = '0533 123 45 67',
+    application_contact_email = 'integrity-apply@example.test',
+    application_url = 'https://apply.example.test/jobs/123',
+    application_instructions = 'Send CV to 0533 123 45 67 or integrity-apply@example.test.'
+where slug = 'integrity-platform-role';
+
 insert into public.job_source_imports (
   job_id, source, source_job_id, source_published_at, source_expires_at
 )
@@ -399,7 +408,13 @@ select ok(
     coalesce((((public.search_public_jobs('Integrity Mapped Source Role', null, null, null, 1)->'jobs')->0)->>'summary'), '')) = 0
   and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->'company')->'categories' ? 'Retail'
   and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->'company')->>'website'
-    = 'https://platform.example.test',
+    = 'https://platform.example.test'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'work_location_address') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_name') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_phone') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_email') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_url') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_instructions') is null,
   'the anonymous search RPC preserves public company metadata while redacting contact data'
 );
 
@@ -675,6 +690,18 @@ select ok(
     = '42 Test Caddesi'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality'
     = 'Lefkoşa'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'work_location_address')
+    = '42 Test Caddesi'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_name')
+    = 'Integrity Hiring'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_phone')
+    = '0533 123 45 67'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_email')
+    = 'integrity-apply@example.test'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_url')
+    = 'https://apply.example.test/jobs/123'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_instructions')
+    = 'Send CV to 0533 123 45 67 or integrity-apply@example.test.'
   and public.get_public_job_details('integrity-platform-role')->>'summary'
     like '%integrity-summary@example.test%'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'profile_description'
