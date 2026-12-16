@@ -1126,7 +1126,15 @@
     "sourceBadge": "External source",
     "companyPhone": "Company phone",
     "companyFullAddress": "Full address",
-    "companyEmail": "Company e-mail"
+    "companyEmail": "Company e-mail",
+    "workLocationLabel": "Work location",
+    "applicationContactTitle": "How to apply",
+    "applicationContactPerson": "Application contact",
+    "applicationInstructionsLabel": "Application instructions",
+    "callToApply": "Call to apply",
+    "whatsappToApply": "Apply on WhatsApp",
+    "emailToApply": "Apply by email",
+    "openApplicationForm": "Open application page"
   },
   "JobApplication": {
     "title": "Apply for this role",
