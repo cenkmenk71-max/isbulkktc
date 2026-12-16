@@ -94,8 +94,8 @@ begin
     'public.search_public_jobs(text,text,text,text,integer)'::pg_catalog.regprocedure
   );
   if pg_catalog.strpos(
-    'and c.verification_status = ''verified''',
-    v_definition
+    v_definition,
+    'and c.verification_status = ''verified'''
   ) = 0 then
     raise exception 'Expected company-verification guard was not found in search_public_jobs.';
   end if;
@@ -110,8 +110,8 @@ begin
     'public.get_public_job_details(text)'::pg_catalog.regprocedure
   );
   if pg_catalog.strpos(
-    'and c.verification_status = ''verified''',
-    v_definition
+    v_definition,
+    'and c.verification_status = ''verified'''
   ) = 0 then
     raise exception 'Expected company-verification guard was not found in get_public_job_details.';
   end if;
