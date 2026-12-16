@@ -366,7 +366,7 @@ export async function JobDetailExperience({
                         </a>
                       </p>
                     ) : null}
-                    {companyPhone && companyPhone.replace(/\s+/g, "") !== applicationPhone?.replace(/\s+/g, "") ? (
+                    {companyPhone && normalisePhoneKey(companyPhone) !== normalisePhoneKey(applicationPhone) ? (
                       <p className="job-detail-company-contact">
                         <Phone size={15} aria-hidden="true" />
                         <span>{t("companyPhone")}: {companyPhone}</span>
