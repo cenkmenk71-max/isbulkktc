@@ -2285,7 +2285,12 @@
     "statusUnknown": "Неизвестно",
     "candidateProfilePresent": "Профиль соискателя создан",
     "noCompanyYet": "Компания еще не создана",
-    "workspaceNotRegistered": "Не зарегистрировано"
+    "workspaceNotRegistered": "Не зарегистрировано",
+    "activateWorkspace": "Активировать рабочее пространство",
+    "suspendWorkspace": "Приостановить рабочее пространство",
+    "workspaceUpdated": "Статус рабочего пространства обновлён.",
+    "workspaceFailed": "Не удалось обновить статус рабочего пространства. Проверьте состояние учётной записи и свои права.",
+    "workspaceDenied": "Для этого действия требуется подтверждение AAL2."
   },
   "CompanyBilling": {
     "title": "Платежи и пакеты объявлений",
