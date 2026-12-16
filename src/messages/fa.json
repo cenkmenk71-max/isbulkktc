@@ -2285,7 +2285,12 @@
     "statusUnknown": "نامشخص",
     "candidateProfilePresent": "پروفایل کارجو موجود است",
     "noCompanyYet": "هنوز شرکتی ایجاد نشده است",
-    "workspaceNotRegistered": "ثبت نشده است"
+    "workspaceNotRegistered": "ثبت نشده است",
+    "activateWorkspace": "فعال‌سازی فضای کاری",
+    "suspendWorkspace": "تعلیق فضای کاری",
+    "workspaceUpdated": "وضعیت فضای کاری به‌روزرسانی شد.",
+    "workspaceFailed": "به‌روزرسانی وضعیت فضای کاری انجام نشد. وضعیت حساب و مجوزهای خود را بررسی کنید.",
+    "workspaceDenied": "برای این عملیات تأیید AAL2 لازم است."
   },
   "CompanyBilling": {
     "title": "پرداخت‌ها و بسته‌های آگهی",
