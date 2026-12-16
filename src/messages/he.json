@@ -501,7 +501,7 @@
         "inquirySubject": "İşBul KKTC · בירור לגבי חבילת פרסום משרות",
         "inquiryBody": "שלום %COMPANY%,\n\nברצוני לקבל מידע על חבילת פרסום המשרות %PACKAGE%.\nמשך הפרסום המבוקש לכל מודעה: %DURATION%.\nמחיר החבילה / ההצעה המוצגים: %PRICE% (לידיעה בלבד; התשלום אינו מתבצע באתר).\nמספר בקשה: %REFERENCE%.\n\nאשמח לקבל מידע על תנאי החבילה ועל אופן ביצוע התשלום מחוץ לאתר.",
         "customDuration": "ייקבע במסגרת ההצעה",
-        "requestReferencePending": "Our team will provide a request reference when the request is registered"
+        "requestReferencePending": "הצוות שלנו יספק מספר פנייה לאחר רישום הבקשה"
       },
       "sound": {
         "button": "מצב צליל",
@@ -543,8 +543,8 @@
       }
     },
     "companySetupSuccess": {
-      "title": "Your company has been successfully registered!",
-      "description": "Choose the right job package for your company and start publishing immediately."
+      "title": "החברה שלכם נרשמה בהצלחה!",
+      "description": "בחרו את חבילת פרסום המשרות המתאימה לחברה שלכם והתחילו לפרסם."
     }
   },
   "Nav": {
