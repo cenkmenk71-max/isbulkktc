@@ -1496,7 +1496,17 @@
       "title": "Links",
       "add": "Add link",
       "description": "Add LinkedIn, GitHub and other professional links"
-    }
+    },
+    "jobEmailTitle": "עדכונים בדוא״ל על משרות חדשות",
+    "jobEmailDescription": "קבלו הודעה בדוא״ל כאשר מתפרסמות משרות חדשות ב‑İşBul KKTC.",
+    "jobEmailConsentLabel": "אני מסכים/ה לקבל הודעות בדוא״ל על משרות חדשות.",
+    "jobEmailOptInNote": "אפשר לבטל את ההעדפה בכל עת. הודעות אלה נפרדות מהודעות על מועמדויות ואבטחת החשבון, ונשלחות רק בהסכמתכם המפורשת.",
+    "jobEmailSave": "שמירת ההעדפה",
+    "jobEmailSaving": "שומר…",
+    "jobEmailEnabled": "הודעות בדוא״ל על משרות חדשות הופעלו.",
+    "jobEmailDisabled": "הודעות בדוא״ל על משרות חדשות כובו.",
+    "jobEmailLoadFailed": "לא ניתן לטעון את העדפת הדוא״ל באופן מאובטח. ההגדרה לא שונתה.",
+    "jobEmailSaveFailed": "לא ניתן לשמור את העדפת הדוא״ל. נסו שוב."
   },
   "resumeImport": {
     "title": "Import from your CV",
