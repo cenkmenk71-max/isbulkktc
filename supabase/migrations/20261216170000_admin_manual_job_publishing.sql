@@ -121,6 +121,22 @@ begin
     'and (c.verification_status = ''verified'' or j.admin_published)'
   );
   execute v_definition;
+
+  v_definition := pg_catalog.pg_get_functiondef(
+    'public.search_public_job_previews(text,text,text,text,integer)'::pg_catalog.regprocedure
+  );
+  if pg_catalog.strpos(
+    v_definition,
+    'c.verification_status = ''verified'''
+  ) = 0 then
+    raise exception 'Expected company-verification guard was not found in search_public_job_previews.';
+  end if;
+  v_definition := pg_catalog.replace(
+    v_definition,
+    'c.verification_status = ''verified''',
+    '(c.verification_status = ''verified'' or j.admin_published)'
+  );
+  execute v_definition;
 end;
 $migration$;
 
