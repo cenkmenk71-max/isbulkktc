@@ -1,45 +1,45 @@
 "use server";
 
-import { getCurrentUser } from "@/server/dal/user";
-import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import {
+  getCurrentUser,
+  getUserAccountTypes,
+  hasAssignedPlatformRole,
+} from "@/server/dal/user";
 import {
   resolveHeaderDashboardHref,
   type HeaderSessionState,
 } from "./header-session";
-import { hasAssignedPlatformRole } from "@/server/dal/user";
 
 /**
  * Session state for the global header.
  *
- * A server action (not a layout read) so the statically prerendered public
- * routes keep their static shell: the layout never calls `cookies()`, and the
- * header hydrates the signed-in variant on the client. Fails closed — any
- * lookup problem reports the signed-out state rather than a broken header.
+ * The action only exposes the user's own workspace flags. Company resource
+ * access is not inferred here: the company DAL and RLS still require an active
+ * company_members record for the specific company.
  */
 export async function getHeaderSession(): Promise<HeaderSessionState> {
   const user = await getCurrentUser();
   if (!user || user.status !== "active") return { signedIn: false };
 
-  const supabase = await createSupabaseServerClient();
-  const { count, error } = await supabase
-    .from("company_members")
-    .select("company_id", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .eq("membership_role", "owner")
-    .eq("status", "active");
+  const [types, isPlatformAdmin] = await Promise.all([
+    getUserAccountTypes(),
+    hasAssignedPlatformRole("platform_admin"),
+  ]);
 
-  if (error) {
-    console.warn("The header employer membership lookup failed.", {
-      code: error.code,
-    });
-  }
-
-  const isPlatformAdmin = await hasAssignedPlatformRole("platform_admin");
+  const candidateWorkspace = types.active.includes("candidate");
+  const employerWorkspace = types.active.includes("employer");
 
   return {
     signedIn: true,
     displayName: user.displayName,
-    dashboardHref: resolveHeaderDashboardHref((count ?? 0) > 0),
+    dashboardHref: resolveHeaderDashboardHref(
+      candidateWorkspace,
+      employerWorkspace,
+    ),
     isPlatformAdmin,
+    candidateWorkspace,
+    employerWorkspace,
+    candidateWorkspaceSuspended: types.suspended.includes("candidate"),
+    employerWorkspaceSuspended: types.suspended.includes("employer"),
   };
 }
