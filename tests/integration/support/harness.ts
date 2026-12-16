@@ -180,6 +180,10 @@ export class FakeSupabase {
         ops.push(`eq:${column}=${JSON.stringify(value)}`);
         return builder;
       },
+      ilike: (column: string, pattern: string) => {
+        ops.push(`ilike:${column}=${JSON.stringify(pattern)}`);
+        return builder;
+      },
       in: (column: string, values: unknown) => {
         ops.push(`in:${column}=${JSON.stringify(values)}`);
         return builder;

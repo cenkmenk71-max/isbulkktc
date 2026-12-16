@@ -72,6 +72,7 @@ export function AdminJobModerationClient({
 }: Props) {
   const copy = useTranslations("JobManagement.admin");
   const listingCopy = useTranslations("JobManagement.employer");
+  const companyCopy = useTranslations("CompanyManagement");
   const locale = useLocale();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [reviewState, reviewAction, reviewPending] = useActionState(bulkReviewJobs, initialActionState);
@@ -247,7 +248,7 @@ export function AdminJobModerationClient({
                           value={row.district}>
                           <option value="">{listingCopy("selectDistrict")}</option>
                           {northernCyprusDistricts.map(({ value, key }) => (
-                            <option key={value} value={value}>{listingCopy(key)}</option>
+                            <option key={value} value={value}>{companyCopy(`districts.${key}`)}</option>
                           ))}
                         </select>
                       </label>

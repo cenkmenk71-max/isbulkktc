@@ -94,7 +94,7 @@ test("job moderation bulk actions independently require an active AAL2 platform 
     const next = jobAdminActions.indexOf("\nexport async function ", start + 1);
     const action = jobAdminActions.slice(start, next < 0 ? undefined : next);
     assert.match(action, /getAal2PlatformAdmin\(\)/, `${actionName} does not enforce the MFA boundary`);
-    assert.match(action, new RegExp(`rpc\\("\${rpcName}"`), `${actionName} uses the wrong RPC`);
+    assert.ok(action.includes(`rpc("${rpcName}"`), `${actionName} uses the wrong RPC`);
   }
   assert.match(jobAdminPage, /if \(!mfa\.aal2\)/);
   assert.match(jobAdminPage, /getPendingJobsForReview/);

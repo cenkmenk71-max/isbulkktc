@@ -567,11 +567,13 @@ test("bulkReviewJobs requires an MFA-verified platform administrator before the 
     rpcs: { has_platform_role: { data: true, error: null } },
   });
   const { bulkReviewJobs } = await actions();
+  const data = appendJobIds([JOB]);
+  data.set("decision", "approved");
   const state = await bulkReviewJobs(
     { status: "idle", message: "idle" },
-    appendJobIds([JOB]),
+    data,
   );
-  assert.equal(state.message, "invalid");
+  assert.equal(state.message, "unauthorized");
   assert.deepEqual(rpcCalls("admin_bulk_review_jobs"), []);
 });
 
@@ -774,6 +776,7 @@ test("moderation queue uses stable keyset pagination and excludes imported sourc
   const firstPage = await getPendingJobsForReview();
 
   assert.equal(firstPage.jobs.length, 50);
+  assert.equal(firstPage.totalCount, 51, "the exact queue count must include rows beyond the current keyset page");
   assert.deepEqual(firstPage.nextCursor, {
     createdAt: rows[49].created_at,
     id: rows[49].id,
@@ -803,6 +806,16 @@ test("moderation queue uses stable keyset pagination and excludes imported sourc
     ),
     "the next page must resume strictly after the last stable cursor",
   );
+
+  const filtered = await getPendingJobsForReview({ query: "Designer" });
+  assert.equal(filtered.totalCount, 51);
+  const queueCalls = fromCalls("jobs");
+  assert.ok(queueCalls.some((call) =>
+    call.ops.some((operation) => operation.includes("ilike:title") && operation.includes("Designer")),
+  ), "title search must filter the moderation queue");
+  assert.ok(queueCalls.some((call) =>
+    call.ops.some((operation) => operation.includes("count") && operation.includes("head")),
+  ), "the queue summary count must be calculated independently from the page cursor");
 });
 
 test("getJobCompanyId refuses source-site imports as employer-owned records", async () => {
