@@ -2247,7 +2247,7 @@
     "searchPlaceholder": "Name or user ID",
     "searchButton": "Search",
     "resetFilters": "Clear search",
-    "resultCount": "{count} users",
+    "resultCount": "{count, number} users",
     "pageOf": "Page {current} of {total}",
     "previousPage": "Previous",
     "nextPage": "Next",
