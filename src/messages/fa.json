@@ -1125,7 +1125,9 @@
     "callToApply": "تلفن",
     "whatsappToApply": "WhatsApp",
     "emailToApply": "ایمیل",
-    "openApplicationForm": "باز کردن صفحه درخواست"
+    "openApplicationForm": "باز کردن صفحه درخواست",
+    "companySourceProfileLink": "مشاهده صفحه شرکت",
+    "originalListingLink": "مشاهده آگهی اصلی"
   },
   "JobApplication": {
     "title": "برای این موقعیت درخواست دهید",
