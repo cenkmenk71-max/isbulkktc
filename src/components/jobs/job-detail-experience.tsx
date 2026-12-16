@@ -44,7 +44,7 @@ function bulletLines(
   );
   const seen = new Set<string>();
   return visibleText
-    .split(/\n+/)
+    .split(/\n+|\s*•\s*/)
     .map((line) => line.trim())
     .filter((line) => {
       const key = line.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr");
@@ -171,7 +171,7 @@ export async function JobDetailExperience({
   const displayDescription = descriptionSections.description;
   const alreadyShown = [displayDescription, summary].filter((value): value is string => Boolean(value));
   const responsibilities = bulletLines(
-    [...descriptionSections.responsibilities, job.responsibilities ?? ""].join("\\n"),
+    [...descriptionSections.responsibilities, job.responsibilities ?? ""].join("\n"),
     alreadyShown,
   );
   const requirements = bulletLines(
@@ -293,111 +293,110 @@ export async function JobDetailExperience({
             {shouldShowAside ? (
               <aside className="job-detail-aside">
                 {shouldShowApplicationForm ? (
-                <JobApplicationForm
-                  contact={applicationContact}
-                  jobId={job.id}
-                  slug={job.slug}
-                  jobTitle={job.title}
-                  companyName={job.company.name}
-                  resumes={resumes}
-                />
-              ) : null}
-              {hasPublicApplicationContact ? (
-                <section className="job-application-contact-card">
-                  <span className="job-application-contact-eyebrow">
-                    {t("applicationContactTitle")}
-                  </span>
-                  {applicationContactName ? (
-                    <strong>{applicationContactName}</strong>
-                  ) : null}
-                  {applicationInstructions ? (
-                    <p className="job-application-contact-instructions">
-                      {applicationInstructions}
-                    </p>
-                  ) : null}
-                  {applicationPhone && applicationPhoneLinks ? (
-                    <div className="job-application-contact-actions">
-                      <a href={applicationPhoneLinks.tel}>
-                        <Phone size={15} aria-hidden="true" />
-                        {t("callToApply")}: {applicationPhone}
-                      </a>
-                      {applicationSupportsWhatsApp ? (
-                        <a
-                          href={applicationPhoneLinks.whatsapp}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <MessageCircle size={15} aria-hidden="true" />
-                          {t("whatsappToApply")}
-                          <ArrowUpRight size={13} aria-hidden="true" />
+                  <JobApplicationForm
+                    contact={applicationContact}
+                    jobId={job.id}
+                    slug={job.slug}
+                    jobTitle={job.title}
+                    companyName={job.company.name}
+                    resumes={resumes}
+                  />
+                ) : null}
+                {hasPublicApplicationContact ? (
+                  <section className="job-application-contact-card">
+                    <span className="job-application-contact-eyebrow">
+                      {t("applicationContactTitle")}
+                    </span>
+                    {applicationContactName ? (
+                      <strong>{applicationContactName}</strong>
+                    ) : null}
+                    {applicationInstructions ? (
+                      <p className="job-application-contact-instructions">
+                        {applicationInstructions}
+                      </p>
+                    ) : null}
+                    {applicationPhone && applicationPhoneLinks ? (
+                      <div className="job-application-contact-actions">
+                        <a href={applicationPhoneLinks.tel}>
+                          <Phone size={15} aria-hidden="true" />
+                          {t("callToApply")}: {applicationPhone}
                         </a>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  {applicationEmail ? (
-                    <a className="job-application-contact-link" href={`mailto:${applicationEmail}`}>
-                      <Mail size={15} aria-hidden="true" />
-                      {t("emailToApply")}: {applicationEmail}
-                    </a>
-                  ) : null}
-                  {applicationUrl ? (
-                    <a
-                      className="job-application-contact-link"
-                      href={applicationUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                      {t("openApplicationForm")}
-                    </a>
-                  ) : null}
-                </section>
-              ) : null}
-              {hasCompanyPublicDetails ? (
-                <section className="job-detail-company-card">
-
-                <span>{t("companyLabel")}</span>
-                {companyProfileDescription ? <p>{companyProfileDescription}</p> : null}
-                  {companyWebsiteHost && job.company.website ? (
-                    <p>
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                      {t("companyWebsite")}:{" "}
-                      <a href={job.company.website} target="_blank" rel="noopener noreferrer">
-                        {companyWebsiteHost}
+                        {applicationSupportsWhatsApp ? (
+                          <a
+                            href={applicationPhoneLinks.whatsapp}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <MessageCircle size={15} aria-hidden="true" />
+                            {t("whatsappToApply")}
+                            <ArrowUpRight size={13} aria-hidden="true" />
+                          </a>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {applicationEmail ? (
+                      <a className="job-application-contact-link" href={`mailto:${applicationEmail}`}>
+                        <Mail size={15} aria-hidden="true" />
+                        {t("emailToApply")}: {applicationEmail}
                       </a>
-                    </p>
-                  ) : null}
-                {companyPhone ? (
-                  <p>
-                    <Phone size={15} aria-hidden="true" />
-                    {t("companyPhone")}:{" "}
-                    {canCallCompany ? (
-                      <a href={`tel:${normalizedCompanyPhone}`}>{companyPhone}</a>
-                    ) : (
-                      companyPhone
-                    )}
-                  </p>
+                    ) : null}
+                    {applicationUrl ? (
+                      <a
+                        className="job-application-contact-link"
+                        href={applicationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                        {t("openApplicationForm")}
+                      </a>
+                    ) : null}
+                  </section>
                 ) : null}
-                {companyEmail ? (
-                  <p>
-                    <Mail size={15} aria-hidden="true" />
-                    {t("companyEmail")}:{" "}
-                    <a href={`mailto:${companyEmail}`}>{companyEmail}</a>
-                  </p>
+                {hasCompanyPublicDetails ? (
+                  <section className="job-detail-company-card">
+                    <span>{t("companyLabel")}</span>
+                    {companyProfileDescription ? <p>{companyProfileDescription}</p> : null}
+                    {companyWebsiteHost && job.company.website ? (
+                      <p>
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                        {t("companyWebsite")}:{" "}
+                        <a href={job.company.website} target="_blank" rel="noopener noreferrer">
+                          {companyWebsiteHost}
+                        </a>
+                      </p>
+                    ) : null}
+                    {companyPhone ? (
+                      <p>
+                        <Phone size={15} aria-hidden="true" />
+                        {t("companyPhone")}:{" "}
+                        {canCallCompany ? (
+                          <a href={`tel:${normalizedCompanyPhone}`}>{companyPhone}</a>
+                        ) : (
+                          companyPhone
+                        )}
+                      </p>
+                    ) : null}
+                    {companyEmail ? (
+                      <p>
+                        <Mail size={15} aria-hidden="true" />
+                        {t("companyEmail")}:{" "}
+                        <a href={`mailto:${companyEmail}`}>{companyEmail}</a>
+                      </p>
+                    ) : null}
+                    {companyFullAddress ? (
+                      <p>
+                        <MapPin size={15} aria-hidden="true" />
+                        {t("companyFullAddress")}: {companyFullAddress}
+                      </p>
+                    ) : companyPublicDistrict ? (
+                      <p>
+                        <MapPin size={15} aria-hidden="true" />
+                        {t("companyLocation")}: {companyPublicDistrict}
+                      </p>
+                    ) : null}
+                  </section>
                 ) : null}
-                {companyFullAddress ? (
-                  <p>
-                    <MapPin size={15} aria-hidden="true" />
-                    {t("companyFullAddress")}: {companyFullAddress}
-                  </p>
-                ) : companyPublicDistrict ? (
-                  <p>
-                    <MapPin size={15} aria-hidden="true" />
-                    {t("companyLocation")}: {companyPublicDistrict}
-                  </p>
-                ) : null}
-                </section>
-              ) : null}
               </aside>
             ) : null}
           </div>
