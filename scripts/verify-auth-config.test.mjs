@@ -172,6 +172,14 @@ test("the repository templates and subjects are read from disk", () => {
   assert.equal(readRepoTemplateSubject("no_such_template"), null);
 });
 
+test("every pinned Auth email subject has a Hebrew-specific branch", () => {
+  for (const name of Object.keys(AUTH_TEMPLATE_FILES)) {
+    const subject = readRepoTemplateSubject(name);
+    assert.equal(typeof subject, "string", `missing subject for ${name}`);
+    assert.match(subject, /eq \$locale "he"/, `${name} subject must include Hebrew`);
+  }
+});
+
 test("matching templates and subjects are not reported as drift", () => {
   const repo = fullRepo();
   const live = fullLive(repo, { subjects: true });
