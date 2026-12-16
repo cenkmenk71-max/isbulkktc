@@ -24,6 +24,7 @@ const templateFiles = readdirSync(templateDirectory).filter((name) =>
 );
 
 const locales = ["tr", "en", "ru", "el", "fa", "de"] as const;
+const appLocales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 
 // ---------------------------------------------------------------------------
 // A real renderer for the Go template subset the auth emails use.
@@ -787,7 +788,7 @@ test("auth destinations and failure paths are locale-prefixed and never absolute
     "/en/login?error=oauth&audience=candidate",
   );
 
-  for (const locale of locales) {
+  for (const locale of appLocales) {
     for (const flow of ["email", "oauth", "reset"] as const) {
       for (const audience of ["candidate", "employer"] as const) {
         const path = resolveAuthFailurePath(flow, locale, audience);
@@ -800,7 +801,7 @@ test("auth destinations and failure paths are locale-prefixed and never absolute
 
 test("locale prefixes match the next-intl as-needed policy", () => {
   assert.equal(getLocalePrefix("tr"), "");
-  for (const locale of ["en", "ru", "el", "fa", "de"] as const) {
+  for (const locale of ["en", "ru", "el", "fa", "de", "he"] as const) {
     assert.equal(getLocalePrefix(locale), `/${locale}`);
   }
 });
