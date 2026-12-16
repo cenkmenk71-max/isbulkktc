@@ -1496,7 +1496,17 @@
       "title": "Links",
       "add": "Add link",
       "description": "Add LinkedIn, GitHub and other professional links"
-    }
+    },
+    "jobEmailTitle": "New job announcement emails",
+    "jobEmailDescription": "Receive an email when new jobs are published on İşBul KKTC.",
+    "jobEmailConsentLabel": "I agree to receive new job announcement emails.",
+    "jobEmailOptInNote": "You can turn this preference off at any time. These announcements are separate from application and account-security emails and are sent only with your explicit permission.",
+    "jobEmailSave": "Save preference",
+    "jobEmailSaving": "Saving…",
+    "jobEmailEnabled": "Email announcements for new jobs are now enabled.",
+    "jobEmailDisabled": "Email announcements for new jobs are now disabled.",
+    "jobEmailLoadFailed": "Your email preference could not be loaded securely. No setting was changed.",
+    "jobEmailSaveFailed": "Your email preference could not be saved. Please try again."
   },
   "resumeImport": {
     "title": "Import from your CV",
