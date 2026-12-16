@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { getAppBaseUrl } from "@/server/config/app-url";
 import { createSupabaseServiceClient } from "@/server/db/supabase-server";
 import { sendEngagementEmail } from "@/server/email/mailer";
@@ -14,7 +13,8 @@ export const maxDuration = 60;
 
 const BATCH_SIZE = 20;
 const SEND_SPACING_MS = 500;
-const DIGEST_JOB_COUNT = 5;
+const DIGEST_JOB_COUNT = 40;
+const SEARCH_PAGE_SIZE = 20;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -25,7 +25,8 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
  * employer membership and no global promotional opt-out. The email includes
  * only jobs that became publicly published during the last 24 hours. Every
  * message carries a signed one-click unsubscribe link and a Resend idempotency
- * key derived from the UTC day, the exact published-job set and recipient.
+ * key derived from the UTC day and recipient, so retries of a daily batch do
+ * not resend to a user even if another job is published during pagination.
  * One bounded recipient page is processed per invocation.
  */
 
@@ -88,10 +89,6 @@ export async function POST(request: Request) {
 
   const siteUrl = getAppBaseUrl();
   const campaignDay = new Date().toISOString().slice(0, 10);
-  const campaignJobsKey = createHash("sha256")
-    .update(jobs.map((job) => job.url ?? job.title).join("\n"))
-    .digest("hex")
-    .slice(0, 24);
   let sent = 0;
   let failed = 0;
 
@@ -160,7 +157,7 @@ export async function POST(request: Request) {
         name: recipient.display_name,
         jobs,
         unsubscribeUrl,
-        campaignId: `${campaignDay}/${campaignJobsKey}/${recipient.user_id}`,
+        campaignId: `${campaignDay}/${recipient.user_id}`,
       });
       // A Resend rejection comes back as `false`, so the return value is
       // the only place a rejected send is visible.
@@ -201,66 +198,75 @@ export async function POST(request: Request) {
  * Stable campaign identity for the UTC week, so retries or workflow replays on
  * another day of the same week reuse the same provider idempotency key.
  */
-export function engagementWeekKey(value: Date): string {
-  if (!Number.isFinite(value.getTime())) {
-    throw new RangeError("value must be a valid date");
-  }
-  const monday = new Date(
-    Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()),
-  );
-  const daysSinceMonday = (monday.getUTCDay() + 6) % 7;
-  monday.setUTCDate(monday.getUTCDate() - daysSinceMonday);
-  return monday.toISOString().slice(0, 10);
-}
-
 async function loadDigestJobs(
   supabase: NonNullable<ReturnType<typeof createSupabaseServiceClient>>,
 ): Promise<EngagementJob[]> {
-  const { data, error } = await supabase.rpc("search_public_jobs", {
-    _query: "",
-    _district: null,
-    _job_type: null,
-    _workplace_mode: null,
-    _page: 1,
-  });
-  if (error) throw new Error("search_public_jobs_failed", { cause: error });
-  if (!data || typeof data !== "object") {
-    throw new Error("search_public_jobs_returned_no_data");
-  }
-
-  const jobs = (data as { jobs?: unknown }).jobs;
-  if (!Array.isArray(jobs)) {
-    throw new Error("search_public_jobs_returned_invalid_shape");
-  }
-
   const now = Date.now();
   const publishedSince = now - 24 * 60 * 60 * 1_000;
   const baseUrl = getAppBaseUrl();
-  return jobs.flatMap((job) => {
-    if (
-      typeof job !== "object" ||
-      job === null ||
-      typeof (job as { title?: unknown }).title !== "string" ||
-      typeof (job as { slug?: unknown }).slug !== "string" ||
-      typeof (job as { published_at?: unknown }).published_at !== "string"
-    ) {
-      return [];
+  const result: EngagementJob[] = [];
+
+  // The public search RPC is ordered newest-first and paged at 20 rows. Read
+  // enough pages to include every fresh announcement up to the email limit;
+  // stop as soon as the first older listing appears.
+  for (let page = 1; page <= 5 && result.length < DIGEST_JOB_COUNT; page += 1) {
+    const { data, error } = await supabase.rpc("search_public_jobs", {
+      _query: "",
+      _district: null,
+      _job_type: null,
+      _workplace_mode: null,
+      _page: page,
+    });
+    if (error) throw new Error("search_public_jobs_failed", { cause: error });
+    if (!data || typeof data !== "object") {
+      throw new Error("search_public_jobs_returned_no_data");
     }
 
-    const publishedAt = Date.parse((job as { published_at: string }).published_at);
-    if (!Number.isFinite(publishedAt) || publishedAt < publishedSince || publishedAt > now) {
-      return [];
+    const pageJobs = (data as { jobs?: unknown }).jobs;
+    if (!Array.isArray(pageJobs)) {
+      throw new Error("search_public_jobs_returned_invalid_shape");
     }
+    if (pageJobs.length === 0) break;
 
-    const title = (job as { title: string }).title;
-    const slug = (job as { slug: string }).slug;
-    const company = (job as { company?: { name?: unknown } }).company;
-    return [
-      {
+    let reachedOlderListing = false;
+    for (const job of pageJobs) {
+      if (
+        typeof job !== "object" ||
+        job === null ||
+        typeof (job as { title?: unknown }).title !== "string" ||
+        typeof (job as { slug?: unknown }).slug !== "string" ||
+        typeof (job as { published_at?: unknown }).published_at !== "string"
+      ) {
+        continue;
+      }
+
+      const publishedAt = Date.parse((job as { published_at: string }).published_at);
+      if (!Number.isFinite(publishedAt)) continue;
+      if (publishedAt < publishedSince) {
+        reachedOlderListing = true;
+        break;
+      }
+      if (publishedAt > now) continue;
+
+      const title = (job as { title: string }).title;
+      const slug = (job as { slug: string }).slug;
+      const company = (job as { company?: { name?: unknown } }).company;
+      result.push({
         title,
         company: typeof company?.name === "string" ? company.name : "",
         url: new URL(`/jobs/${slug}`, baseUrl).toString(),
-      },
-    ];
-  }).slice(0, DIGEST_JOB_COUNT);
+      });
+      if (result.length >= DIGEST_JOB_COUNT) break;
+    }
+
+    if (
+      reachedOlderListing ||
+      pageJobs.length < SEARCH_PAGE_SIZE ||
+      result.length >= DIGEST_JOB_COUNT
+    ) {
+      break;
+    }
+  }
+
+  return result;
 }
