@@ -281,6 +281,16 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // tall element crop or introduce a mask rectangle into unrelated UI.
     // Provider-owned Turnstile content is masked at the screenshot layer:
     // this hides its pixels without blocking or changing the iframe lifecycle.
+    // Visual baselines represent the resting page, not a transient pointer or
+    // keyboard state. A browser can retain focus after navigation/automation,
+    // which changes input outlines and link weight without changing the UI.
+    // Move the pointer outside the captured region and blur any incidental focus;
+    // interactive focus behaviour remains covered by the dedicated E2E tests.
+    await page.mouse.move(viewport.width - 1, viewport.height - 1);
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
     const maskSelectors = [...(shot.maskSelectors ?? [])];
     const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
