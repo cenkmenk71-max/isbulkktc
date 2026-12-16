@@ -1,6 +1,6 @@
 begin;
 
-select plan(64);
+select plan(65);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
