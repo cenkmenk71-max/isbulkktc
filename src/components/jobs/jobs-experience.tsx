@@ -254,6 +254,7 @@ export async function JobsExperience({
                           ) : null}
                           {job.workplace_mode && job.workplace_mode !== "unspecified" ? (
                             <span>
+                              {(cleanPublicJobText(job.work_location_address) || job.district) ? " · " : null}
                               {searchCopy(getWorkplaceModeMessageKey(job.workplace_mode))}
                             </span>
                           ) : null}
