@@ -203,7 +203,7 @@ export function splitPublicJobCopySections(
         ? { key, index: match.index, contentStart: match.index + match[0].length }
         : null;
     })
-    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    .filter((item): item is { key: "responsibilities" | "requirements"; index: number; contentStart: number } => item !== null)
     .sort((a, b) => a.index - b.index);
 
   if (matches.length === 0) {
