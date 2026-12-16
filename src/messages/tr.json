@@ -2285,7 +2285,16 @@
     "statusUnknown": "Bilinmiyor",
     "candidateProfilePresent": "Aday profili mevcut",
     "noCompanyYet": "Henüz şirket oluşturulmamış",
-    "workspaceNotRegistered": "Kayıtlı değil"
+    "workspaceNotRegistered": "Kayıtlı değil",
+    "workspaceActive": "Etkin",
+    "workspaceSuspended": "Yönetici tarafından askıya alındı",
+    "workspaceMissing": "Tanımlı değil",
+    "activateCandidate": "Aday alanını etkinleştir",
+    "suspendCandidate": "Aday alanını askıya al",
+    "activateEmployer": "İşveren alanını etkinleştir",
+    "suspendEmployer": "İşveren alanını askıya al",
+    "updateSuccess": "Çalışma alanı sınıflandırması güncellendi.",
+    "updateError": "Çalışma alanı güncellenemedi. Hesap durumunu ve yönetici yetkisini kontrol edin."
   },
   "CompanyBilling": {
     "title": "Ödeme ve ilan paketlerim",
