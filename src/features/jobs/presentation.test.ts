@@ -20,6 +20,15 @@ test("cleanPublicJobText keeps useful application directions and removes interna
   );
 });
 
+test("cleanPublicJobText removes internal employer freshness checks", () => {
+  assert.equal(
+    cleanPublicJobText(
+      "İş ilanı 26 Ekim 2026 tarihinde yayımlandı. Pozisyonun hâlen açık olup olmadığı işveren tarafından teyit edilmelidir.",
+    ),
+    "İş ilanı 26 Ekim 2026 tarihinde yayımlandı.",
+  );
+});
+
 test("cleanPublicJobText removes exact repeated sentences", () => {
   assert.equal(
     cleanPublicJobText("Müşteri taleplerini yanıtlayın. Müşteri taleplerini yanıtlayın."),
