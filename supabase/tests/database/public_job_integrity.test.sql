@@ -857,6 +857,12 @@ select ok(
   and (select account_audience from public.profiles
        where id = '91000000-0000-4000-8000-000000000003') = 'employer'
   and not public.can_view_employer_contacts()
+  and public.get_public_job_details('integrity-platform-role')->>'work_location_address' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_name' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_phone' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_email' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_url' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_instructions' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
