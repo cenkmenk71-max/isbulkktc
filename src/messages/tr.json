@@ -865,7 +865,7 @@
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC özellikleri",
     "trustedTitle": "Yayındaki ilanları keşfedin",
-    "trustedBody": "Önizlemede doğrulanmış şirket adı ve ilan başlığı yer alır.",
+    "trustedBody": "Yeni iş fırsatlarını ve işverenleri keşfedin.",
     "localTitle": "CV’nizden profil taslağına",
     "localBody": "Bilgileri gözden geçirip siz kaydedersiniz.",
     "applyTitle": "Profiliniz sizin kontrolünüzde",
@@ -1049,7 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "KARİYERİNİZ İÇİN AÇIK İLANLAR",
     "title": "Fırsatları hesap açmadan keşfedin.",
-    "description": "Gizliliği gözeten önizlemelerde yalnızca ilan başlığı ve doğrulanmış şirket adı gösterilir.",
+    "description": "KKTC genelindeki iş fırsatlarını konum ve çalışma türüne göre kolayca keşfedin.",
     "keywordLabel": "Pozisyon veya şirket",
     "keywordPlaceholder": "Unvan, şirket adı ya da anahtar kelime",
     "districtLabel": "Konum",
