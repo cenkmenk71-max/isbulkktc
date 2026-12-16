@@ -2249,7 +2249,7 @@
   "AdminAccountDirectory": {
     "eyebrow": "User and identity management",
     "title": "Account classification",
-    "description": "Each person uses one sign-in identity. Candidate profiles and active company memberships determine whether an account is candidate-only, employer-only, both, or unclassified. The last selected workspace is shown separately.",
+    "description": "Each person uses one sign-in identity. Candidate and employer workspaces can both be active under the same account. Classification comes from persistent workspace registrations; the last selected workspace, candidate profile, and company memberships are shown separately.",
     "searchLabel": "Search users",
     "searchPlaceholder": "Name or user ID",
     "searchButton": "Search",
@@ -2262,8 +2262,8 @@
     "emptyDescription": "Change the search term and try again.",
     "user": "User",
     "classification": "Account type",
-    "candidateWorkspace": "Candidate profile",
-    "employerWorkspace": "Company memberships",
+    "candidateWorkspace": "Candidate workspace",
+    "employerWorkspace": "Employer workspace and company memberships",
     "selectedWorkspace": "Last selected workspace",
     "status": "Account status",
     "createdAt": "Registered",
@@ -2282,7 +2282,10 @@
     "statusActive": "Active",
     "statusSuspended": "Suspended",
     "statusClosed": "Closed",
-    "statusUnknown": "Unknown"
+    "statusUnknown": "Unknown",
+    "candidateProfilePresent": "Candidate profile exists",
+    "noCompanyYet": "No company created yet",
+    "workspaceNotRegistered": "Not registered"
   },
   "CompanyBilling": {
     "title": "Payments and listing packages",
@@ -2328,5 +2331,17 @@
       "invalid": "Check the sender name, transaction reference and transfer date.",
       "duplicateReference": "This transfer reference was already used in another notification."
     }
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Workspaces",
+    "candidate": "Candidate",
+    "employer": "Employer",
+    "switchCandidate": "Switch to candidate",
+    "switchEmployer": "Switch to employer",
+    "activateCandidate": "Add candidate workspace",
+    "activateEmployer": "Add employer workspace",
+    "selected": "Selected",
+    "suspended": "Suspended by an administrator",
+    "adminAccounts": "Account classification"
   }
 }
