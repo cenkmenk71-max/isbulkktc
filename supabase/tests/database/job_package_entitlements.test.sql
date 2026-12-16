@@ -270,8 +270,8 @@ select is(
 select is(
   (select count(job_title)::integer
    from public.search_public_job_previews('Approved Job One', null, null, null, 1)),
-  1,
-  'deactivating a package does not prematurely hide its public job preview'
+  0,
+  'an approved job stays hidden from public previews until per-listing terms allow publication'
 );
 
 select ok(
