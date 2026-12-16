@@ -336,7 +336,7 @@ set local "request.jwt.claims" =
   '{"sub":"63000000-0000-4000-8000-000000000003","role":"authenticated"}';
 
 select throws_ok(
-  $select public.activate_user_account_type('candidate'::public.account_type)$,
+  $$select public.activate_user_account_type('candidate'::public.account_type)$$,
   '42501',
   null,
   'a self-activation attempt cannot reactivate an administrator-suspended workspace'
