@@ -1686,7 +1686,9 @@
     "directorySearchNoResults": "Kein passender Standort gefunden. Heben Sie die Verzeichnisauswahl auf und geben Sie den Unternehmensnamen unten selbst ein.",
     "directorySearchClear": "Verzeichnisauswahl aufheben",
     "directorySearchResultSummary": "{shown} Treffer angezeigt · insgesamt {total}",
-    "companyNameHint": "Die Zuordnung zum Verzeichnis ist optional. Sie können den offiziellen Unternehmensnamen hier selbst eingeben oder bearbeiten."
+    "companyNameHint": "Die Zuordnung zum Verzeichnis ist optional. Sie können den offiziellen Unternehmensnamen hier selbst eingeben oder bearbeiten.",
+    "verificationNoticeDescription": "Ihre Unternehmensangaben werden vor der Veröffentlichung im Verzeichnis geprüft. Die Freigabe des Eintrags ist von der offiziellen Unternehmensverifizierung getrennt.",
+    "verificationNoticeTitle": "Prüfprozess"
   },
   "CompanyReview": {
     "eyebrow": "UNTERNEHMENSVERZEICHNIS",
