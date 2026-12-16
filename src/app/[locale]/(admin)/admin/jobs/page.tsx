@@ -81,8 +81,8 @@ export default async function AdminJobsPage({
                 <details className="admin-job-review-full-details">
                   <summary>{copy("viewDetails")}</summary>
                   <dl className="admin-job-review-details">
-                    <div><dt>{listingCopy("jobType")}</dt><dd>{listingCopy(job.job_type as "full_time" | "part_time" | "contract" | "temporary" | "internship" | "freelance")}</dd></div>
-                    <div><dt>{listingCopy("workplaceMode")}</dt><dd>{listingCopy(job.workplace_mode as "on_site" | "hybrid" | "remote")}</dd></div>
+                    <div><dt>{listingCopy("jobType")}</dt><dd>{listingCopy(job.job_type as "full_time" | "part_time" | "contract" | "temporary" | "internship" | "freelance" | "unspecified")}</dd></div>
+                    <div><dt>{listingCopy("workplaceMode")}</dt><dd>{listingCopy(job.workplace_mode as "on_site" | "hybrid" | "remote" | "unspecified")}</dd></div>
                     <div><dt>{listingCopy("district")}</dt><dd>{job.district ?? "—"}</dd></div>
                   </dl>
                   <h3>{listingCopy("descriptionLabel")}</h3>
