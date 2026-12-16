@@ -1125,7 +1125,9 @@
     "callToApply": "Phone",
     "whatsappToApply": "WhatsApp",
     "emailToApply": "Email",
-    "openApplicationForm": "Open application page"
+    "openApplicationForm": "Open application page",
+    "companySourceProfileLink": "Open company profile",
+    "originalListingLink": "Open original listing"
   },
   "JobApplication": {
     "title": "Apply for this role",
