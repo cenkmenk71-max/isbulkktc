@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CalendarDays, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CalendarDays, Mail, MapPin, Phone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EmployerLogo } from "@/components/jobs/employer-logo";
 import { JobApplicationForm } from "@/components/jobs/job-application-form";
@@ -14,24 +14,6 @@ import {
 import type { AppLocale } from "@/i18n/routing";
 import type { PublicJobListing } from "@/server/dal/jobs";
 import { listMyResumes } from "@/server/dal/resumes";
-
-function normaliseContactPhone(phone: string): { tel: string; whatsapp: string } {
-  const cleaned = phone.trim().replace(/[^0-9+]/g, "");
-  const digits = cleaned.replace(/\D/g, "");
-  const international = cleaned.startsWith("+")
-    ? cleaned
-    : digits.startsWith("90")
-      ? `+${digits}`
-      : digits.startsWith("0")
-        ? `+90${digits.slice(1)}`
-        : `+${digits}`;
-  const whatsapp = digits.startsWith("90")
-    ? digits
-    : digits.startsWith("0")
-      ? `90${digits.slice(1)}`
-      : `90${digits}`;
-  return { tel: `tel:${international}`, whatsapp: `https://wa.me/${whatsapp}` };
-}
 
 function bulletLines(
   value: string | null | undefined,
@@ -82,8 +64,6 @@ export async function JobDetailExperience({
   const companyEmail = canViewEmployerContacts
     ? job.company.public_email?.trim() || null
     : null;
-  const normalizedCompanyPhone = companyPhone?.replace(/[^\d+]/g, "") ?? "";
-  const canCallCompany = /^\+?\d{7,15}$/.test(normalizedCompanyPhone);
   const companyStreetAddress = canViewEmployerContacts
     ? job.company.address?.trim() ?? ""
     : "";
@@ -101,9 +81,16 @@ export async function JobDetailExperience({
     companyMunicipality && companyMunicipality !== job.district
       ? companyMunicipality
       : null;
-  const companyWebsiteHost = job.company.website
-    ? new URL(job.company.website).hostname
-    : null;
+  const companyWebsite = (() => {
+    if (!job.company.website?.trim()) return null;
+    try {
+      const url = new URL(job.company.website.trim());
+      return url.protocol === "https:" || url.protocol === "http:" ? url : null;
+    } catch {
+      return null;
+    }
+  })();
+  const companyWebsiteHost = companyWebsite?.hostname ?? null;
   const companySourceProfileUrl = job.company.source_profile_url;
   const originalListingUrl =
     job.publication_source === "source_site" ? job.source_listing_url : null;
@@ -118,11 +105,6 @@ export async function JobDetailExperience({
       ? rawApplicationContactName
       : null;
   const applicationInstructions = cleanPublicJobText(job.application_instructions);
-  const applicationPhoneLinks = applicationPhone
-    ? normaliseContactPhone(applicationPhone)
-    : null;
-  const applicationSupportsWhatsApp =
-    applicationInstructions?.toLocaleLowerCase().includes("whatsapp") ?? false;
   const companyProfileDescription = cleanPublicJobText(job.company.profile_description);
   const hasPublicApplicationContact = Boolean(
     applicationPhone ||
@@ -136,8 +118,8 @@ export async function JobDetailExperience({
     (companyWebsiteHost && job.company.website) ||
     companySourceProfileUrl ||
     originalListingUrl ||
-    companyPhone ||
-    companyEmail ||
+    (companyPhone && companyPhone.replace(/\s+/g, "") !== applicationPhone?.replace(/\s+/g, "")) ||
+    (companyEmail && companyEmail.toLocaleLowerCase() !== applicationEmail?.toLocaleLowerCase()) ||
     companyFullAddress ||
     companyPublicDistrict,
   );
@@ -320,30 +302,17 @@ export async function JobDetailExperience({
                         {applicationInstructions}
                       </p>
                     ) : null}
-                    {applicationPhone && applicationPhoneLinks ? (
-                      <div className="job-application-contact-actions">
-                        <a href={applicationPhoneLinks.tel}>
-                          <Phone size={15} aria-hidden="true" />
-                          {t("callToApply")}: {applicationPhone}
-                        </a>
-                        {applicationSupportsWhatsApp ? (
-                          <a
-                            href={applicationPhoneLinks.whatsapp}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <MessageCircle size={15} aria-hidden="true" />
-                            {t("whatsappToApply")}
-                            <ArrowUpRight size={13} aria-hidden="true" />
-                          </a>
-                        ) : null}
-                      </div>
+                    {applicationPhone ? (
+                      <p className="job-application-contact-detail">
+                        <Phone size={15} aria-hidden="true" />
+                        <span>{t("callToApply")}: {applicationPhone}</span>
+                      </p>
                     ) : null}
                     {applicationEmail ? (
-                      <a className="job-application-contact-link" href={`mailto:${applicationEmail}`}>
+                      <p className="job-application-contact-detail">
                         <Mail size={15} aria-hidden="true" />
-                        {t("emailToApply")}: {applicationEmail}
-                      </a>
+                        <span>{t("emailToApply")}: {applicationEmail}</span>
+                      </p>
                     ) : null}
                     {applicationUrl ? (
                       <a
@@ -388,33 +357,28 @@ export async function JobDetailExperience({
                       <p>
                         <ArrowUpRight size={15} aria-hidden="true" />
                         {t("companyWebsite")}:{" "}
-                        <a href={job.company.website} target="_blank" rel="noopener noreferrer">
+                        <a href={companyWebsite!.toString()} target="_blank" rel="noopener noreferrer">
                           {companyWebsiteHost}
                         </a>
                       </p>
                     ) : null}
-                    {companyPhone ? (
-                      <p>
+                    {companyPhone && companyPhone.replace(/\s+/g, "") !== applicationPhone?.replace(/\s+/g, "") ? (
+                      <p className="job-detail-company-contact">
                         <Phone size={15} aria-hidden="true" />
-                        {t("companyPhone")}:{" "}
-                        {canCallCompany ? (
-                          <a href={`tel:${normalizedCompanyPhone}`}>{companyPhone}</a>
-                        ) : (
-                          companyPhone
-                        )}
+                        <span>{t("companyPhone")}: {companyPhone}</span>
                       </p>
                     ) : null}
-                    {companyEmail ? (
-                      <p>
+                    {companyEmail && companyEmail.toLocaleLowerCase() !== applicationEmail?.toLocaleLowerCase() ? (
+                      <p className="job-detail-company-contact">
                         <Mail size={15} aria-hidden="true" />
-                        {t("companyEmail")}:{" "}
-                        <a href={`mailto:${companyEmail}`}>{companyEmail}</a>
+                        <span>{t("companyEmail")}: {companyEmail}</span>
                       </p>
                     ) : null}
                     {companyFullAddress ? (
                       <p>
                         <MapPin size={15} aria-hidden="true" />
-                        {t("companyFullAddress")}: {companyFullAddress}
+                        {t("companyFullAddress")}:{" "}
+                        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(companyFullAddress)}`} target="_blank" rel="noopener noreferrer">{companyFullAddress}</a>
                       </p>
                     ) : companyPublicDistrict ? (
                       <p>
