@@ -51,6 +51,13 @@ const nextConfig: NextConfig = {
   // their originating deployment. Do not override that system-managed ID:
   // custom IDs are for prebuilt deployments and use a separate ID namespace.
   output: "standalone",
+  // PDF.js resolves its Node worker relative to its own package entry point.
+  // Keep the package external to Next's SSR bundle and trace its matching
+  // worker into the standalone/Vercel server output.
+  serverExternalPackages: ["pdfjs-dist"],
+  outputFileTracingIncludes: {
+    "/*": ["./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"],
+  },
   reactStrictMode: true,
   // Do not advertise the framework through the X-Powered-By response header.
   poweredByHeader: false,
