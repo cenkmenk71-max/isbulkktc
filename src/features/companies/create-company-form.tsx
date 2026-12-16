@@ -3,11 +3,7 @@
 import { useActionState, useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { createCompany } from "./actions";
-import {
-  finalizeSlug,
-  normalizeSlugInput,
-  slugifyCompanyName,
-} from "./company-slug";
+import { slugifyCompanyName } from "./company-slug";
 
 const initialState = { status: "idle" as const, message: "idle" as const };
 
@@ -15,13 +11,9 @@ export function CreateCompanyForm() {
   const copy = useTranslations("CompanyRegistration");
   const [state, action, pending] = useActionState(createCompany, initialState);
   const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
-  const [slugTouched, setSlugTouched] = useState(false);
   const nameId = useId();
-  const slugId = useId();
-
-  const effectiveSlug =
-    slugTouched && slug ? slug : slugifyCompanyName(name);
+  const generatedSlug =
+    name.trim().length >= 2 ? slugifyCompanyName(name) : null;
 
   return (
     <form className="editorial-form" action={action}>
@@ -38,31 +30,14 @@ export function CreateCompanyForm() {
           required
           value={name}
         />
-      </label>
-      <label htmlFor={slugId}>
-        {copy("slugLabel")}
-        <input
-          autoComplete="off"
-          id={slugId}
-          maxLength={80}
-          minLength={2}
-          onChange={(event) => {
-            setSlugTouched(true);
-            setSlug(normalizeSlugInput(event.currentTarget.value));
-          }}
-          pattern="[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*"
-          required
-          value={effectiveSlug}
-        />
         <small>{copy("slugHint")}</small>
       </label>
-      <input name="slug" type="hidden" value={finalizeSlug(effectiveSlug)} />
       <p className="editorial-form-note">
         {copy("slugPurpose")}
-        {effectiveSlug ? (
+        {generatedSlug ? (
           <>
             {" "}
-            {copy("slugPreviewLabel")} <code>{effectiveSlug}</code>
+            {copy("slugPreviewLabel")} <code>{generatedSlug}</code>
           </>
         ) : null}
       </p>
