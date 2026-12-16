@@ -2236,7 +2236,8 @@
     "pendingPayments": "پرداخت‌های در انتظار",
     "contentManagement": "مدیریت محتوا",
     "outreachEmails": "ایمیل‌های تبلیغاتی",
-    "returnToSite": "بازگشت به سایت"
+    "returnToSite": "بازگشت به سایت",
+    "accountDirectory": "دسته‌بندی حساب‌ها"
   },
   "AdminAccountDirectory": {
     "eyebrow": "مدیریت کاربران و هویت",
