@@ -185,9 +185,9 @@ returns table (
   email text,
   display_name text,
   locale text,
-  marketing_consent boolean,
-  marketing_consent_at timestamptz,
-  marketing_consent_version text
+  job_email_consent boolean,
+  job_email_consent_at timestamptz,
+  job_email_consent_version text
 )
 language plpgsql
 stable
@@ -195,7 +195,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if (select auth.role()) <> 'service_role' then
+  if auth.role() <> 'service_role' then
     raise exception 'The candidate job announcement worker role is required.'
       using errcode = '42501';
   end if;
