@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import type { Database } from "@/types/database";
 import type { PlatformRole } from "@/types/database";
 import {
   createSupabaseServerClient,
@@ -19,6 +20,12 @@ import {
   candidateProfileSchema,
   type CandidateProfileWorkspaceValues,
 } from "@/features/candidates/schemas";
+
+export type AccountType = Database["public"]["Enums"]["account_type"];
+export type UserAccountTypes = {
+  active: AccountType[];
+  suspended: AccountType[];
+};
 
 export type CurrentUserDTO = {
   id: string;
@@ -92,7 +99,8 @@ export const getActiveCandidateContact = cache(async (): Promise<{
   if (
     !user ||
     user.status !== "active" ||
-    user.accountAudience !== "candidate"
+    user.accountAudience !== "candidate" ||
+    !(await hasActiveAccountType("candidate"))
   ) return null;
 
   const supabase = await createSupabaseServerClient();
@@ -178,15 +186,14 @@ export async function persistAccountAudienceForCurrentUser(
   }
 
   const effectiveAudience: AccountAudience = requestedAudience;
-  const serviceClient = createSupabaseServiceClient();
-  const { error: updateError } = await serviceClient
-    .from("profiles")
-    .update({ account_audience: effectiveAudience })
-    .eq("id", user.id);
+  const { error: activationError } = await supabase.rpc(
+    "activate_user_account_type",
+    { _account_type: effectiveAudience },
+  );
 
-  if (updateError) {
-    throw new Error("The account mode could not be persisted.", {
-      cause: updateError,
+  if (activationError) {
+    throw new Error("The account workspace is not available.", {
+      cause: activationError,
     });
   }
 
@@ -205,9 +212,10 @@ export async function ensureCandidateProfileForCurrentUser(): Promise<void> {
   if (
     !user ||
     user.status !== "active" ||
-    user.accountAudience !== "candidate"
+    user.accountAudience !== "candidate" ||
+    !(await hasActiveAccountType("candidate"))
   ) {
-    throw new Error("An active candidate account is required.");
+    throw new Error("An active candidate workspace is required.");
   }
 
   const supabase = await createSupabaseServerClient();
@@ -312,6 +320,67 @@ export const getCurrentUser = cache(
   },
 );
 
+
+/**
+ * Returns the current identity's explicit workspace registrations. This is
+ * distinct from company membership: an employer may be registered before
+ * creating a company, while company access always remains resource-scoped.
+ */
+export const getUserAccountTypes = cache(async (): Promise<UserAccountTypes> => {
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active") {
+    return { active: [], suspended: [] };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("user_account_types")
+    .select("account_type, status")
+    .eq("user_id", user.id);
+
+  if (error) {
+    throw new Error("Workspace registrations could not be verified.", {
+      cause: error,
+    });
+  }
+
+  return {
+    active: (data ?? [])
+      .filter((row) => row.status === "active")
+      .map((row) => row.account_type),
+    suspended: (data ?? [])
+      .filter((row) => row.status === "suspended")
+      .map((row) => row.account_type),
+  };
+});
+
+export async function hasActiveAccountType(
+  accountType: AccountType,
+): Promise<boolean> {
+  const types = await getUserAccountTypes();
+  return types.active.includes(accountType);
+}
+
+export async function isActiveCandidateWorkspace(): Promise<boolean> {
+  const user = await getCurrentUser();
+  return Boolean(
+    user &&
+    user.status === "active" &&
+    user.accountAudience === "candidate" &&
+    await hasActiveAccountType("candidate"),
+  );
+}
+
+export async function isActiveEmployerWorkspace(): Promise<boolean> {
+  const user = await getCurrentUser();
+  return Boolean(
+    user &&
+    user.status === "active" &&
+    user.accountAudience === "employer" &&
+    await hasActiveAccountType("employer"),
+  );
+}
+
 export async function getSignedInAuthDestination(
   fallbackAudience: AccountAudience,
   locale: AppLocale,
@@ -319,25 +388,18 @@ export async function getSignedInAuthDestination(
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const supabase = await createSupabaseServerClient();
-  const { data: membership, error } = await supabase
-    .from("company_members")
-    .select("company_id")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .limit(1)
-    .maybeSingle();
+  const types = await getUserAccountTypes();
+  const preferred = types.active.includes(fallbackAudience)
+    ? fallbackAudience
+    : user.accountAudience && types.active.includes(user.accountAudience)
+      ? user.accountAudience
+      : types.active.includes("candidate")
+        ? "candidate"
+        : types.active.includes("employer")
+          ? "employer"
+          : null;
 
-  if (error) {
-    throw new Error("The signed-in user's company destination could not be resolved.", {
-      cause: error,
-    });
-  }
-
-  return resolveAuthDestination(
-    membership ? "employer" : user.accountAudience ?? fallbackAudience,
-    locale,
-  );
+  return preferred ? resolveAuthDestination(preferred, locale) : null;
 }
 
 export const requireAuthenticatedUser = cache(
@@ -352,6 +414,21 @@ export const requireAuthenticatedUser = cache(
       redirect(`${getLocalePrefix(user.locale)}/login?error=account`);
     }
 
+    if (options?.audience) {
+      const accountTypes = await getUserAccountTypes();
+      if (!accountTypes.active.includes(options.audience)) {
+        const error = accountTypes.suspended.includes(options.audience)
+          ? "&error=workspace"
+          : "";
+        return redirectLocalized(
+          `/register?audience=${options.audience}&activate=1${error}`,
+        );
+      }
+      if (user.accountAudience !== options.audience) {
+        return redirectLocalized("/");
+      }
+    }
+
     return user;
   },
 );
@@ -360,7 +437,7 @@ export async function getCandidateWorkspace(): Promise<{
   user: CurrentUserDTO;
   profile: CandidateProfileWorkspaceValues;
 }> {
-  const user = await requireAuthenticatedUser();
+  const user = await requireAuthenticatedUser({ audience: "candidate" });
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("candidate_profiles")
