@@ -18,7 +18,7 @@ const publicPages = [
   },
   {
     path: "/he/packages",
-    selector: "main h1",
+    selector: "#packages-title",
     heading: "בחרו את חבילת המשרות המתאימה לחברה שלכם.",
   },
 ] as const;
