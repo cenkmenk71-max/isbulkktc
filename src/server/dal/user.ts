@@ -85,6 +85,22 @@ function isMissingOrUnauthenticatedAuthError(error: unknown): boolean {
   return false;
 }
 
+function isMissingAccountWorkspaceTable(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as { code?: unknown; message?: unknown };
+  if (candidate.code === "PGRST205" || candidate.code === "42P01") return true;
+  return typeof candidate.message === "string" &&
+    /user_account_types.*(schema cache|does not exist|not found)/i.test(candidate.message);
+}
+
+function isMissingAccountWorkspaceRpc(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as { code?: unknown; message?: unknown };
+  if (candidate.code === "PGRST202" || candidate.code === "42883") return true;
+  return typeof candidate.message === "string" &&
+    /activate_user_account_type.*(schema cache|does not exist|not found)/i.test(candidate.message);
+}
+
 /**
  * Returns a candidate account's active contact/application entitlement.
  * A persisted candidate account mode and candidate profile are both required.
@@ -102,6 +118,15 @@ export const getUserAccountWorkspaces = cache(async (): Promise<UserAccountWorks
     .eq("user_id", user.id);
 
   if (error) {
+    if (isMissingAccountWorkspaceTable(error)) {
+      // The application can deploy before the staged account-type migration.
+      // Preserve only the historical single selected workspace. Company
+      // membership is deliberately not used to infer a second workspace.
+      return {
+        active: user.accountAudience ? [user.accountAudience] : [],
+        suspended: [],
+      };
+    }
     throw new Error("The account workspaces could not be verified.", {
       cause: error,
     });
@@ -222,9 +247,28 @@ export async function persistAccountAudienceForCurrentUser(
   );
 
   if (activationError) {
-    throw new Error("The account workspace could not be activated or selected.", {
-      cause: activationError,
-    });
+    if (!isMissingAccountWorkspaceRpc(activationError)) {
+      throw new Error("The account workspace could not be activated or selected.", {
+        cause: activationError,
+      });
+    }
+
+    // Compatibility bridge only while the activation RPC is absent. This
+    // writes the established single selected audience and never grants another
+    // workspace or company membership.
+    const service = createSupabaseServiceClient();
+    const { data: updatedProfile, error: updateError } = await service
+      .from("profiles")
+      .update({ account_audience: requestedAudience })
+      .eq("id", user.id)
+      .select("account_audience")
+      .maybeSingle();
+
+    if (updateError || updatedProfile?.account_audience !== requestedAudience) {
+      throw new Error("The legacy account mode could not be persisted.", {
+        cause: updateError,
+      });
+    }
   }
 
   return requestedAudience;
