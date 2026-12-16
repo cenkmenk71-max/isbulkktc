@@ -3,14 +3,6 @@ import { northernCyprusDistrictValues } from "@/features/locations/northern-cypr
 
 export const createCompanySchema = z.object({
   name: z.string().trim().min(2).max(120),
-  slug: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(2)
-    .max(80)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-    .refine((slug) => !/[^a-z0-9-]/.test(slug)),
 });
 
 const optionalCompanyText = (maximumLength: number) =>
