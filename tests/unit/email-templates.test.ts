@@ -568,7 +568,13 @@ test("engagement email carries an unsubscribe link and job rows", () => {
       siteUrl: SITE,
       name: "Ayşe",
       jobs: [
-        { title: "Ürün Yöneticisi", company: "Acme", url: `${SITE}jobs/pm`, logoUrl: `${SITE}logos/acme.svg` },
+        {
+          title: "Ürün Yöneticisi",
+          company: "Acme",
+          url: `${SITE}jobs/pm`,
+          logoUrl: `${SITE}logos/acme.svg`,
+          location: "Haspolat 9002 Sokak No:2, Haspolat, Lefkoşa, KKTC",
+        },
         { title: "Tasarımcı", company: "Beta" },
         { title: "Logo güvenliği", company: "Gamma", logoUrl: "javascript:alert(1)" },
       ],
@@ -578,6 +584,14 @@ test("engagement email carries an unsubscribe link and job rows", () => {
     assertWellFormed(email, `engagement/${locale}`);
     assert.ok(email.html.includes(`${SITE}unsubscribe?token=abc`));
     assert.ok(email.html.includes("Ürün Yöneticisi · Acme"));
+    assert.ok(
+      email.html.includes("Haspolat 9002 Sokak No:2, Haspolat, Lefkoşa, KKTC"),
+      "the job row carries its worksite",
+    );
+    assert.ok(
+      email.text.includes("Haspolat 9002 Sokak No:2, Haspolat, Lefkoşa, KKTC"),
+      "the plain-text alternative also carries the worksite",
+    );
     assert.ok(email.html.includes("Tasarımcı · Beta"));
     assert.match(email.html, /<img src="https:\/\/isbulkktc\.com\/logos\/acme\.svg"/);
     assert.ok(email.html.includes('alt="Acme"'));
