@@ -1,9 +1,21 @@
 name: Verify production deployment
 
 # The Vercel Git integration deploys `main` on every push, but CI only proves the
-# code is buildable. Verify the production alias and keep the hosted Auth email
-# templates synchronized with the repository without overwriting unrelated
-# environment-specific Auth settings.
+# code is *buildable* — not that the live site is actually serving it. A failed
+# Vercel build, an alias left pinned to the previous deployment, or an app that
+# boots and then errors at request time all keep the Actions tab green while the
+# site quietly serves stale code. This workflow closes that loop.
+#
+# It confirms the deploy through two independent channels and passes if either
+# succeeds:
+#   1. the Vercel API (with VERCEL_TOKEN) — the commit behind the deployment the
+#      production alias points at;
+#   2. the live origin's `/api/build-info`.
+#
+# The HTTP channel is important to get right: `isbulkktc.com` is fronted by
+# Cloudflare, which answers GitHub runners' datacenter IPs with **403**. That is
+# not an outage, so a 403 there is classified as "blocked" and skipped — never a
+# failure. The Vercel API channel is what carries the verdict from CI.
 on:
   push:
     branches:
@@ -14,12 +26,20 @@ on:
         description: "Commit SHA to expect on production (defaults to the checked-out HEAD)"
         type: string
         required: false
+      sync_auth_templates:
+        description: "Apply only the repository-pinned seven Auth email templates/subjects and notification switch"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
   group: verify-production-deployment
+  # Back-to-back pushes to main are common (a merge lands on top of a merge). The
+  # older run cannot ever see its commit on production, so cancel it instead of
+  # letting it poll for 15 minutes and then paint a healthy site red.
   cancel-in-progress: true
 
 jobs:
@@ -53,6 +73,9 @@ jobs:
         id: tip
         if: github.event_name == 'push'
         run: |
+          # `git ls-remote` reads the live remote ref without needing history, so
+          # it reports the current head of main even if a newer merge landed
+          # while this run was queued.
           tip="$(git ls-remote origin refs/heads/main | cut -f1)"
           echo "sha=$tip" >> "$GITHUB_OUTPUT"
           echo "Current main tip is $tip"
@@ -65,22 +88,31 @@ jobs:
           VERCEL_PROJECT: ${{ vars.VERCEL_PROJECT || 'isbulkktc' }}
           DEPLOY_TIMEOUT_SEC: ${{ vars.DEPLOY_TIMEOUT_SEC || '900' }}
           DEPLOY_POLL_SEC: ${{ vars.DEPLOY_POLL_SEC || '20' }}
+        # On a push, `--tip` lets the script skip when a newer commit already owns
+        # main. A manual run passes no tip: the caller named the commit explicitly
+        # and means to verify it even if it is no longer the tip.
         run: node scripts/verify-production-deployment.mjs --expect "${{ steps.expect.outputs.sha }}" --tip "${{ steps.tip.outputs.sha }}"
 
-      # Only the seven repository-managed templates, their localized subjects,
-      # and declared notification flags are patched. SMTP, OAuth, CAPTCHA, MFA,
-      # redirects, rate limits and the production Site URL remain untouched.
-      - name: Synchronize production Auth email templates
+      # A separate, explicitly enabled manual option applies only the pinned
+      # Auth email template bodies, localized subjects and the password-changed
+      # notification switch. The sync script PATCHes these exact mailer_* keys;
+      # it does not push site_url, SMTP, OAuth, CAPTCHA, redirects or MFA fields.
+      - name: Sync repository-pinned Auth email templates
+        if: github.event_name == 'workflow_dispatch' && inputs.sync_auth_templates
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF || 'uwmhquvzbilbfzdrlxmb' }}
-        run: node scripts/sync-auth-email-templates.mjs
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+        run: node scripts/sync-auth-templates.mjs
 
+      # Advisory only. These settings live in the Supabase and Cloudflare
+      # consoles, not in the repository, so nothing else can see them — but a
+      # missing management token must not fail a deploy. A red ❌ in the run
+      # summary is the signal; `continue-on-error` keeps the job green.
       - name: Report auth configuration drift
         continue-on-error: true
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF || 'uwmhquvzbilbfzdrlxmb' }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
           AUTH_OAUTH_PROVIDERS: ${{ vars.AUTH_OAUTH_PROVIDERS }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
           APP_ORIGIN: ${{ vars.PRODUCTION_URL || 'https://isbulkktc.com' }}
