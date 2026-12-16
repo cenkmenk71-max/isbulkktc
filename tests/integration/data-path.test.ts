@@ -80,7 +80,11 @@ function activeCandidate() {
   return resetBoundary({
     user: fakeAuthUser({ id: ID }),
     tables: {
-      profiles: { data: fakeProfileRow({ id: ID }), error: null },
+      profiles: { data: fakeProfileRow({ id: ID, account_audience: "candidate" }), error: null },
+      user_account_types: {
+        data: [{ user_id: ID, account_type: "candidate", status: "active" }],
+        error: null,
+      },
       candidate_profiles: { data: { user_id: ID }, error: null },
     },
   });
@@ -90,7 +94,11 @@ test("candidate workspace reads only deployed profile columns and keeps raw CV t
   resetBoundary({
     user: fakeAuthUser({ id: ID }),
     tables: {
-      profiles: { data: fakeProfileRow({ id: ID }), error: null },
+      profiles: { data: fakeProfileRow({ id: ID, account_audience: "candidate" }), error: null },
+      user_account_types: {
+        data: [{ user_id: ID, account_type: "candidate", status: "active" }],
+        error: null,
+      },
       candidate_profiles: {
         data: {
           user_id: ID,
