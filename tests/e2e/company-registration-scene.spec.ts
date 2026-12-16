@@ -141,6 +141,14 @@ test("the employer registration page renders the account scene media", async ({
     await expect(video.locator('source[type*="avc1"]')).toHaveCount(1);
     await expect(controls.first()).toHaveAttribute("aria-pressed", "true");
 
+    // Employers enter only the company name. The URL is generated for them.
+    const companyName = page.getByLabel("Company name");
+    await companyName.fill("Northstar Software");
+    await expect(companyName).toHaveCount(1);
+    await expect(companyName).toHaveAttribute("name", "name");
+    await expect(page.locator(".editorial-form input[name='slug']")).toHaveCount(0);
+    await expect(page.locator(".editorial-form-note code")).toHaveText("northstar-software");
+
     // The scene copy and the form both survive alongside the media.
     await expect(page.locator("#editorial-page-title")).toBeVisible();
   } finally {
