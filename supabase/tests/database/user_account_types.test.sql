@@ -81,7 +81,7 @@ select ok(
 );
 
 select lives_ok(
-  $select public.create_company('Workspace Legacy Employer Ltd', 'workspace-legacy-employer-ltd')$,
+  $$select public.create_company('Workspace Legacy Employer Ltd', 'workspace-legacy-employer-ltd')$$,
   'a legacy employer account can create its first company after migration backfill'
 );
 
