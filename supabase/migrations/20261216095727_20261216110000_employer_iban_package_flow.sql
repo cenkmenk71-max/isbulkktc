@@ -23,6 +23,7 @@ alter table public.payment_confirmations add constraint payment_confirmations_tr
 
 CREATE INDEX payment_confirmations_instruction_version_idx ON public.payment_confirmations USING btree (payment_instruction_version_id);
 CREATE UNIQUE INDEX payment_confirmations_transfer_reference_uidx ON public.payment_confirmations USING btree (upper(regexp_replace(btrim(transfer_reference), '[[:space:]]'::text, ''::text, 'g'::text))) WHERE ((status = ANY (ARRAY['payment_submitted'::text, 'confirmed'::text])) AND (transfer_reference IS NOT NULL));
+CREATE INDEX payment_confirmations_transfer_submitted_by_idx ON public.payment_confirmations USING btree (transfer_submitted_by);
 
 grant select on public.payment_instruction_versions to authenticated;
 drop policy if exists payment_instruction_versions_company_read on public.payment_instruction_versions;
