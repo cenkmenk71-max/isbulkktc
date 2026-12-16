@@ -21,6 +21,16 @@ test("cleanPublicJobText removes embedded phone numbers and e-mail addresses fro
   );
 });
 
+
+test("cleanPublicJobText preserves dates and job copy while removing contact details", () => {
+  assert.equal(
+    cleanPublicJobText(
+      "Başvurular 26 Aralık 2026 tarihine kadar kabul edilir. Telefon: +90 533 885 65 45.",
+    ),
+    "Başvurular 26 Aralık 2026 tarihine kadar kabul edilir.",
+  );
+});
+
 test("cleanPublicJobText keeps useful application directions and removes internal notes", () => {
   assert.equal(
     cleanPublicJobText(
