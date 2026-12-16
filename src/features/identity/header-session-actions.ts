@@ -18,20 +18,25 @@ export async function getHeaderSession(): Promise<HeaderSessionState> {
   const user = await getCurrentUser();
   if (!user || user.status !== "active") return { signedIn: false };
 
-  const workspaces = await getUserAccountWorkspaces();
-  const isPlatformAdmin = await hasAssignedPlatformRole("platform_admin");
+  try {
+    const workspaces = await getUserAccountWorkspaces();
+    const isPlatformAdmin = await hasAssignedPlatformRole("platform_admin");
 
-  return {
-    signedIn: true,
-    displayName: user.displayName,
-    dashboardHref: resolveHeaderDashboardHref(
-      user.accountAudience,
-      workspaces.active,
+    return {
+      signedIn: true,
+      displayName: user.displayName,
+      dashboardHref: resolveHeaderDashboardHref(
+        user.accountAudience,
+        workspaces.active,
+        isPlatformAdmin,
+      ),
       isPlatformAdmin,
-    ),
-    isPlatformAdmin,
-    activeWorkspaces: workspaces.active,
-    suspendedWorkspaces: workspaces.suspended,
-    selectedWorkspace: user.accountAudience,
-  };
+      activeWorkspaces: workspaces.active,
+      suspendedWorkspaces: workspaces.suspended,
+      selectedWorkspace: user.accountAudience,
+    };
+  } catch (error) {
+    console.warn("Header workspace lookup failed; treating the session as signed out.", error);
+    return { signedIn: false };
+  }
 }
