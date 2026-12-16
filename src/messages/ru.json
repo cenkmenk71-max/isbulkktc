@@ -1126,7 +1126,15 @@
     "sourceBadge": "Внешний источник",
     "companyPhone": "Телефон компании",
     "companyFullAddress": "Полный адрес",
-    "companyEmail": "Электронная почта компании"
+    "companyEmail": "Электронная почта компании",
+    "workLocationLabel": "Место работы",
+    "applicationContactTitle": "Как подать заявку",
+    "applicationContactPerson": "Контакт для отклика",
+    "applicationInstructionsLabel": "Инструкции по отклику",
+    "callToApply": "Позвонить для отклика",
+    "whatsappToApply": "Откликнуться через WhatsApp",
+    "emailToApply": "Отправить заявку по email",
+    "openApplicationForm": "Открыть страницу отклика"
   },
   "JobApplication": {
     "title": "Откликнуться на вакансию",
