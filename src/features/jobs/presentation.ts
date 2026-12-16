@@ -138,6 +138,7 @@ const internalJobCopyPatterns = [
   /\b(?:işveren|işletme)(?:in)?\s+(?:adı|unvanı).*?(?:belirtilmemiş|doğrulanmamış|teyit)/i,
   /\baçık\s+adres(?:i|inin).*?(?:belirtilmemiş|kaynak)/i,
   /\bnumaranın.*?(?:eşleş|doğrulan)/i,
+  /\b(?:işveren|işletme|pozisyonun)\b.{0,100}\b(?:güncelliği|teyit|doğrula).{0,60}\b(?:teyit|doğrula|edilmelidir|beklemektedir)/i,
 ];
 
 function normalizeJobCopyKey(value: string): string {
