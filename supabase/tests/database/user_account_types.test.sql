@@ -1,6 +1,6 @@
 begin;
 
-select plan(45);
+select plan(48);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -13,7 +13,9 @@ values
   ('63000000-0000-4000-8000-000000000004', 'workspace-unclassified@example.test',
     '{"display_name":"Workspace Unclassified"}'),
   ('63000000-0000-4000-8000-000000000005', 'workspace-admin@example.test',
-    '{"display_name":"Workspace Admin"}');
+    '{"display_name":"Workspace Admin"}'),
+  ('63000000-0000-4000-8000-000000000006', 'workspace-legacy-audience@example.test',
+    '{"display_name":"Workspace Legacy Audience"}');
 
 insert into public.user_roles (user_id, role)
 values ('63000000-0000-4000-8000-000000000005', 'platform_admin');
@@ -28,6 +30,44 @@ where id in (
 update public.profiles
 set account_audience = 'employer'
 where id = '63000000-0000-4000-8000-000000000002';
+
+-- This legacy account has a server-selected employer audience but has not yet
+-- created a company membership. The migration must preserve its workspace.
+update public.profiles
+set account_audience = 'employer'
+where id = '63000000-0000-4000-8000-000000000006';
+
+select ok(
+  exists (
+    select 1
+    from public.user_account_types
+    where user_id = '63000000-0000-4000-8000-000000000006'
+      and account_type = 'employer'
+      and status = 'active'
+      and source = 'legacy_account_audience'
+  )
+  and not exists (
+    select 1 from public.company_members
+    where user_id = '63000000-0000-4000-8000-000000000006'
+  ),
+  'legacy selected employer audience is preserved even before a company membership exists'
+);
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"63000000-0000-4000-8000-000000000006","role":"authenticated"}';
+
+select ok(
+  public.has_selected_employer_workspace(),
+  'a legacy employer account can enter its selected employer workspace before creating a company'
+);
+
+select lives_ok(
+  $select public.create_company('Workspace Legacy Employer Ltd', 'workspace-legacy-employer-ltd')$,
+  'a legacy employer account can create its first company after migration backfill'
+);
+
+reset role;
 
 -- Candidate-only identity: the sign-up trigger records its type, while the
 -- explicit activation RPC creates the candidate marker used by contact sharing.
