@@ -63,7 +63,10 @@ function jobRows(count: number) {
   return Array.from({ length: count }, (_, index) => ({
     title: `Job ${index + 1}`,
     slug: `job-${index + 1}`,
-    company: { name: `Company ${index + 1}` },
+    company: {
+      name: `Company ${index + 1}`,
+      logo_url: index === 0 ? "/logos/kacar-motors.svg" : null,
+    },
     published_at: new Date().toISOString(),
   }));
 }
@@ -298,6 +301,16 @@ test("a configured digest sends one signed, opt-out-aware email per recipient", 
     const jobUrl = mail.jobs[0].url;
     assert.ok(jobUrl, "a featured job must carry a link");
     assert.equal(new URL(jobUrl).pathname, "/jobs/job-1");
+    assert.equal(
+      mail.jobs[0].logoUrl,
+      "https://isbulkktc.com/logos/kacar-motors.svg",
+      "a verified local company logo must be converted to an absolute HTTPS image URL",
+    );
+    assert.equal(
+      mail.jobs[1].logoUrl,
+      null,
+      "listings without a verified company logo must not get a fabricated image",
+    );
 
     // The link must be a *valid* opt-out for this exact address — the route
     // signs the recipient's own e-mail, so an unsigned or mis-signed link fails.
@@ -329,7 +342,7 @@ test("with no featured jobs the digest sends nothing", async () => {
     assert.equal(res.status, 200);
     assertNoStore(res);
     assert.deepEqual(await res.json(), {
-      message: "No jobs to feature",
+      message: "No new published jobs",
       sent: 0,
       failed: 0,
       complete: true,
