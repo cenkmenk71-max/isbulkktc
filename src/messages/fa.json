@@ -2248,7 +2248,7 @@
     "searchButton": "جستجو",
     "resetFilters": "پاک کردن جستجو",
     "resultCount": "تعداد کاربران: {count, number}",
-    "pageOf": "صفحه {current} از {total}",
+    "pageOf": "صفحه {current, number} از {total, number}",
     "previousPage": "قبلی",
     "nextPage": "بعدی",
     "emptyTitle": "کاربری پیدا نشد",
