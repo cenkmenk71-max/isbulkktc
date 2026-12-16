@@ -1707,7 +1707,9 @@
     "directorySearchNoResults": "לא נמצא סניף תואם. בטלו את בחירת המדריך והזינו את שם החברה בעצמכם בשדה שבהמשך.",
     "directorySearchClear": "ביטול בחירת המדריך",
     "directorySearchResultSummary": "מוצגות {shown} התאמות · סך הכול {total} תוצאות",
-    "companyNameHint": "ההתאמה למדריך היא אופציונלית. אפשר להזין או לערוך כאן את השם הרשמי של החברה."
+    "companyNameHint": "ההתאמה למדריך היא אופציונלית. אפשר להזין או לערוך כאן את השם הרשמי של החברה.",
+    "verificationNoticeDescription": "פרטי החברה נבדקים לפני פרסומם במדריך. אישור הרשומה במדריך נפרד מהאימות הרשמי של החברה.",
+    "verificationNoticeTitle": "תהליך הבדיקה"
   },
   "CompanyReview": {
     "eyebrow": "COMPANY DIRECTORY",
