@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
 import { AdminMfaGate } from "@/features/identity/admin-mfa-gate";
+import { setAdminAccountWorkspace } from "@/features/admin/account-workspace-actions";
 import { getAdminAccountDirectory } from "@/server/dal/admin-account-directory";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
@@ -13,7 +14,7 @@ export const metadata = noIndexMetadata;
 
 type AdminAccountDirectoryPageProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[]; updated?: string | string[]; error?: string | string[] }>;
 };
 
 function firstValue(value: string | string[] | undefined): string {
@@ -82,6 +83,13 @@ export default async function AdminAccountDirectoryPage({
         </p>
       </header>
 
+      {firstValue(query.updated) === "1" ? (
+        <p className="admin-account-directory-notice" role="status">{copy("updateSuccess")}</p>
+      ) : null}
+      {firstValue(query.error) === "update" ? (
+        <p className="admin-account-directory-notice admin-account-directory-notice--error" role="alert">{copy("updateError")}</p>
+      ) : null}
+
       <form method="get" className="admin-list-filters admin-account-directory-filters">
         <label className="admin-list-search">
           <span>{copy("searchLabel")}</span>
@@ -139,22 +147,74 @@ export default async function AdminAccountDirectoryPage({
                       {classificationLabel[entry.classification]}
                     </span>
                   </td>
-                  <td>{entry.hasCandidateProfile ? copy("candidate") : copy("missing")}</td>
                   <td>
-                    {entry.activeCompanies.length > 0 ? (
-                      <div className="admin-account-company-list">
-                        {entry.activeCompanies.map((company) => (
-                          <span key={company.id}>{company.name}</span>
-                        ))}
-                      </div>
-                    ) : (
-                      copy("noMembership")
-                    )}
-                    {entry.inactiveMembershipCount > 0 ? (
-                      <small>
-                        {copy("inactiveMembership")}: {entry.inactiveMembershipCount}
-                      </small>
-                    ) : null}
+                    <div className="admin-account-workspace-controls">
+                      <span>
+                        {entry.activeAccountTypes.includes("candidate")
+                          ? copy("workspaceActive")
+                          : entry.suspendedAccountTypes.includes("candidate")
+                            ? copy("workspaceSuspended")
+                            : copy("workspaceMissing")}
+                      </span>
+                      {entry.hasCandidateProfile ? <small>{copy("candidateProfilePresent")}</small> : null}
+                      {entry.status === "active" ? (
+                        <form action={setAdminAccountWorkspace}>
+                          <input type="hidden" name="userId" value={entry.id} />
+                          <input type="hidden" name="accountType" value="candidate" />
+                          <input
+                            type="hidden"
+                            name="enabled"
+                            value={entry.activeAccountTypes.includes("candidate") ? "false" : "true"}
+                          />
+                          <button className="button button-outline" type="submit">
+                            {entry.activeAccountTypes.includes("candidate")
+                              ? copy("suspendCandidate")
+                              : copy("activateCandidate")}
+                          </button>
+                        </form>
+                      ) : null}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="admin-account-workspace-controls">
+                      <span>
+                        {entry.activeAccountTypes.includes("employer")
+                          ? copy("workspaceActive")
+                          : entry.suspendedAccountTypes.includes("employer")
+                            ? copy("workspaceSuspended")
+                            : copy("workspaceMissing")}
+                      </span>
+                      {entry.activeCompanies.length > 0 ? (
+                        <div className="admin-account-company-list">
+                          {entry.activeCompanies.map((company) => (
+                            <span key={company.id}>{company.name}</span>
+                          ))}
+                        </div>
+                      ) : (
+                        <small>{copy("noMembership")}</small>
+                      )}
+                      {entry.inactiveMembershipCount > 0 ? (
+                        <small>
+                          {copy("inactiveMembership")}: {entry.inactiveMembershipCount}
+                        </small>
+                      ) : null}
+                      {entry.status === "active" ? (
+                        <form action={setAdminAccountWorkspace}>
+                          <input type="hidden" name="userId" value={entry.id} />
+                          <input type="hidden" name="accountType" value="employer" />
+                          <input
+                            type="hidden"
+                            name="enabled"
+                            value={entry.activeAccountTypes.includes("employer") ? "false" : "true"}
+                          />
+                          <button className="button button-outline" type="submit">
+                            {entry.activeAccountTypes.includes("employer")
+                              ? copy("suspendEmployer")
+                              : copy("activateEmployer")}
+                          </button>
+                        </form>
+                      ) : null}
+                    </div>
                   </td>
                   <td>
                     {entry.accountAudience === "candidate"
