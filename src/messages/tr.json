@@ -2237,5 +2237,17 @@
     "contentManagement": "İçerik Yönetimi",
     "outreachEmails": "Tanıtım E-Postaları",
     "returnToSite": "Siteye Dön"
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Çalışma alanları",
+    "candidate": "Aday",
+    "employer": "İşveren",
+    "switchCandidate": "Aday alanına geç",
+    "switchEmployer": "İşveren alanına geç",
+    "activateCandidate": "Aday alanını ekle",
+    "activateEmployer": "İşveren alanını ekle",
+    "selected": "Seçili",
+    "suspended": "Yönetici tarafından askıya alındı",
+    "adminAccounts": "Hesap sınıflandırması"
   }
 }
