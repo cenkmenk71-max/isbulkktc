@@ -1126,7 +1126,15 @@
     "sourceBadge": "Externe Quelle",
     "companyPhone": "Unternehmenstelefon",
     "companyFullAddress": "Vollständige Adresse",
-    "companyEmail": "Unternehmens-E-Mail"
+    "companyEmail": "Unternehmens-E-Mail",
+    "workLocationLabel": "Arbeitsort",
+    "applicationContactTitle": "So bewerben Sie sich",
+    "applicationContactPerson": "Kontakt für Bewerbungen",
+    "applicationInstructionsLabel": "Bewerbungshinweise",
+    "callToApply": "Telefonisch bewerben",
+    "whatsappToApply": "Per WhatsApp bewerben",
+    "emailToApply": "Per E-Mail bewerben",
+    "openApplicationForm": "Bewerbungsseite öffnen"
   },
   "JobApplication": {
     "title": "Auf diese Stelle bewerben",
