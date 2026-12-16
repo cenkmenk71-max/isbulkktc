@@ -142,7 +142,6 @@ const anonymousCases: ActionCase[] = [
   { module: "features/editorial/admin-content-actions.ts", name: "saveListingPlan", args: () => [{}, form()] },
   { module: "features/jobs/actions.ts", name: "saveJobDraft", args: () => [{}, validJobDraftForm()] },
   { module: "features/jobs/actions.ts", name: "submitJobForReview", args: () => [{}, form({ jobId: ID })] },
-  { module: "features/jobs/actions.ts", name: "publishApprovedJob", args: () => [{}, form({ jobId: ID })] },
   { module: "features/jobs/actions.ts", name: "saveJobPackage", args: () => [{}, validPackageForm()] },
   {
     module: "features/companies/actions.ts",

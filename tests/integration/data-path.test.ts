@@ -281,46 +281,9 @@ test("a failing profile upsert is reported, not swallowed", async () => {
   assert.equal(state.message, "saveFailed");
 });
 
-test("a rejected RPC on publish surfaces a publish failure", async () => {
-  resetBoundary({
-    user: fakeAuthUser({ id: ID }),
-    tables: {
-      profiles: { data: fakeProfileRow({ id: ID }), error: null },
-      jobs: { data: { company_id: "00000000-0000-4000-8000-0000000000aa" }, error: null },
-    },
-    rpcs: {
-      is_active_company_member: { data: true, error: null },
-      publish_approved_job: { data: null, error: { code: "22023", message: "job not approved" } },
-    },
-  });
-
-  const { publishApprovedJob } = await import("../../src/features/jobs/actions");
-  const state = await publishApprovedJob(
-    { status: "idle", message: "idle" } as never,
-    form({ jobId: ID }),
-  );
-
-  assert.equal(state.status, "error");
-  assert.equal(state.message, "publishFailed");
-});
-
-test("a 42501 from the RPC is mapped to unauthorized, not to a generic failure", async () => {
-  resetBoundary({
-    user: fakeAuthUser({ id: ID }),
-    tables: {
-      profiles: { data: fakeProfileRow({ id: ID }), error: null },
-      jobs: { data: { company_id: "00000000-0000-4000-8000-0000000000aa" }, error: null },
-    },
-    rpcs: {
-      is_active_company_member: { data: true, error: null },
-      publish_approved_job: { data: null, error: { code: "42501", message: "permission denied" } },
-    },
-  });
-
-  const { publishApprovedJob } = await import("../../src/features/jobs/actions");
-  const state = await publishApprovedJob({ status: "idle", message: "idle" } as never, form({ jobId: ID }));
-
-  assert.equal(state.message, "unauthorized");
+test("the employer action module does not expose publication before duration terms are implemented", async () => {
+  const actions = await import("../../src/features/jobs/actions");
+  assert.equal("publishApprovedJob" in actions, false);
 });
 
 // ---------------------------------------------------------------------------

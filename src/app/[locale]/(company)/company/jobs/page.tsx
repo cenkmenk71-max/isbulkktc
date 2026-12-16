@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { BriefcaseBusiness, Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { CompanyWorkspaceNav } from "@/components/company/company-workspace-nav";
-import { PublishApprovedJobButton } from "@/features/jobs/job-management-forms";
+
 import { getEmployerWorkspace } from "@/server/dal/companies";
 import { requireAuthenticatedUser } from "@/server/dal/user";
 import { getCompanyJobsPage, getCompanyJobEntitlements } from "@/server/dal/jobs";
@@ -113,7 +113,6 @@ export default async function EmployerJobsPage({
                     {status === "rejected" ? <p role="status">{job.moderation_note || copy("rejectedNote")}</p> : null}
                     {status === "pending_review" ? <p role="status">{copy("pendingNote")}</p> : null}
                   </div>
-                  {status === "approved" ? <PublishApprovedJobButton jobId={job.id} /> : null}
                   {editable ? (
                     <Link
                       className="button button-outline"
