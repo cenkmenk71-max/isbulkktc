@@ -1125,7 +1125,9 @@
     "callToApply": "Τηλέφωνο",
     "whatsappToApply": "WhatsApp",
     "emailToApply": "Email",
-    "openApplicationForm": "Άνοιγμα σελίδας αίτησης"
+    "openApplicationForm": "Άνοιγμα σελίδας αίτησης",
+    "companySourceProfileLink": "Άνοιγμα προφίλ εταιρείας",
+    "originalListingLink": "Άνοιγμα αρχικής αγγελίας"
   },
   "JobApplication": {
     "title": "Υποβάλετε αίτηση για τη θέση",
