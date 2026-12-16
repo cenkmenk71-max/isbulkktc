@@ -80,24 +80,30 @@ test("an employer can create and submit a listing using the current form values"
   let packageId: string | null = null;
 
   try {
+    console.info("[employer-job-e2e] creating confirmed employer");
     userId = await createConfirmedEmployer(request, email);
+    console.info("[employer-job-e2e] employer created");
 
     await page.goto("/en/login?audience=employer");
     await page.getByLabel("Account email address").fill(email);
     await page.getByLabel("Password", { exact: true }).fill("Employer-pass-2026");
     await setLocalTurnstileToken(page);
     await page.getByRole("button", { name: "Employer sign in" }).click();
+    console.info("[employer-job-e2e] sign-in submitted");
     await expect(page).toHaveURL(/\/en\/company\/(dashboard|new)/, {
       timeout: 20_000,
     });
     await page.goto("/en/company/new");
+    console.info("[employer-job-e2e] company form loaded");
 
     await page.getByLabel("Company name").fill(companyName);
     await page.getByRole("button", { name: "Create company workspace" }).click();
+    console.info("[employer-job-e2e] company create submitted");
     await expect(page).toHaveURL(/\/en\/company\/dashboard\?company=/, {
       timeout: 20_000,
     });
     companyId = new URL(page.url()).searchParams.get("company");
+    console.info("[employer-job-e2e] company created");
     expect(companyId).toMatch(/^[0-9a-f-]{36}$/i);
 
     // The review RPC intentionally requires a verified employer. The local E2E
@@ -110,8 +116,10 @@ test("an employer can create and submit a listing using the current form values"
       },
     );
     expect(verification.ok(), await verification.text()).toBeTruthy();
+    console.info("[employer-job-e2e] company verified in fixture");
 
     await page.goto(`/en/company/jobs?company=${companyId}`);
+    console.info("[employer-job-e2e] employer jobs page loaded");
     await expect(page.locator(".employer-jobs-entitlement--empty")).toContainText(
       "does not have an active listing package",
     );
@@ -133,6 +141,7 @@ test("an employer can create and submit a listing using the current form values"
       },
     );
     expect(packageResponse.ok(), await packageResponse.text()).toBeTruthy();
+    console.info("[employer-job-e2e] package created");
     packageId = ((await packageResponse.json()) as { id: string }[])[0]?.id ?? null;
     expect(packageId).toMatch(/^[0-9a-f-]{36}$/i);
 
@@ -150,6 +159,7 @@ test("an employer can create and submit a listing using the current form values"
       },
     );
     expect(assignmentResponse.ok(), await assignmentResponse.text()).toBeTruthy();
+    console.info("[employer-job-e2e] package assigned");
 
     await page.reload();
     await expect(page.locator(".employer-jobs-entitlement")).toContainText(packageName);
@@ -189,6 +199,7 @@ test("an employer can create and submit a listing using the current form values"
     });
 
     await page.goto(`/en/company/jobs?company=${companyId}`);
+    console.info("[employer-job-e2e] job list reloaded after submit");
     const listing = page.locator(".employer-job-card").filter({ hasText: jobTitle });
     await expect(listing).toBeVisible();
     await expect(listing).toContainText("In review");
