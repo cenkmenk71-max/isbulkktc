@@ -5,7 +5,6 @@ import {
   fakeAuthUser,
   fakeProfileRow,
   installBoundaryMocks,
-  mailFailures,
   recorded,
   resetBoundary,
   type SupabaseCall,
