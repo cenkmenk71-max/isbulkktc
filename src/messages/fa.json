@@ -2179,7 +2179,8 @@
       "aiPreCheck": "پیش‌بررسی هو مصنوعی",
       "aiChecking": "در حال بررسی…",
       "aiPreCheckResult": "نتیجه پیش‌بررسی",
-      "aiDecisionNote": "یادداشت تصمیم"
+      "aiDecisionNote": "یادداشت تصمیم",
+      "moderationNoteTitle": "یادداشت‌های بررسی مدیر"
     }
   },
   "TalentPool": {
