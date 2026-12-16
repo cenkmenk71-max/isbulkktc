@@ -36,6 +36,7 @@ export type AdminAccountDirectoryResult = {
   pageSize: number;
   pageCount: number;
   search: string;
+  workspacesTableAvailable: boolean;
 };
 
 function normalizeSearch(value: string): string {
@@ -43,6 +44,14 @@ function normalizeSearch(value: string): string {
     .replace(/[^\p{L}\p{N}\s@.+_-]/gu, "")
     .trim()
     .slice(0, 80);
+}
+
+function isMissingAccountWorkspaceTable(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as { code?: unknown; message?: unknown };
+  if (candidate.code === "PGRST205" || candidate.code === "42P01") return true;
+  return typeof candidate.message === "string" &&
+    /user_account_types.*(schema cache|does not exist|not found)/i.test(candidate.message);
 }
 
 function isMissingAuthUser(error: unknown): boolean {
@@ -105,6 +114,7 @@ export async function getAdminAccountDirectory(input: {
       pageSize: PAGE_SIZE,
       pageCount: Math.max(1, Math.ceil(count / PAGE_SIZE)),
       search,
+      workspacesTableAvailable: true,
     };
   }
 
@@ -130,12 +140,22 @@ export async function getAdminAccountDirectory(input: {
     ),
   ]);
 
-  if (candidateResult.error || membershipResult.error || workspaceResult.error) {
+  if (candidateResult.error || membershipResult.error) {
     throw new Error("Account workspace evidence could not be loaded.", {
-      cause:
-        candidateResult.error ??
-        membershipResult.error ??
-        workspaceResult.error,
+      cause: candidateResult.error ?? membershipResult.error,
+    });
+  }
+
+  // The account-type migration is staged separately from the Vercel release.
+  // Until its table exists, use the historical profile audience as a read-only
+  // compatibility view; never infer a second workspace from company membership.
+  const workspacesTableAvailable = !workspaceResult.error;
+  if (
+    workspaceResult.error &&
+    !isMissingAccountWorkspaceTable(workspaceResult.error)
+  ) {
+    throw new Error("Account workspace evidence could not be loaded.", {
+      cause: workspaceResult.error,
     });
   }
 
@@ -217,8 +237,18 @@ export async function getAdminAccountDirectory(input: {
       name: companyNames.get(membership.company_id) ?? membership.company_id,
     }));
     const workspaceRows = workspacesByUser.get(profile.id);
-    const activeAccountTypes = [...(workspaceRows?.active ?? [])];
-    const suspendedAccountTypes = [...(workspaceRows?.suspended ?? [])];
+    const legacyAudience =
+      profile.account_audience === "candidate" || profile.account_audience === "employer"
+        ? profile.account_audience
+        : null;
+    const activeAccountTypes = workspacesTableAvailable
+      ? [...(workspaceRows?.active ?? [])]
+      : legacyAudience
+        ? [legacyAudience]
+        : [];
+    const suspendedAccountTypes = workspacesTableAvailable
+      ? [...(workspaceRows?.suspended ?? [])]
+      : [];
 
     return {
       id: profile.id,
@@ -247,5 +277,6 @@ export async function getAdminAccountDirectory(input: {
     pageSize: PAGE_SIZE,
     pageCount: Math.max(1, Math.ceil(count / PAGE_SIZE)),
     search,
+    workspacesTableAvailable,
   };
 }
