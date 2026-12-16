@@ -47,9 +47,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // A per-deployment ID lets Next.js hard-reload a stale client bundle before
-  // it can invoke a Server Action from a different build.
-  deploymentId: process.env.VERCEL_DEPLOYMENT_ID ?? process.env.NEXT_DEPLOYMENT_ID,
+  // Vercel's native Skew Protection pins supported Next.js client requests to
+  // their originating deployment. Do not override that system-managed ID:
+  // custom IDs are for prebuilt deployments and use a separate ID namespace.
   output: "standalone",
   reactStrictMode: true,
   // Do not advertise the framework through the X-Powered-By response header.
