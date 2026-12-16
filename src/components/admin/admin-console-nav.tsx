@@ -5,11 +5,13 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
 type AdminConsoleLabelKey =
+  | "accountDirectory"
   | "companyManagement"
   | "talentPool"
   | "jobModeration"
   | "jobPackages"
   | "pendingPayments"
+  | "paymentInstructions"
   | "contentManagement"
   | "outreachEmails";
 
@@ -19,11 +21,13 @@ type AdminConsoleTab = {
 };
 
 const TABS = [
+  { href: "/admin/accounts", labelKey: "accountDirectory" },
   { href: "/admin/company-profiles", labelKey: "companyManagement" },
   { href: "/admin/talent-pool", labelKey: "talentPool" },
   { href: "/admin/jobs", labelKey: "jobModeration" },
   { href: "/admin/packages", labelKey: "jobPackages" },
   { href: "/admin/payments/pending", labelKey: "pendingPayments" },
+  { href: "/admin/payments/instructions", labelKey: "paymentInstructions" },
   { href: "/admin/content", labelKey: "contentManagement" },
   { href: "/admin/outreach", labelKey: "outreachEmails" },
 ] as const satisfies readonly AdminConsoleTab[];

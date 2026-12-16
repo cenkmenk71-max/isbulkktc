@@ -19215,6 +19215,38 @@ body:has(.pwa-update-toast) .support-widget {
 }
 
 
+.company-billing-page{display:grid;gap:clamp(24px,4vw,42px);width:min(calc(100% - 2 * var(--page-gutter)),var(--page-max));margin-inline:auto;padding-block:clamp(96px,9vw,126px) clamp(56px,7vw,88px)}
+.company-billing-heading,.company-billing-section,.company-billing-list{display:grid;gap:18px}
+.company-billing-heading{max-width:860px;gap:12px}
+.company-billing-heading h1{margin:0;color:var(--ink);font-size:clamp(34px,4.8vw,54px);line-height:1.05;letter-spacing:-.06em}
+.company-billing-heading>p:last-of-type,.company-billing-notice,.company-billing-feedback,.company-billing-empty p{margin:0;color:var(--ink-3);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.company-billing-section-heading,.company-billing-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.company-billing-section-heading h2{margin:8px 0 0;font-size:clamp(23px,3vw,32px);letter-spacing:-.045em}
+.company-billing-count{display:inline-flex;min-width:36px;min-height:36px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.company-billing-card,.company-billing-empty{display:grid;gap:18px;padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.company-billing-card h3,.company-billing-card h4,.company-billing-empty h3{margin:0}
+.company-billing-reference{margin:0 0 6px;color:var(--ink-4);font-size:10px;font-family:var(--font-geist-mono),monospace;letter-spacing:.04em}
+.company-billing-status{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font-size:11px;font-weight:700;white-space:nowrap}
+.company-billing-status--confirmed{color:var(--green-deep)}.company-billing-status--rejected{color:var(--color-status-error)}
+.company-billing-details,.company-billing-bank dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+.company-billing-details>div,.company-billing-bank dl>div{display:grid;gap:5px;min-width:0}
+.company-billing-details dt,.company-billing-bank dt{color:var(--ink-4);font-size:10px}
+.company-billing-details dd,.company-billing-bank dd{min-width:0;margin:0;overflow-wrap:anywhere;color:var(--ink);font-size:12px;font-weight:650}
+.company-billing-bank{display:grid;gap:14px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised)}
+.company-billing-bank p{margin:0;color:var(--ink-3);font-size:12px;line-height:1.7}
+.company-billing-bank dd strong{font-size:15px;letter-spacing:.03em;overflow-wrap:anywhere}
+.company-billing-transfer-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.company-billing-transfer-form h4,.company-billing-transfer-form>p,.company-billing-transfer-form button{grid-column:1/-1}
+.company-billing-transfer-form>p{margin:-5px 0 0;color:var(--ink-3);font-size:12px;line-height:1.6}
+.company-billing-transfer-form label{display:grid;gap:6px;color:var(--ink-3);font-size:11px;font-weight:650}
+.company-billing-transfer-form input{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid var(--color-vanadium-300);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px}
+.company-billing-transfer-form button{justify-self:start}
+.company-billing-notice{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised)}
+.company-billing-notice--error,.company-billing-feedback[role=alert]{color:var(--color-status-error)}
+.company-billing-feedback{padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+@media(max-width:760px){.company-billing-details,.company-billing-bank dl{grid-template-columns:repeat(2,minmax(0,1fr))}.company-billing-transfer-form{grid-template-columns:1fr}}
+@media(max-width:480px){.company-billing-card-heading,.company-billing-section-heading{flex-direction:column}.company-billing-details,.company-billing-bank dl{grid-template-columns:1fr}}
+
 /* Selected candidate/employer workspace switcher in the global header. */
 .workspace-picker {
   position: relative;

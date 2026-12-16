@@ -249,7 +249,10 @@
     },
     "bankReferenceLabel": "Banka ekstresi işlem / referans numarası",
     "reviewNoteLabel": "Ret gerekçesi / yönetici notu",
-    "rejectButton": "Talebi reddet"
+    "rejectButton": "Talebi reddet",
+    "transferDetails": "Havale bildirimi",
+    "waitingTransfer": "İşveren havale bildirimi bekleniyor",
+    "transferSubmitted": "Havale bildirimi gönderildi"
   },
   "AdminContent": {
     "eyebrow": "İÇERİK YÖNETİMİ",
@@ -1581,7 +1584,8 @@
       "verificationNoticeDescription": "Rehber profilinin onaylanması şirketin resmi doğrulama durumunu değiştirmez. Belge yükleme, güvenli saklama ve silme kuralları netleşene kadar kapalıdır.",
       "identitySection": "Şirket kimliği",
       "contactSection": "İletişim bilgileri",
-      "locationSection": "Konum ve rehber eşleşmesi"
+      "locationSection": "Konum ve rehber eşleşmesi",
+      "billing": "Ödemeler ve Paketler"
     },
     "addCompany": "Şirket ekle",
     "candidateWorkspaceLink": "Aday profilim",
@@ -2132,7 +2136,9 @@
       "packageEntitlementTitle": "Aktif ilan paketi",
       "jobDurationWithDays": "Yeni ilanlar {days} gün yayınlanır",
       "packageUnavailable": "Şirketinizde etkin ilan paketi bulunmuyor. İlan yayınlamak için paket seçin.",
-      "viewPackages": "Paketleri görüntüle"
+      "viewPackages": "Paketleri görüntüle",
+      "publishApproved": "Onaylanan ilanı yayımla",
+      "publishing": "Yayımlanıyor…"
     },
     "admin": {
       "title": "İlan inceleme kuyruğu",
@@ -2237,19 +2243,8 @@
     "contentManagement": "İçerik Yönetimi",
     "outreachEmails": "Tanıtım E-Postaları",
     "returnToSite": "Siteye Dön",
-    "accountDirectory": "Hesap sınıflandırması"
-  },
-  "AccountWorkspace": {
-    "menuLabel": "Çalışma alanları",
-    "candidate": "Aday",
-    "employer": "İşveren",
-    "switchCandidate": "Aday alanına geç",
-    "switchEmployer": "İşveren alanına geç",
-    "activateCandidate": "Aday alanını ekle",
-    "activateEmployer": "İşveren alanını ekle",
-    "selected": "Seçili",
-    "suspended": "Yönetici tarafından askıya alındı",
-    "adminAccounts": "Hesap sınıflandırması"
+    "accountDirectory": "Hesap sınıflandırması",
+    "paymentInstructions": "IBAN Talimatları"
   },
   "AdminAccountDirectory": {
     "eyebrow": "Kullanıcı ve kimlik yönetimi",
@@ -2291,5 +2286,62 @@
     "candidateProfilePresent": "Aday profili mevcut",
     "noCompanyYet": "Henüz şirket oluşturulmamış",
     "workspaceNotRegistered": "Kayıtlı değil"
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Çalışma alanları",
+    "candidate": "Aday",
+    "employer": "İşveren",
+    "switchCandidate": "Aday alanına geç",
+    "switchEmployer": "İşveren alanına geç",
+    "activateCandidate": "Aday alanını ekle",
+    "activateEmployer": "İşveren alanını ekle",
+    "selected": "Seçili",
+    "suspended": "Yönetici tarafından askıya alındı",
+    "adminAccounts": "Hesap sınıflandırması"
+  },
+  "CompanyBilling": {
+    "title": "Ödeme ve ilan paketlerim",
+    "description": "Paket taleplerinizi, IBAN banka bilgilerini ve ödeme durumunu buradan takip edin. Ödeme yalnızca IBAN banka havalesi ile alınır. Paket, banka hareketi yönetici tarafından doğrulandıktan sonra etkinleşir.",
+    "backToPackages": "İlan paketlerini incele",
+    "verificationRequiredTitle": "Şirket doğrulaması bekleniyor",
+    "verificationRequired": "İlan paketi talebi ve IBAN ödeme işlemi için şirket profilinizin yönetici tarafından doğrulanması gerekir.",
+    "historyEyebrow": "PAKET VE ÖDEME GEÇMİŞİ",
+    "historyTitle": "Şirketinizin ödeme işlemleri",
+    "emptyTitle": "Henüz paket ödeme talebiniz yok",
+    "emptyDescription": "Bir paket ve ilan süresi seçtikten sonra WhatsApp veya e-posta üzerinden bizimle iletişime geçin. Kaydedilen talebiniz burada görünür.",
+    "requestReference": "Talep referansı",
+    "duration": "İlan süresi",
+    "days": "gün",
+    "capacity": "Aynı anda aktif ilan kapasitesi",
+    "amount": "Tutar",
+    "requestedAt": "Talep tarihi",
+    "bankDetails": "Banka havale bilgileri",
+    "bank": "Banka",
+    "beneficiary": "Hesap sahibi",
+    "iban": "IBAN",
+    "currency": "Para birimi",
+    "transferDescription": "Havale açıklaması / referans",
+    "transferTitle": "Havale bildirimini gönder",
+    "transferHelp": "IBAN hesabına transferi yaptıktan sonra banka dekontundaki bilgileri girin. Bu bildirim ödeme onayı değildir; paket yalnızca yönetici banka hareketini doğruladığında etkinleşir.",
+    "senderName": "Gönderenin banka hesabındaki adı",
+    "transferReference": "Banka işlem / dekont referansı",
+    "transferredAt": "Havale tarihi",
+    "submitTransfer": "Havale yaptığımı bildir",
+    "noInstructions": "Bu talep için banka talimatı bulunamadı. Lütfen destek ekibiyle iletişime geçin.",
+    "transferUnderReview": "Havale bildiriminiz alındı. Gönderen: {sender}; işlem referansı: {reference}. Banka kontrolü bekleniyor.",
+    "packageActivated": "Ödemeniz banka ekstresinde doğrulandı ve ilan paketiniz etkinleştirildi. Artık ilan taslağı oluşturup onaya gönderebilirsiniz.",
+    "paymentRejected": "Ödeme bildirimi reddedildi. Lütfen yönetici notunu inceleyin ve destek ekibiyle iletişime geçin.",
+    "status": {
+      "pending": "IBAN havalesi bekleniyor",
+      "payment_submitted": "Banka kontrolü bekleniyor",
+      "confirmed": "Ödeme onaylandı · Paket aktif",
+      "rejected": "Reddedildi"
+    },
+    "messages": {
+      "reported": "Havale bildiriminiz kaydedildi. Paketiniz banka kontrolünden sonra etkinleşecektir.",
+      "failed": "Havale bildirimi kaydedilemedi. Bilgilerinizi kontrol edip tekrar deneyin.",
+      "invalid": "Gönderen adı, işlem referansı veya havale tarihini kontrol edin.",
+      "duplicateReference": "Bu havale referansı daha önce başka bir bildirimde kullanılmış."
+    }
   }
 }

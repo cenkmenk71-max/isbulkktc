@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(18);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -10,6 +10,20 @@ values
 
 insert into public.user_roles (user_id, role)
 values ('f1000000-0000-4000-8000-000000000003', 'platform_admin');
+
+insert into public.payment_instruction_versions (
+  id, beneficiary_name, bank_name, iban_restricted_value, currency, instructions, active_from, created_by
+)
+values (
+  'f4000000-0000-4000-8000-000000000001',
+  'Synthetic Test Beneficiary',
+  'Synthetic Test Bank',
+  'GB82WEST12345698765432',
+  'TRY',
+  'Database-test-only payment instructions.',
+  pg_catalog.now(),
+  'f1000000-0000-4000-8000-000000000003'
+);
 
 insert into public.companies (id, name, slug, verification_status)
 values
@@ -110,6 +124,16 @@ select ok(
   'the request receives a human-readable unique reference'
 );
 
+select lives_ok(
+  $$select public.submit_package_payment(
+      current_setting('test.manual_request_a')::uuid,
+      'Manual Owner A',
+      'TRANSFER-RECEIPT-A',
+      pg_catalog.now()
+    )$$,
+  'the company member submits transfer sender, reference and date before review'
+);
+
 select is(
   public.create_payment_confirmation(
     'f2000000-0000-4000-8000-000000000001',
@@ -117,16 +141,16 @@ select is(
     7
   )::text,
   current_setting('test.manual_request_a'),
-  'repeated submission reuses the pending request for the same company, package and duration'
+  'repeated submission reuses the same open request after transfer details have been submitted'
 );
 
 select is(
   (select count(*)::integer
    from public.payment_confirmations
    where company_id = 'f2000000-0000-4000-8000-000000000001'
-     and status = 'pending'),
+     and status in ('pending', 'payment_submitted')),
   1,
-  'rapid repeat requests do not create duplicate pending records'
+  'rapid repeat requests do not create duplicate open payment requests'
 );
 
 set local "request.jwt.claims" =
@@ -205,6 +229,16 @@ select set_config(
     1
   )::text,
   true
+);
+
+select lives_ok(
+  $$select public.submit_package_payment(
+      current_setting('test.manual_request_b')::uuid,
+      'Manual Owner B',
+      'TRANSFER-RECEIPT-B',
+      pg_catalog.now()
+    )$$,
+  'the second company also submits its transfer before duplicate-reference testing'
 );
 
 set local "request.jwt.claims" =

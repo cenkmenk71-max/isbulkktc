@@ -433,6 +433,12 @@ export type Database = {
           reviewed_at: string | null;
           bank_reference_normalized: string | null;
           review_note: string | null;
+          payment_instruction_version_id: string | null;
+          transfer_sender_name: string | null;
+          transfer_reference: string | null;
+          transfer_transferred_at: string | null;
+          transfer_submitted_at: string | null;
+          transfer_submitted_by: string | null;
           requested_at: string;
           created_at: string;
         },
@@ -1798,6 +1804,10 @@ export type Database = {
           _listing_plan_code: string;
           _duration_days: number;
         };
+        Returns: string;
+      };
+      submit_package_payment: {
+        Args: { _confirmation_id: string; _sender_name: string; _transfer_reference: string; _transferred_at: string; };
         Returns: string;
       };
       create_payment_confirmation: {

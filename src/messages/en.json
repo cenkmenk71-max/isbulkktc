@@ -249,7 +249,10 @@
     },
     "bankReferenceLabel": "Bank statement transaction / reference number",
     "reviewNoteLabel": "Rejection reason / admin note",
-    "rejectButton": "Reject request"
+    "rejectButton": "Reject request",
+    "transferDetails": "Transfer notification",
+    "waitingTransfer": "Waiting for the employer's transfer notification",
+    "transferSubmitted": "Transfer notification submitted"
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
@@ -1602,7 +1605,8 @@
       "verificationNoticeDescription": "Approving a directory profile does not change the company's formal verification status. Document uploads stay disabled until secure storage and deletion rules are established.",
       "identitySection": "Company identity",
       "contactSection": "Contact details",
-      "locationSection": "Location and directory match"
+      "locationSection": "Location and directory match",
+      "billing": "Payments & Packages"
     },
     "addCompany": "Add a company",
     "candidateWorkspaceLink": "Candidate profile",
@@ -2132,7 +2136,9 @@
       "packageEntitlementTitle": "Active listing package",
       "jobDurationWithDays": "New listings run for {days} days",
       "packageUnavailable": "Your company does not have an active listing package. Choose a package to publish jobs.",
-      "viewPackages": "View packages"
+      "viewPackages": "View packages",
+      "publishApproved": "Publish approved listing",
+      "publishing": "Publishing…"
     },
     "admin": {
       "title": "Job moderation queue",
@@ -2237,19 +2243,8 @@
     "contentManagement": "Content Management",
     "outreachEmails": "Promotional Emails",
     "returnToSite": "Return to Site",
-    "accountDirectory": "Account classification"
-  },
-  "AccountWorkspace": {
-    "menuLabel": "Workspaces",
-    "candidate": "Candidate",
-    "employer": "Employer",
-    "switchCandidate": "Switch to candidate",
-    "switchEmployer": "Switch to employer",
-    "activateCandidate": "Add candidate workspace",
-    "activateEmployer": "Add employer workspace",
-    "selected": "Selected",
-    "suspended": "Suspended by an administrator",
-    "adminAccounts": "Account classification"
+    "accountDirectory": "Account classification",
+    "paymentInstructions": "IBAN instructions"
   },
   "AdminAccountDirectory": {
     "eyebrow": "User and identity management",
@@ -2291,5 +2286,62 @@
     "candidateProfilePresent": "Candidate profile exists",
     "noCompanyYet": "No company created yet",
     "workspaceNotRegistered": "Not registered"
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Workspaces",
+    "candidate": "Candidate",
+    "employer": "Employer",
+    "switchCandidate": "Switch to candidate",
+    "switchEmployer": "Switch to employer",
+    "activateCandidate": "Add candidate workspace",
+    "activateEmployer": "Add employer workspace",
+    "selected": "Selected",
+    "suspended": "Suspended by an administrator",
+    "adminAccounts": "Account classification"
+  },
+  "CompanyBilling": {
+    "title": "Payments and listing packages",
+    "description": "Track package requests, IBAN bank details and payment status here. Payments are accepted by IBAN bank transfer only. A package activates only after an administrator verifies the transfer against the bank statement.",
+    "backToPackages": "Browse listing packages",
+    "verificationRequiredTitle": "Company verification required",
+    "verificationRequired": "Your company profile must be verified by an administrator before a package request or IBAN payment can be processed.",
+    "historyEyebrow": "PACKAGE AND PAYMENT HISTORY",
+    "historyTitle": "Your company's payment activity",
+    "emptyTitle": "No package payment requests yet",
+    "emptyDescription": "Choose a package and listing duration, then contact us via WhatsApp or email. A recorded request will appear here.",
+    "requestReference": "Request reference",
+    "duration": "Listing duration",
+    "days": "days",
+    "capacity": "Simultaneous active listing capacity",
+    "amount": "Amount",
+    "requestedAt": "Request date",
+    "bankDetails": "Bank transfer instructions",
+    "bank": "Bank",
+    "beneficiary": "Account holder",
+    "iban": "IBAN",
+    "currency": "Currency",
+    "transferDescription": "Transfer description / reference",
+    "transferTitle": "Submit a bank transfer notification",
+    "transferHelp": "After transferring to the IBAN account, enter the details shown on your bank receipt. This is a notification, not payment confirmation. Your package activates only after an administrator verifies the bank movement.",
+    "senderName": "Name on the sending bank account",
+    "transferReference": "Bank transaction / receipt reference",
+    "transferredAt": "Transfer date",
+    "submitTransfer": "I have made the transfer",
+    "noInstructions": "No bank instructions are attached to this request. Please contact support.",
+    "transferUnderReview": "Your transfer notification was received. Sender: {sender}; transaction reference: {reference}. Bank verification is pending.",
+    "packageActivated": "Your payment was verified against the bank statement and your listing package is now active. You can create a listing draft and submit it for review.",
+    "paymentRejected": "The transfer notification was rejected. Review the administrator's note and contact support.",
+    "status": {
+      "pending": "Awaiting IBAN transfer",
+      "payment_submitted": "Awaiting bank verification",
+      "confirmed": "Payment approved · Package active",
+      "rejected": "Rejected"
+    },
+    "messages": {
+      "reported": "Your transfer notification was recorded. Your package will activate after bank verification.",
+      "failed": "The transfer notification could not be saved. Check the details and try again.",
+      "invalid": "Check the sender name, transaction reference and transfer date.",
+      "duplicateReference": "This transfer reference was already used in another notification."
+    }
   }
 }

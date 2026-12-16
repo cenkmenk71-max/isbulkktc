@@ -249,7 +249,10 @@
     },
     "bankReferenceLabel": "شماره تراکنش / مرجع صورت‌حساب بانکی",
     "reviewNoteLabel": "دلیل رد / یادداشت مدیر",
-    "rejectButton": "رد درخواست"
+    "rejectButton": "رد درخواست",
+    "transferDetails": "اعلان انتقال بانکی",
+    "waitingTransfer": "در انتظار اعلان انتقال از سوی کارفرما",
+    "transferSubmitted": "اعلان انتقال ارسال شد"
   },
   "AdminContent": {
     "eyebrow": "مدیریت محتوا",
@@ -1581,7 +1584,8 @@
       "verificationNoticeDescription": "تأیید پروفایل فهرست، وضعیت رسمی تأیید شرکت را تغییر نمی‌دهد. بارگذاری اسناد تا تعیین قواعد نگهداری امن و حذف غیرفعال است.",
       "identitySection": "مشخصات شرکت",
       "contactSection": "اطلاعات تماس",
-      "locationSection": "مکان و پیوند فهرست"
+      "locationSection": "مکان و پیوند فهرست",
+      "billing": "پرداخت‌ها و بسته‌ها"
     },
     "addCompany": "افزودن شرکت",
     "candidateWorkspaceLink": "پروفایل متقاضی",
@@ -2132,7 +2136,9 @@
       "packageEntitlementTitle": "بسته فعال آگهی",
       "jobDurationWithDays": "آگهی‌های جدید به مدت {days} روز منتشر می‌شوند",
       "packageUnavailable": "شرکت شما بسته فعال آگهی ندارد. برای انتشار شغل یک بسته انتخاب کنید.",
-      "viewPackages": "مشاهده بسته‌ها"
+      "viewPackages": "مشاهده بسته‌ها",
+      "publishApproved": "انتشار آگهی تأییدشده",
+      "publishing": "در حال انتشار…"
     },
     "admin": {
       "title": "صف بررسی آگهی‌ها",
@@ -2237,19 +2243,8 @@
     "contentManagement": "مدیریت محتوا",
     "outreachEmails": "ایمیل‌های تبلیغاتی",
     "returnToSite": "بازگشت به سایت",
-    "accountDirectory": "دسته‌بندی حساب‌ها"
-  },
-  "AccountWorkspace": {
-    "menuLabel": "فضاهای کاری",
-    "candidate": "کارجو",
-    "employer": "کارفرما",
-    "switchCandidate": "رفتن به فضای کارجو",
-    "switchEmployer": "رفتن به فضای کارفرما",
-    "activateCandidate": "افزودن فضای کارجو",
-    "activateEmployer": "افزودن فضای کارفرما",
-    "selected": "انتخاب‌شده",
-    "suspended": "توسط مدیر تعلیق شده است",
-    "adminAccounts": "دسته‌بندی حساب‌ها"
+    "accountDirectory": "دسته‌بندی حساب‌ها",
+    "paymentInstructions": "اطلاعات IBAN"
   },
   "AdminAccountDirectory": {
     "eyebrow": "مدیریت کاربران و هویت",
@@ -2291,5 +2286,62 @@
     "candidateProfilePresent": "پروفایل کارجو موجود است",
     "noCompanyYet": "هنوز شرکتی ایجاد نشده است",
     "workspaceNotRegistered": "ثبت نشده است"
+  },
+  "AccountWorkspace": {
+    "menuLabel": "فضاهای کاری",
+    "candidate": "کارجو",
+    "employer": "کارفرما",
+    "switchCandidate": "رفتن به فضای کارجو",
+    "switchEmployer": "رفتن به فضای کارفرما",
+    "activateCandidate": "افزودن فضای کارجو",
+    "activateEmployer": "افزودن فضای کارفرما",
+    "selected": "انتخاب‌شده",
+    "suspended": "توسط مدیر تعلیق شده است",
+    "adminAccounts": "دسته‌بندی حساب‌ها"
+  },
+  "CompanyBilling": {
+    "title": "پرداخت‌ها و بسته‌های آگهی",
+    "description": "درخواست بسته، اطلاعات بانکی IBAN و وضعیت پرداخت را پیگیری کنید. پرداخت فقط از طریق حواله بانکی به IBAN انجام می‌شود. بسته پس از تطبیق حواله با صورت‌حساب بانکی توسط مدیر فعال می‌شود.",
+    "backToPackages": "مشاهده بسته‌های آگهی",
+    "verificationRequiredTitle": "تأیید شرکت لازم است",
+    "verificationRequired": "پیش از درخواست بسته یا پرداخت IBAN، پروفایل شرکت باید توسط مدیر تأیید شود.",
+    "historyEyebrow": "تاریخچه بسته و پرداخت",
+    "historyTitle": "پرداخت‌های شرکت شما",
+    "emptyTitle": "هنوز درخواست پرداخت بسته‌ای ندارید",
+    "emptyDescription": "یک بسته و مدت آگهی انتخاب کنید و از طریق واتساپ یا ایمیل با ما تماس بگیرید. درخواست ثبت‌شده اینجا نمایش داده می‌شود.",
+    "requestReference": "شناسه درخواست",
+    "duration": "مدت آگهی",
+    "days": "روز",
+    "capacity": "ظرفیت آگهی فعال هم‌زمان",
+    "amount": "مبلغ",
+    "requestedAt": "تاریخ درخواست",
+    "bankDetails": "اطلاعات حواله بانکی",
+    "bank": "بانک",
+    "beneficiary": "صاحب حساب",
+    "iban": "IBAN",
+    "currency": "ارز",
+    "transferDescription": "شرح / شناسه حواله",
+    "transferTitle": "ارسال اعلان حواله",
+    "transferHelp": "پس از واریز به حساب IBAN، اطلاعات رسید بانکی را وارد کنید. این اعلان به‌معنای تأیید پرداخت نیست؛ بسته فقط پس از بررسی گردش حساب توسط مدیر فعال می‌شود.",
+    "senderName": "نام صاحب حساب مبدأ",
+    "transferReference": "شماره تراکنش / رسید بانکی",
+    "transferredAt": "تاریخ انتقال",
+    "submitTransfer": "حواله را انجام داده‌ام",
+    "noInstructions": "برای این درخواست اطلاعات بانکی ثبت نشده است. با پشتیبانی تماس بگیرید.",
+    "transferUnderReview": "اعلان انتقال دریافت شد. فرستنده: {sender}؛ شناسه تراکنش: {reference}. در انتظار بررسی بانکی.",
+    "packageActivated": "پرداخت با صورت‌حساب بانکی تطبیق داده شد و بسته شما فعال است. اکنون می‌توانید پیش‌نویس آگهی بسازید و برای بررسی ارسال کنید.",
+    "paymentRejected": "اعلان انتقال رد شد. یادداشت مدیر را بررسی و با پشتیبانی تماس بگیرید.",
+    "status": {
+      "pending": "در انتظار حواله IBAN",
+      "payment_submitted": "در انتظار تأیید بانک",
+      "confirmed": "پرداخت تأیید شد · بسته فعال",
+      "rejected": "رد شد"
+    },
+    "messages": {
+      "reported": "اعلان حواله ثبت شد. بسته پس از بررسی بانکی فعال خواهد شد.",
+      "failed": "ثبت اعلان انتقال ناموفق بود. اطلاعات را بررسی کنید.",
+      "invalid": "نام فرستنده، شناسه تراکنش یا تاریخ انتقال را بررسی کنید.",
+      "duplicateReference": "این شناسه انتقال قبلاً استفاده شده است."
+    }
   }
 }
