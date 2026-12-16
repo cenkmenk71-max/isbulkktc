@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import type { AccountType, AccountTypeStatus, PlatformRole } from "@/types/database";
+import type { AccountType, PlatformRole } from "@/types/database";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix, isAppLocale, type AppLocale } from "@/i18n/routing";
