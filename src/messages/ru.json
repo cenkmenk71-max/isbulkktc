@@ -1109,7 +1109,6 @@
   "JobDetail": {
     "eyebrow": "КАРЬЕРНАЯ ВОЗМОЖНОСТЬ",
     "backToListings": "Вернуться ко всем вакансиям",
-    "locationNotSpecified": "Местоположение не указано",
     "publishedOn": "Опубликовано: {date}",
     "descriptionTitle": "О вакансии",
     "responsibilitiesTitle": "Обязанности",
