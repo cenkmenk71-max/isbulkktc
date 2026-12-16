@@ -2247,7 +2247,7 @@
     "searchPlaceholder": "שם או מזהה משתמש",
     "searchButton": "חיפוש",
     "resetFilters": "ניקוי חיפוש",
-    "resultCount": "{count} משתמשים",
+    "resultCount": "{count, number} משתמשים",
     "pageOf": "עמוד {current} מתוך {total}",
     "previousPage": "הקודם",
     "nextPage": "הבא",
