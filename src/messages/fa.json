@@ -1109,7 +1109,6 @@
   "JobDetail": {
     "eyebrow": "فرصت شغلی",
     "backToListings": "بازگشت به همه آگهی‌ها",
-    "locationNotSpecified": "موقعیت مشخص نشده",
     "publishedOn": "تاریخ انتشار: {date}",
     "descriptionTitle": "درباره موقعیت",
     "responsibilitiesTitle": "وظایف و مسئولیت‌ها",
