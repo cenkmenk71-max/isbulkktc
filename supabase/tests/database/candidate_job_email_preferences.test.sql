@@ -3,7 +3,7 @@ begin;
 -- Candidate job-announcement preferences are a separate, explicit opt-in.
 -- Neither browser roles nor employer workspaces can read the stored consent or
 -- enumerate the campaign recipients. Only the server worker can list recipients.
-select plan(25);
+select plan(23);
 
 select ok(
   (select relrowsecurity from pg_catalog.pg_class where oid = 'public.candidate_job_email_preferences'::regclass),
