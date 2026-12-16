@@ -2249,7 +2249,7 @@
   "AdminAccountDirectory": {
     "eyebrow": "Kullanıcı ve kimlik yönetimi",
     "title": "Hesap sınıflandırması",
-    "description": "Her kişi tek bir giriş kimliği kullanır. Aday profili ve etkin şirket üyelikleri hesabın yalnız aday, yalnız işveren, her ikisi veya sınıflandırılmamış olduğunu belirler. Son seçilen çalışma alanı ayrıca gösterilir.",
+    "description": "Her kişi tek bir giriş kimliği kullanır. Aday ve işveren çalışma alanları aynı hesap altında ayrı ayrı etkinleştirilebilir. Sınıflandırma kalıcı çalışma alanı kayıtlarından yapılır; son seçilen alan, aday profili ve şirket üyelikleri ayrıca gösterilir.",
     "searchLabel": "Kullanıcı ara",
     "searchPlaceholder": "Ad veya kullanıcı kimliği",
     "searchButton": "Ara",
@@ -2262,8 +2262,8 @@
     "emptyDescription": "Arama ölçütünü değiştirip tekrar deneyin.",
     "user": "Kullanıcı",
     "classification": "Hesap türü",
-    "candidateWorkspace": "Aday profili",
-    "employerWorkspace": "Şirket üyelikleri",
+    "candidateWorkspace": "Aday çalışma alanı",
+    "employerWorkspace": "İşveren çalışma alanı ve şirket üyelikleri",
     "selectedWorkspace": "Son seçilen çalışma alanı",
     "status": "Hesap durumu",
     "createdAt": "Kayıt tarihi",
@@ -2282,7 +2282,10 @@
     "statusActive": "Aktif",
     "statusSuspended": "Askıya alınmış",
     "statusClosed": "Kapatılmış",
-    "statusUnknown": "Bilinmiyor"
+    "statusUnknown": "Bilinmiyor",
+    "candidateProfilePresent": "Aday profili mevcut",
+    "noCompanyYet": "Henüz şirket oluşturulmamış",
+    "workspaceNotRegistered": "Kayıtlı değil"
   },
   "CompanyBilling": {
     "title": "Ödeme ve ilan paketlerim",
@@ -2328,5 +2331,17 @@
       "invalid": "Gönderen adı, işlem referansı veya havale tarihini kontrol edin.",
       "duplicateReference": "Bu havale referansı daha önce başka bir bildirimde kullanılmış."
     }
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Çalışma alanları",
+    "candidate": "Aday",
+    "employer": "İşveren",
+    "switchCandidate": "Aday alanına geç",
+    "switchEmployer": "İşveren alanına geç",
+    "activateCandidate": "Aday alanını ekle",
+    "activateEmployer": "İşveren alanını ekle",
+    "selected": "Seçili",
+    "suspended": "Yönetici tarafından askıya alındı",
+    "adminAccounts": "Hesap sınıflandırması"
   }
 }
