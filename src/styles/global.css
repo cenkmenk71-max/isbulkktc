@@ -19353,3 +19353,107 @@ body:has(.pwa-update-toast) .support-widget {
     gap: 13px;
   }
 }
+
+
+/* Verified job-site and job-specific application contacts. These are separate
+   from the employer's registered/HQ details in the company card. */
+.jobs-card-work-location {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.job-detail-work-location {
+  min-width: 0;
+  align-items: flex-start !important;
+  overflow-wrap: anywhere;
+}
+
+.job-detail-work-location > span {
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.job-detail-map-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: -4px 0 -4px 2px;
+  border: 1px solid var(--border-green);
+  border-radius: 50%;
+  color: var(--brand-green-vivid);
+}
+
+.job-detail-map-link:hover {
+  background: var(--green-soft);
+}
+
+.job-application-contact-card {
+  display: grid;
+  gap: 11px;
+  padding: clamp(18px, 2.4vw, 22px);
+  border: 1px solid var(--border-green);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.job-application-contact-eyebrow {
+  color: var(--green-deep);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.job-application-contact-card > strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.job-application-contact-instructions {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.job-application-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.job-application-contact-actions a,
+.job-application-contact-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--green-deep);
+  font-size: 11px;
+  font-weight: 680;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.job-application-contact-actions a:hover,
+.job-application-contact-link:hover {
+  border-color: var(--border-green);
+  background: var(--green-soft);
+}
+
+.job-application-contact-link {
+  justify-self: start;
+  max-width: 100%;
+  word-break: break-word;
+}
