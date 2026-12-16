@@ -2237,5 +2237,17 @@
     "contentManagement": "Управление контентом",
     "outreachEmails": "Маркетинговые рассылки",
     "returnToSite": "Вернуться на сайт"
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Рабочие пространства",
+    "candidate": "Соискатель",
+    "employer": "Работодатель",
+    "switchCandidate": "Перейти в пространство соискателя",
+    "switchEmployer": "Перейти в пространство работодателя",
+    "activateCandidate": "Добавить пространство соискателя",
+    "activateEmployer": "Добавить пространство работодателя",
+    "selected": "Выбрано",
+    "suspended": "Приостановлено администратором",
+    "adminAccounts": "Классификация аккаунтов"
   }
 }
