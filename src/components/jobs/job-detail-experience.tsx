@@ -113,7 +113,15 @@ export async function JobDetailExperience({
     applicationInstructions ||
     applicationContactName,
   );
-  const workLocationMapUrl = workLocation
+  const workLocationIsSpecific = Boolean(
+    workLocation &&
+    !workLocation.includes(";") &&
+    !workLocation.toLocaleLowerCase().includes("hangi şubede") &&
+    !workLocation.toLocaleLowerCase().includes("açık adresi kaynak ilanda belirtilmemiş") &&
+    !/^(?:girne|lefkoşa|mağusa|gazimağusa),?\s*(?:merkez|kktc)/i.test(workLocation) &&
+    /(?:sokak|caddesi|cadde|havalimanı|\b[0-9a-z]{4}\+[0-9a-z]{2}\b|ata tower)/i.test(workLocation)
+  );
+  const workLocationMapUrl = workLocationIsSpecific && workLocation
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(workLocation)}`
     : null;
 
