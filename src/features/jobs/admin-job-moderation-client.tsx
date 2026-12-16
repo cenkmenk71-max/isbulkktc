@@ -75,11 +75,38 @@ export function AdminJobModerationClient({
   const companyCopy = useTranslations("CompanyManagement");
   const locale = useLocale();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [reviewState, reviewAction, reviewPending] = useActionState(bulkReviewJobs, initialActionState);
-  const [deleteState, deleteAction, deletePending] = useActionState(bulkDeletePendingJobs, initialActionState);
-  const [createState, createAction, createPending] = useActionState(adminBulkCreateJobs, initialActionState);
   const [draftRows, setDraftRows] = useState<DraftRow[]>([emptyDraft(1, companies[0]?.id ?? "")]);
   const [nextRowKey, setNextRowKey] = useState(2);
+
+  // Keep success-driven UI updates inside the async form actions instead of effects.
+  // This avoids an extra cascading render and only clears state after server confirmation.
+  const [reviewState, reviewAction, reviewPending] = useActionState(
+    async (previousState: AdminJobBulkActionState, formData: FormData) => {
+      const result = await bulkReviewJobs(previousState, formData);
+      if (result.status === "success") setSelectedIds([]);
+      return result;
+    },
+    initialActionState,
+  );
+  const [deleteState, deleteAction, deletePending] = useActionState(
+    async (previousState: AdminJobBulkActionState, formData: FormData) => {
+      const result = await bulkDeletePendingJobs(previousState, formData);
+      if (result.status === "success") setSelectedIds([]);
+      return result;
+    },
+    initialActionState,
+  );
+  const [createState, createAction, createPending] = useActionState(
+    async (previousState: AdminJobBulkActionState, formData: FormData) => {
+      const result = await adminBulkCreateJobs(previousState, formData);
+      if (result.status === "success") {
+        setDraftRows([emptyDraft(1, companies[0]?.id ?? "")]);
+        setNextRowKey(2);
+      }
+      return result;
+    },
+    initialActionState,
+  );
   const allSelected = jobs.length > 0 && jobs.every((job) => selectedIds.includes(job.id));
   const dateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
