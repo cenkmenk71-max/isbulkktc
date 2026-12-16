@@ -90,6 +90,10 @@ export default async function AdminAccountDirectoryPage({
         <p className="admin-account-directory-notice admin-account-directory-notice--error" role="alert">{copy("updateError")}</p>
       ) : null}
 
+      {!directory.workspacesTableAvailable ? (
+        <p className="admin-account-directory-notice" role="status">{copy("workspaceControlsUnavailable")}</p>
+      ) : null}
+
       <form method="get" className="admin-list-filters admin-account-directory-filters">
         <label className="admin-list-search">
           <span>{copy("searchLabel")}</span>
@@ -157,7 +161,7 @@ export default async function AdminAccountDirectoryPage({
                             : copy("workspaceMissing")}
                       </span>
                       {entry.hasCandidateProfile ? <small>{copy("candidateProfilePresent")}</small> : null}
-                      {entry.status === "active" ? (
+                      {directory.workspacesTableAvailable && entry.status === "active" ? (
                         <form action={setAdminAccountWorkspace}>
                           <input type="hidden" name="userId" value={entry.id} />
                           <input type="hidden" name="accountType" value="candidate" />
@@ -198,7 +202,7 @@ export default async function AdminAccountDirectoryPage({
                           {copy("inactiveMembership")}: {entry.inactiveMembershipCount}
                         </small>
                       ) : null}
-                      {entry.status === "active" ? (
+                      {directory.workspacesTableAvailable && entry.status === "active" ? (
                         <form action={setAdminAccountWorkspace}>
                           <input type="hidden" name="userId" value={entry.id} />
                           <input type="hidden" name="accountType" value="employer" />
