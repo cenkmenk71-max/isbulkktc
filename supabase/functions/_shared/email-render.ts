@@ -505,7 +505,7 @@ export function renderSalesTeamEmail(input: SalesLeadInput): RenderedEmail {
   };
 }
 
-export type EngagementJob = { title: string; company: string; url?: string };
+export type EngagementJob = { title: string; company: string; url?: string; logoUrl?: string | null };
 
 /** Periodic "jobs picked for you" digest; the only promotional family. */
 export function renderEngagementEmail(input: SiteContext & {
@@ -524,11 +524,24 @@ export function renderEngagementEmail(input: SiteContext & {
       const label = extras.engagement.jobRow
         .replace("{title}", job.title)
         .replace("{company}", job.company);
-      return job.url
-        ? `<li style="margin:0 0 8px;"><a href="${escapeHtml(job.url)}" style="color:${BRAND.green};text-decoration:none;font-weight:600;">${escapeHtml(
-            label,
-          )}</a></li>`
-        : `<li style="margin:0 0 8px;font-weight:600;">${escapeHtml(label)}</li>`;
+      let logoUrl: string | null = null;
+      if (typeof job.logoUrl === "string") {
+        try {
+          const parsed = new URL(job.logoUrl);
+          if (parsed.protocol === "https:") logoUrl = parsed.toString();
+        } catch {
+          logoUrl = null;
+        }
+      }
+      const linkedLabel = job.url
+        ? `<a href="${escapeHtml(job.url)}" style="color:${BRAND.green};text-decoration:none;font-weight:600;">${escapeHtml(label)}</a>`
+        : `<span style="font-weight:600;">${escapeHtml(label)}</span>`;
+      const logo = logoUrl
+        ? `<td width="56" valign="middle" style="width:56px;padding:4px 12px 4px 0;"><img src="${escapeHtml(logoUrl)}" width="48" height="48" alt="${escapeHtml(job.company)}" style="display:block;width:48px;height:48px;object-fit:contain;border:0;border-radius:8px;background:#ffffff;" /></td>`
+        : "";
+      return logoUrl
+        ? `<li style="margin:0 0 10px;list-style:none;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;"><tr>${logo}<td valign="middle">${linkedLabel}</td></tr></table></li>`
+        : `<li style="margin:0 0 8px;">${linkedLabel}</li>`;
     })
     .join("");
   const opts = {
