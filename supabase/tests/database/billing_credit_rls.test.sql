@@ -21,6 +21,13 @@ values
   ('b2000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000001', 'owner', 'active'),
   ('b2000000-0000-4000-8000-000000000002', 'b1000000-0000-4000-8000-000000000002', 'owner', 'active');
 
+update public.profiles
+set account_audience = 'employer'
+where id in (
+  'b1000000-0000-4000-8000-000000000001',
+  'b1000000-0000-4000-8000-000000000002'
+);
+
 insert into public.listing_plans (
   code, audience, name, listing_count, price_1, price_7, price_30,
   color, is_active, sort_order
