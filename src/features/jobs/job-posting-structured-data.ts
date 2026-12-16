@@ -6,10 +6,10 @@ import { getLocalizedPageUrl } from "@/lib/seo";
 import type { PublicJobListing } from "@/server/dal/jobs";
 import { resolveJobDateModified } from "./job-modified-at";
 
-const employmentTypeByJobType: Record<
+const employmentTypeByJobType: Partial<Record<
   PublicJobListing["job_type"],
   string
-> = {
+>> = {
   full_time: "FULL_TIME",
   part_time: "PART_TIME",
   contract: "CONTRACTOR",
@@ -85,7 +85,9 @@ export function buildJobPostingStructuredData({
     datePosted: job.published_at,
     dateModified: resolveJobDateModified(job.modified_at, job.published_at),
     validThrough: job.expires_at,
-    employmentType: employmentTypeByJobType[job.job_type],
+    ...(employmentTypeByJobType[job.job_type]
+      ? { employmentType: employmentTypeByJobType[job.job_type] }
+      : {}),
     // Only a platform listing has an on-site application form; an imported
     // listing's canonical URL is this page, which offers no apply action, so
     // claiming `directApply` there would assert an experience the page lacks.

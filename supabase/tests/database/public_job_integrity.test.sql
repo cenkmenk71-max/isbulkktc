@@ -32,7 +32,7 @@ delete from public.companies where slug in (
   'nazif-misel-nail-studio'
 );
 
-select plan(56);
+select plan(57);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -188,6 +188,15 @@ values
     null, null,
     now() - interval '30 days', now() + interval '30 days', 'source_site'
   );
+
+update public.jobs
+set work_location_address = '42 Test Caddesi',
+    application_contact_name = 'Integrity Hiring',
+    application_contact_phone = '0533 123 45 67',
+    application_contact_email = 'integrity-apply@example.test',
+    application_url = 'https://apply.example.test/jobs/123',
+    application_instructions = 'Send CV to 0533 123 45 67 or integrity-apply@example.test.'
+where slug = 'integrity-platform-role';
 
 insert into public.job_source_imports (
   job_id, source, source_job_id, source_published_at, source_expires_at
@@ -345,6 +354,18 @@ select ok(
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address' is null
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'municipality' = 'Lefkoşa'
+  and public.get_public_job_details('integrity-platform-role')->>'work_location_address' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_name' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_phone' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_email' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_url' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_instructions' is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'work_location_address') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_name') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_phone') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_email') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_url') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_instructions') is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'phone' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'public_email' is null
   and (public.get_public_job_details('integrity-mapped-source-role')->'company')->>'address' is null
@@ -669,6 +690,25 @@ select ok(
     coalesce(public.get_public_job_details('integrity-platform-role')->>'responsibilities', '')) > 0
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'phone'
     = '0533 123 45 67'
+  and public.get_public_job_details('integrity-platform-role')->>'work_location_address' = '42 Test Caddesi'
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_name' = 'Integrity Hiring'
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_phone' = '0533 123 45 67'
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_email' = 'integrity-apply@example.test'
+  and public.get_public_job_details('integrity-platform-role')->>'application_url' = 'https://apply.example.test/jobs/123'
+  and public.get_public_job_details('integrity-platform-role')->>'application_instructions'
+    = 'Send CV to 0533 123 45 67 or integrity-apply@example.test.'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'work_location_address')
+    = '42 Test Caddesi'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_name')
+    = 'Integrity Hiring'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_phone')
+    = '0533 123 45 67'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_email')
+    = 'integrity-apply@example.test'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_url')
+    = 'https://apply.example.test/jobs/123'
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_instructions')
+    = 'Send CV to 0533 123 45 67 or integrity-apply@example.test.'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'public_email'
     = 'integrity@company.test'
   and (public.get_public_job_details('integrity-platform-role')->'company')->>'address'
@@ -830,6 +870,22 @@ select is(
   public.can_view_employer_contacts(),
   false,
   'dual-workspace employer mode does not grant candidate contact visibility'
+);
+
+select ok(
+  public.get_public_job_details('integrity-platform-role')->>'work_location_address' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_name' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_phone' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_email' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_url' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_instructions' is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'work_location_address') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_name') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_phone') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_email') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_url') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_instructions') is null,
+  'dual-workspace employer mode receives no job application contacts from search or detail RPCs'
 );
 
 select is(

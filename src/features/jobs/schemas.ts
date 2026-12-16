@@ -24,8 +24,9 @@ export const jobDraftSchema = z.object({
     "temporary",
     "internship",
     "freelance",
+    "unspecified",
   ]),
-  workplaceMode: z.enum(["on_site", "hybrid", "remote"]),
+  workplaceMode: z.enum(["on_site", "hybrid", "remote", "unspecified"]),
   district: z.enum(northernCyprusDistrictValues).nullable(),
 });
 
@@ -137,12 +138,19 @@ const sourceListingUrlSchema = z
   );
 
 const nullableSourceProfileUrlSchema = sourceProfileUrlSchema.nullable();
+const localVerifiedLogoUrlSchema = z
+  .string()
+  .max(2048)
+  .regex(/^\/logos\/[a-z0-9-]+[.]svg$/);
+
 const nullableSourceLogoUrlSchema = z.preprocess(
   (value) =>
-    typeof value === "string" && !isSupportedEmployerLogoUrl(value)
+    typeof value === "string" &&
+    !isSupportedEmployerLogoUrl(value) &&
+    !/^\/logos\/[a-z0-9-]+[.]svg$/.test(value)
       ? null
       : value,
-  sourceLogoUrlSchema.nullable(),
+  z.union([sourceLogoUrlSchema, localVerifiedLogoUrlSchema]).nullable(),
 );
 const nullableSourceListingUrlSchema = sourceListingUrlSchema.nullable();
 
@@ -176,9 +184,16 @@ export const publicJobListingSchema = z.object({
     "temporary",
     "internship",
     "freelance",
+    "unspecified",
   ]),
-  workplace_mode: z.enum(["on_site", "hybrid", "remote"]).nullable(),
+  workplace_mode: z.enum(["on_site", "hybrid", "remote", "unspecified"]).nullable(),
   district: z.enum(northernCyprusDistrictValues).nullable(),
+  work_location_address: z.string().max(300).nullable().optional(),
+  application_contact_name: z.string().max(120).nullable().optional(),
+  application_contact_phone: z.string().max(32).regex(/^[+0-9][0-9 +()/-]{5,30}$/).nullable().optional(),
+  application_contact_email: z.string().email().max(254).nullable().optional(),
+  application_url: z.string().url().max(2048).refine((value) => value.startsWith("https://")).nullable().optional(),
+  application_instructions: z.string().max(500).nullable().optional(),
   published_at: z.string().min(1),
   expires_at: z.string().min(1),
   modified_at: z.string().min(1),

@@ -81,8 +81,8 @@ export default async function AdminJobsPage({
                 <details className="admin-job-review-full-details">
                   <summary>{copy("viewDetails")}</summary>
                   <dl className="admin-job-review-details">
-                    <div><dt>{listingCopy("jobType")}</dt><dd>{listingCopy(job.job_type as "full_time" | "part_time" | "contract" | "temporary" | "internship" | "freelance")}</dd></div>
-                    <div><dt>{listingCopy("workplaceMode")}</dt><dd>{listingCopy(job.workplace_mode as "on_site" | "hybrid" | "remote")}</dd></div>
+                    <div><dt>{listingCopy("jobType")}</dt><dd>{listingCopy(job.job_type as "full_time" | "part_time" | "contract" | "temporary" | "internship" | "freelance" | "unspecified")}</dd></div>
+                    <div><dt>{listingCopy("workplaceMode")}</dt><dd>{listingCopy(job.workplace_mode as "on_site" | "hybrid" | "remote" | "unspecified")}</dd></div>
                     <div><dt>{listingCopy("district")}</dt><dd>{job.district ?? "—"}</dd></div>
                   </dl>
                   <h3>{listingCopy("descriptionLabel")}</h3>
@@ -90,6 +90,12 @@ export default async function AdminJobsPage({
                   {job.requirements ? <><h3>{listingCopy("requirements")}</h3><p>{job.requirements}</p></> : null}
                   {job.responsibilities ? <><h3>{listingCopy("responsibilities")}</h3><p>{job.responsibilities}</p></> : null}
                 </details>
+                {job.moderation_note ? (
+                  <aside className="admin-job-review-moderation-note" aria-label={copy("moderationNoteTitle")}>
+                    <h3>{copy("moderationNoteTitle")}</h3>
+                    <p>{job.moderation_note}</p>
+                  </aside>
+                ) : null}
                 <JobReviewForm jobId={job.id} />
                 <AiPreCheckButton
                   type="job"

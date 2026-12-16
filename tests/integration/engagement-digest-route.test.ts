@@ -41,9 +41,9 @@ type Recipient = {
   email: string;
   display_name: string | null;
   locale: string | null;
-  marketing_consent: boolean;
-  marketing_consent_at: string | null;
-  marketing_consent_version: string | null;
+  job_email_consent: boolean;
+  job_email_consent_at: string | null;
+  job_email_consent_version: string | null;
 };
 
 function recipient(overrides: Partial<Recipient> = {}): Recipient {
@@ -52,9 +52,9 @@ function recipient(overrides: Partial<Recipient> = {}): Recipient {
     email: "ada@example.com",
     display_name: "Ada Lovelace",
     locale: "en",
-    marketing_consent: true,
-    marketing_consent_at: "2026-12-01T12:00:00.000Z",
-    marketing_consent_version: "candidate-engagement-v1",
+    job_email_consent: true,
+    job_email_consent_at: new Date().toISOString(),
+    job_email_consent_version: "candidate-job-announcements-v1",
     ...overrides,
   };
 }
@@ -63,13 +63,17 @@ function jobRows(count: number) {
   return Array.from({ length: count }, (_, index) => ({
     title: `Job ${index + 1}`,
     slug: `job-${index + 1}`,
-    company: { name: `Company ${index + 1}` },
+    company: {
+      name: `Company ${index + 1}`,
+      logo_url: index === 0 ? "/logos/kacar-motors.svg" : null,
+    },
+    published_at: new Date().toISOString(),
   }));
 }
 
 /**
  * The service-role client script. `pages` is the recipient list per
- * `list_engagement_recipients` call, in order; the route stops when a page is
+ * `list_candidate_job_announcement_recipients` call, in order; the route stops when a page is
  * shorter than `BATCH_SIZE` (20), so a single short page is one batch.
  */
 function serviceScript(
@@ -82,7 +86,7 @@ function serviceScript(
   return {
     rpcs: {
       search_public_jobs: { data: jobsError ? null : { jobs }, error: jobsError },
-      list_engagement_recipients: () => {
+      list_candidate_job_announcement_recipients: () => {
         if (listError) return { data: null, error: listError };
         return { data: pages[call++] ?? [], error: null };
       },
@@ -117,12 +121,10 @@ function withEnv(vars: Record<string, string | undefined>): () => void {
 
 function configured(): () => void {
   return withEnv({
-    ENGAGEMENT_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_READY: "true",
     ENGAGEMENT_UNSUBSCRIBE_SECRET: UNSUB_SECRET,
-    // Test-only release-gate override: route behavior is exercised only after
-    // tests install a mock recipient RPC. Production must not set this until
-    // the real database predicate requires explicit affirmative consent.
-    ENGAGEMENT_MARKETING_CONSENT_READY: "true",
+    NEXT_PUBLIC_APP_URL: "https://isbulkktc.com",
   });
 }
 
@@ -136,6 +138,50 @@ function rpcCalls(name: string) {
 function assertNoStore(response: Response): void {
   assert.equal(response.headers.get("cache-control"), "no-store");
 }
+
+test("candidate job announcements stay disabled until a dedicated readiness flag is enabled", async () => {
+  resetBoundary({}, serviceScript([[recipient()]]));
+  const restore = withEnv({
+    CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_READY: undefined,
+    ENGAGEMENT_CRON_SECRET: CRON_SECRET,
+    ENGAGEMENT_UNSUBSCRIBE_SECRET: UNSUB_SECRET,
+  });
+  try {
+    const { POST } = await digestRoute();
+    const res = await POST(request(`Bearer ${CRON_SECRET}`));
+
+    assert.equal(res.status, 503);
+    assertNoStore(res);
+    assert.deepEqual(await res.json(), {
+      message: "Candidate job announcements are not enabled",
+    });
+    assert.deepEqual(recorded.supabase, []);
+    assert.deepEqual(recorded.engagementMail, []);
+  } finally {
+    restore();
+  }
+});
+
+test("the legacy engagement cron secret cannot authorize candidate announcements", async () => {
+  resetBoundary({}, { rpcs: {} });
+  const restore = withEnv({
+    ENGAGEMENT_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: undefined,
+    CANDIDATE_JOB_ANNOUNCEMENTS_READY: "true",
+    ENGAGEMENT_UNSUBSCRIBE_SECRET: UNSUB_SECRET,
+  });
+  try {
+    const { POST } = await digestRoute();
+    const res = await POST(request(`Bearer ${CRON_SECRET}`));
+
+    assert.equal(res.status, 401);
+    assertNoStore(res);
+    assert.deepEqual(recorded.supabase, []);
+  } finally {
+    restore();
+  }
+});
 
 test("an unauthenticated POST is refused before any work", async () => {
   resetBoundary({}, { rpcs: {} });
@@ -157,10 +203,11 @@ test("an unauthenticated POST is refused before any work", async () => {
   }
 });
 
-test("the promotional digest fails closed until explicit-consent enforcement is deployed", async () => {
-  resetBoundary({}, { rpcs: {} });
+test("the candidate-only recipient RPC is used even when the legacy marketing-consent flag is absent", async () => {
+  resetBoundary({}, serviceScript([[recipient()]]));
   const restore = withEnv({
-    ENGAGEMENT_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_READY: "true",
     ENGAGEMENT_UNSUBSCRIBE_SECRET: UNSUB_SECRET,
     ENGAGEMENT_MARKETING_CONSENT_READY: undefined,
   });
@@ -168,25 +215,19 @@ test("the promotional digest fails closed until explicit-consent enforcement is 
     const { POST } = await digestRoute();
     const res = await POST(request(`Bearer ${CRON_SECRET}`));
 
-    assert.equal(res.status, 503);
-    assertNoStore(res);
-    assert.deepEqual(await res.json(), {
-      message: "Engagement marketing consent enforcement is not ready",
-    });
-    assert.deepEqual(recorded.supabase, [], "must not query recipients before consent enforcement is ready");
-    assert.deepEqual(recorded.engagementMail, [], "must not send promotional email before consent enforcement is ready");
-    assert.deepEqual(recorded.engagementMail, []);
+    assert.equal(res.status, 200);
+    assert.equal(rpcCalls("list_candidate_job_announcement_recipients").length, 1);
+    assert.equal(recorded.engagementMail.length, 1);
   } finally {
     restore();
   }
 });
 
-
 test("a configured sender still fails closed when the recipient RPC omits affirmative consent evidence", async () => {
   resetBoundary({}, serviceScript([[recipient({
-    marketing_consent: undefined as unknown as boolean,
-    marketing_consent_at: null,
-    marketing_consent_version: null,
+    job_email_consent: undefined as unknown as boolean,
+    job_email_consent_at: null,
+    job_email_consent_version: null,
   })]]));
   const restore = configured();
   try {
@@ -196,7 +237,7 @@ test("a configured sender still fails closed when the recipient RPC omits affirm
     assert.equal(res.status, 503);
     assertNoStore(res);
     assert.deepEqual(await res.json(), {
-      message: "Affirmative marketing consent evidence is unavailable",
+      message: "Affirmative candidate job-email consent evidence is unavailable",
       sent: 0,
       failed: 0,
     });
@@ -208,7 +249,7 @@ test("a configured sender still fails closed when the recipient RPC omits affirm
 
 test("a malformed or future affirmative-consent timestamp blocks the entire digest batch", async () => {
   for (const consentAt of ["yesterday", "2999-01-01T00:00:00.000Z"]) {
-    resetBoundary({}, serviceScript([[recipient({ marketing_consent_at: consentAt })]]));
+    resetBoundary({}, serviceScript([[recipient({ job_email_consent_at: consentAt })]]));
     const restore = configured();
     try {
       const { POST } = await digestRoute();
@@ -217,7 +258,7 @@ test("a malformed or future affirmative-consent timestamp blocks the entire dige
       assert.equal(res.status, 503);
       assertNoStore(res);
       assert.deepEqual(await res.json(), {
-        message: "Affirmative marketing consent evidence is unavailable",
+        message: "Affirmative candidate job-email consent evidence is unavailable",
         sent: 0,
         failed: 0,
       });
@@ -263,7 +304,7 @@ test("a deployment without a signing key answers 503 and sends nothing", async (
   // No ENGAGEMENT_UNSUBSCRIBE_SECRET and no RESEND_API_KEY: signing is disabled,
   // so the route must refuse rather than emit an unsigned opt-out link.
   const restore = withEnv({
-    ENGAGEMENT_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: CRON_SECRET,
     ENGAGEMENT_UNSUBSCRIBE_SECRET: undefined,
     RESEND_API_KEY: undefined,
   });
@@ -289,7 +330,7 @@ test("a configured digest sends one signed, opt-out-aware email per recipient", 
 
     assert.equal(res.status, 200);
     const body = await res.json();
-    assert.equal(body.message, "Engagement digest complete");
+    assert.equal(body.message, "Candidate job announcements complete");
     assert.equal(body.sent, 1);
     assert.equal(body.failed, 0);
     assert.equal(body.complete, true);
@@ -307,6 +348,16 @@ test("a configured digest sends one signed, opt-out-aware email per recipient", 
     const jobUrl = mail.jobs[0].url;
     assert.ok(jobUrl, "a featured job must carry a link");
     assert.equal(new URL(jobUrl).pathname, "/jobs/job-1");
+    assert.equal(
+      mail.jobs[0].logoUrl,
+      "https://isbulkktc.com/logos/kacar-motors.svg",
+      "a verified local company logo must be converted to an absolute HTTPS image URL",
+    );
+    assert.equal(
+      mail.jobs[1].logoUrl,
+      null,
+      "listings without a verified company logo must not get a fabricated image",
+    );
 
     // The link must be a *valid* opt-out for this exact address — the route
     // signs the recipient's own e-mail, so an unsigned or mis-signed link fails.
@@ -318,11 +369,11 @@ test("a configured digest sends one signed, opt-out-aware email per recipient", 
       signUnsubscribeEmail("ada@example.com"),
     );
 
-    // One campaign id per recipient per day: the idempotency key that stops a
-    // retried cron run from double-sending.
+    // The daily idempotency key is stable across page retries and does not
+    // change if another job is published while the recipient cursor is paging.
     assert.match(mail.campaignId, /^\d{4}-\d{2}-\d{2}\/00000000-0000-4000-8000-0000000000a1$/);
-    const campaignMonday = new Date(`${mail.campaignId.split("/")[0]}T00:00:00.000Z`);
-    assert.equal(campaignMonday.getUTCDay(), 1, "the campaign key must be the UTC Monday of the week");
+    const campaignDay = new Date(`${mail.campaignId.split("/")[0]}T00:00:00.000Z`);
+    assert.ok(Number.isFinite(campaignDay.getTime()), "the campaign key must start with a UTC day");
   } finally {
     restore();
   }
@@ -338,7 +389,7 @@ test("with no featured jobs the digest sends nothing", async () => {
     assert.equal(res.status, 200);
     assertNoStore(res);
     assert.deepEqual(await res.json(), {
-      message: "No jobs to feature",
+      message: "No new published jobs",
       sent: 0,
       failed: 0,
       complete: true,
@@ -346,7 +397,7 @@ test("with no featured jobs the digest sends nothing", async () => {
     });
     assert.deepEqual(recorded.engagementMail, []);
     assert.deepEqual(
-      rpcCalls("list_engagement_recipients"),
+      rpcCalls("list_candidate_job_announcement_recipients"),
       [],
       "the recipient list must not be walked when there is nothing to send",
     );
@@ -385,7 +436,7 @@ test("a per-recipient send failure is counted, not thrown", async () => {
 
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), {
-      message: "Engagement digest complete",
+      message: "Candidate job announcements complete",
       sent: 0,
       failed: 1,
       complete: true,
@@ -413,7 +464,7 @@ test("a full page returns a cursor and the next HTTP request resumes without rep
     const firstResponse = await POST(request(`Bearer ${CRON_SECRET}`));
     assert.equal(firstResponse.status, 200);
     const firstBody = await firstResponse.json();
-    assert.equal(firstBody.message, "Engagement digest page complete");
+    assert.equal(firstBody.message, "Candidate job announcements page complete");
     assert.equal(firstBody.sent, 20);
     assert.equal(firstBody.failed, 0);
     assert.equal(firstBody.complete, false);
@@ -422,13 +473,13 @@ test("a full page returns a cursor and the next HTTP request resumes without rep
     const secondResponse = await POST(request(`Bearer ${CRON_SECRET}`, firstBody.nextCursor));
     assert.equal(secondResponse.status, 200);
     const secondBody = await secondResponse.json();
-    assert.equal(secondBody.message, "Engagement digest complete");
+    assert.equal(secondBody.message, "Candidate job announcements complete");
     assert.equal(secondBody.sent, 1);
     assert.equal(secondBody.failed, 0);
     assert.equal(secondBody.complete, true);
     assert.equal(secondBody.nextCursor, null);
 
-    const calls = rpcCalls("list_engagement_recipients");
+    const calls = rpcCalls("list_candidate_job_announcement_recipients");
     assert.equal(calls.length, 2, "each HTTP request must fetch exactly one page");
     assert.equal(calls[0].args._after, null);
     assert.equal(calls[1].args._after, firstPage[19].user_id);
@@ -467,28 +518,17 @@ test("a featured-job search failure answers 502 instead of masquerading as an em
     assert.equal(res.status, 502);
     assertNoStore(res);
     assert.deepEqual(await res.json(), {
-      message: "Featured jobs are temporarily unavailable",
+      message: "New published jobs are temporarily unavailable",
     });
     assert.deepEqual(recorded.engagementMail, []);
     assert.deepEqual(
-      rpcCalls("list_engagement_recipients"),
+      rpcCalls("list_candidate_job_announcement_recipients"),
       [],
       "the recipient list must not be walked when the featured-job query failed",
     );
   } finally {
     restore();
   }
-});
-
-
-test("the engagement campaign key is the UTC Monday and stays stable through that week", async () => {
-  const { engagementWeekKey } = await digestRoute();
-
-  assert.equal(engagementWeekKey(new Date("2026-11-16T00:00:00.000Z")), "2026-11-16");
-  assert.equal(engagementWeekKey(new Date("2026-11-20T22:59:00.000Z")), "2026-11-16");
-  assert.equal(engagementWeekKey(new Date("2026-11-22T23:59:00.000Z")), "2026-11-16");
-  assert.equal(engagementWeekKey(new Date("2026-11-23T00:00:00.000Z")), "2026-11-23");
-  assert.throws(() => engagementWeekKey(new Date(Number.NaN)), /valid date/);
 });
 
 
@@ -505,7 +545,7 @@ test("a canonical Postgres UUID cursor is accepted even when it is not RFC 4122 
     assert.equal(body.complete, true);
     assert.equal(body.nextCursor, null);
 
-    const calls = rpcCalls("list_engagement_recipients");
+    const calls = rpcCalls("list_candidate_job_announcement_recipients");
     assert.equal(calls.length, 1);
     assert.equal(calls[0].args._after, nilUuid);
   } finally {

@@ -19,8 +19,9 @@ export type CandidateJobType =
   | "contract"
   | "temporary"
   | "internship"
-  | "freelance";
-export type CandidateWorkplaceMode = "on_site" | "hybrid" | "remote";
+  | "freelance"
+  | "unspecified";
+export type CandidateWorkplaceMode = "on_site" | "hybrid" | "remote" | "unspecified";
 export type OrderStatus =
   | "awaiting_transfer"
   | "payment_submitted"
@@ -287,6 +288,7 @@ export type Database = {
           directory_location_index: number | null;
           source_profile_url: string | null;
           logo_url: string | null;
+          verified_logo_url: string | null;
           created_at: string;
           updated_at: string;
         },
@@ -295,6 +297,7 @@ export type Database = {
           name: string;
           slug: string;
           verification_status?: never;
+          verified_logo_url?: never;
           created_at?: never;
           updated_at?: never;
         },
@@ -490,6 +493,12 @@ export type Database = {
           job_type: string;
           workplace_mode: string;
           district: string | null;
+          work_location_address: string | null;
+          application_contact_name: string | null;
+          application_contact_phone: string | null;
+          application_contact_email: string | null;
+          application_url: string | null;
+          application_instructions: string | null;
           status: string;
           moderation_note: string | null;
           reviewed_by: string | null;
@@ -514,6 +523,12 @@ export type Database = {
           job_type: string;
           workplace_mode: string;
           district?: string | null;
+          work_location_address?: string | null;
+          application_contact_name?: string | null;
+          application_contact_phone?: string | null;
+          application_contact_email?: string | null;
+          application_url?: string | null;
+          application_instructions?: string | null;
           status?: never;
           moderation_note?: never;
           reviewed_by?: never;
@@ -535,6 +550,12 @@ export type Database = {
           job_type?: string;
           workplace_mode?: string;
           district?: string | null;
+          work_location_address?: string | null;
+          application_contact_name?: string | null;
+          application_contact_phone?: string | null;
+          application_contact_email?: string | null;
+          application_url?: string | null;
+          application_instructions?: string | null;
           id?: never;
           company_id?: never;
           created_by?: never;
@@ -1102,6 +1123,36 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      get_my_candidate_job_email_preference: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          enabled: boolean;
+          consent_at: string | null;
+          consent_version: string | null;
+          withdrawn_at: string | null;
+        }[];
+      };
+      set_my_candidate_job_email_preference: {
+        Args: { _enabled: boolean };
+        Returns: {
+          enabled: boolean;
+          consent_at: string | null;
+          consent_version: string | null;
+          withdrawn_at: string | null;
+        }[];
+      };
+      list_candidate_job_announcement_recipients: {
+        Args: { _after: string | null; _batch_size: number };
+        Returns: {
+          user_id: string;
+          email: string;
+          display_name: string | null;
+          locale: string | null;
+          marketing_consent: boolean;
+          marketing_consent_at: string | null;
+          marketing_consent_version: string | null;
+        }[];
+      };
       replace_source_job_catalogue: {
         Args: { _companies: Json; _jobs: Json; _snapshots: Json };
         Returns: Json;

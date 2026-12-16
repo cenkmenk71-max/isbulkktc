@@ -238,7 +238,12 @@ export async function JobsExperience({
                           <p className="jobs-card-summary">{job.summary}</p>
                         ) : null}
                         <div className="jobs-card-facts">
-                          {job.district ? (
+                          {job.work_location_address?.trim() ? (
+                            <span className="jobs-card-work-location">
+                              <MapPin size={14} aria-hidden="true" />
+                              {job.work_location_address}
+                            </span>
+                          ) : job.district ? (
                             <span>
                               <MapPin size={14} aria-hidden="true" />
                               {searchCopy(getDistrictMessageKey(job.district))}
