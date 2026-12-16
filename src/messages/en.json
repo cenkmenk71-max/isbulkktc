@@ -1085,12 +1085,14 @@
       "contract": "Contract",
       "temporary": "Temporary",
       "internship": "Internship",
-      "freelance": "Freelance"
+      "freelance": "Freelance",
+      "unspecified": "Not specified"
     },
     "workplaceModes": {
       "on_site": "On-site",
       "hybrid": "Hybrid",
-      "remote": "Remote"
+      "remote": "Remote",
+      "unspecified": "Not specified"
     },
     "unavailable": "Job listings are temporarily unavailable. Please try again shortly."
   },
@@ -2148,7 +2150,8 @@
       "packageUnavailable": "Your company does not have an active listing package. Choose a package to publish jobs.",
       "viewPackages": "View packages",
       "publishApproved": "Publish approved listing",
-      "publishing": "Publishing…"
+      "publishing": "Publishing…",
+      "unspecified": "Not specified"
     },
     "admin": {
       "title": "Job moderation queue",
