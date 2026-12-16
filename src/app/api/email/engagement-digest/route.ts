@@ -256,7 +256,15 @@ async function loadDigestJobs(
 
       const title = (job as { title: string }).title;
       const slug = (job as { slug: string }).slug;
-      const company = (job as { company?: { name?: unknown; logo_url?: unknown } }).company;
+      const typedJob = job as {
+        title: string;
+        slug: string;
+        published_at: string;
+        work_location_address?: unknown;
+        district?: unknown;
+        company?: { name?: unknown; logo_url?: unknown };
+      };
+      const company = typedJob.company;
       const logoUrlValue = company?.logo_url;
       let logoUrl: string | null = null;
       if (typeof logoUrlValue === "string") {
@@ -270,9 +278,17 @@ async function loadDigestJobs(
           const isAkfinansLogo =
             parsedLogo.hostname === "www.akfinansbank.com.tr" &&
             parsedLogo.pathname === "/img/logo-dark.png";
+          const isAdaDilLogo =
+            parsedLogo.hostname === "static.wixstatic.com" &&
+            parsedLogo.pathname === "/media/a3c153_b79a53f203ca4892958a2fe6e0c9a822~mv2.png/v1/fill/w_58%2Ch_74%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/a3c153_b79a53f203ca4892958a2fe6e0c9a822~mv2.png";
+          const isOzokLogo =
+            parsedLogo.hostname === "www.ozokgroup.com" &&
+            parsedLogo.pathname === "/images/ozok-logo.png";
           if (
             parsedLogo.protocol === "https:" &&
-            (isFirstPartyLogo || isTaskinLogo || isAkfinansLogo)
+            !parsedLogo.search &&
+            !parsedLogo.hash &&
+            (isFirstPartyLogo || isTaskinLogo || isAkfinansLogo || isAdaDilLogo || isOzokLogo)
           ) {
             logoUrl = parsedLogo.toString();
           }
@@ -280,11 +296,19 @@ async function loadDigestJobs(
           logoUrl = null;
         }
       }
+      const workLocation =
+        typeof typedJob.work_location_address === "string" &&
+        typedJob.work_location_address.trim()
+          ? typedJob.work_location_address.trim()
+          : typeof typedJob.district === "string"
+            ? typedJob.district
+            : null;
       result.push({
         title,
         company: typeof company?.name === "string" ? company.name : "",
         url: new URL(`/jobs/${slug}`, baseUrl).toString(),
         logoUrl,
+        location: workLocation,
       });
       if (result.length >= DIGEST_JOB_COUNT) break;
     }
