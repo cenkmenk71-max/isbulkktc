@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(42);
+select plan(43);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -383,6 +383,13 @@ select ok(
 );
 
 -- ---------------------------------------------------------------------------
+select ok(
+  not has_function_privilege('anon', 'public.publish_approved_job(uuid)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.publish_approved_job(uuid)', 'EXECUTE')
+  and not has_function_privilege('service_role', 'public.publish_approved_job(uuid)', 'EXECUTE'),
+  'the retired publication RPC cannot be executed by anon, authenticated or service roles'
+);
+
 -- Ratchet: every client-executable function in `public` must be reviewed.
 -- Keep the expected array alphabetically sorted by function identity signature:
 -- the observed set uses array_agg(... ORDER BY proname, identity_arguments), and
@@ -499,7 +506,6 @@ select is(
     'list_my_applications()',
     'list_my_push_subscriptions()',
     'mark_application_viewed(_application_id uuid)',
-    'publish_approved_job(_job_id uuid)',
     'register_push_subscription(_endpoint text, _p256dh text, _auth_key text, _user_agent text)',
     'review_company_profile_submission(_submission_id uuid, _decision text, _review_note text)',
     'review_company_verification(_company_id uuid, _decision text)',

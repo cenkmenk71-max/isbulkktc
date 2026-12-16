@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { northernCyprusDistricts } from "@/features/locations/northern-cyprus-districts";
 import type { Database } from "@/types/database";
-import { publishApprovedJob, reviewJob, saveJobDraft, submitJobForReview, updatePublishedJob } from "./actions";
+import { reviewJob, saveJobDraft, submitJobForReview, updatePublishedJob } from "./actions";
 import type { JobFormState, JobReviewFormState, UpdatePublishedJobFormState } from "./schemas";
 
 type JobRow = Database["public"]["Tables"]["jobs"]["Row"];
@@ -274,27 +274,6 @@ export function JobDraftForm({
         </div>
         </fieldset>
       </form>
-    </div>
-  );
-}
-
-export function PublishApprovedJobButton({ jobId }: { jobId: string }) {
-  const copy = useTranslations("JobManagement.employer");
-  const [state, action, pending] = useActionState(publishApprovedJob, initialJobState);
-
-  return (
-    <div className="job-approved-publication-action">
-      <form action={action}>
-        <input name="jobId" type="hidden" value={jobId} />
-        <button className="button button-dark" disabled={pending} type="submit">
-          {pending ? copy("publishing") : copy("publishApproved")}
-        </button>
-      </form>
-      {state.status !== "idle" ? (
-        <p aria-live="polite" data-status={state.status} role={state.status === "error" ? "alert" : "status"}>
-          {copy(state.message)}
-        </p>
-      ) : null}
     </div>
   );
 }

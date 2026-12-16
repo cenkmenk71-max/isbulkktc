@@ -2,25 +2,23 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createSupabaseServerClient, createSupabaseServiceClient } from "@/server/db/supabase-server";
+import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getCurrentUser, getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import {
   getApplicationForActor,
   getJobCompanyId,
-  getJobForAdmin,
   hasPlatformRole,
   isJobCompanyMember,
 } from "@/server/dal/jobs";
-import { sendJobPublishedEmail, sendJobPublishedAdminEmail } from "@/server/email/mailer";
+
 import {
   applicationIdSchema,
   applicationTransitionSchema,
   applyToJobSchema,
   companyJobPackageAssignmentSchema,
   jobDraftSchema,
-  jobIdSchema,
   jobPackageSchema,
   jobReviewSchema,
   updatePublishedJobSchema,
@@ -219,101 +217,6 @@ export async function submitJobForReview(
     message: "submitted",
     jobId: saved.jobId,
   };
-}
-
-export async function publishApprovedJob(
-  _previousState: JobFormState,
-  formData: FormData,
-): Promise<JobFormState> {
-  const user = await getCurrentUser();
-  if (!user) return { ...initialJobFormState, status: "error", message: "unauthorized" };
-  const accountError = activeUserError(user.status);
-  if (accountError) return { ...initialJobFormState, ...accountError };
-
-  const result = jobIdSchema.safeParse({ jobId: formData.get("jobId") });
-  if (!result.success) {
-    return { ...initialJobFormState, status: "error", message: "invalid" };
-  }
-
-  const companyId = await getJobCompanyId(result.data.jobId);
-  if (!companyId || !(await isJobCompanyMember(companyId))) {
-    return { ...initialJobFormState, status: "error", message: "unauthorized" };
-  }
-
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("publish_approved_job", {
-    _job_id: result.data.jobId,
-  });
-  if (error) {
-    if (error.code === "42501") {
-      return { ...initialJobFormState, status: "error", message: "unauthorized" };
-    }
-    if (error.code === "P0001") {
-      const message = error.message.includes("active package")
-        ? "packageRequired"
-        : "packageLimit";
-      return { ...initialJobFormState, status: "error", message };
-    }
-    if (error.code === "22023") {
-      return { ...initialJobFormState, status: "error", message: "publishFailed" };
-    }
-    console.error("Approved job publication failed.", { code: error.code });
-    return { ...initialJobFormState, status: "error", message: "publishFailed" };
-  }
-
-  // Log how many candidate matches were queued for this job by the DB trigger.
-  const serviceClient = createSupabaseServiceClient();
-  if (serviceClient) {
-    const { count: matchCount } = await serviceClient
-      .from("job_match_notifications")
-      .select("*", { head: true, count: "exact" })
-      .eq("job_id", result.data.jobId);
-    console.log("Job published and matches queued.", {
-      jobId: result.data.jobId,
-      matchCount: matchCount ?? 0,
-    });
-  }
-
-  // Fetch updated job details (including expires_at) for emails
-  const jobDetails = await getJobForAdmin(result.data.jobId);
-
-  // Best-effort: the employer is told the listing is live, but a mail failure
-  // must not turn a successful publication into an error state.
-  if (user.email && jobDetails) {
-    try {
-      await sendJobPublishedEmail({
-        to: user.email,
-        locale: user.locale,
-        jobTitle: jobDetails.title,
-        jobSlug: jobDetails.slug,
-        jobId: result.data.jobId,
-        expiresAt: jobDetails.expiresAt,
-      });
-    } catch (mailError) {
-      console.error("Job published email could not be sent.", {
-        error: mailError instanceof Error ? mailError.message : "unknown_error",
-      });
-    }
-  }
-
-  // Best-effort: admin notification
-  if (jobDetails) {
-    try {
-      await sendJobPublishedAdminEmail({
-        companyName: jobDetails.companies?.name ?? "Bilinmeyen Şirket",
-        jobTitle: jobDetails.title,
-        district: jobDetails.district,
-        durationDays: jobDetails.jobDurationDays,
-        jobSlug: jobDetails.slug,
-      });
-    } catch (mailError) {
-      console.error("Job published admin email could not be sent.", {
-        error: mailError instanceof Error ? mailError.message : "unknown_error",
-      });
-    }
-  }
-
-  return { status: "success", message: "published", jobId: result.data.jobId };
 }
 
 export async function updatePublishedJob(

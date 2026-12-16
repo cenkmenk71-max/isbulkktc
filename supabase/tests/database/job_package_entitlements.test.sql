@@ -191,39 +191,33 @@ select throws_ok(
   'a company owner cannot read another company package rights'
 );
 
-select lives_ok(
+select ok(
+  not has_function_privilege('anon', 'public.publish_approved_job(uuid)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.publish_approved_job(uuid)', 'EXECUTE'),
+  'the retired publication RPC is not executable by anonymous or employer sessions'
+);
+
+select throws_ok(
   $$select public.publish_approved_job(
       '80000000-0000-4000-8000-000000000001'
     )$$,
-  'an approved job can be published within its assigned package rights'
+  '42501',
+  null,
+  'an approved job cannot be published through the retired RPC while per-listing terms are unresolved'
 );
 
 select is(
   (select status from public.jobs
    where id = '80000000-0000-4000-8000-000000000001'),
-  'published',
-  'package-authorized publication records the public job state'
+  'approved',
+  'a direct publication attempt leaves the approved job unpublished'
 );
 
-select is(
-  (
-    select pg_catalog.floor(
-      extract(epoch from expires_at - published_at) / 86400
-    )::integer
-    from public.jobs
-    where id = '80000000-0000-4000-8000-000000000001'
-  ),
-  7,
-  'job expiry is derived from the assigned package duration snapshot'
-);
-
-select throws_ok(
-  $$select public.publish_approved_job(
-      '80000000-0000-4000-8000-000000000002'
-    )$$,
-  'P0001',
-  null,
-  'an active-job limit blocks a second concurrent publication'
+select ok(
+  (select published_at is null and expires_at is null
+   from public.jobs
+   where id = '80000000-0000-4000-8000-000000000001'),
+  'a direct publication attempt does not create timestamps or an expiry snapshot'
 );
 
 set local "request.jwt.claims" =
@@ -233,9 +227,9 @@ select throws_ok(
   $$select public.publish_approved_job(
       '80000000-0000-4000-8000-000000000003'
     )$$,
-  'P0001',
+  '42501',
   null,
-  'a verified company without a package cannot publish'
+  'a second employer cannot bypass the publication lock even without a package assignment'
 );
 
 set local "request.jwt.claims" =
@@ -247,7 +241,7 @@ select lives_ok(
       'starter', 'Starter', 'Retired package.',
       1, 7, false
     )$$,
-  'an administrator can deactivate a package'
+  'an administrator can still deactivate a package'
 );
 
 set local "request.jwt.claims" =
@@ -257,9 +251,9 @@ select throws_ok(
   $$select public.publish_approved_job(
       '80000000-0000-4000-8000-000000000002'
     )$$,
-  'P0001',
+  '42501',
   null,
-  'deactivated packages cannot authorize new publications'
+  'publication remains revoked after the package is deactivated'
 );
 
 reset role;
@@ -276,8 +270,8 @@ select is(
 select is(
   (select count(job_title)::integer
    from public.search_public_job_previews('Approved Job One', null, null, null, 1)),
-  1,
-  'deactivating a package does not prematurely hide its public job preview'
+  0,
+  'an approved job stays hidden from public previews until per-listing terms allow publication'
 );
 
 select ok(

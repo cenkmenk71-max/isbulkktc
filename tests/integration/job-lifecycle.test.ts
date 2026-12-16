@@ -5,7 +5,6 @@ import {
   fakeAuthUser,
   fakeProfileRow,
   installBoundaryMocks,
-  mailFailures,
   recorded,
   resetBoundary,
   type SupabaseCall,
@@ -296,135 +295,12 @@ test("submitJobForReview maps review RPC errors after persisting the draft", asy
 });
 
 // ---------------------------------------------------------------------------
-// publishApprovedJob — the package-error copy and the best-effort mail
+// Publication is withheld while per-listing duration and pricing are unresolved.
 // ---------------------------------------------------------------------------
 
-test("publishApprovedJob refuses a non-member before the RPC", async () => {
-  signedIn({
-    tables: { jobs: { data: { company_id: COMPANY }, error: null } },
-    rpcs: memberRpc(false),
-  });
-
-  const { publishApprovedJob } = await actions();
-  const state = await publishApprovedJob(
-    { status: "idle", message: "idle" },
-    form({ jobId: JOB }),
-  );
-
-  assert.equal(state.message, "unauthorized");
-  assert.deepEqual(rpcCalls("publish_approved_job"), []);
-});
-
-test("publishApprovedJob maps a package error to its own copy", async () => {
-  const cases: [string, string][] = [
-    ["active package", "packageRequired"],
-    ["limit reached", "packageLimit"],
-  ];
-
-  for (const [message, expected] of cases) {
-    signedIn({
-      tables: { jobs: { data: { company_id: COMPANY }, error: null } },
-      rpcs: {
-        ...memberRpc(true),
-        publish_approved_job: { data: null, error: { code: "P0001", message } },
-      },
-    });
-
-    const { publishApprovedJob } = await actions();
-    const state = await publishApprovedJob(
-      { status: "idle", message: "idle" },
-      form({ jobId: JOB }),
-    );
-    assert.equal(state.message, expected, `P0001 "${message}"`);
-  }
-});
-
-test("publishApprovedJob maps 42501 to unauthorized and 22023 to publishFailed", async () => {
-  const cases: [string, string][] = [
-    ["42501", "unauthorized"],
-    ["22023", "publishFailed"],
-    ["XX000", "publishFailed"],
-  ];
-
-  for (const [code, expected] of cases) {
-    signedIn({
-      tables: { jobs: { data: { company_id: COMPANY }, error: null } },
-      rpcs: {
-        ...memberRpc(true),
-        publish_approved_job: { data: null, error: { code } },
-      },
-    });
-
-    const { publishApprovedJob } = await actions();
-    const state = await publishApprovedJob(
-      { status: "idle", message: "idle" },
-      form({ jobId: JOB }),
-    );
-    assert.equal(state.message, expected, `RPC code ${code}`);
-  }
-});
-
-test("publishApprovedJob announces the listing by mail after a successful RPC", async () => {
-  signedIn({
-    tables: {
-      jobs: {
-        data: { company_id: COMPANY, title: "Ürün Tasarımcısı", slug: "urun-tasarimcisi" },
-        error: null,
-      },
-      companies: { data: { name: "Acme" }, error: null },
-    },
-    rpcs: {
-      ...memberRpc(true),
-      publish_approved_job: { data: null, error: null },
-    },
-  });
-
-  const { publishApprovedJob } = await actions();
-  const state = await publishApprovedJob(
-    { status: "idle", message: "idle" },
-    form({ jobId: JOB }),
-  );
-
-  assert.deepEqual(state, {
-    status: "success",
-    message: "published",
-    jobId: JOB,
-  });
-  assert.equal(recorded.mail.length, 2);
-  assert.equal(recorded.mail[0].template, "jobPublished");
-  assert.equal(recorded.mail[0].payload.jobTitle, "Ürün Tasarımcısı");
-  assert.equal(recorded.mail[1].template, "jobPublishedAdmin");
-  assert.equal(recorded.mail[1].payload.companyName, "Acme");
-});
-
-test("publishApprovedJob treats a mail failure as best-effort", async () => {
-  signedIn({
-    tables: {
-      jobs: {
-        data: { company_id: COMPANY, title: "Ürün Tasarımcısı", slug: "urun-tasarimcisi" },
-        error: null,
-      },
-      companies: { data: { name: "Acme" }, error: null },
-    },
-    rpcs: {
-      ...memberRpc(true),
-      publish_approved_job: { data: null, error: null },
-    },
-  });
-  mailFailures.add("jobPublished");
-
-  const { publishApprovedJob } = await actions();
-  const state = await publishApprovedJob(
-    { status: "idle", message: "idle" },
-    form({ jobId: JOB }),
-  );
-
-  // The listing is live; a mail outage must not turn that into an error.
-  assert.deepEqual(state, {
-    status: "success",
-    message: "published",
-    jobId: JOB,
-  });
+test("approved listings do not expose an employer publish action before the per-listing entitlement contract is implemented", async () => {
+  const availableActions = await actions();
+  assert.equal("publishApprovedJob" in availableActions, false);
 });
 
 // ---------------------------------------------------------------------------
