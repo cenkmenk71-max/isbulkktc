@@ -14,6 +14,10 @@ import { getLocalePrefix } from "@/i18n/routing";
 import { companyDirectory } from "./directory-data";
 import type { CompanyDirectoryEntry } from "./directory";
 import { getManagedDirectoryEntries } from "@/server/dal/content";
+import {
+  appendUniqueSlugSuffix,
+  slugifyCompanyName,
+} from "./company-slug";
 // Namespace import, not a named one: the integration harness replaces this
 // module with a recorder whose export list is written out by hand, and a named
 // import of a function that list omits fails at ESM link time — killing every
@@ -42,7 +46,6 @@ export async function createCompany(
 
   const result = createCompanySchema.safeParse({
     name: formData.get("name"),
-    slug: formData.get("slug"),
   });
 
   if (!result.success) {
@@ -53,10 +56,28 @@ export async function createCompany(
   }
 
   const supabase = await createSupabaseServerClient({ allowCookieWrites: true });
-  const { data: companyId, error } = await supabase.rpc("create_company", {
+  const baseSlug = slugifyCompanyName(result.data.name);
+  let companySlug = baseSlug;
+  let { data: companyId, error } = await supabase.rpc("create_company", {
     company_name: result.data.name,
-    company_slug: result.data.slug,
+    company_slug: companySlug,
   });
+
+  // Company names are not required to be globally unique, but their public URL
+  // slugs are. If the natural slug is already taken, give the company a stable-
+  // format random suffix instead of asking the employer to invent a URL name.
+  if (error?.code === "23505") {
+    companySlug = appendUniqueSlugSuffix(
+      baseSlug,
+      crypto.randomUUID().replace(/-/g, "").slice(0, 8),
+    );
+    const retry = await supabase.rpc("create_company", {
+      company_name: result.data.name,
+      company_slug: companySlug,
+    });
+    companyId = retry.data;
+    error = retry.error;
+  }
 
   if (error) {
     if (error.code === "23505") {
