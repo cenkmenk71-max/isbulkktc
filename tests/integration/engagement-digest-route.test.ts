@@ -41,9 +41,9 @@ type Recipient = {
   email: string;
   display_name: string | null;
   locale: string | null;
-  marketing_consent: boolean;
-  marketing_consent_at: string | null;
-  marketing_consent_version: string | null;
+  job_email_consent: boolean;
+  job_email_consent_at: string | null;
+  job_email_consent_version: string | null;
 };
 
 function recipient(overrides: Partial<Recipient> = {}): Recipient {
@@ -52,9 +52,9 @@ function recipient(overrides: Partial<Recipient> = {}): Recipient {
     email: "ada@example.com",
     display_name: "Ada Lovelace",
     locale: "en",
-    marketing_consent: true,
-    marketing_consent_at: new Date().toISOString(),
-    marketing_consent_version: "candidate-job-announcements-v1",
+    job_email_consent: true,
+    job_email_consent_at: new Date().toISOString(),
+    job_email_consent_version: "candidate-job-announcements-v1",
     ...overrides,
   };
 }
@@ -121,7 +121,8 @@ function withEnv(vars: Record<string, string | undefined>): () => void {
 
 function configured(): () => void {
   return withEnv({
-    ENGAGEMENT_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_READY: "true",
     ENGAGEMENT_UNSUBSCRIBE_SECRET: UNSUB_SECRET,
     NEXT_PUBLIC_APP_URL: "https://isbulkktc.com",
   });
@@ -137,6 +138,50 @@ function rpcCalls(name: string) {
 function assertNoStore(response: Response): void {
   assert.equal(response.headers.get("cache-control"), "no-store");
 }
+
+test("candidate job announcements stay disabled until a dedicated readiness flag is enabled", async () => {
+  resetBoundary({}, serviceScript([[recipient()]]));
+  const restore = withEnv({
+    CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_READY: undefined,
+    ENGAGEMENT_CRON_SECRET: CRON_SECRET,
+    ENGAGEMENT_UNSUBSCRIBE_SECRET: UNSUB_SECRET,
+  });
+  try {
+    const { POST } = await digestRoute();
+    const res = await POST(request(`Bearer ${CRON_SECRET}`));
+
+    assert.equal(res.status, 503);
+    assertNoStore(res);
+    assert.deepEqual(await res.json(), {
+      message: "Candidate job announcements are not enabled",
+    });
+    assert.deepEqual(recorded.supabase, []);
+    assert.deepEqual(recorded.engagementMail, []);
+  } finally {
+    restore();
+  }
+});
+
+test("the legacy engagement cron secret cannot authorize candidate announcements", async () => {
+  resetBoundary({}, { rpcs: {} });
+  const restore = withEnv({
+    ENGAGEMENT_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: undefined,
+    CANDIDATE_JOB_ANNOUNCEMENTS_READY: "true",
+    ENGAGEMENT_UNSUBSCRIBE_SECRET: UNSUB_SECRET,
+  });
+  try {
+    const { POST } = await digestRoute();
+    const res = await POST(request(`Bearer ${CRON_SECRET}`));
+
+    assert.equal(res.status, 401);
+    assertNoStore(res);
+    assert.deepEqual(recorded.supabase, []);
+  } finally {
+    restore();
+  }
+});
 
 test("an unauthenticated POST is refused before any work", async () => {
   resetBoundary({}, { rpcs: {} });
@@ -158,10 +203,10 @@ test("an unauthenticated POST is refused before any work", async () => {
   }
 });
 
-test("the candidate-only recipient RPC is used even when the legacy consent flag is absent", async () => {
+test("the candidate-only recipient RPC is used even when the legacy marketing-consent flag is absent", async () => {
   resetBoundary({}, serviceScript([[recipient()]]));
   const restore = withEnv({
-    ENGAGEMENT_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: CRON_SECRET,
     ENGAGEMENT_UNSUBSCRIBE_SECRET: UNSUB_SECRET,
     ENGAGEMENT_MARKETING_CONSENT_READY: undefined,
   });
@@ -179,9 +224,9 @@ test("the candidate-only recipient RPC is used even when the legacy consent flag
 
 test("a configured sender still fails closed when the recipient RPC omits affirmative consent evidence", async () => {
   resetBoundary({}, serviceScript([[recipient({
-    marketing_consent: undefined as unknown as boolean,
-    marketing_consent_at: null,
-    marketing_consent_version: null,
+    job_email_consent: undefined as unknown as boolean,
+    job_email_consent_at: null,
+    job_email_consent_version: null,
   })]]));
   const restore = configured();
   try {
@@ -203,7 +248,7 @@ test("a configured sender still fails closed when the recipient RPC omits affirm
 
 test("a malformed or future affirmative-consent timestamp blocks the entire digest batch", async () => {
   for (const consentAt of ["yesterday", "2999-01-01T00:00:00.000Z"]) {
-    resetBoundary({}, serviceScript([[recipient({ marketing_consent_at: consentAt })]]));
+    resetBoundary({}, serviceScript([[recipient({ job_email_consent_at: consentAt })]]));
     const restore = configured();
     try {
       const { POST } = await digestRoute();
@@ -258,7 +303,7 @@ test("a deployment without a signing key answers 503 and sends nothing", async (
   // No ENGAGEMENT_UNSUBSCRIBE_SECRET and no RESEND_API_KEY: signing is disabled,
   // so the route must refuse rather than emit an unsigned opt-out link.
   const restore = withEnv({
-    ENGAGEMENT_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: CRON_SECRET,
     ENGAGEMENT_UNSUBSCRIBE_SECRET: undefined,
     RESEND_API_KEY: undefined,
   });
