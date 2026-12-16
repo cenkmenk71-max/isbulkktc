@@ -627,8 +627,10 @@ const moderationCursorSchema = z.object({
 export async function getPendingJobsForReview(input?: {
   afterCreatedAt?: string;
   afterId?: string;
+  query?: string;
 }): Promise<{
   jobs: JobRow[];
+  totalCount: number;
   companyNames: Record<string, string>;
   creatorNames: Record<string, string>;
   companyVerificationStatuses: Record<string, string>;
@@ -648,13 +650,16 @@ export async function getPendingJobsForReview(input?: {
   }
 
   const supabase = await createSupabaseServerClient();
+  const searchTerm = (input?.query ?? "").trim().replace(/[\\%_]/g, "").slice(0, 80);
   let query = supabase
     .from("jobs")
-    .select("*")
+    .select("*", { count: "exact" })
     .eq("status", "pending_review")
     .eq("publication_source", "platform")
     .order("created_at", { ascending: true })
     .order("id", { ascending: true });
+
+  if (searchTerm) query = query.ilike("title", `%${searchTerm}%`);
 
   if (cursor?.success) {
     const { createdAt, id } = cursor.data;
@@ -663,7 +668,7 @@ export async function getPendingJobsForReview(input?: {
     );
   }
 
-  const { data, error } = await query.limit(51);
+  const { data, error, count } = await query.limit(51);
   if (error) {
     throw new Error("Pending jobs could not be loaded for review.", {
       cause: error,
@@ -716,6 +721,7 @@ export async function getPendingJobsForReview(input?: {
 
   return {
     jobs,
+    totalCount: count ?? jobs.length,
     companyNames,
     creatorNames,
     companyVerificationStatuses,

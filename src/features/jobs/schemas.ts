@@ -94,6 +94,58 @@ export const jobReviewSchema = z
     { path: ["reviewNote"], message: "A rejection reason is required." },
   );
 
+export const bulkJobReviewSchema = z
+  .object({
+    jobIds: z
+      .array(z.string().uuid())
+      .min(1)
+      .max(50)
+      .refine((ids) => new Set(ids).size === ids.length),
+    decision: z.enum(["approved", "rejected"]),
+    reviewNote: z.string().trim().max(1000),
+  })
+  .refine(
+    ({ decision, reviewNote }) => decision !== "rejected" || reviewNote.length > 0,
+    { path: ["reviewNote"], message: "A rejection reason is required." },
+  );
+
+export const bulkJobDeleteSchema = z.object({
+  jobIds: z
+    .array(z.string().uuid())
+    .min(1)
+    .max(50)
+    .refine((ids) => new Set(ids).size === ids.length),
+});
+
+export const adminManualJobSchema = z.object({
+  companyId: z.string().uuid(),
+  title: z.string().trim().min(5).max(140),
+  summary: z.string().trim().min(20).max(500),
+  description: z.string().trim().min(50).max(20_000),
+  requirements: z.string().trim().max(10_000).default(""),
+  responsibilities: z.string().trim().max(10_000).default(""),
+  jobType: z.enum(["full_time", "part_time", "contract", "temporary", "internship", "freelance"]),
+  workplaceMode: z.enum(["on_site", "hybrid", "remote"]),
+  district: z.enum(northernCyprusDistrictValues).nullable().default(null),
+});
+
+export const adminManualJobsSchema = z.array(adminManualJobSchema).min(1).max(25);
+
+export type AdminJobBulkActionState = {
+  status: "idle" | "error" | "success";
+  message:
+    | "idle"
+    | "invalid"
+    | "unauthorized"
+    | "bulkReviewed"
+    | "bulkReviewFailed"
+    | "bulkDeleted"
+    | "bulkDeleteFailed"
+    | "bulkCreated"
+    | "bulkCreateFailed";
+  count?: number;
+};
+
 export const publicJobSearchSchema = z.object({
   query: z.string().trim().max(160).default(""),
   district: z.enum(northernCyprusDistrictValues).nullable().default(null),

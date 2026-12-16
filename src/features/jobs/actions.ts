@@ -16,6 +16,10 @@ import {
 
 import {
   applicationIdSchema,
+  bulkJobReviewSchema,
+  bulkJobDeleteSchema,
+  adminManualJobsSchema,
+  type AdminJobBulkActionState,
   applicationTransitionSchema,
   applyToJobSchema,
   companyJobPackageAssignmentSchema,
@@ -620,6 +624,178 @@ export async function reviewJob(
  * without consuming an employer package. The database RPC independently
  * enforces active-admin + AAL2 authorization and records the audit event.
  */
+
+
+async function getAal2PlatformAdmin() {
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active" || !(await hasPlatformRole("platform_admin"))) {
+    return null;
+  }
+  const mfa = await getPlatformAdminMfaStatus();
+  return mfa.aal2 ? user : null;
+}
+
+function slugifyAdminJobTitle(value: string): string {
+  const normalized = value
+    .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const slug = normalized
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 88)
+    .replace(/-+$/g, "");
+  return slug.length >= 2 ? slug : "ilan";
+}
+
+export async function bulkReviewJobs(
+  _previousState: import("./schemas").AdminJobBulkActionState,
+  formData: FormData,
+): Promise<import("./schemas").AdminJobBulkActionState> {
+  const result = (await import("./schemas")).bulkJobReviewSchema.safeParse({
+    jobIds: formData.getAll("jobIds"),
+    decision: formData.get("decision"),
+    reviewNote: formData.get("reviewNote") ?? "",
+  });
+  if (!result.success) {
+    return { status: "error", message: "invalid" };
+  }
+
+  const user = await getAal2PlatformAdmin();
+  if (!user) return { status: "error", message: "unauthorized" };
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_bulk_review_jobs", {
+    _job_ids: result.data.jobIds,
+    _decision: result.data.decision,
+    _review_note: result.data.reviewNote || null,
+  });
+  if (error) {
+    if (error.code === "42501") return { status: "error", message: "unauthorized" };
+    if (error.code === "22023") return { status: "error", message: "invalid" };
+    console.error("Bulk job moderation failed.", { code: error.code });
+    return { status: "error", message: "bulkReviewFailed" };
+  }
+
+  const prefix = getLocalePrefix(user.locale);
+  revalidatePath(`${prefix}/admin/jobs`);
+  revalidatePath(`${prefix}/company/jobs`);
+  revalidatePath(`${prefix}/company/dashboard`);
+  return {
+    status: "success",
+    message: "bulkReviewed",
+    count: typeof data === "number" ? data : result.data.jobIds.length,
+  };
+}
+
+export async function bulkDeletePendingJobs(
+  _previousState: import("./schemas").AdminJobBulkActionState,
+  formData: FormData,
+): Promise<import("./schemas").AdminJobBulkActionState> {
+  const result = (await import("./schemas")).bulkJobDeleteSchema.safeParse({
+    jobIds: formData.getAll("jobIds"),
+  });
+  if (!result.success) {
+    return { status: "error", message: "invalid" };
+  }
+
+  const user = await getAal2PlatformAdmin();
+  if (!user) return { status: "error", message: "unauthorized" };
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_bulk_delete_pending_jobs", {
+    _job_ids: result.data.jobIds,
+  });
+  if (error) {
+    if (error.code === "42501") return { status: "error", message: "unauthorized" };
+    if (error.code === "22023" || error.code === "23503") {
+      return { status: "error", message: "bulkDeleteFailed" };
+    }
+    console.error("Bulk pending-job deletion failed.", { code: error.code });
+    return { status: "error", message: "bulkDeleteFailed" };
+  }
+
+  const prefix = getLocalePrefix(user.locale);
+  revalidatePath(`${prefix}/admin/jobs`);
+  return {
+    status: "success",
+    message: "bulkDeleted",
+    count: typeof data === "number" ? data : result.data.jobIds.length,
+  };
+}
+
+export async function adminBulkCreateJobs(
+  _previousState: import("./schemas").AdminJobBulkActionState,
+  formData: FormData,
+): Promise<import("./schemas").AdminJobBulkActionState> {
+  const rawJobs = formData.get("jobsJson");
+  if (typeof rawJobs !== "string" || rawJobs.length > 250_000) {
+    return { status: "error", message: "invalid" };
+  }
+
+  let decoded: unknown;
+  try {
+    decoded = JSON.parse(rawJobs);
+  } catch {
+    return { status: "error", message: "invalid" };
+  }
+
+  const schemaModule = await import("./schemas");
+  const result = schemaModule.adminManualJobsSchema.safeParse(decoded);
+  if (!result.success) {
+    return { status: "error", message: "invalid" };
+  }
+
+  const user = await getAal2PlatformAdmin();
+  if (!user) return { status: "error", message: "unauthorized" };
+
+  const usedSlugs = new Map<string, number>();
+  const jobs = result.data.map((job) => {
+    const base = slugifyAdminJobTitle(job.title);
+    const key = `${job.companyId}:${base}`;
+    const occurrence = (usedSlugs.get(key) ?? 0) + 1;
+    usedSlugs.set(key, occurrence);
+    const suffix = occurrence > 1 ? `-${occurrence}` : "";
+    const slug = `${base.slice(0, 100 - suffix.length)}${suffix}`;
+    return {
+      companyId: job.companyId,
+      title: job.title,
+      slug,
+      summary: job.summary,
+      description: job.description,
+      requirements: job.requirements,
+      responsibilities: job.responsibilities,
+      jobType: job.jobType,
+      workplaceMode: job.workplaceMode,
+      district: job.district,
+    };
+  });
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_bulk_create_jobs", {
+    _jobs: jobs as unknown as import("@/types/database").Json,
+  });
+  if (error) {
+    if (error.code === "42501") return { status: "error", message: "unauthorized" };
+    if (error.code === "22023" || error.code === "23503" || error.code === "23505") {
+      return { status: "error", message: "invalid" };
+    }
+    console.error("Bulk admin job creation failed.", { code: error.code });
+    return { status: "error", message: "bulkCreateFailed" };
+  }
+
+  const prefix = getLocalePrefix(user.locale);
+  revalidatePath(`${prefix}/admin/jobs`);
+  revalidatePath(`${prefix}/company/jobs`);
+  return {
+    status: "success",
+    message: "bulkCreated",
+    count: typeof data === "number" ? data : jobs.length,
+  };
+}
+
+
 export async function adminPublishApprovedJob(formData: FormData): Promise<void> {
   const user = await getCurrentUser();
   if (!user || user.status !== "active" || !(await hasPlatformRole("platform_admin"))) {
