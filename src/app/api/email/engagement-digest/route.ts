@@ -250,11 +250,35 @@ async function loadDigestJobs(
 
       const title = (job as { title: string }).title;
       const slug = (job as { slug: string }).slug;
-      const company = (job as { company?: { name?: unknown } }).company;
+      const company = (job as { company?: { name?: unknown; logo_url?: unknown } }).company;
+      const logoUrlValue = company?.logo_url;
+      let logoUrl: string | null = null;
+      if (typeof logoUrlValue === "string") {
+        try {
+          const parsedLogo = new URL(logoUrlValue, baseUrl);
+          const baseOrigin = new URL(baseUrl).origin;
+          const isFirstPartyLogo = parsedLogo.origin === baseOrigin;
+          const isTaskinLogo =
+            parsedLogo.hostname === "www.taskinhomes.com" &&
+            parsedLogo.pathname === "/images/logo.png";
+          const isAkfinansLogo =
+            parsedLogo.hostname === "www.akfinansbank.com.tr" &&
+            parsedLogo.pathname === "/img/logo-dark.png";
+          if (
+            parsedLogo.protocol === "https:" &&
+            (isFirstPartyLogo || isTaskinLogo || isAkfinansLogo)
+          ) {
+            logoUrl = parsedLogo.toString();
+          }
+        } catch {
+          logoUrl = null;
+        }
+      }
       result.push({
         title,
         company: typeof company?.name === "string" ? company.name : "",
         url: new URL(`/jobs/${slug}`, baseUrl).toString(),
+        logoUrl,
       });
       if (result.length >= DIGEST_JOB_COUNT) break;
     }
