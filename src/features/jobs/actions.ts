@@ -650,10 +650,10 @@ function slugifyAdminJobTitle(value: string): string {
 }
 
 export async function bulkReviewJobs(
-  _previousState: import("./schemas").AdminJobBulkActionState,
+  _previousState: AdminJobBulkActionState,
   formData: FormData,
-): Promise<import("./schemas").AdminJobBulkActionState> {
-  const result = (await import("./schemas")).bulkJobReviewSchema.safeParse({
+): Promise<AdminJobBulkActionState> {
+  const result = bulkJobReviewSchema.safeParse({
     jobIds: formData.getAll("jobIds"),
     decision: formData.get("decision"),
     reviewNote: formData.get("reviewNote") ?? "",
@@ -690,10 +690,10 @@ export async function bulkReviewJobs(
 }
 
 export async function bulkDeletePendingJobs(
-  _previousState: import("./schemas").AdminJobBulkActionState,
+  _previousState: AdminJobBulkActionState,
   formData: FormData,
-): Promise<import("./schemas").AdminJobBulkActionState> {
-  const result = (await import("./schemas")).bulkJobDeleteSchema.safeParse({
+): Promise<AdminJobBulkActionState> {
+  const result = bulkJobDeleteSchema.safeParse({
     jobIds: formData.getAll("jobIds"),
   });
   if (!result.success) {
@@ -726,9 +726,9 @@ export async function bulkDeletePendingJobs(
 }
 
 export async function adminBulkCreateJobs(
-  _previousState: import("./schemas").AdminJobBulkActionState,
+  _previousState: AdminJobBulkActionState,
   formData: FormData,
-): Promise<import("./schemas").AdminJobBulkActionState> {
+): Promise<AdminJobBulkActionState> {
   const rawJobs = formData.get("jobsJson");
   if (typeof rawJobs !== "string" || rawJobs.length > 250_000) {
     return { status: "error", message: "invalid" };
@@ -741,8 +741,7 @@ export async function adminBulkCreateJobs(
     return { status: "error", message: "invalid" };
   }
 
-  const schemaModule = await import("./schemas");
-  const result = schemaModule.adminManualJobsSchema.safeParse(decoded);
+  const result = adminManualJobsSchema.safeParse(decoded);
   if (!result.success) {
     return { status: "error", message: "invalid" };
   }

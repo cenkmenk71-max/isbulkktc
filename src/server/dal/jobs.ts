@@ -651,9 +651,24 @@ export async function getPendingJobsForReview(input?: {
 
   const supabase = await createSupabaseServerClient();
   const searchTerm = (input?.query ?? "").trim().replace(/[\\%_]/g, "").slice(0, 80);
+
+  // Count the full filtered queue, independent of the active keyset cursor.
+  let countQuery = supabase
+    .from("jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending_review")
+    .eq("publication_source", "platform");
+  if (searchTerm) countQuery = countQuery.ilike("title", `%${searchTerm}%`);
+  const { count, error: countError } = await countQuery;
+  if (countError) {
+    throw new Error("The moderation queue count could not be loaded.", {
+      cause: countError,
+    });
+  }
+
   let query = supabase
     .from("jobs")
-    .select("*", { count: "exact" })
+    .select("*")
     .eq("status", "pending_review")
     .eq("publication_source", "platform")
     .order("created_at", { ascending: true })
@@ -668,7 +683,7 @@ export async function getPendingJobsForReview(input?: {
     );
   }
 
-  const { data, error, count } = await query.limit(51);
+  const { data, error } = await query.limit(51);
   if (error) {
     throw new Error("Pending jobs could not be loaded for review.", {
       cause: error,
