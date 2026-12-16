@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CalendarDays, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CalendarDays, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EmployerLogo } from "@/components/jobs/employer-logo";
 import { JobApplicationForm } from "@/components/jobs/job-application-form";
