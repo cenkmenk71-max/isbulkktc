@@ -8,7 +8,7 @@ import NextLink from 'next/link'
 import { Link, usePathname } from '@/i18n/navigation'
 import { localeNames, routing } from '@/i18n/routing'
 import { languageOptionHref } from '@/components/layout/language-links'
-import { signOut } from '@/features/identity/actions'
+import { activateAccountWorkspace, signOut } from '@/features/identity/actions'
 import { PendingActionSubmitButton } from '@/components/forms/pending-action-submit-button'
 import { getHeaderSession } from '@/features/identity/header-session-actions'
 import type { HeaderSessionState } from '@/features/identity/header-session'
@@ -22,6 +22,7 @@ export function SiteHeader() {
   const pathname = usePathname()
   const navCopy = useTranslations('Nav')
   const languageCopy = useTranslations('LanguageMenu')
+  const workspaceCopy = useTranslations('AccountWorkspace')
 
   function closeMenu() { setOpen(false) }
 
@@ -103,6 +104,7 @@ export function SiteHeader() {
             {session.signedIn && session.isPlatformAdmin && (
               <>
                 <Link href="/admin/company-profiles">{navCopy('adminPanel')}</Link>
+                <Link href="/admin/accounts">{workspaceCopy('adminAccounts')}</Link>
               </>
             )}
           </nav>
@@ -123,6 +125,46 @@ export function SiteHeader() {
             </details>
             {session.signedIn ? (
               <>
+                <details className="language-picker account-workspace-picker">
+                  <summary className="language-switch" aria-label={workspaceCopy('menuLabel')}>
+                    <BriefcaseBusiness size={15} aria-hidden="true" />
+                    <span>{workspaceCopy('menuLabel')}</span>
+                    <ChevronDown size={12} aria-hidden="true" />
+                  </summary>
+                  <div className="language-menu" aria-label={workspaceCopy('menuLabel')}>
+                    <div className="language-menu-heading"><strong>{workspaceCopy('menuLabel')}</strong></div>
+                    {session.candidateWorkspace ? (
+                      <Link href="/profile/dashboard" className="language-option">
+                        <span className="language-name">{workspaceCopy('candidate')}</span>
+                        <span className="language-current-mark">✓</span>
+                      </Link>
+                    ) : session.candidateWorkspaceSuspended ? (
+                      <p className="language-menu-note">{workspaceCopy('candidateSuspended')}</p>
+                    ) : (
+                      <form action={activateAccountWorkspace}>
+                        <input type="hidden" name="accountType" value="candidate" />
+                        <button className="language-option account-workspace-action" type="submit">
+                          <span className="language-name">{workspaceCopy('activateCandidate')}</span>
+                        </button>
+                      </form>
+                    )}
+                    {session.employerWorkspace ? (
+                      <Link href="/company/dashboard" className="language-option">
+                        <span className="language-name">{workspaceCopy('employer')}</span>
+                        <span className="language-current-mark">✓</span>
+                      </Link>
+                    ) : session.employerWorkspaceSuspended ? (
+                      <p className="language-menu-note">{workspaceCopy('employerSuspended')}</p>
+                    ) : (
+                      <form action={activateAccountWorkspace}>
+                        <input type="hidden" name="accountType" value="employer" />
+                        <button className="language-option account-workspace-action" type="submit">
+                          <span className="language-name">{workspaceCopy('activateEmployer')}</span>
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </details>
                 <Link href={session.dashboardHref} className="header-login">{navCopy('account')}</Link>
                 <form action={signOut} className="header-signout">
                   <PendingActionSubmitButton className="button button-dark header-post">
@@ -171,9 +213,33 @@ export function SiteHeader() {
             {session.signedIn ? (
               <>
                 <Link href={session.dashboardHref} onClick={closeMenu}>{navCopy('account')}<ArrowRight size={15} aria-hidden="true"/></Link>
+                <div className="mobile-nav-workspaces" aria-label={workspaceCopy('menuLabel')}>
+                  <strong>{workspaceCopy('menuLabel')}</strong>
+                  {session.candidateWorkspace ? (
+                    <Link href="/profile/dashboard" onClick={closeMenu}>{workspaceCopy('candidate')}<ArrowRight size={15} aria-hidden="true"/></Link>
+                  ) : session.candidateWorkspaceSuspended ? (
+                    <p className="language-menu-note">{workspaceCopy('candidateSuspended')}</p>
+                  ) : (
+                    <form action={activateAccountWorkspace}>
+                      <input type="hidden" name="accountType" value="candidate" />
+                      <button type="submit">{workspaceCopy('activateCandidate')}<ArrowRight size={15} aria-hidden="true"/></button>
+                    </form>
+                  )}
+                  {session.employerWorkspace ? (
+                    <Link href="/company/dashboard" onClick={closeMenu}>{workspaceCopy('employer')}<ArrowRight size={15} aria-hidden="true"/></Link>
+                  ) : session.employerWorkspaceSuspended ? (
+                    <p className="language-menu-note">{workspaceCopy('employerSuspended')}</p>
+                  ) : (
+                    <form action={activateAccountWorkspace}>
+                      <input type="hidden" name="accountType" value="employer" />
+                      <button type="submit">{workspaceCopy('activateEmployer')}<ArrowRight size={15} aria-hidden="true"/></button>
+                    </form>
+                  )}
+                </div>
                 {session.signedIn && session.isPlatformAdmin && (
                   <>
                     <Link href="/admin/company-profiles" onClick={closeMenu}>{navCopy('adminPanel')}<ArrowRight size={15} aria-hidden="true"/></Link>
+                    <Link href="/admin/accounts" onClick={closeMenu}>{workspaceCopy('adminAccounts')}<ArrowRight size={15} aria-hidden="true"/></Link>
                   </>
                 )}
                 <form action={signOut} className="mobile-nav-primary-form">
