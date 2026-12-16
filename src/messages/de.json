@@ -1493,7 +1493,17 @@
         "unauthorized": "Melden Sie sich an, um einen Lebenslauf zu importieren.",
         "inactive": "Dieses Konto kann derzeit keinen Lebenslauf importieren."
       }
-    }
+    },
+    "jobEmailTitle": "E-Mail-Hinweise zu neuen Stellen",
+    "jobEmailDescription": "Erhalten Sie eine E-Mail, wenn neue Stellenanzeigen auf İşBul KKTC veröffentlicht werden.",
+    "jobEmailConsentLabel": "Ich möchte E-Mail-Mitteilungen zu neuen Stellenanzeigen erhalten.",
+    "jobEmailOptInNote": "Sie können diese Einstellung jederzeit deaktivieren. Diese Hinweise sind getrennt von Bewerbungs- und Kontosicherheits-E-Mails und werden nur mit Ihrer ausdrücklichen Einwilligung versendet.",
+    "jobEmailSave": "Einstellung speichern",
+    "jobEmailSaving": "Wird gespeichert…",
+    "jobEmailEnabled": "E-Mail-Hinweise zu neuen Stellen sind aktiviert.",
+    "jobEmailDisabled": "E-Mail-Hinweise zu neuen Stellen sind deaktiviert.",
+    "jobEmailLoadFailed": "Ihre E-Mail-Einstellung konnte nicht sicher geladen werden. Es wurde nichts geändert.",
+    "jobEmailSaveFailed": "Ihre E-Mail-Einstellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
   },
   "resumeRegister": {
     "label": "Diesen Lebenslauf für Bewerbungen registrieren",
