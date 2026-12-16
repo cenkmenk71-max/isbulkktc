@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(18);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -215,11 +215,14 @@ select set_config(
   true
 );
 
-select public.submit_package_payment(
-  current_setting('test.manual_request_b')::uuid,
-  'Manual Owner B',
-  'TRANSFER-RECEIPT-B',
-  pg_catalog.now()
+select lives_ok(
+  $select public.submit_package_payment(
+      current_setting('test.manual_request_b')::uuid,
+      'Manual Owner B',
+      'TRANSFER-RECEIPT-B',
+      pg_catalog.now()
+    )$,
+  'the second company also submits its transfer before duplicate-reference testing'
 );
 
 set local "request.jwt.claims" =
@@ -259,11 +262,14 @@ rollback;
   'the request receives a human-readable unique reference'
 );
 
-select public.submit_package_payment(
-  current_setting('test.manual_request_a')::uuid,
-  'Manual Owner A',
-  'TRANSFER-RECEIPT-A',
-  pg_catalog.now()
+select lives_ok(
+  $select public.submit_package_payment(
+      current_setting('test.manual_request_a')::uuid,
+      'Manual Owner A',
+      'TRANSFER-RECEIPT-A',
+      pg_catalog.now()
+    )$,
+  'the company member submits transfer sender, reference and date before review'
 );
 
 select is(
