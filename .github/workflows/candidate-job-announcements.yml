@@ -27,19 +27,20 @@ jobs:
       - name: Check configuration
         id: config
         env:
-          CRON_SECRET: ${{ secrets.ENGAGEMENT_CRON_SECRET }}
+          CRON_SECRET: ${{ secrets.CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET }}
+          READY: ${{ vars.CANDIDATE_JOB_ANNOUNCEMENTS_READY }}
         run: |
-          if [ -n "${CRON_SECRET:-}" ]; then
+          if [ "${READY:-}" = "true" ] && [ -n "${CRON_SECRET:-}" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Candidate job announcements not configured::Add ENGAGEMENT_CRON_SECRET to GitHub Actions to enable the daily candidate email campaign. Skipping this run."
+            echo "::warning title=Candidate job announcements disabled::Set the dedicated CANDIDATE_JOB_ANNOUNCEMENTS_READY variable to true and configure the dedicated CRON secret only after the production consent migration and approved rollout. Skipping this run."
           fi
 
       - name: Dispatch daily candidate job announcements
         if: steps.config.outputs.configured == 'true'
         env:
-          CRON_SECRET: ${{ secrets.ENGAGEMENT_CRON_SECRET }}
+          CRON_SECRET: ${{ secrets.CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET }}
           DISPATCH_ORIGIN: https://hooks.isbulkktc.com
         shell: bash
         run: |
