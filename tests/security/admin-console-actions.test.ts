@@ -28,7 +28,7 @@ const marketingPreview = read("../../src/server/email/marketing-preview.ts");
 const outreachComposer = read("../../src/features/admin/outreach-composer.tsx");
 const jobAdminActions = read("../../src/features/jobs/actions.ts");
 const jobModerationClient = read("../../src/features/jobs/admin-job-moderation-client.tsx");
-const bulkJobModerationMigration = read("../../supabase/migrations/20261216180000_admin_bulk_job_moderation.sql");
+const bulkJobModerationMigration = read("../../supabase/migrations/20261216213755_admin_bulk_job_moderation.sql");
 const jobModerationDal = read("../../src/server/dal/jobs.ts");
 
 
