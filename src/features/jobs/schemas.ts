@@ -164,7 +164,7 @@ export const publicJobCompanySchema = z.object({
   municipality: z.string().max(120).nullable(),
   source_profile_url: nullableSourceProfileUrlSchema,
   logo_url: nullableSourceLogoUrlSchema,
-  source_sites: z.array(z.enum(["iskibris", "isbulkibris"])).min(1),
+  source_sites: z.array(z.enum(["iskibris", "isbulkibris"])),
   source_listing_url: nullableSourceListingUrlSchema,
 });
 
