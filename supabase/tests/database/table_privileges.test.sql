@@ -71,6 +71,7 @@ select is(
     'support_messages',
     'support_threads',
     'talent_pool_entries',
+    'user_account_types',
     'user_roles'
   ]::text[],
   'only reviewed tables are reachable by anon/authenticated'
