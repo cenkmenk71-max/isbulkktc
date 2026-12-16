@@ -126,6 +126,10 @@ export type FakeSupabaseScript = {
   getUserThrows?: boolean;
   /** Current Supabase MFA assurance level for privileged-action tests. */
   assuranceLevel?: "aal1" | "aal2";
+  /** Assurance level returned after a successful MFA challenge in action tests. */
+  assuranceLevelAfterMfa?: "aal1" | "aal2";
+  /** Optional subject override to exercise the fail-closed claim binding. */
+  claimsSubject?: string;
 };
 
 type SupabaseBuilder = ReturnType<FakeSupabase["from"]>;
@@ -261,6 +265,22 @@ export class FakeSupabase {
         ? { data: { user: this.script.user }, error: null }
         : { data: { user: null }, error: null };
     },
+    getClaims: async () => {
+      recorded.supabase.push({ kind: "auth", method: "getClaims" });
+      const currentUser =
+        typeof this.script.user === "object" && this.script.user !== null
+          ? (this.script.user as { id?: unknown })
+          : null;
+      return {
+        data: {
+          claims: {
+            sub: this.script.claimsSubject ?? currentUser?.id,
+            aal: this.script.assuranceLevel ?? "aal1",
+          },
+        },
+        error: this.script.authError ?? null,
+      };
+    },
     signInWithPassword: async () => {
       recorded.supabase.push({ kind: "auth", method: "signInWithPassword" });
       return { data: { user: null, session: null }, error: this.script.authError ?? null };
@@ -324,7 +344,17 @@ export class FakeSupabase {
         },
         error: null,
       }),
-      listFactors: async () => ({ data: { totp: [] }, error: null }),
+      listFactors: async () => ({ data: { totp: [], all: [] }, error: null }),
+      challenge: async () => ({
+        data: { id: "00000000-0000-4000-8000-000000000001" },
+        error: null,
+      }),
+      challengeAndVerify: async () => {
+        recorded.supabase.push({ kind: "auth", method: "mfa.challengeAndVerify" });
+        this.script.assuranceLevel =
+          this.script.assuranceLevelAfterMfa ?? "aal2";
+        return { data: { user: this.script.user }, error: this.script.authError ?? null };
+      },
     },
   };
 }
