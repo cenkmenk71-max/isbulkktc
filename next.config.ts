@@ -134,6 +134,20 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "static.wixstatic.com",
+        port: "",
+        pathname: "/media/a3c153_b79a53f203ca4892958a2fe6e0c9a822~mv2.png/v1/fill/w_58%2Ch_74%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/a3c153_b79a53f203ca4892958a2fe6e0c9a822~mv2.png",
+        search: "",
+      },
+      {
+        protocol: "https",
+        hostname: "www.ozokgroup.com",
+        port: "",
+        pathname: "/images/ozok-logo.png",
+        search: "",
+      },
+      {
+        protocol: "https",
         hostname: "www.yeniduzen.com",
         port: "",
         pathname: "/**",
