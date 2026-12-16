@@ -41,12 +41,13 @@ function fromCalls(table: string) {
 }
 
 /** A signed-in, active visitor whose profile row loads normally. */
-function signedInTables(
-  companyMembers: TableOutcome = { data: null, error: null, count: 0 },
-) {
+function signedInTables(workspace: "candidate" | "employer" = "candidate") {
   return {
-    profiles: { data: fakeProfileRow(), error: null },
-    company_members: companyMembers,
+    profiles: { data: fakeProfileRow({ account_audience: workspace }), error: null },
+    user_account_types: {
+      data: [{ user_id: ID, account_type: workspace, status: "active" }],
+      error: null,
+    },
   };
 }
 
@@ -79,7 +80,7 @@ test("a suspended account reports signed out", async () => {
 test("an employer owner gets the company dashboard and their display name", async () => {
   resetBoundary({
     user: fakeAuthUser(),
-    tables: signedInTables({ data: null, error: null, count: 2 }),
+    tables: signedInTables("employer"),
   });
   const { getHeaderSession } = await headerSession();
 
@@ -103,7 +104,7 @@ test("an employer owner gets the company dashboard and their display name", asyn
 test("a candidate with no owner membership gets the candidate dashboard", async () => {
   resetBoundary({
     user: fakeAuthUser(),
-    tables: signedInTables({ data: null, error: null, count: 0 }),
+    tables: signedInTables("candidate"),
   });
   const { getHeaderSession } = await headerSession();
 
@@ -112,23 +113,22 @@ test("a candidate with no owner membership gets the candidate dashboard", async 
     displayName: "Ada Lovelace",
     dashboardHref: "/profile/dashboard",
     isPlatformAdmin: false,
+    activeWorkspaces: ["candidate"],
+    suspendedWorkspaces: [],
+    selectedWorkspace: "candidate",
   });
 });
 
-test("a failed membership lookup fails closed to the candidate dashboard", async () => {
+test("a failed workspace lookup fails closed to the signed-out header", async () => {
   resetBoundary({
     user: fakeAuthUser(),
-    tables: signedInTables({ data: null, error: { code: "57014" }, count: null }),
+    tables: {
+      profiles: { data: fakeProfileRow({ account_audience: "candidate" }), error: null },
+      user_account_types: { data: null, error: { code: "57014" } },
+    },
   });
   const { getHeaderSession } = await headerSession();
 
-  // Signed in (the session is valid) but the membership could not be read, so the
-  // visitor is routed to the safe candidate dashboard rather than being denied a
-  // header or handed the employer view on an unknown membership.
-  assert.deepEqual(await getHeaderSession(), {
-    signedIn: true,
-    displayName: "Ada Lovelace",
-    dashboardHref: "/profile/dashboard",
-    isPlatformAdmin: false,
-  });
+  assert.deepEqual(await getHeaderSession(), { signedIn: false });
+  assert.deepEqual(fromCalls("company_members"), []);
 });
