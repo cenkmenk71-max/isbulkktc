@@ -204,7 +204,7 @@ export function JobDraftForm({
           {copy("jobType")}
           <select defaultValue={job?.job_type ?? ""} name="jobType" required>
             <option disabled value="">{copy("selectJobType")}</option>
-            {(["full_time", "part_time", "contract", "temporary", "internship", "freelance"] as const).map((value) => (
+            {(["full_time", "part_time", "contract", "temporary", "internship", "freelance", "unspecified"] as const).map((value) => (
               <option key={value} value={value}>{copy(value)}</option>
             ))}
           </select>
@@ -214,7 +214,7 @@ export function JobDraftForm({
           {copy("workplaceMode")}
           <select defaultValue={job?.workplace_mode ?? ""} name="workplaceMode" required>
             <option disabled value="">{copy("selectWorkplace")}</option>
-            {(["on_site", "hybrid", "remote"] as const).map((value) => (
+            {(["on_site", "hybrid", "remote", "unspecified"] as const).map((value) => (
               <option key={value} value={value}>{copy(value)}</option>
             ))}
           </select>
