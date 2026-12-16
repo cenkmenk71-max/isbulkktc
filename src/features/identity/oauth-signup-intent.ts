@@ -1,4 +1,5 @@
 import { isAppLocale, type AppLocale } from "@/i18n/routing";
+import { accountAudienceSchema, type AccountAudience } from "./schemas";
 
 export const oauthSignupIntentCookieName = "ib_oauth_signup_intent";
 export const oauthSignupIntentMaxAgeSeconds = 15 * 60;
@@ -8,14 +9,16 @@ const oauthClockSkewMs = 30_000;
 
 export type OAuthSignupIntent = {
   locale: AppLocale;
+  audience: AccountAudience;
   initiatedAt: number;
 };
 
 export function createOAuthSignupIntent(
   locale: AppLocale,
+  audience: AccountAudience,
   initiatedAt = Date.now(),
 ): string {
-  return `${locale}:${initiatedAt}`;
+  return `${locale}:${audience}:${initiatedAt}`;
 }
 
 export function parseOAuthSignupIntent(
@@ -24,13 +27,17 @@ export function parseOAuthSignupIntent(
 ): OAuthSignupIntent | null {
   if (!value) return null;
 
-  const separatorIndex = value.indexOf(":");
-  if (separatorIndex < 1 || separatorIndex === value.length - 1) return null;
+  const [localeValue, audienceValue, timestampValue, ...extra] = value.split(":");
+  if (extra.length > 0 || !localeValue || !audienceValue || !timestampValue) {
+    return null;
+  }
 
-  const locale = value.slice(0, separatorIndex);
-  const initiatedAt = Number(value.slice(separatorIndex + 1));
+  const audience = accountAudienceSchema.safeParse(audienceValue);
+  const initiatedAt = Number(timestampValue);
 
-  if (!isAppLocale(locale) || !Number.isSafeInteger(initiatedAt)) return null;
+  if (!isAppLocale(localeValue) || !audience.success || !Number.isSafeInteger(initiatedAt)) {
+    return null;
+  }
   if (
     initiatedAt < now - oauthSignupIntentMaxAgeMs - oauthClockSkewMs ||
     initiatedAt > now + oauthClockSkewMs
@@ -38,16 +45,13 @@ export function parseOAuthSignupIntent(
     return null;
   }
 
-  return { locale, initiatedAt };
+  return { locale: localeValue, audience: audience.data, initiatedAt };
 }
 
 /**
- * `user_metadata` for an account that must be mailed in `locale`.
- *
- * The email templates read `.Data.locale`, i.e. `user_metadata.locale`, and
- * nothing else — they cannot reach `profiles`. The password sign-up path sets
- * it directly; an OAuth account arrives with only the provider's own claims, so
- * the callback has to merge the locale in without dropping them.
+ * Email templates read Data.locale (user_metadata.locale) and cannot reach
+ * profiles. OAuth accounts arrive with provider claims, so the callback merges
+ * the selected locale without discarding those claims.
  */
 export function mergeLocaleIntoUserMetadata(
   metadata: Record<string, unknown> | null | undefined,
