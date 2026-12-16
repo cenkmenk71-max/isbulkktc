@@ -2285,7 +2285,12 @@
     "statusUnknown": "Unbekannt",
     "candidateProfilePresent": "Bewerberprofil vorhanden",
     "noCompanyYet": "Noch kein Unternehmen erstellt",
-    "workspaceNotRegistered": "Nicht registriert"
+    "workspaceNotRegistered": "Nicht registriert",
+    "activateWorkspace": "Arbeitsbereich aktivieren",
+    "suspendWorkspace": "Arbeitsbereich sperren",
+    "workspaceUpdated": "Der Status des Arbeitsbereichs wurde aktualisiert.",
+    "workspaceFailed": "Der Status des Arbeitsbereichs konnte nicht aktualisiert werden. Prüfen Sie den Kontostatus und Ihre Berechtigungen.",
+    "workspaceDenied": "Für diese Aktion ist eine AAL2-Verifizierung erforderlich."
   },
   "CompanyBilling": {
     "title": "Zahlungen und Anzeigenpakete",
