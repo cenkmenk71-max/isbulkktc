@@ -718,6 +718,8 @@ export async function bulkDeletePendingJobs(
 
   const prefix = getLocalePrefix(user.locale);
   revalidatePath(`${prefix}/admin/jobs`);
+  revalidatePath(`${prefix}/company/jobs`);
+  revalidatePath(`${prefix}/company/dashboard`);
   return {
     status: "success",
     message: "bulkDeleted",
