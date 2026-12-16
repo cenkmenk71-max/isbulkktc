@@ -175,7 +175,7 @@ export async function JobDetailExperience({
     alreadyShown,
   );
   const requirements = bulletLines(
-    [...descriptionSections.requirements, job.requirements ?? ""].join("\\n"),
+    [...descriptionSections.requirements, job.requirements ?? ""].join("\n"),
     [...alreadyShown, ...responsibilities],
   );
 
