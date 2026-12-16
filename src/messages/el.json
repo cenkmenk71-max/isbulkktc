@@ -2237,5 +2237,17 @@
     "contentManagement": "Διαχείριση περιεχομένου",
     "outreachEmails": "Ενημερωτικά email",
     "returnToSite": "Επιστροφή στον ιστότοπο"
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Χώροι εργασίας",
+    "candidate": "Υποψήφιος",
+    "employer": "Εργοδότης",
+    "switchCandidate": "Μετάβαση στον χώρο υποψηφίου",
+    "switchEmployer": "Μετάβαση στον χώρο εργοδότη",
+    "activateCandidate": "Προσθήκη χώρου υποψηφίου",
+    "activateEmployer": "Προσθήκη χώρου εργοδότη",
+    "selected": "Επιλεγμένο",
+    "suspended": "Σε αναστολή από διαχειριστή",
+    "adminAccounts": "Ταξινόμηση λογαριασμών"
   }
 }
