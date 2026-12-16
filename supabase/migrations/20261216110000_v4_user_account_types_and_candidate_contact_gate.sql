@@ -1212,12 +1212,36 @@ create policy saved_jobs_owner_delete
     and public.has_selected_candidate_workspace()
   );
 
+-- Replace the legacy permissive policy. Leaving it in place would OR-combine
+-- its broad active-profile/company-member branches with the workspace-specific
+-- policies below and make the selected-workspace boundary ineffective.
+drop policy if exists applications_read_consolidated on public.applications;
+
 drop policy if exists applications_candidate_read_own on public.applications;
 create policy applications_candidate_read_own
   on public.applications for select to authenticated
   using (
     candidate_id = (select auth.uid())
     and public.can_view_employer_contacts()
+    and exists (
+      select 1 from public.profiles as profile
+      where profile.id = (select auth.uid()) and profile.status = 'active'
+    )
+  );
+
+drop policy if exists applications_employer_read_company on public.applications;
+create policy applications_employer_read_company
+  on public.applications for select to authenticated
+  using (
+    exists (
+      select 1
+      from public.jobs as job_row
+      where job_row.id = applications.job_id
+        and public.is_active_company_member(
+          job_row.company_id,
+          array['owner', 'recruiter']::public.company_role[]
+        )
+    )
     and exists (
       select 1 from public.profiles as profile
       where profile.id = (select auth.uid()) and profile.status = 'active'
