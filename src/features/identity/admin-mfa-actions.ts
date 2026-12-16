@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getLocalePrefix } from "@/i18n/routing";
 import { hasAssignedPlatformRole, getCurrentUser } from "@/server/dal/user";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import { hasVerifiedAal2Claim } from "@/server/auth/assurance-claims";
 import { staleUnverifiedTotpFactorIds } from "./admin-mfa-factors";
 
 export type AdminMfaState = {
@@ -174,14 +175,14 @@ export async function verifyAdminMfa(
     return { ...initialAdminMfaState, status: "error", message: "invalidCode" };
   }
 
-  const { data: assurance, error: assuranceError } =
-    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (assuranceError) {
+  const { data: claimsData, error: claimsError } =
+    await supabase.auth.getClaims();
+  if (claimsError) {
     throw new Error("The verified admin assurance level could not be checked.", {
-      cause: assuranceError,
+      cause: claimsError,
     });
   }
-  if (assurance.currentLevel !== "aal2") {
+  if (!hasVerifiedAal2Claim(claimsData?.claims, user.id)) {
     return { ...initialAdminMfaState, status: "error", message: "verifyFailed" };
   }
 
