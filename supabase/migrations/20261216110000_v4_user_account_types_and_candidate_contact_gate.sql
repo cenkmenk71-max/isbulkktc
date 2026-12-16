@@ -1217,17 +1217,47 @@ create policy saved_jobs_owner_delete
 -- policies below and make the selected-workspace boundary ineffective.
 drop policy if exists applications_read_consolidated on public.applications;
 
+-- Replace the historical permissive policy rather than layering a narrower
+-- policy beside it. PostgreSQL OR-combines permissive policies, so leaving
+-- applications_read_consolidated in place would let its candidate branch
+-- bypass the selected-workspace check below.
+drop policy if exists applications_read_consolidated on public.applications;
 drop policy if exists applications_candidate_read_own on public.applications;
 create policy applications_candidate_read_own
   on public.applications for select to authenticated
   using (
     candidate_id = (select auth.uid())
-    and public.can_view_employer_contacts()
+    and public.has_selected_candidate_workspace()
     and exists (
       select 1 from public.profiles as profile
       where profile.id = (select auth.uid()) and profile.status = 'active'
     )
   );
+
+-- Employer access is independent from candidate ownership: a selected,
+-- active employer workspace plus an active owner/recruiter membership in the
+-- job's company is required.
+drop policy if exists applications_company_read_job_applicants
+  on public.applications;
+create policy applications_company_read_job_applicants
+  on public.applications for select to authenticated
+  using (
+    exists (
+      select 1
+      from public.jobs as job_row
+      where job_row.id = applications.job_id
+        and public.is_active_company_member(
+          job_row.company_id,
+          array['owner', 'recruiter']::public.company_role[]
+        )
+    )
+  );
+
+-- Platform administration remains a separate AAL2-gated read path.
+drop policy if exists applications_platform_admin_read on public.applications;
+create policy applications_platform_admin_read
+  on public.applications for select to authenticated
+  using (public.has_platform_role('platform_admin'));
 
 drop policy if exists applications_employer_read_company on public.applications;
 create policy applications_employer_read_company
