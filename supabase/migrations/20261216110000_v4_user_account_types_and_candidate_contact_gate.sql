@@ -16,6 +16,7 @@ create table public.user_account_types (
       'self',
       'legacy_candidate_profile',
       'legacy_company_membership',
+      'legacy_account_audience',
       'admin'
     )),
   created_by uuid references auth.users(id) on delete set null,
@@ -78,6 +79,27 @@ select distinct
 from public.company_members as member
 join public.profiles as profile on profile.id = member.user_id
 where member.status = 'active'
+on conflict (user_id, account_type) do nothing;
+
+-- The previous server-authoritative account_audience column is also durable
+-- evidence of a user's selected workspace. Preserve it for users who have
+-- signed up or switched context but have not yet created a candidate profile
+-- or company membership. This does not grant access to either resource:
+-- candidate contact access still needs its candidate marker, and employer
+-- data remains scoped by company_members.
+insert into public.user_account_types (
+  user_id, account_type, status, source
+)
+select
+  profile.id,
+  profile.account_audience::public.account_type,
+  case when profile.status = 'active'
+       then 'active'::public.account_type_status
+       else 'suspended'::public.account_type_status
+  end,
+  'legacy_account_audience'
+from public.profiles as profile
+where profile.account_audience in ('candidate', 'employer')
 on conflict (user_id, account_type) do nothing;
 
 -- Email registration stores its selected workspace in auth user metadata.
