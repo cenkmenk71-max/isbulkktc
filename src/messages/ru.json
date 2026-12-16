@@ -2247,7 +2247,7 @@
     "searchPlaceholder": "Имя или идентификатор пользователя",
     "searchButton": "Найти",
     "resetFilters": "Сбросить поиск",
-    "resultCount": "Пользователей: {count}",
+    "resultCount": "Пользователей: {count, number}",
     "pageOf": "Страница {current} из {total}",
     "previousPage": "Назад",
     "nextPage": "Далее",
