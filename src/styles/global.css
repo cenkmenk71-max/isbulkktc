@@ -4126,6 +4126,10 @@ a {
   color: var(--ink-2);
   font-size: 12px;
   font-weight: 620;
+  /* Match the compact label line box used by the first sign-in field.
+     An explicit line-height prevents browser "normal" metrics from shifting
+     the password control and every following row by a device pixel. */
+  line-height: 1;
 }
 .editorial-form > label > input,
 .editorial-password-field > input {
