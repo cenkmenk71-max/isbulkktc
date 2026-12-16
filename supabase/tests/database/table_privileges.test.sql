@@ -149,14 +149,27 @@ select ok(
 
 select ok(
   not has_table_privilege('anon', 'public.payment_instruction_versions', 'SELECT')
-  and not has_table_privilege('authenticated', 'public.payment_instruction_versions', 'SELECT')
+  and has_table_privilege('authenticated', 'public.payment_instruction_versions', 'SELECT')
+  and coalesce((
+    select relrowsecurity
+    from pg_class
+    where oid = 'public.payment_instruction_versions'::regclass
+  ), false)
+  and exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'payment_instruction_versions'
+      and policyname = 'payment_instruction_versions_company_read'
+      and cmd = 'SELECT'
+  )
   and not has_table_privilege('anon', 'public.payment_reconciliations', 'SELECT')
   and not has_table_privilege('authenticated', 'public.payment_reconciliations', 'SELECT')
   and not has_table_privilege('anon', 'public.integration_sync_runs', 'SELECT')
   and not has_table_privilege('authenticated', 'public.integration_sync_runs', 'SELECT')
   and not has_table_privilege('anon', 'public.outbox_events', 'SELECT')
   and not has_table_privilege('authenticated', 'public.outbox_events', 'SELECT'),
-  'payment instructions, reconciliations, sync runs and outbox stay closed to clients'
+  'payment instructions are authenticated and company-scoped by RLS; reconciliations, sync runs and outbox stay closed'
 );
 
 select ok(
