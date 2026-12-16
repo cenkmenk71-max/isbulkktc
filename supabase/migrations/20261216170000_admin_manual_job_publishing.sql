@@ -93,7 +93,7 @@ begin
   v_definition := pg_catalog.pg_get_functiondef(
     'public.search_public_jobs(text,text,text,text,integer)'::pg_catalog.regprocedure
   );
-  if pg_catalog.position(
+  if pg_catalog.strpos(
     'and c.verification_status = ''verified''',
     v_definition
   ) = 0 then
@@ -109,7 +109,7 @@ begin
   v_definition := pg_catalog.pg_get_functiondef(
     'public.get_public_job_details(text)'::pg_catalog.regprocedure
   );
-  if pg_catalog.position(
+  if pg_catalog.strpos(
     'and c.verification_status = ''verified''',
     v_definition
   ) = 0 then
