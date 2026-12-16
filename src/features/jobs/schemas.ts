@@ -24,8 +24,9 @@ export const jobDraftSchema = z.object({
     "temporary",
     "internship",
     "freelance",
+    "unspecified",
   ]),
-  workplaceMode: z.enum(["on_site", "hybrid", "remote"]),
+  workplaceMode: z.enum(["on_site", "hybrid", "remote", "unspecified"]),
   district: z.enum(northernCyprusDistrictValues).nullable(),
 });
 
@@ -176,8 +177,9 @@ export const publicJobListingSchema = z.object({
     "temporary",
     "internship",
     "freelance",
+    "unspecified",
   ]),
-  workplace_mode: z.enum(["on_site", "hybrid", "remote"]).nullable(),
+  workplace_mode: z.enum(["on_site", "hybrid", "remote", "unspecified"]).nullable(),
   district: z.enum(northernCyprusDistrictValues).nullable(),
   published_at: z.string().min(1),
   expires_at: z.string().min(1),
