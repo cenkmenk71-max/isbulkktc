@@ -2285,7 +2285,16 @@
     "statusUnknown": "نامشخص",
     "candidateProfilePresent": "پروفایل کارجو موجود است",
     "noCompanyYet": "هنوز شرکتی ایجاد نشده است",
-    "workspaceNotRegistered": "ثبت نشده است"
+    "workspaceNotRegistered": "ثبت نشده است",
+    "workspaceActive": "فعال",
+    "workspaceSuspended": "به‌دست مدیر تعلیق شده",
+    "workspaceMissing": "تخصیص داده نشده",
+    "activateCandidate": "فعال‌سازی فضای کار کارجو",
+    "suspendCandidate": "تعلیق فضای کار کارجو",
+    "activateEmployer": "فعال‌سازی فضای کار کارفرما",
+    "suspendEmployer": "تعلیق فضای کار کارفرما",
+    "updateSuccess": "فضای کار حساب به‌روزرسانی شد.",
+    "updateError": "به‌روزرسانی فضای کار انجام نشد. وضعیت حساب و دسترسی مدیر را بررسی کنید."
   },
   "CompanyBilling": {
     "title": "پرداخت‌ها و بسته‌های آگهی",
