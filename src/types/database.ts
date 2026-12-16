@@ -1086,6 +1086,36 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      get_my_candidate_job_email_preference: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          enabled: boolean;
+          consent_at: string | null;
+          consent_version: string | null;
+          withdrawn_at: string | null;
+        }[];
+      };
+      set_my_candidate_job_email_preference: {
+        Args: { _enabled: boolean };
+        Returns: {
+          enabled: boolean;
+          consent_at: string | null;
+          consent_version: string | null;
+          withdrawn_at: string | null;
+        }[];
+      };
+      list_candidate_job_announcement_recipients: {
+        Args: { _after: string | null; _batch_size: number };
+        Returns: {
+          user_id: string;
+          email: string;
+          display_name: string | null;
+          locale: string | null;
+          marketing_consent: boolean;
+          marketing_consent_at: string | null;
+          marketing_consent_version: string | null;
+        }[];
+      };
       replace_source_job_catalogue: {
         Args: { _companies: Json; _jobs: Json; _snapshots: Json };
         Returns: Json;
