@@ -2247,7 +2247,7 @@
     "searchPlaceholder": "Όνομα ή αναγνωριστικό χρήστη",
     "searchButton": "Αναζήτηση",
     "resetFilters": "Καθαρισμός",
-    "resultCount": "Χρήστες: {count}",
+    "resultCount": "Χρήστες: {count, number}",
     "pageOf": "Σελίδα {current} από {total}",
     "previousPage": "Προηγούμενη",
     "nextPage": "Επόμενη",
