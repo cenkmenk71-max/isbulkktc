@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return jsonNoStore(
-      { message: "Engagement delivery is not configured" },
+      { message: "Candidate job-announcement delivery is not configured" },
       { status: 503 },
     );
   }
@@ -72,13 +72,13 @@ export async function POST(request: Request) {
       error: error instanceof Error ? error.name : "unknown_error",
     });
     return jsonNoStore(
-      { message: "Featured jobs are temporarily unavailable" },
+      { message: "New published jobs are temporarily unavailable" },
       { status: 502 },
     );
   }
   if (jobs.length === 0) {
     return jsonNoStore({
-      message: "No jobs to feature",
+      message: "No new published jobs",
       sent: 0,
       failed: 0,
       complete: true,
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
     _batch_size: BATCH_SIZE,
   });
   if (error) {
-    console.error("Engagement recipients could not be listed.", {
+    console.error("Candidate job-announcement recipients could not be listed.", {
       code: error.code,
     });
     return jsonNoStore(
@@ -134,9 +134,9 @@ export async function POST(request: Request) {
     return Number.isFinite(consentAt) && consentAt <= Date.now();
   });
   if (!consentEvidenceIsValid) {
-    console.error("Engagement recipient page is missing affirmative consent evidence.");
+    console.error("Candidate job-email recipient page is missing affirmative consent evidence.");
     return jsonNoStore(
-      { message: "Affirmative marketing consent evidence is unavailable", sent: 0, failed: 0 },
+      { message: "Affirmative candidate job-email consent evidence is unavailable", sent: 0, failed: 0 },
       { status: 503 },
     );
   }
@@ -168,7 +168,7 @@ export async function POST(request: Request) {
       else failed += 1;
     } catch (error) {
       failed += 1;
-      console.error("Engagement email could not be sent.", {
+      console.error("Candidate job-announcement email could not be sent.", {
         error: error instanceof Error ? error.name : "unknown_error",
       });
     }
@@ -189,7 +189,7 @@ export async function POST(request: Request) {
   }
 
   return jsonNoStore({
-    message: complete ? "Engagement digest complete" : "Engagement digest page complete",
+    message: complete ? "Candidate job announcements complete" : "Candidate job announcements page complete",
     sent,
     failed,
     complete,
