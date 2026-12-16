@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import {
   getActiveCandidateViewerContact,
   getCurrentUser,
+  requireAuthenticatedUser,
   requirePlatformRole,
 } from "./user";
 import type { Database } from "@/types/database";
@@ -90,11 +91,7 @@ export async function getEmployerWorkspace(requestedCompanyId?: string): Promise
   company: CompanyRow;
   latestSubmission: CompanyProfileSubmission | null;
 }> {
-  const user = await getCurrentUser();
-  if (!user) return redirectLocalized("/login?audience=employer");
-  if (user.status !== "active") {
-    redirect(`${getLocalePrefix(user.locale)}/login?audience=employer&error=account`);
-  }
+  const user = await requireAuthenticatedUser({ audience: "employer" });
 
   const supabase = await createSupabaseServerClient();
   const { data: memberships, error: membershipError } = await supabase
