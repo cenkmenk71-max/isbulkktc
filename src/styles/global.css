@@ -19504,7 +19504,8 @@ body:has(.pwa-update-toast) .support-widget {
   justify-content: center;
   width: 26px;
   height: 26px;
-  margin: -4px 0 -4px 2px;
+  margin-block: -4px 0;
+  margin-inline: 2px 0;
   border: 1px solid var(--border-green);
   border-radius: 50%;
   color: var(--brand-green-vivid);
