@@ -1126,7 +1126,15 @@
     "sourceBadge": "منبع خارجی",
     "companyPhone": "تلفن شرکت",
     "companyFullAddress": "نشانی کامل",
-    "companyEmail": "ایمیل شرکت"
+    "companyEmail": "ایمیل شرکت",
+    "workLocationLabel": "محل کار",
+    "applicationContactTitle": "نحوه درخواست",
+    "applicationContactPerson": "راه ارتباط برای درخواست",
+    "applicationInstructionsLabel": "راهنمای درخواست",
+    "callToApply": "تماس برای درخواست",
+    "whatsappToApply": "درخواست از طریق واتساپ",
+    "emailToApply": "ارسال درخواست از طریق ایمیل",
+    "openApplicationForm": "باز کردن صفحه درخواست"
   },
   "JobApplication": {
     "title": "برای این موقعیت درخواست دهید",
