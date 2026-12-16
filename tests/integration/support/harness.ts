@@ -59,7 +59,7 @@ export type EngagementMailCall = {
   to: string;
   locale: string | null | undefined;
   name?: string | null;
-  jobs: { title: string; company: string; url?: string }[];
+  jobs: { title: string; company: string; url?: string; logoUrl?: string | null }[];
   unsubscribeUrl: string;
   campaignId: string;
 };

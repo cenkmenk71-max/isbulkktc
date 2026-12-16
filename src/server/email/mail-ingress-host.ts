@@ -4,9 +4,10 @@
  * Cloudflare's proxy protections. The Proxy therefore allows only the two
  * exact cron POST routes below; each handler still requires Bearer auth.
  *
- * This host is not a second public application origin. Consent readiness
- * gates in both handlers remain closed until the database consent controls
- * are deployed and verified.
+ * This host is not a second public application origin. The announcement
+ * handler additionally relies on a service-role recipient RPC that enforces
+ * versioned candidate-only email consent; the acquisition handler has its own
+ * lead-consent boundary. Each route keeps its own fail-closed checks.
  */
 export const MAIL_INGRESS_HOST = "hooks.isbulkktc.com";
 

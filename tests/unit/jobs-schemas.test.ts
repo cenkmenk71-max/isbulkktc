@@ -359,6 +359,45 @@ test("public job RPC results are validated as narrow listing DTOs", () => {
   };
 
   assert.equal(publicJobListingSchema.safeParse(listing).success, true);
+
+  const enrichedListing = {
+    ...listing,
+    work_location_address: "Haspolat 9002 Sokak No:2, Haspolat, Lefkoşa, KKTC",
+    application_contact_name: "Mida Gıda işe alım",
+    application_contact_phone: "0548 829 71 74",
+    application_contact_email: "infomida@midagida.com",
+    application_url: "https://careers.example.test/jobs/123",
+    application_instructions: "Send your CV by email or WhatsApp.",
+  };
+  assert.equal(
+    publicJobListingSchema.safeParse(enrichedListing).success,
+    true,
+    "public listing DTO accepts independently validated job location and application channels",
+  );
+  assert.equal(
+    publicJobListingSchema.safeParse({
+      ...enrichedListing,
+      application_contact_phone: "call me at 123",
+    }).success,
+    false,
+    "job application phone is validated before reaching the public detail UI",
+  );
+  assert.equal(
+    publicJobListingSchema.safeParse({
+      ...enrichedListing,
+      application_contact_email: "not-an-email",
+    }).success,
+    false,
+    "job application e-mail must be valid",
+  );
+  assert.equal(
+    publicJobListingSchema.safeParse({
+      ...enrichedListing,
+      application_url: "http://careers.example.test/jobs/123",
+    }).success,
+    false,
+    "external job application links must use HTTPS",
+  );
   assert.equal(
     publicJobListingSchema.parse({
       ...listing,

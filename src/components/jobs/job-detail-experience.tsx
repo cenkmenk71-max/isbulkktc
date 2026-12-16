@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CalendarDays, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, CalendarDays, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EmployerLogo } from "@/components/jobs/employer-logo";
 import { JobApplicationForm } from "@/components/jobs/job-application-form";
@@ -12,6 +12,24 @@ import {
 import type { AppLocale } from "@/i18n/routing";
 import type { PublicJobListing } from "@/server/dal/jobs";
 import { listMyResumes } from "@/server/dal/resumes";
+
+function normaliseContactPhone(phone: string): { tel: string; whatsapp: string } {
+  const cleaned = phone.trim().replace(/[^0-9+]/g, "");
+  const digits = cleaned.replace(/\D/g, "");
+  const international = cleaned.startsWith("+")
+    ? cleaned
+    : digits.startsWith("90")
+      ? `+${digits}`
+      : digits.startsWith("0")
+        ? `+90${digits.slice(1)}`
+        : `+${digits}`;
+  const whatsapp = digits.startsWith("90")
+    ? digits
+    : digits.startsWith("0")
+      ? `90${digits.slice(1)}`
+      : `90${digits}`;
+  return { tel: `tel:${international}`, whatsapp: `https://wa.me/${whatsapp}` };
+}
 
 function bulletLines(value: string | null | undefined): string[] {
   if (!value) return [];
@@ -76,8 +94,36 @@ export async function JobDetailExperience({
   const companyWebsiteHost = job.company.website
     ? new URL(job.company.website).hostname
     : null;
-  const canShowEmployerLogo =
-    job.publication_source === "source_site" && Boolean(job.company.logo_url);
+  const canShowEmployerLogo = Boolean(job.company.logo_url);
+  const workLocation = job.work_location_address?.trim() || null;
+  const applicationPhone = job.application_contact_phone?.trim() || null;
+  const applicationEmail = job.application_contact_email?.trim() || null;
+  const applicationUrl = job.application_url?.trim() || null;
+  const applicationContactName = job.application_contact_name?.trim() || null;
+  const applicationInstructions = job.application_instructions?.trim() || null;
+  const applicationPhoneLinks = applicationPhone
+    ? normaliseContactPhone(applicationPhone)
+    : null;
+  const applicationSupportsWhatsApp =
+    applicationInstructions?.toLocaleLowerCase().includes("whatsapp") ?? false;
+  const hasPublicApplicationContact = Boolean(
+    applicationPhone ||
+    applicationEmail ||
+    applicationUrl ||
+    applicationInstructions ||
+    applicationContactName,
+  );
+  const workLocationIsSpecific = Boolean(
+    workLocation &&
+    !workLocation.includes(";") &&
+    !workLocation.toLocaleLowerCase().includes("hangi şubede") &&
+    !workLocation.toLocaleLowerCase().includes("açık adresi kaynak ilanda belirtilmemiş") &&
+    !/^(?:girne|lefkoşa|mağusa|gazimağusa),?\s*(?:merkez|kktc)/i.test(workLocation) &&
+    /(?:sokak|caddesi|cadde|havalimanı|\b[0-9a-z]{4}\+[0-9a-z]{2}\b|ata tower)/i.test(workLocation)
+  );
+  const workLocationMapUrl = workLocationIsSpecific && workLocation
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(workLocation)}`
+    : null;
 
   // Only an active candidate with a candidate profile can apply and attach a
   // resume. Active employers still see company contacts but not the candidate
@@ -134,11 +180,26 @@ export async function JobDetailExperience({
                 <BriefcaseBusiness size={16} aria-hidden="true" />
                 {searchCopy(getJobTypeMessageKey(job.job_type))}
               </span>
-              <span>
+              <span className="job-detail-work-location">
                 <MapPin size={16} aria-hidden="true" />
-                {job.district
-                  ? searchCopy(getDistrictMessageKey(job.district))
-                  : t("locationNotSpecified")}
+                {workLocation ? (
+                  <span>{workLocation}</span>
+                ) : job.district ? (
+                  searchCopy(getDistrictMessageKey(job.district))
+                ) : (
+                  t("locationNotSpecified")
+                )}
+                {workLocationMapUrl ? (
+                  <a
+                    className="job-detail-map-link"
+                    href={workLocationMapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t("workLocationLabel")}
+                  >
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                ) : null}
               </span>
               {job.workplace_mode ? (
                 <span>
@@ -205,6 +266,57 @@ export async function JobDetailExperience({
                   companyName={job.company.name}
                   resumes={resumes}
                 />
+              ) : null}
+              {hasPublicApplicationContact ? (
+                <section className="job-application-contact-card">
+                  <span className="job-application-contact-eyebrow">
+                    {t("applicationContactTitle")}
+                  </span>
+                  {applicationContactName ? (
+                    <strong>{applicationContactName}</strong>
+                  ) : null}
+                  {applicationInstructions ? (
+                    <p className="job-application-contact-instructions">
+                      {t("applicationInstructionsLabel")}: {applicationInstructions}
+                    </p>
+                  ) : null}
+                  {applicationPhone && applicationPhoneLinks ? (
+                    <div className="job-application-contact-actions">
+                      <a href={applicationPhoneLinks.tel}>
+                        <Phone size={15} aria-hidden="true" />
+                        {t("callToApply")}: {applicationPhone}
+                      </a>
+                      {applicationSupportsWhatsApp ? (
+                        <a
+                          href={applicationPhoneLinks.whatsapp}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <MessageCircle size={15} aria-hidden="true" />
+                          {t("whatsappToApply")}
+                          <ArrowUpRight size={13} aria-hidden="true" />
+                        </a>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {applicationEmail ? (
+                    <a className="job-application-contact-link" href={`mailto:${applicationEmail}`}>
+                      <Mail size={15} aria-hidden="true" />
+                      {t("emailToApply")}: {applicationEmail}
+                    </a>
+                  ) : null}
+                  {applicationUrl ? (
+                    <a
+                      className="job-application-contact-link"
+                      href={applicationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                      {t("openApplicationForm")}
+                    </a>
+                  ) : null}
+                </section>
               ) : null}
               <section className="job-detail-company-card">
                   <span>{t("companyLabel")}</span>

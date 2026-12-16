@@ -24,7 +24,7 @@ export type LandingAvailability = {
 export function computeLandingAvailability(
   jobs: readonly {
     district: NorthernCyprusDistrict | null;
-    jobType: JobTypeKey;
+    jobType: JobTypeKey | "unspecified";
   }[],
 ): LandingAvailability {
   const districts = new Set<NorthernCyprusDistrict>();
@@ -32,7 +32,9 @@ export function computeLandingAvailability(
 
   for (const job of jobs) {
     if (job.district) districts.add(job.district);
-    jobTypes.add(job.jobType);
+    // "Unspecified" is a valid listing value, not a public search facet
+    // and therefore must not create an empty /jobs/type/... landing page.
+    if (job.jobType !== "unspecified") jobTypes.add(job.jobType);
   }
 
   return { districts, jobTypes };

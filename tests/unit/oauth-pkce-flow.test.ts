@@ -235,7 +235,7 @@ test("the callback reserves a PKCE flow before it exchanges the one-time code", 
 
 test("callback receipts never persist authorization codes, verifiers, or tokens", async () => {
   const helper = await read("src/server/auth/oauth-callback-receipts.ts");
-  const migration = await read("supabase/migrations/20261216092000_v4_idempotent_oauth_callback_receipts.sql");
+  const migration = await read("supabase/migrations/20261216093629_v4_idempotent_oauth_callback_receipts.sql");
   assert.doesNotMatch(helper, /code_verifier|access_token|refresh_token|authorization_code/i);
   assert.doesNotMatch(migration, /code_verifier|access_token|refresh_token|authorization_code/i);
 });

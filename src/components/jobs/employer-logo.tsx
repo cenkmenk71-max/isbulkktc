@@ -5,7 +5,7 @@ import { useCallback, useState, type CSSProperties, type SyntheticEvent } from "
 import { isSupportedEmployerLogoUrl } from "@/features/jobs/logo-url";
 import { companyInitials, companyMarkStyle } from "@/lib/company-mark";
 
-const localLogoPattern = /^\/logos\/[A-Za-z0-9_-]+\.webp$/;
+const localLogoPattern = /^\/logos\/[A-Za-z0-9_-]+\.(?:webp|svg)$/;
 
 /**
  * How a collected logo is presented inside the tile, based on its aspect ratio
