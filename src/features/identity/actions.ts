@@ -36,6 +36,7 @@ import { getLocalePrefix } from "@/i18n/routing";
 import { sendWelcomeEmail } from "@/server/email/mailer";
 import {
   ensureCandidateProfileForCurrentUser,
+  getCurrentUser,
   persistAccountAudienceForCurrentUser,
 } from "@/server/dal/user";
 import {
@@ -286,6 +287,7 @@ export async function signUp(
       data: {
         display_name: result.data.displayName,
         locale: result.data.locale,
+        account_type: result.data.audience,
       },
       emailRedirectTo: new URL(
         `${getLocalePrefix(result.data.locale)}/auth/callback?next=${callbackAudienceParam(
@@ -536,6 +538,43 @@ export async function updatePassword(
   }
 
   redirect(`${getLocalePrefix(result.data.locale)}/login?reset=1`);
+}
+
+/**
+ * Activates or switches the signed-in identity to the requested registered
+ * workspace. The RPC validates suspension and persists profiles.account_audience.
+ * An employer entitlement never grants access to a company without membership.
+ */
+export async function activateAccountWorkspace(formData: FormData): Promise<never> {
+  const accountType = formData.get("accountType");
+  if (accountType !== "candidate" && accountType !== "employer") {
+    return redirectLocalized("/");
+  }
+
+  const user = await getCurrentUser();
+  if (!user) {
+    return redirectLocalized(`/login?audience=${accountType}`);
+  }
+  if (user.status !== "active") {
+    return redirect(`${getLocalePrefix(user.locale)}/login?error=account`);
+  }
+
+  try {
+    const audience = await persistAccountAudienceForCurrentUser(accountType);
+    if (audience === "candidate") {
+      await ensureCandidateProfileForCurrentUser();
+    }
+  } catch (error) {
+    console.error("The requested account workspace could not be activated.", {
+      accountType,
+      error: error instanceof Error ? error.name : "unknown_error",
+    });
+    return redirectLocalized(
+      `/register?audience=${accountType}&activate=1&error=workspace`,
+    );
+  }
+
+  redirect(resolveAuthDestination(accountType, user.locale));
 }
 
 export async function signOut(): Promise<void> {
