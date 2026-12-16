@@ -1,18 +1,18 @@
 begin;
 
-select plan(60);
+select plan(65);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
   (
     '00000000-0000-4000-8000-00000000000a',
     'v4-candidate-a@example.test',
-    '{"display_name":"Candidate A"}'
+    '{"display_name":"Candidate A","account_type":"candidate"}'
   ),
   (
     '00000000-0000-4000-8000-00000000000b',
     'v4-candidate-b@example.test',
-    '{"display_name":"Candidate B"}'
+    '{"display_name":"Candidate B","account_type":"candidate"}'
   ),
   (
     '00000000-0000-4000-8000-00000000000c',
@@ -62,7 +62,10 @@ values ('00000000-0000-4000-8000-00000000000b', 'Candidate B');
 
 update public.profiles
 set account_audience = 'candidate'
-where id = '00000000-0000-4000-8000-00000000000b';
+where id in (
+  '00000000-0000-4000-8000-00000000000a',
+  '00000000-0000-4000-8000-00000000000b'
+);
 
 select is(
   (select display_name from public.profiles
@@ -310,8 +313,39 @@ select throws_ok(
 );
 
 select lives_ok(
+  $$select public.activate_user_account_type('employer'::public.account_type)$$,
+  'a candidate identity can activate an employer workspace without creating another auth user'
+);
+
+select is(
+  (select pg_catalog.count(*)::integer
+   from public.user_account_types
+   where user_id = (select auth.uid())
+     and status = 'active'),
+  2,
+  'one identity can hold both active candidate and employer workspace memberships'
+);
+
+select lives_ok(
+  $$select public.activate_user_account_type('candidate'::public.account_type)$$,
+  'a dual-workspace identity can switch its selected context back to candidate'
+);
+
+select throws_ok(
+  $$select public.create_company('Candidate Context Company', 'candidate-context-company')$$,
+  '42501',
+  null,
+  'an active employer membership cannot create companies while candidate context is selected'
+);
+
+select lives_ok(
+  $$select public.activate_user_account_type('employer'::public.account_type)$$,
+  'the same identity can switch back to its active employer workspace'
+);
+
+select lives_ok(
   $$select public.create_company('A Aday Company', 'v4-candidate-a-company')$$,
-  'authenticated owner creates a company through the secure transaction'
+  'selected employer workspace creates a company through the secure transaction'
 );
 
 select is(

@@ -1,4 +1,4 @@
-/**
+/** 
  * Session state the global header renders, plus the pure routing rule behind it.
  *
  * The header lives in the shared locale layout, and several public routes
@@ -14,14 +14,39 @@ export const headerDashboardHrefs = {
   candidate: "/profile/dashboard",
 } as const;
 
+export type WorkspaceAudience = "candidate" | "employer";
+
 export type HeaderSessionState =
   | { signedIn: false }
-  | { signedIn: true; displayName: string; dashboardHref: string; isPlatformAdmin: boolean };
+  | {
+      signedIn: true;
+      displayName: string;
+      dashboardHref: string;
+      isPlatformAdmin: boolean;
+      activeWorkspaces: WorkspaceAudience[];
+      suspendedWorkspaces: WorkspaceAudience[];
+      selectedWorkspace: WorkspaceAudience | null;
+    };
 
 export function resolveHeaderDashboardHref(
-  hasEmployerMembership: boolean,
+  selectedWorkspace: WorkspaceAudience | null,
+  activeWorkspaces: readonly WorkspaceAudience[],
+  isPlatformAdmin = false,
 ): string {
-  return hasEmployerMembership
-    ? headerDashboardHrefs.employer
-    : headerDashboardHrefs.candidate;
+  if (
+    selectedWorkspace &&
+    activeWorkspaces.includes(selectedWorkspace)
+  ) {
+    return headerDashboardHrefs[selectedWorkspace];
+  }
+
+  if (activeWorkspaces.includes("candidate")) {
+    return headerDashboardHrefs.candidate;
+  }
+
+  if (activeWorkspaces.includes("employer")) {
+    return headerDashboardHrefs.employer;
+  }
+
+  return isPlatformAdmin ? "/admin/accounts" : "/";
 }

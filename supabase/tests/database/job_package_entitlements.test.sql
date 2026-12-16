@@ -22,6 +22,13 @@ values
   ('70000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', 'owner'),
   ('70000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', 'owner');
 
+update public.profiles
+set account_audience = 'employer'
+where id in (
+  '60000000-0000-4000-8000-000000000001',
+  '60000000-0000-4000-8000-000000000002'
+);
+
 insert into public.jobs (
   id, company_id, created_by, title, slug, summary, description,
   job_type, workplace_mode, status, reviewed_by, reviewed_at

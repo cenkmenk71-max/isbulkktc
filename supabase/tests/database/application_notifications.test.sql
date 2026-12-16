@@ -74,6 +74,14 @@ insert into auth.users (
     '{"display_name":"Unrelated User"}'
   );
 
+update public.profiles
+set account_audience = 'candidate'
+where id = '80000000-0000-4000-8000-000000000001';
+
+update public.profiles
+set account_audience = 'employer'
+where id = '80000000-0000-4000-8000-000000000002';
+
 insert into public.candidate_profiles (user_id)
 values ('80000000-0000-4000-8000-000000000001');
 

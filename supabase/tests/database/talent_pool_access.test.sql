@@ -28,6 +28,10 @@ values (
   'active'
 );
 
+update public.profiles
+set account_audience = 'employer'
+where id = '92000000-0000-4000-8000-000000000001';
+
 insert into public.candidate_profiles (
   user_id, headline, location, skills, summary, phone, salary_expectation,
   experience, education, languages, certifications
@@ -58,6 +62,13 @@ values
   '[]'::jsonb,
   '[]'::jsonb,
   '[]'::jsonb
+);
+
+update public.profiles
+set account_audience = 'candidate'
+where id in (
+  '91000000-0000-4000-8000-000000000001',
+  '91000000-0000-4000-8000-000000000002'
 );
 
 select is(

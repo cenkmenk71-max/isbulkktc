@@ -1,3 +1,5 @@
+import type { AccountType } from "@/types/database";
+
 export type AccountClassification =
   | "candidate"
   | "employer"
@@ -5,17 +7,18 @@ export type AccountClassification =
   | "unclassified";
 
 /**
- * Classification comes from canonical workspace records, never from the
- * last selected account mode. A candidate profile is candidate evidence;
- * an active company membership is employer evidence.
+ * Classification is based on explicit persistent workspace registration.
+ * A company membership remains a separate resource permission and is not
+ * required for someone to be classified as an employer.
  */
 export function classifyAccountWorkspaces(
-  hasCandidateProfile: boolean,
-  activeCompanyMembershipCount: number,
+  activeAccountTypes: readonly AccountType[],
 ): AccountClassification {
-  const hasEmployerWorkspace = activeCompanyMembershipCount > 0;
-  if (hasCandidateProfile && hasEmployerWorkspace) return "both";
-  if (hasCandidateProfile) return "candidate";
+  const hasCandidateWorkspace = activeAccountTypes.includes("candidate");
+  const hasEmployerWorkspace = activeAccountTypes.includes("employer");
+
+  if (hasCandidateWorkspace && hasEmployerWorkspace) return "both";
+  if (hasCandidateWorkspace) return "candidate";
   if (hasEmployerWorkspace) return "employer";
   return "unclassified";
 }

@@ -6,18 +6,40 @@ import {
   resolveHeaderDashboardHref,
 } from "../../src/features/identity/header-session";
 
-test("employer owners land on the company dashboard from the header", () => {
+test("the selected candidate workspace routes to the candidate dashboard", () => {
   assert.equal(
-    resolveHeaderDashboardHref(true),
+    resolveHeaderDashboardHref("candidate", ["candidate", "employer"]),
+    headerDashboardHrefs.candidate,
+  );
+  assert.equal(headerDashboardHrefs.candidate, "/profile/dashboard");
+});
+
+test("the selected employer workspace routes to the company dashboard", () => {
+  assert.equal(
+    resolveHeaderDashboardHref("employer", ["candidate", "employer"]),
     headerDashboardHrefs.employer,
   );
   assert.equal(headerDashboardHrefs.employer, "/company/dashboard");
 });
 
-test("everyone else lands on the candidate dashboard from the header", () => {
+test("a dual account respects its explicit selected workspace instead of company membership", () => {
   assert.equal(
-    resolveHeaderDashboardHref(false),
+    resolveHeaderDashboardHref("candidate", ["candidate", "employer"]),
     headerDashboardHrefs.candidate,
   );
-  assert.equal(headerDashboardHrefs.candidate, "/profile/dashboard");
+});
+
+test("an invalid selected workspace falls back only to an active workspace", () => {
+  assert.equal(
+    resolveHeaderDashboardHref("employer", ["candidate"]),
+    headerDashboardHrefs.candidate,
+  );
+});
+
+test("an administrator without a candidate or employer workspace lands on the account directory", () => {
+  assert.equal(resolveHeaderDashboardHref(null, [], true), "/admin/accounts");
+});
+
+test("an unclassified user without an administrator role lands on the public home page", () => {
+  assert.equal(resolveHeaderDashboardHref(null, []), "/");
 });

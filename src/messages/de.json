@@ -2249,7 +2249,7 @@
   "AdminAccountDirectory": {
     "eyebrow": "Benutzer- und Identitätsverwaltung",
     "title": "Kontoklassifizierung",
-    "description": "Jede Person verwendet eine einzige Anmeldeidentität. Kandidatenprofil und aktive Unternehmensmitgliedschaften bestimmen, ob ein Konto nur Kandidat, nur Arbeitgeber, beides oder nicht klassifiziert ist. Der zuletzt ausgewählte Arbeitsbereich wird separat angezeigt.",
+    "description": "Jede Person verwendet eine einzige Anmeldeidentität. Bewerber- und Arbeitgeberbereiche können unter demselben Konto gleichzeitig aktiv sein. Die Klassifizierung basiert auf dauerhaften Arbeitsbereichseinträgen; der zuletzt ausgewählte Bereich, das Bewerberprofil und die Unternehmensmitgliedschaften werden separat angezeigt.",
     "searchLabel": "Benutzer suchen",
     "searchPlaceholder": "Name oder Benutzer-ID",
     "searchButton": "Suchen",
@@ -2262,8 +2262,8 @@
     "emptyDescription": "Ändern Sie den Suchbegriff und versuchen Sie es erneut.",
     "user": "Benutzer",
     "classification": "Kontotyp",
-    "candidateWorkspace": "Kandidatenprofil",
-    "employerWorkspace": "Unternehmensmitgliedschaften",
+    "candidateWorkspace": "Bewerberbereich",
+    "employerWorkspace": "Arbeitgeberbereich und Unternehmensmitgliedschaften",
     "selectedWorkspace": "Zuletzt gewählter Arbeitsbereich",
     "status": "Kontostatus",
     "createdAt": "Registriert am",
@@ -2282,7 +2282,16 @@
     "statusActive": "Aktiv",
     "statusSuspended": "Gesperrt",
     "statusClosed": "Geschlossen",
-    "statusUnknown": "Unbekannt"
+    "statusUnknown": "Unbekannt",
+    "candidateProfilePresent": "Bewerberprofil vorhanden",
+    "noCompanyYet": "Noch kein Unternehmen erstellt",
+    "workspaceNotRegistered": "Nicht registriert",
+    "activateWorkspace": "Arbeitsbereich aktivieren",
+    "suspendWorkspace": "Arbeitsbereich sperren",
+    "workspaceUpdated": "Der Status des Arbeitsbereichs wurde aktualisiert.",
+    "workspaceFailed": "Der Status des Arbeitsbereichs konnte nicht aktualisiert werden. Prüfen Sie den Kontostatus und Ihre Berechtigungen.",
+    "workspaceDenied": "Für diese Aktion ist eine AAL2-Verifizierung erforderlich.",
+    "workspaceControlsUnavailable": "Die Verwaltung der Arbeitsbereiche ist erst nach der Datenbankmigration verfügbar. Die aktuelle Kontoklassifizierung wird bis dahin schreibgeschützt angezeigt."
   },
   "CompanyBilling": {
     "title": "Zahlungen und Anzeigenpakete",
@@ -2328,5 +2337,17 @@
       "invalid": "Prüfen Sie Absendername, Transaktionsreferenz und Überweisungsdatum.",
       "duplicateReference": "Diese Referenz wurde bereits verwendet."
     }
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Arbeitsbereiche",
+    "candidate": "Bewerber",
+    "employer": "Arbeitgeber",
+    "switchCandidate": "Zum Bewerberbereich wechseln",
+    "switchEmployer": "Zum Arbeitgeberbereich wechseln",
+    "activateCandidate": "Bewerberbereich hinzufügen",
+    "activateEmployer": "Arbeitgeberbereich hinzufügen",
+    "selected": "Ausgewählt",
+    "suspended": "Von einem Administrator gesperrt",
+    "adminAccounts": "Kontoklassifizierung"
   }
 }

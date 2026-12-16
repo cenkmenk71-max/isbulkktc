@@ -8,7 +8,7 @@ import NextLink from 'next/link'
 import { Link, usePathname } from '@/i18n/navigation'
 import { localeNames, routing } from '@/i18n/routing'
 import { languageOptionHref } from '@/components/layout/language-links'
-import { signOut } from '@/features/identity/actions'
+import { activateAccountWorkspace, selectAccountWorkspace, signOut } from '@/features/identity/actions'
 import { PendingActionSubmitButton } from '@/components/forms/pending-action-submit-button'
 import { getHeaderSession } from '@/features/identity/header-session-actions'
 import type { HeaderSessionState } from '@/features/identity/header-session'
@@ -22,6 +22,7 @@ export function SiteHeader() {
   const pathname = usePathname()
   const navCopy = useTranslations('Nav')
   const languageCopy = useTranslations('LanguageMenu')
+  const workspaceCopy = useTranslations('AccountWorkspace')
 
   function closeMenu() { setOpen(false) }
 
@@ -67,6 +68,47 @@ export function SiteHeader() {
 
   function isCurrentNavigationItem(href: string) {
     return pathname === href || pathname.startsWith(`${href}/`)
+  }
+
+  function renderWorkspaceAction(audience: 'candidate' | 'employer') {
+    if (!session.signedIn) return null
+
+    const active = session.activeWorkspaces.includes(audience)
+    const suspended = session.suspendedWorkspaces.includes(audience)
+    const label = workspaceCopy(audience)
+
+    if (active && session.selectedWorkspace === audience) {
+      return (
+        <div className="workspace-picker-row" key={audience}>
+          <span className="workspace-picker-label">{label}</span>
+          <span className="workspace-picker-status" aria-current="true">{workspaceCopy('selected')}</span>
+        </div>
+      )
+    }
+
+    if (suspended && !active) {
+      return (
+        <div className="workspace-picker-row" key={audience}>
+          <span className="workspace-picker-label">{label}</span>
+          <span className="workspace-picker-suspended">{workspaceCopy('suspended')}</span>
+        </div>
+      )
+    }
+
+    const action = active ? selectAccountWorkspace : activateAccountWorkspace
+    const actionLabel = active
+      ? workspaceCopy(audience === 'candidate' ? 'switchCandidate' : 'switchEmployer')
+      : workspaceCopy(audience === 'candidate' ? 'activateCandidate' : 'activateEmployer')
+
+    return (
+      <form action={action} className="workspace-picker-row" key={audience}>
+        <input type="hidden" name="accountAudience" value={audience} />
+        <span className="workspace-picker-label">{label}</span>
+        <PendingActionSubmitButton className="workspace-picker-action">
+          {actionLabel}
+        </PendingActionSubmitButton>
+      </form>
+    )
   }
 
   const navigation = [
@@ -123,6 +165,18 @@ export function SiteHeader() {
             </details>
             {session.signedIn ? (
               <>
+                <details className="workspace-picker">
+                  <summary>{workspaceCopy('menuLabel')}<ChevronDown size={12} aria-hidden="true" /></summary>
+                  <div className="workspace-picker-menu">
+                    {renderWorkspaceAction('candidate')}
+                    {renderWorkspaceAction('employer')}
+                    {session.isPlatformAdmin ? (
+                      <Link href="/admin/accounts" className="workspace-picker-admin">
+                        {workspaceCopy('adminAccounts')}
+                      </Link>
+                    ) : null}
+                  </div>
+                </details>
                 <Link href={session.dashboardHref} className="header-login">{navCopy('account')}</Link>
                 <form action={signOut} className="header-signout">
                   <PendingActionSubmitButton className="button button-dark header-post">
@@ -170,6 +224,14 @@ export function SiteHeader() {
             })}
             {session.signedIn ? (
               <>
+                <div className="mobile-workspace-picker">
+                  <p>{workspaceCopy('menuLabel')}</p>
+                  {renderWorkspaceAction('candidate')}
+                  {renderWorkspaceAction('employer')}
+                  {session.isPlatformAdmin ? (
+                    <Link href="/admin/accounts" onClick={closeMenu}>{workspaceCopy('adminAccounts')}<ArrowRight size={15} aria-hidden="true"/></Link>
+                  ) : null}
+                </div>
                 <Link href={session.dashboardHref} onClick={closeMenu}>{navCopy('account')}<ArrowRight size={15} aria-hidden="true"/></Link>
                 {session.signedIn && session.isPlatformAdmin && (
                   <>

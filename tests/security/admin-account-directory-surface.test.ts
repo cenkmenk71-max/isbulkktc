@@ -30,7 +30,9 @@ test("classification is derived from canonical workspace evidence, not the last 
     new URL("../../src/features/admin/account-classification.ts", import.meta.url),
     "utf8",
   );
-  assert.match(classifier, /hasCandidateProfile/);
-  assert.match(classifier, /activeCompanyMembershipCount/);
-  assert.doesNotMatch(classifier, /accountAudience|account_audience/);
+  assert.match(classifier, /activeAccountTypes: readonly AccountType\[\]/);
+  assert.match(classifier, /activeAccountTypes\.includes\("candidate"\)/);
+  assert.match(classifier, /activeAccountTypes\.includes\("employer"\)/);
+  assert.match(classifier, /if \(hasCandidateWorkspace && hasEmployerWorkspace\) return "both"/);
+  assert.doesNotMatch(classifier, /accountAudience|account_audience|hasCandidateProfile|activeCompanyMembershipCount/);
 });

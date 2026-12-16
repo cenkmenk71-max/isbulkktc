@@ -38,6 +38,10 @@ values (
   'active'
 );
 
+update public.profiles
+set account_audience = 'employer'
+where id = '99000000-0000-4000-8000-000000000001';
+
 insert into public.jobs (
   id, company_id, created_by, title, slug, summary, description,
   job_type, workplace_mode, status, publication_source, reviewed_by, reviewed_at,

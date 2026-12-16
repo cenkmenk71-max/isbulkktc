@@ -4,6 +4,7 @@ import {
   classifyAccountWorkspaces,
   type AccountClassification,
 } from "@/features/admin/account-classification";
+import type { AccountType } from "@/types/database";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { createSupabaseServiceClient } from "@/server/db/supabase-server";
 
@@ -20,6 +21,8 @@ export type AdminAccountDirectoryEntry = {
   status: string;
   accountAudience: "candidate" | "employer" | null;
   classification: AccountClassification;
+  activeAccountTypes: AccountType[];
+  suspendedAccountTypes: AccountType[];
   hasCandidateProfile: boolean;
   activeCompanies: { id: string; name: string }[];
   inactiveMembershipCount: number;
@@ -33,6 +36,7 @@ export type AdminAccountDirectoryResult = {
   pageSize: number;
   pageCount: number;
   search: string;
+  workspacesTableAvailable: boolean;
 };
 
 function normalizeSearch(value: string): string {
@@ -40,6 +44,14 @@ function normalizeSearch(value: string): string {
     .replace(/[^\p{L}\p{N}\s@.+_-]/gu, "")
     .trim()
     .slice(0, 80);
+}
+
+function isMissingAccountWorkspaceTable(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as { code?: unknown; message?: unknown };
+  if (candidate.code === "PGRST205" || candidate.code === "42P01") return true;
+  return typeof candidate.message === "string" &&
+    /user_account_types.*(schema cache|does not exist|not found)/i.test(candidate.message);
 }
 
 function isMissingAuthUser(error: unknown): boolean {
@@ -102,11 +114,12 @@ export async function getAdminAccountDirectory(input: {
       pageSize: PAGE_SIZE,
       pageCount: Math.max(1, Math.ceil(count / PAGE_SIZE)),
       search,
+      workspacesTableAvailable: true,
     };
   }
 
   const userIds = rows.map((row) => row.id);
-  const [candidateResult, membershipResult, authResults] = await Promise.all([
+  const [candidateResult, membershipResult, workspaceResult, authResults] = await Promise.all([
     service
       .from("candidate_profiles")
       .select("user_id")
@@ -114,6 +127,10 @@ export async function getAdminAccountDirectory(input: {
     service
       .from("company_members")
       .select("user_id, company_id, status")
+      .in("user_id", userIds),
+    service
+      .from("user_account_types")
+      .select("user_id, account_type, status")
       .in("user_id", userIds),
     Promise.all(
       userIds.map(async (userId) => ({
@@ -126,6 +143,19 @@ export async function getAdminAccountDirectory(input: {
   if (candidateResult.error || membershipResult.error) {
     throw new Error("Account workspace evidence could not be loaded.", {
       cause: candidateResult.error ?? membershipResult.error,
+    });
+  }
+
+  // The account-type migration is staged separately from the Vercel release.
+  // Until its table exists, use the historical profile audience as a read-only
+  // compatibility view; never infer a second workspace from company membership.
+  const workspacesTableAvailable = !workspaceResult.error;
+  if (
+    workspaceResult.error &&
+    !isMissingAccountWorkspaceTable(workspaceResult.error)
+  ) {
+    throw new Error("Account workspace evidence could not be loaded.", {
+      cause: workspaceResult.error,
     });
   }
 
@@ -168,6 +198,10 @@ export async function getAdminAccountDirectory(input: {
     string,
     Array<{ company_id: string; status: string }>
   >();
+  const workspacesByUser = new Map<
+    string,
+    { active: Set<AccountType>; suspended: Set<AccountType> }
+  >();
 
   for (const membership of memberships) {
     const userMemberships = membershipByUser.get(membership.user_id) ?? [];
@@ -176,6 +210,19 @@ export async function getAdminAccountDirectory(input: {
       status: membership.status,
     });
     membershipByUser.set(membership.user_id, userMemberships);
+  }
+
+  for (const workspace of workspaceResult.data ?? []) {
+    const userWorkspaces = workspacesByUser.get(workspace.user_id) ?? {
+      active: new Set<AccountType>(),
+      suspended: new Set<AccountType>(),
+    };
+    if (workspace.status === "active") {
+      userWorkspaces.active.add(workspace.account_type);
+    } else if (workspace.status === "suspended") {
+      userWorkspaces.suspended.add(workspace.account_type);
+    }
+    workspacesByUser.set(workspace.user_id, userWorkspaces);
   }
 
   const entries = rows.map((profile): AdminAccountDirectoryEntry => {
@@ -189,6 +236,19 @@ export async function getAdminAccountDirectory(input: {
       id: membership.company_id,
       name: companyNames.get(membership.company_id) ?? membership.company_id,
     }));
+    const workspaceRows = workspacesByUser.get(profile.id);
+    const legacyAudience =
+      profile.account_audience === "candidate" || profile.account_audience === "employer"
+        ? profile.account_audience
+        : null;
+    const activeAccountTypes = workspacesTableAvailable
+      ? [...(workspaceRows?.active ?? [])]
+      : legacyAudience
+        ? [legacyAudience]
+        : [];
+    const suspendedAccountTypes = workspacesTableAvailable
+      ? [...(workspaceRows?.suspended ?? [])]
+      : [];
 
     return {
       id: profile.id,
@@ -200,10 +260,9 @@ export async function getAdminAccountDirectory(input: {
         profile.account_audience === "candidate" || profile.account_audience === "employer"
           ? profile.account_audience
           : null,
-      classification: classifyAccountWorkspaces(
-        hasCandidateProfile,
-        activeMemberships.length,
-      ),
+      classification: classifyAccountWorkspaces(activeAccountTypes),
+      activeAccountTypes,
+      suspendedAccountTypes,
       hasCandidateProfile,
       activeCompanies,
       inactiveMembershipCount,
@@ -218,5 +277,6 @@ export async function getAdminAccountDirectory(input: {
     pageSize: PAGE_SIZE,
     pageCount: Math.max(1, Math.ceil(count / PAGE_SIZE)),
     search,
+    workspacesTableAvailable,
   };
 }

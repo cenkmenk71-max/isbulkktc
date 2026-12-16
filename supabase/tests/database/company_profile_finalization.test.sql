@@ -25,6 +25,10 @@ values (
   'active'
 );
 
+update public.profiles
+set account_audience = 'employer'
+where id = '86000000-0000-4000-8000-000000000001';
+
 set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"86000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';

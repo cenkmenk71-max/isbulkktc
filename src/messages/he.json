@@ -2249,7 +2249,7 @@
   "AdminAccountDirectory": {
     "eyebrow": "ניהול משתמשים וזהויות",
     "title": "סיווג חשבונות",
-    "description": "כל אדם משתמש בזהות כניסה אחת. פרופיל מועמד וחברות פעילה בחברה קובעים אם החשבון הוא מועמד בלבד, מעסיק בלבד, שניהם או לא מסווג. סביבת העבודה האחרונה שנבחרה מוצגת בנפרד.",
+    "description": "כל אדם משתמש בזהות כניסה אחת. סביבות מועמד ומעסיק יכולות להיות פעילות במקביל באותו חשבון. הסיווג מבוסס על רישומי סביבות עבודה קבועים; סביבת העבודה האחרונה שנבחרה, פרופיל המועמד וחברויות בחברות מוצגים בנפרד.",
     "searchLabel": "חיפוש משתמשים",
     "searchPlaceholder": "שם או מזהה משתמש",
     "searchButton": "חיפוש",
@@ -2262,8 +2262,8 @@
     "emptyDescription": "שנו את מונח החיפוש ונסו שוב.",
     "user": "משתמש",
     "classification": "סוג חשבון",
-    "candidateWorkspace": "פרופיל מועמד",
-    "employerWorkspace": "חברויות בחברות",
+    "candidateWorkspace": "סביבת מועמד",
+    "employerWorkspace": "סביבת מעסיק וחברויות בחברות",
     "selectedWorkspace": "סביבת העבודה האחרונה שנבחרה",
     "status": "מצב החשבון",
     "createdAt": "תאריך הרשמה",
@@ -2282,7 +2282,16 @@
     "statusActive": "פעיל",
     "statusSuspended": "מושהה",
     "statusClosed": "סגור",
-    "statusUnknown": "לא ידוע"
+    "statusUnknown": "לא ידוע",
+    "candidateProfilePresent": "קיים פרופיל מועמד",
+    "noCompanyYet": "עדיין לא נוצרה חברה",
+    "workspaceNotRegistered": "לא רשום",
+    "activateWorkspace": "הפעלת סביבת עבודה",
+    "suspendWorkspace": "השהיית סביבת עבודה",
+    "workspaceUpdated": "סטטוס סביבת העבודה עודכן.",
+    "workspaceFailed": "לא ניתן לעדכן את סטטוס סביבת העבודה. יש לבדוק את מצב החשבון ואת ההרשאות.",
+    "workspaceDenied": "נדרש אימות AAL2 לפעולה זו.",
+    "workspaceControlsUnavailable": "ניהול סביבות העבודה אינו זמין עד לפריסת עדכון מסד הנתונים. סיווג החשבון הקיים מוצג לקריאה בלבד."
   },
   "CompanyBilling": {
     "title": "תשלומים וחבילות פרסום",
@@ -2328,5 +2337,17 @@
       "invalid": "בדוק את שם השולח, אסמכתת העסקה ותאריך ההעברה.",
       "duplicateReference": "אסמכתת ההעברה הזו כבר שימשה."
     }
+  },
+  "AccountWorkspace": {
+    "menuLabel": "סביבות עבודה",
+    "candidate": "מועמד",
+    "employer": "מעסיק",
+    "switchCandidate": "מעבר לסביבת מועמד",
+    "switchEmployer": "מעבר לסביבת מעסיק",
+    "activateCandidate": "הוספת סביבת מועמד",
+    "activateEmployer": "הוספת סביבת מעסיק",
+    "selected": "נבחר",
+    "suspended": "הושעה על ידי מנהל",
+    "adminAccounts": "סיווג חשבונות"
   }
 }
