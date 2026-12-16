@@ -1125,7 +1125,9 @@
     "callToApply": "Telefon",
     "whatsappToApply": "WhatsApp",
     "emailToApply": "E-posta",
-    "openApplicationForm": "Başvuru sayfasını aç"
+    "openApplicationForm": "Başvuru sayfasını aç",
+    "companySourceProfileLink": "Şirketin profil sayfasını aç",
+    "originalListingLink": "Orijinal ilanı aç"
   },
   "JobApplication": {
     "title": "Bu ilana başvurun",
