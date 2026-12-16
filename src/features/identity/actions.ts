@@ -10,6 +10,7 @@ import {
   signInSchema,
   signUpSchema,
   updatePasswordSchema,
+  accountAudienceSchema,
   type SignInFormState,
 } from "./schemas";
 import { parseEnabledOAuthProviders, resolveEnabledOAuthProviders } from "./oauth-providers";
@@ -31,6 +32,7 @@ import {
   signUpThrottle,
 } from "./auth-rate-limits";
 import { getAppBaseUrl } from "@/server/config/app-url";
+import { getCurrentUser } from "@/server/dal/user";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import { sendWelcomeEmail } from "@/server/email/mailer";
@@ -135,7 +137,7 @@ export async function startOAuthSignIn(
   if (result.data.intent === "signup") {
     cookieStore.set(
       oauthSignupIntentCookieName,
-      createOAuthSignupIntent(result.data.locale),
+      createOAuthSignupIntent(result.data.locale, result.data.audience),
       {
         httpOnly: true,
         maxAge: oauthSignupIntentMaxAgeSeconds,
@@ -266,6 +268,7 @@ export async function signUp(
       data: {
         display_name: result.data.displayName,
         locale: result.data.locale,
+        account_type: result.data.audience,
       },
       emailRedirectTo: new URL(
         `${getLocalePrefix(result.data.locale)}/auth/callback?next=${callbackAudienceParam(
@@ -501,6 +504,47 @@ export async function updatePassword(
   }
 
   redirect(`${getLocalePrefix(result.data.locale)}/login?reset=1`);
+}
+
+/**
+ * Activates an additional account workspace for the current identity. The
+ * database RPC rejects inactive profiles and any workspace suspended by an
+ * administrator; an employer workspace still does not grant company access
+ * without an active company_members record.
+ */
+export async function activateAccountWorkspace(formData: FormData): Promise<never> {
+  const parsed = accountAudienceSchema.safeParse(formData.get("accountType"));
+  if (!parsed.success) return redirectLocalized("/");
+
+  const user = await getCurrentUser();
+  if (!user) {
+    return redirectLocalized(`/login?audience=${parsed.data}`);
+  }
+  if (user.status !== "active") {
+    return redirect(`${getLocalePrefix(user.locale)}/login?error=account`);
+  }
+
+  const supabase = await createSupabaseServerClient({ allowCookieWrites: true });
+  const { error } = await supabase.rpc("activate_user_account_type", {
+    _account_type: parsed.data,
+  });
+
+  if (error) {
+    console.error("The account workspace could not be activated.", {
+      code: error.code,
+      accountType: parsed.data,
+    });
+    if (error.code === "42501") {
+      return redirectLocalized(
+        `/register?audience=${parsed.data}&activate=1&error=workspace`,
+      );
+    }
+    throw new Error("The account workspace could not be activated.", {
+      cause: error,
+    });
+  }
+
+  redirect(resolveAuthDestination(parsed.data, user.locale));
 }
 
 export async function signOut(): Promise<void> {
