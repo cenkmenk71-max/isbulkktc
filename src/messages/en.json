@@ -839,29 +839,28 @@
   },
   "CompanyRegistration": {
     "eyebrow": "{name} · Employer workspace",
-    "title": "Register your company.",
-    "description": "Add your company details. Your registration will be reviewed; listings cannot be published until verification is complete.",
-    "back": "Back to my candidate profile",
+    "title": "Create your company workspace.",
+    "description": "Enter your company name to create your employer workspace. We generate the company URL automatically. Next, complete the company profile and submit it for review. Listings cannot be published until the company is verified.",
+    "back": "Back to home",
     "nameLabel": "Company name",
     "namePlaceholder": "Your company name",
-    "slugLabel": "Company URL name",
-    "slugHint": "The short name your company will use on the platform.",
+    "slugHint": "Your company URL name is generated automatically from the company name; you do not need to enter it.",
     "saving": "Saving…",
-    "submit": "Submit for review",
-    "storyEyebrow": "COMPANY REGISTRATION",
-    "storyTitle": "Start by sharing your details.",
-    "storyBody": "Submitted company details enter the review process. Publishing listings is not available until verification is complete.",
+    "submit": "Create company workspace",
+    "storyEyebrow": "EMPLOYER COMPANY SETUP",
+    "storyTitle": "Start by creating your company workspace.",
+    "storyBody": "After the company workspace is created, your employer dashboard opens. Complete the company profile there and submit it for review. Listings remain unavailable until verification is complete.",
     "sceneMediaLabel": "Northern Cyprus in pictures and video",
     "sceneVideoUnavailable": "This video is unavailable right now.",
     "messages": {
-      "invalid": "Check the company name and URL name, then try again.",
-      "duplicate": "This company URL name is already in use.",
+      "invalid": "Check the company name and try again.",
+      "duplicate": "A unique company URL could not be generated. Please try again.",
       "unauthorized": "Your session may have expired. Sign in again and retry.",
       "failed": "The company registration could not be created. Please try again.",
-      "saved": "Your company has been submitted for review. Listings cannot be published until verification is complete."
+      "saved": "Your company workspace has been created. You are being sent to the employer dashboard to complete the company profile."
     },
-    "slugPurpose": "This is your company's short, unique name on the platform. It is generated automatically from the company name, and you can change it.",
-    "slugPreviewLabel": "Short name:"
+    "slugPurpose": "This short name is used in your company page URL. The platform keeps it unique and automatically adjusts it when needed.",
+    "slugPreviewLabel": "Suggested short name:"
   },
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC features",
@@ -2271,7 +2270,7 @@
   "AdminAccountDirectory": {
     "eyebrow": "User and identity management",
     "title": "Account classification",
-    "description": "Each person uses one sign-in identity. Candidate profiles and active company memberships determine whether an account is candidate-only, employer-only, both, or unclassified. The last selected workspace is shown separately.",
+    "description": "Each person uses one sign-in identity. Candidate and employer workspaces can both be active under the same account. Classification comes from persistent workspace registrations; the last selected workspace, candidate profile, and company memberships are shown separately.",
     "searchLabel": "Search users",
     "searchPlaceholder": "Name or user ID",
     "searchButton": "Search",
@@ -2284,8 +2283,8 @@
     "emptyDescription": "Change the search term and try again.",
     "user": "User",
     "classification": "Account type",
-    "candidateWorkspace": "Candidate profile",
-    "employerWorkspace": "Company memberships",
+    "candidateWorkspace": "Candidate workspace",
+    "employerWorkspace": "Employer workspace and company memberships",
     "selectedWorkspace": "Last selected workspace",
     "status": "Account status",
     "createdAt": "Registered",
@@ -2304,7 +2303,16 @@
     "statusActive": "Active",
     "statusSuspended": "Suspended",
     "statusClosed": "Closed",
-    "statusUnknown": "Unknown"
+    "statusUnknown": "Unknown",
+    "candidateProfilePresent": "Candidate profile exists",
+    "noCompanyYet": "No company created yet",
+    "workspaceNotRegistered": "Not registered",
+    "activateWorkspace": "Activate workspace",
+    "suspendWorkspace": "Suspend workspace",
+    "workspaceUpdated": "Workspace status was updated.",
+    "workspaceFailed": "Workspace status could not be updated. Check the user status and your permissions.",
+    "workspaceDenied": "AAL2 verification is required for this action.",
+    "workspaceControlsUnavailable": "Workspace management is unavailable until the database migration is deployed. The existing account classification is shown read-only."
   },
   "CompanyBilling": {
     "title": "Payments and listing packages",
@@ -2350,5 +2358,17 @@
       "invalid": "Check the sender name, transaction reference and transfer date.",
       "duplicateReference": "This transfer reference was already used in another notification."
     }
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Workspaces",
+    "candidate": "Candidate",
+    "employer": "Employer",
+    "switchCandidate": "Switch to candidate",
+    "switchEmployer": "Switch to employer",
+    "activateCandidate": "Add candidate workspace",
+    "activateEmployer": "Add employer workspace",
+    "selected": "Selected",
+    "suspended": "Suspended by an administrator",
+    "adminAccounts": "Account classification"
   }
 }
