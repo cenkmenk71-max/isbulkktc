@@ -12,3 +12,5 @@ comment on function public.publish_approved_job(uuid) is
   'Execution is intentionally revoked until per-job duration and price snapshots are implemented, validated and atomically enforced. Do not re-grant client execution to this legacy package-duration RPC.';
 
 commit;
+-- Rollout is intentionally separate from application deployment: verify the production backup,
+-- migration ledger and approval runbook before applying this migration to the live database.
