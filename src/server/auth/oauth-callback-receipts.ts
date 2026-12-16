@@ -18,6 +18,9 @@ type StoredReceiptState = Exclude<
 type ReceiptRow = {
   state: StoredReceiptState;
   updated_at: string;
+  auth_flow: OAuthCallbackFlow;
+  locale: "tr" | "en" | "ru" | "el" | "fa" | "de" | "he";
+  audience: "candidate" | "employer";
 };
 
 const RECEIPT_TTL_MS = 24 * 60 * 60 * 1000;
@@ -29,7 +32,7 @@ async function readReceipt(
 ): Promise<ReceiptRow | null> {
   const { data, error } = await supabase
     .from("oauth_callback_receipts")
-    .select("state, updated_at")
+    .select("state, updated_at, auth_flow, locale, audience")
     .eq("flow_id", flowId)
     .maybeSingle();
 
@@ -73,6 +76,17 @@ export async function claimOAuthCallbackReceipt(input: {
 
   const existing = await readReceipt(supabase, input.flowId);
   if (existing) {
+    // The flow id is not an authorization grant. Bind its first reservation to
+    // the callback's expected flow, locale and audience so a forged URL cannot
+    // replay a receipt into a different auth path.
+    if (
+      existing.auth_flow !== input.flow ||
+      existing.locale !== input.locale ||
+      existing.audience !== input.audience
+    ) {
+      return "failed";
+    }
+
     const updatedAt = Date.parse(existing.updated_at);
     if (
       existing.state === "processing" &&
