@@ -138,12 +138,19 @@ const sourceListingUrlSchema = z
   );
 
 const nullableSourceProfileUrlSchema = sourceProfileUrlSchema.nullable();
+const localVerifiedLogoUrlSchema = z
+  .string()
+  .max(2048)
+  .regex(/^\\/logos\\/[a-z0-9-]+[.]svg$/);
+
 const nullableSourceLogoUrlSchema = z.preprocess(
   (value) =>
-    typeof value === "string" && !isSupportedEmployerLogoUrl(value)
+    typeof value === "string" &&
+    !isSupportedEmployerLogoUrl(value) &&
+    !/^\\/logos\\/[a-z0-9-]+[.]svg$/.test(value)
       ? null
       : value,
-  sourceLogoUrlSchema.nullable(),
+  z.union([sourceLogoUrlSchema, localVerifiedLogoUrlSchema]).nullable(),
 );
 const nullableSourceListingUrlSchema = sourceListingUrlSchema.nullable();
 
