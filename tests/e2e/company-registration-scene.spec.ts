@@ -251,7 +251,7 @@ test("employer can change or clear a directory branch and enter a company name m
     const directorySearch = page.getByRole("combobox", {
       name: "Find your company in the directory",
     });
-    const options = page.getByRole("option");
+    const options = page.locator('[role="listbox"] [role="option"]');
 
     // A one-character query must never render the full directory.
     await directorySearch.fill("a");
