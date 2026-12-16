@@ -207,26 +207,26 @@ select ok(
 );
 
 select ok(
-  case
-    when pg_catalog.to_regclass('public.user_account_types') is null then true
-    else
-      (select c.relrowsecurity
-       from pg_catalog.pg_class as c
-       where c.oid = 'public.user_account_types'::regclass)
-      and has_table_privilege('authenticated', 'public.user_account_types', 'SELECT')
-      and not has_table_privilege('anon', 'public.user_account_types', 'SELECT')
-      and not has_table_privilege('authenticated', 'public.user_account_types', 'INSERT')
-      and not has_table_privilege('authenticated', 'public.user_account_types', 'UPDATE')
-      and not has_table_privilege('authenticated', 'public.user_account_types', 'DELETE')
-      and exists (
-        select 1 from pg_catalog.pg_policy as p
-        where p.polrelid = 'public.user_account_types'::regclass
-          and p.polname = 'user_account_types_read_own'
-          and p.polcmd = 'r'
-          and pg_catalog.pg_get_expr(p.polqual, p.polrelid) like '%auth.uid%'
-      )
-  end,
-  'optional workspace-entitlement table is read-only to members and row-scoped'
+  exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'profiles'
+      and column_name = 'account_audience'
+  )
+  and not has_column_privilege(
+    'authenticated',
+    'public.profiles',
+    'account_audience',
+    'INSERT'
+  )
+  and not has_column_privilege(
+    'authenticated',
+    'public.profiles',
+    'account_audience',
+    'UPDATE'
+  ),
+  'the server-authoritative account mode is stored on profiles and cannot be self-assigned'
 );
 
 -- The live-support read is a member-only table grant, scoped by RLS to the

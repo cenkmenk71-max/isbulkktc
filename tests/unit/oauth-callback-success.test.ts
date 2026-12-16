@@ -28,9 +28,13 @@ test("the OAuth callback never fails a request that already has a session", () =
   // session. The other two exits are deliberate security failures: if the
   // server-authoritative account mode cannot be persisted, the new session is
   // revoked before the callback sends the visitor to login.
-  const failureIndexes = [
-    ...afterExchange.matchAll(/new URL\\(failurePath, appBaseUrl\\)/g),
-  ].map((match) => match.index ?? -1);
+  const failureNeedle = "new URL(failurePath, appBaseUrl)";
+  const failureIndexes: number[] = [];
+  let failureIndex = afterExchange.indexOf(failureNeedle);
+  while (failureIndex !== -1) {
+    failureIndexes.push(failureIndex);
+    failureIndex = afterExchange.indexOf(failureNeedle, failureIndex + failureNeedle.length);
+  }
   assert.equal(
     failureIndexes.length,
     3,
@@ -58,9 +62,8 @@ test("the OAuth callback never fails a request that already has a session", () =
 
   // Success exits use the persisted, server-verified account audience, never
   // the unvalidated URL choice after authentication.
-  assert.match(
-    afterExchange,
-    /resolveAuthDestination\\(effectiveAudience, locale\\)/,
+  assert.ok(
+    afterExchange.includes("resolveAuthDestination(effectiveAudience, locale)"),
     "the callback must end on the persisted account-mode destination",
   );
 });
