@@ -505,7 +505,13 @@ export function renderSalesTeamEmail(input: SalesLeadInput): RenderedEmail {
   };
 }
 
-export type EngagementJob = { title: string; company: string; url?: string; logoUrl?: string | null };
+export type EngagementJob = {
+  title: string;
+  company: string;
+  url?: string;
+  logoUrl?: string | null;
+  location?: string | null;
+};
 
 /** Periodic "jobs picked for you" digest; the only promotional family. */
 export function renderEngagementEmail(input: SiteContext & {
@@ -536,12 +542,16 @@ export function renderEngagementEmail(input: SiteContext & {
       const linkedLabel = job.url
         ? `<a href="${escapeHtml(job.url)}" style="color:${BRAND.green};text-decoration:none;font-weight:600;">${escapeHtml(label)}</a>`
         : `<span style="font-weight:600;">${escapeHtml(label)}</span>`;
+      const location = job.location?.trim()
+        ? `<p style="margin:5px 0 0;color:#626d67;font-size:12px;line-height:1.45;">&#128205; ${escapeHtml(job.location.trim())}</p>`
+        : "";
+      const content = `<td valign="middle">${linkedLabel}${location}</td>`;
       const logo = logoUrl
         ? `<td width="56" valign="middle" style="width:56px;padding:4px 12px 4px 0;"><img src="${escapeHtml(logoUrl)}" width="48" height="48" alt="${escapeHtml(job.company)}" style="display:block;width:48px;height:48px;object-fit:contain;border:0;border-radius:8px;background:#ffffff;" /></td>`
         : "";
       return logoUrl
-        ? `<li style="margin:0 0 10px;list-style:none;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;"><tr>${logo}<td valign="middle">${linkedLabel}</td></tr></table></li>`
-        : `<li style="margin:0 0 8px;">${linkedLabel}</li>`;
+        ? `<li style="margin:0 0 10px;list-style:none;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;"><tr>${logo}${content}</tr></table></li>`
+        : `<li style="margin:0 0 10px;">${content}</li>`;
     })
     .join("");
   const opts = {
