@@ -8,6 +8,7 @@ export type OAuthCallbackReceiptState =
   | "processing"
   | "completed"
   | "failed"
+  | "blocked"
   | "missing_verifier";
 
 type StoredReceiptState = Exclude<
@@ -164,7 +165,7 @@ export async function waitForOAuthCallbackReceipt(
 
 async function setReceiptState(
   flowId: string,
-  state: "completed" | "failed",
+  state: "completed" | "failed" | "blocked",
 ): Promise<void> {
   const supabase = createSupabaseServiceClient();
   const now = new Date();
@@ -191,4 +192,9 @@ export function completeOAuthCallbackReceipt(flowId: string): Promise<void> {
 
 export function failOAuthCallbackReceipt(flowId: string): Promise<void> {
   return setReceiptState(flowId, "failed");
+}
+
+
+export function blockOAuthCallbackReceipt(flowId: string): Promise<void> {
+  return setReceiptState(flowId, "blocked");
 }

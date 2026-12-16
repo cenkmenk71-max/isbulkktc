@@ -24,6 +24,7 @@ import {
 } from "@/features/identity/pkce-cookie-diagnostics";
 import {
   claimOAuthCallbackReceipt,
+  blockOAuthCallbackReceipt,
   completeOAuthCallbackReceipt,
   failOAuthCallbackReceipt,
   waitForOAuthCallbackReceipt,
@@ -122,13 +123,15 @@ function getPkceCookieDiagnostics(
 
 async function finalizePkceReceipt(
   flowId: string | undefined,
-  state: "completed" | "failed",
+  state: "completed" | "failed" | "blocked",
 ): Promise<void> {
   if (!flowId) return;
 
   try {
     if (state === "completed") {
       await completeOAuthCallbackReceipt(flowId);
+    } else if (state === "blocked") {
+      await blockOAuthCallbackReceipt(flowId);
     } else {
       await failOAuthCallbackReceipt(flowId);
     }
@@ -267,6 +270,7 @@ export async function GET(request: NextRequest) {
   // though Supabase has already cleared that cookie.
   let receiptClaimed = false;
   let receiptReplay = false;
+  let receiptBlockedReplay = false;
   if (flowId) {
     const storageKey = getPkceStorageKey();
     const hasVerifierCookie = Boolean(
@@ -295,6 +299,8 @@ export async function GET(request: NextRequest) {
         receiptClaimed = true;
       } else if (receiptState === "completed") {
         receiptReplay = true;
+      } else if (receiptState === "blocked") {
+        receiptBlockedReplay = true;
       } else if (receiptState === "processing") {
         // The original request is still in flight. Check the current request
         // cookie once, but never start a second exchange while the lease exists.
@@ -353,6 +359,15 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  if (receiptBlockedReplay) {
+    // The original exchange was refused by the account-status kill switch.
+    // Replays must preserve that outcome without trying the one-time code.
+    return redirectBlockedAccount(
+      supabase,
+      new URL(resolveAccountBlockedPath(locale, audience), appBaseUrl),
+    );
+  }
+
   let exchangeErrorCode: string | null = null;
   if (receiptReplay) {
     // Re-enter the existing-session recovery path below without asking GoTrue
@@ -385,6 +400,19 @@ export async function GET(request: NextRequest) {
 
     if (!sessionUser) {
       if (receiptClaimed) await finalizePkceReceipt(flowId, "failed");
+      if (receiptReplay) {
+        // A completed replay can arrive with the original request's pre-login
+        // Cookie header. The first callback owns the Set-Cookie response; this
+        // duplicate must not exchange the authorization code or report failure.
+        if (isResetFlow) {
+          return redirectAndClearOAuthIntent(
+            new URL(`${getLocalePrefix(locale)}/reset-password`, appBaseUrl),
+          );
+        }
+        return redirectAndClearOAuthIntent(
+          new URL(resolveAuthDestination(audience, locale), appBaseUrl),
+        );
+      }
       // Reduce the raw code to a closed reason for the URL (never echo it), but
       // keep the raw code in the log — that is where an operator diagnoses it.
       console.error("Supabase auth callback failed.", {
@@ -403,7 +431,7 @@ export async function GET(request: NextRequest) {
     // The retry path minted (or found) a live session too, so the kill switch
     // applies here as well.
     if (await isCallbackAccountBlocked(supabase, sessionUser.id)) {
-      if (flowId) await finalizePkceReceipt(flowId, "completed");
+      if (flowId) await finalizePkceReceipt(flowId, "blocked");
       return redirectBlockedAccount(
         supabase,
         new URL(resolveAccountBlockedPath(locale, audience), appBaseUrl),
@@ -455,7 +483,7 @@ export async function GET(request: NextRequest) {
   // left for the visitor to clear: the login page's `error=account` branch
   // explains the refusal, but only this client can actually revoke the cookie.
   if (user && (await isCallbackAccountBlocked(supabase, user.id))) {
-    if (flowId) await finalizePkceReceipt(flowId, "completed");
+    if (flowId) await finalizePkceReceipt(flowId, "blocked");
     return redirectBlockedAccount(
       supabase,
       new URL(resolveAccountBlockedPath(locale, audience), appBaseUrl),

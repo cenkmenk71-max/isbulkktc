@@ -1,6 +1,6 @@
 begin;
 
-select plan(8);
+select plan(9);
 
 select has_table('public', 'oauth_callback_receipts', 'receipt table exists');
 
@@ -39,9 +39,17 @@ select is(
 );
 select is(
   (select state from public.oauth_callback_receipts
-   where flow_id='a0000000000000000000000000000001'),
+   where flow_id='a0000000000000000000000000001'),
   'processing',
   'replay cannot overwrite the original reservation'
+);
+
+select lives_ok(
+  $insert into public.oauth_callback_receipts
+    (flow_id, auth_flow, state, locale, audience, expires_at)
+    values ('a0000000000000000000000000000002', 'oauth', 'blocked', 'tr',
+      'candidate', pg_catalog.now() + interval '30 minutes')$,
+  'an account-blocked callback outcome is persisted separately'
 );
 
 select * from finish();
