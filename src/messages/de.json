@@ -2248,7 +2248,7 @@
     "searchButton": "Suchen",
     "resetFilters": "Suche zurücksetzen",
     "resultCount": "{count, number} Benutzer",
-    "pageOf": "Seite {current} von {total}",
+    "pageOf": "Seite {current, number} von {total, number}",
     "previousPage": "Zurück",
     "nextPage": "Weiter",
     "emptyTitle": "Keine Benutzer gefunden",
