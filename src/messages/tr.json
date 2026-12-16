@@ -537,11 +537,11 @@
           "title": "Kurumsal",
           "summary": "İlan adedi ve süreleri önceden belirlenmiş, yazılı özel teklif isteyen kuruluşlar için."
         }
-      },
-      "companySetupSuccess": {
-        "title": "Şirketiniz başarıyla kaydedildi!",
-        "description": "Firmanıza uygun ilan paketini seçip hemen yayınlamaya başlayabilirsiniz."
       }
+    },
+    "companySetupSuccess": {
+      "title": "Şirketiniz başarıyla kaydedildi!",
+      "description": "Firmanıza uygun ilan paketini seçip hemen yayınlamaya başlayabilirsiniz."
     }
   },
   "Nav": {

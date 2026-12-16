@@ -139,9 +139,7 @@ export function CompanySetupCelebration() {
 
   if (!showBanner) return null;
 
-  // @ts-expect-error - new translation key not yet in generated types
   const title = t("companySetupSuccess.title");
-  // @ts-expect-error - new translation key not yet in generated types
   const description = t("companySetupSuccess.description");
 
   return (

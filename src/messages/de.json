@@ -639,11 +639,11 @@
           "title": "Unternehmen",
           "summary": "Für Organisationen, die ein schriftliches Angebot mit festgelegter Anzeigenzahl und Laufzeit benötigen."
         }
-      },
-      "companySetupSuccess": {
-        "title": "Ihr Unternehmen wurde erfolgreich registriert!",
-        "description": "Wählen Sie das passende Stellenanzeigen-Paket für Ihr Unternehmen und veröffentlichen Sie sofort."
       }
+    },
+    "companySetupSuccess": {
+      "title": "Ihr Unternehmen wurde erfolgreich registriert!",
+      "description": "Wählen Sie das passende Stellenanzeigen-Paket für Ihr Unternehmen und veröffentlichen Sie sofort."
     }
   },
   "AboutPage": {

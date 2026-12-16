@@ -843,6 +843,23 @@ test("package inquiry messages expose the same placeholders and quote fallbacks 
   }
 });
 
+test("company setup success banner messages live in the namespace consumed by the component", () => {
+  for (const locale of locales) {
+    const messages = flatten(readMessages(locale));
+    for (const key of ["title", "description"]) {
+      assert.ok(
+        messages[`PackagesPage.companySetupSuccess.${key}`],
+        `${locale} is missing the company setup success ${key}`,
+      );
+      assert.equal(
+        messages[`PackagesPage.showcase.companySetupSuccess.${key}`],
+        undefined,
+        `${locale} must not nest the banner key below showcase`,
+      );
+    }
+  }
+});
+
 test("Hebrew homepage, navigation and job search use localized interface copy", () => {
   const hebrew = flatten(readMessages("he"));
   const english = flatten(readMessages("en"));
