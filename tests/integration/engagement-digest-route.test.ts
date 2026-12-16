@@ -472,7 +472,7 @@ test("a featured-job search failure answers 502 instead of masquerading as an em
     assert.equal(res.status, 502);
     assertNoStore(res);
     assert.deepEqual(await res.json(), {
-      message: "Featured jobs are temporarily unavailable",
+      message: "New published jobs are temporarily unavailable",
     });
     assert.deepEqual(recorded.engagementMail, []);
     assert.deepEqual(
