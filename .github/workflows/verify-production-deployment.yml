@@ -26,6 +26,11 @@ on:
         description: "Commit SHA to expect on production (defaults to the checked-out HEAD)"
         type: string
         required: false
+      sync_auth_templates:
+        description: "Apply only the repository-pinned seven Auth email templates/subjects and notification switch"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -87,6 +92,17 @@ jobs:
         # main. A manual run passes no tip: the caller named the commit explicitly
         # and means to verify it even if it is no longer the tip.
         run: node scripts/verify-production-deployment.mjs --expect "${{ steps.expect.outputs.sha }}" --tip "${{ steps.tip.outputs.sha }}"
+
+      # A separate, explicitly enabled manual option applies only the pinned
+      # Auth email template bodies, localized subjects and the password-changed
+      # notification switch. The sync script PATCHes these exact mailer_* keys;
+      # it does not push site_url, SMTP, OAuth, CAPTCHA, redirects or MFA fields.
+      - name: Sync repository-pinned Auth email templates
+        if: github.event_name == 'workflow_dispatch' && inputs.sync_auth_templates
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+        run: node scripts/sync-auth-templates.mjs
 
       # Advisory only. These settings live in the Supabase and Cloudflare
       # consoles, not in the repository, so nothing else can see them — but a
