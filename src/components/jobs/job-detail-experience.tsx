@@ -126,6 +126,21 @@ export async function JobDetailExperience({
     applicationInstructions ||
     applicationContactName,
   );
+  const hasCompanyPublicDetails = Boolean(
+    companyProfileDescription ||
+    (companyWebsiteHost && job.company.website) ||
+    companyPhone ||
+    companyEmail ||
+    companyFullAddress ||
+    companyPublicDistrict,
+  );
+  const shouldShowApplicationForm =
+    job.publication_source === "platform" &&
+    (!isAuthenticatedMember || canViewEmployerContacts);
+  const shouldShowAside =
+    shouldShowApplicationForm ||
+    hasPublicApplicationContact ||
+    hasCompanyPublicDetails;
   const workLocationIsSpecific = Boolean(
     workLocation &&
     !workLocation.includes(";") &&
@@ -232,7 +247,7 @@ export async function JobDetailExperience({
             ) : null}
           </header>
 
-          <div className="job-detail-columns">
+          <div className={`job-detail-columns${shouldShowAside ? "" : " job-detail-columns--full-width"}`}>
             <div className="job-detail-main">
               {description ? (
                 <section className="job-detail-section" data-reveal>
@@ -265,9 +280,9 @@ export async function JobDetailExperience({
                 </section>
               ) : null}
             </div>
-            <aside className="job-detail-aside">
-              {job.publication_source === "platform" &&
-              (!isAuthenticatedMember || canViewEmployerContacts) ? (
+            {shouldShowAside ? (
+              <aside className="job-detail-aside">
+                {shouldShowApplicationForm ? (
                 <JobApplicationForm
                   contact={applicationContact}
                   jobId={job.id}
@@ -328,7 +343,9 @@ export async function JobDetailExperience({
                   ) : null}
                 </section>
               ) : null}
-              <section className="job-detail-company-card">
+              {hasCompanyPublicDetails ? (
+                <section className="job-detail-company-card">
+
                 <span>{t("companyLabel")}</span>
                 {companyProfileDescription ? <p>{companyProfileDescription}</p> : null}
                   {companyWebsiteHost && job.company.website ? (
@@ -369,14 +386,10 @@ export async function JobDetailExperience({
                     {t("companyLocation")}: {companyPublicDistrict}
                   </p>
                 ) : null}
-                <div className="job-detail-company-links">
-                  <Link className="job-detail-company-link" href="/companies">
-                    {t("companyDirectoryLink")}
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </Link>
-                </div>
-              </section>
-            </aside>
+                </section>
+              ) : null}
+              </aside>
+            ) : null}
           </div>
         </article>
       </div>
