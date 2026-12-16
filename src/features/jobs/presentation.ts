@@ -129,3 +129,46 @@ export function isRedundantJobSummary(
   if (!stem) return false;
   return normalize(description).startsWith(stem);
 }
+
+
+const internalJobCopyPatterns = [
+  /\\bkaynak\\s+(?:ilanda|ilanında|afişte|afişinde|paylaşımında)\\b/i,
+  /\\bresm[iî]\\s+iletişim\\s+sayfasıyla\\s+eşleş/i,
+  /\\b(?:doğrulama|teyit)\\s+bekliyor/i,
+  /\\b(?:işveren|işletme)(?:in)?\\s+(?:adı|unvanı).*?(?:belirtilmemiş|doğrulanmamış|teyit)/i,
+  /\\baçık\\s+adres(?:i|inin).*?(?:belirtilmemiş|kaynak)/i,
+  /\\bnumaranın.*?(?:eşleş|doğrulan)/i,
+];
+
+function normalizeJobCopyKey(value: string): string {
+  return value.normalize("NFC").replace(/\\s+/g, " ").trim().toLocaleLowerCase("tr");
+}
+
+/**
+ * Removes internal source-verification notes and repeated sentences before
+ * job copy reaches a public page. Real application instructions remain intact.
+ */
+export function cleanPublicJobText(
+  value: string | null | undefined,
+): string | null {
+  if (!value?.trim()) return null;
+
+  const seen = new Set<string>();
+  const sentences = value
+    .replace(/\\r/g, "")
+    .split(/\\n+/)
+    .flatMap((line) =>
+      line.split(/(?<=[.!?])\\s+(?=[A-ZÇĞİÖŞÜ0-9“"'])/u),
+    )
+    .map((line) => line.replace(/\\s+/g, " ").trim())
+    .filter(Boolean)
+    .filter((line) => !internalJobCopyPatterns.some((pattern) => pattern.test(line)))
+    .filter((line) => {
+      const key = normalizeJobCopyKey(line);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+  return sentences.length > 0 ? sentences.join("\\n") : null;
+}
