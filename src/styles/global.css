@@ -14066,6 +14066,10 @@ html[dir="rtl"] input[name="slug"] {
   gap: clamp(26px, 5vw, 56px);
   padding: clamp(26px, 5vw, 54px);
 }
+
+.job-detail-columns.job-detail-columns--full-width {
+  grid-template-columns: minmax(0, 1fr);
+}
 .job-detail-main {
   min-width: 0;
 }
