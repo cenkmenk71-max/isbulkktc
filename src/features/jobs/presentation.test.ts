@@ -31,7 +31,7 @@ test("cleanPublicJobText removes internal employer freshness checks", () => {
 
 test("cleanPublicJobText removes exact repeated sentences", () => {
   assert.equal(
-    cleanPublicJobText("Müşteri taleplerini yanıtlayın. Müşteri taleplerini yanıtlayın."),
+    cleanPublicJobText("Müşteri taleplerini yanıtlayın. Müşteri taleplerini yanıtlayın"),
     "Müşteri taleplerini yanıtlayın.",
   );
 });
