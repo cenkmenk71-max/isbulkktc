@@ -2285,7 +2285,16 @@
     "statusUnknown": "לא ידוע",
     "candidateProfilePresent": "קיים פרופיל מועמד",
     "noCompanyYet": "עדיין לא נוצרה חברה",
-    "workspaceNotRegistered": "לא רשום"
+    "workspaceNotRegistered": "לא רשום",
+    "workspaceActive": "פעיל",
+    "workspaceSuspended": "הושעה על ידי מנהל",
+    "workspaceMissing": "לא הוקצה",
+    "activateCandidate": "הפעלת סביבת מועמד",
+    "suspendCandidate": "השעיית סביבת מועמד",
+    "activateEmployer": "הפעלת סביבת מעסיק",
+    "suspendEmployer": "השעיית סביבת מעסיק",
+    "updateSuccess": "סביבת החשבון עודכנה.",
+    "updateError": "לא ניתן לעדכן את סביבת העבודה. בדקו את מצב החשבון ואת הרשאות המנהל."
   },
   "CompanyBilling": {
     "title": "תשלומים וחבילות פרסום",
