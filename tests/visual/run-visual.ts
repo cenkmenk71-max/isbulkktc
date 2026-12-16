@@ -115,7 +115,7 @@ async function assertShotContent(page: Page, shot: VisualShot): Promise<void> {
   if (shot.name === "job-detail-card") {
     const card = page.locator(".job-detail-card");
     if (!(await card.isVisible())) throw new Error("job detail card is not visible");
-    if ((await card.locator(".job-detail-badge, .job-detail-source-link").count()) > 0) {
+    if ((await card.locator(".job-detail-badge").count()) > 0) {
       throw new Error("source-site metadata is visible on the public job detail");
     }
     if ((await card.locator(".job-detail-section--bullets").count()) < 2) {
@@ -123,6 +123,16 @@ async function assertShotContent(page: Page, shot: VisualShot): Promise<void> {
     }
     if ((await card.locator(".job-detail-list-item").count()) < 1) {
       throw new Error("structured job sections do not contain visible list items");
+    }
+    const sourceLinks = card.locator(".job-detail-source-link");
+    for (let index = 0; index < (await sourceLinks.count()); index += 1) {
+      const sourceLink = sourceLinks.nth(index);
+      if ((await sourceLink.innerText()).trim()) {
+        throw new Error("source links must remain icon-only without explanatory copy");
+      }
+      if (!(await sourceLink.getAttribute("aria-label"))) {
+        throw new Error("icon-only source links need an accessible label");
+      }
     }
     const lines = await card.locator(".job-detail-list-item").allInnerTexts();
     const normalized = lines.map((line) =>
