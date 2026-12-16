@@ -50,12 +50,12 @@ test("the notification payload carries the switch for every pinned notification"
 test("every hosted Auth email template renders Hebrew copy in RTL and preserves action placeholders", () => {
   const payload = buildTemplatePayload();
   const expectedTokens = {
-    confirmation: [".Email", ".ConfirmationURL"],
-    recovery: [".Email", ".RecoveryURL"],
-    invite: [".Email", ".InviteURL"],
-    magic_link: [".Email", ".ConfirmationURL"],
-    email_change: [".NewEmail", ".EmailChangeURL"],
-    reauthentication: [".Token"],
+    confirmation: [".Email", ".ConfirmationURL", ".SiteURL"],
+    recovery: [".Email", ".ConfirmationURL", ".SiteURL"],
+    invite: [".Email", ".ConfirmationURL", ".SiteURL"],
+    magic_link: [".Email", ".ConfirmationURL", ".SiteURL"],
+    email_change: [".NewEmail", ".ConfirmationURL", ".SiteURL"],
+    reauthentication: [".Token", ".SiteURL"],
     password_changed_notification: [".Email", ".SiteURL"],
   };
 
