@@ -116,9 +116,11 @@ export const getActiveCandidateContact = cache(async (): Promise<{
 });
 
 /**
- * Public employer contacts are visible only to an active candidate account.
- * An account with an active company membership is an employer account and
- * never receives this entitlement, even if it also has a candidate profile.
+ * Public employer contacts are visible only when the active session is in the
+ * explicitly selected candidate mode and has an active candidate profile.
+ * Company membership alone never grants access to another employer's contacts:
+ * a dual-role user in employer mode remains blocked, while candidate mode is
+ * evaluated independently of their access to their own company workspace.
  */
 export const getActiveCandidateViewerContact = cache(async (): Promise<{
   email: string | null;
@@ -142,13 +144,6 @@ export const getActiveCandidateViewerContact = cache(async (): Promise<{
   return candidate;
 });
 
-/**
- * Creates the minimal candidate marker for a user who has explicitly entered
- * through the candidate registration/sign-in flow. The row is idempotent and
- * its owner is always derived from the verified server session. A dual-role
- * user may have both candidate and employer memberships; the active account
- * mode is what determines public contact visibility.
- */
 /**
  * Persists the explicitly selected account mode after successful authentication.
  * The identity is always obtained from the server-verified session. Users with
@@ -198,6 +193,13 @@ export async function persistAccountAudienceForCurrentUser(
   return effectiveAudience;
 }
 
+/**
+ * Creates the minimal candidate marker for a user who has explicitly entered
+ * through the candidate registration/sign-in flow. The row is idempotent and
+ * its owner is always derived from the verified server session. A dual-role
+ * user may have both candidate and employer memberships; the active account
+ * mode is what determines public contact visibility.
+ */
 export async function ensureCandidateProfileForCurrentUser(): Promise<void> {
   const user = await getCurrentUser();
   if (
