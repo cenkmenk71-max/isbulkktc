@@ -47,6 +47,20 @@ values
   ('10000000-0000-4000-8000-000000000002', 'Candidate B'),
   ('10000000-0000-4000-8000-000000000003', 'Company A owner applicant');
 
+update public.profiles
+set account_audience = 'candidate'
+where id in (
+  '10000000-0000-4000-8000-000000000001',
+  '10000000-0000-4000-8000-000000000002'
+);
+
+update public.profiles
+set account_audience = 'employer'
+where id in (
+  '10000000-0000-4000-8000-000000000003',
+  '10000000-0000-4000-8000-000000000004'
+);
+
 insert into public.companies (id, name, slug, verification_status)
 values
   ('20000000-0000-4000-8000-000000000001', 'Verified Company A', 'verified-company-a', 'verified'),

@@ -430,6 +430,7 @@ select is(
     'apply_to_job(_job_id uuid, _cover_letter text)',
     'apply_to_job(_job_id uuid, _cover_letter text, _share_contact_email boolean, _resume_id uuid)',
     'archive_conversation(_conversation_id uuid)',
+    'can_view_employer_contacts()',
     'create_company(company_name text, company_slug text)',
     'create_order(_company_id uuid, _listing_plan_code text, _duration_days integer)',
     'create_payment_confirmation(_company_id uuid, _package_id uuid, _duration_days integer)',

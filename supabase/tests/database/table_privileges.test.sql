@@ -70,11 +70,6 @@ select is(
     'support_messages',
     'support_threads',
     'talent_pool_entries',
-    case
-      when pg_catalog.to_regclass('public.user_account_types') is not null
-        then 'user_account_types'
-      else null
-    end,
     'user_roles'
   ]::text[],
   'only reviewed tables are reachable by anon/authenticated'

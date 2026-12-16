@@ -24,33 +24,44 @@ test("the OAuth callback never fails a request that already has a session", () =
 
   const afterExchange = source.slice(exchangeIndex);
 
-  // A PKCE code is single-use: when the same callback is delivered twice the
-  // second exchange answers `flow_state_not_found` while the visitor is already
-  // signed in. So the *only* failure redirect that may follow the exchange must
-  // be gated on a session check — never returned unconditionally.
-  const failureRedirects =
-    afterExchange.split("new URL(failurePath, appBaseUrl)").length - 1;
+  // The first failure exit is only for an exchange error with no live
+  // session. The other two exits are deliberate security failures: if the
+  // server-authoritative account mode cannot be persisted, the new session is
+  // revoked before the callback sends the visitor to login.
+  const failureIndexes = [
+    ...afterExchange.matchAll(/new URL\\(failurePath, appBaseUrl\\)/g),
+  ].map((match) => match.index ?? -1);
   assert.equal(
-    failureRedirects,
-    1,
-    "exactly one failure redirect may follow the exchange",
+    failureIndexes.length,
+    3,
+    "one no-session exchange failure and two fail-closed account-mode persistence exits are expected",
   );
 
   const sessionCheckIndex = afterExchange.indexOf(
     "await supabase.auth.getUser()",
   );
-  const failureIndex = afterExchange.indexOf("new URL(failurePath, appBaseUrl)");
   assert.ok(
-    sessionCheckIndex > -1 && sessionCheckIndex < failureIndex,
-    "the failure redirect must follow a session check, so a live session never lands on the failure page",
+    sessionCheckIndex > -1 && sessionCheckIndex < failureIndexes[0],
+    "the exchange failure redirect must follow a session check",
   );
 
-  // Both the error-recovery exit and the normal exit end on the audience
-  // destination rather than the login screen.
+  for (const failureIndex of failureIndexes.slice(1)) {
+    const signOutIndex = afterExchange.lastIndexOf(
+      "await supabase.auth.signOut()",
+      failureIndex,
+    );
+    assert.ok(
+      signOutIndex > -1,
+      "an account-mode persistence failure must revoke the session before redirecting",
+    );
+  }
+
+  // Success exits use the persisted, server-verified account audience, never
+  // the unvalidated URL choice after authentication.
   assert.match(
     afterExchange,
-    /resolveAuthDestination\(audience, locale\)/,
-    "the callback must end on the audience destination",
+    /resolveAuthDestination\\(effectiveAudience, locale\\)/,
+    "the callback must end on the persisted account-mode destination",
   );
 });
 

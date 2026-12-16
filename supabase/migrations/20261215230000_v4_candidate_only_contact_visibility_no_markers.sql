@@ -209,7 +209,10 @@ begin
       c.website as company_website,
       c.municipality as company_municipality,
       c.source_profile_url as company_source_profile_url,
-      c.logo_url as company_logo_url
+      case
+        when j.publication_source = 'source_site' then c.logo_url
+        else null
+      end as company_logo_url
     from public.jobs as j
     join public.companies as c on c.id = j.company_id
     left join public.job_source_imports as source_import

@@ -60,6 +60,10 @@ values
 insert into public.candidate_profiles (user_id, headline)
 values ('00000000-0000-4000-8000-00000000000b', 'Candidate B');
 
+update public.profiles
+set account_audience = 'candidate'
+where id = '00000000-0000-4000-8000-00000000000b';
+
 select is(
   (select display_name from public.profiles
    where id = '00000000-0000-4000-8000-00000000000d'),
