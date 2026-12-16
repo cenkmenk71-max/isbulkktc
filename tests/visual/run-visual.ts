@@ -286,6 +286,21 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // focus is user-visible behaviour and remains covered by accessibility/E2E
     // checks rather than being mutated by the screenshot harness.
     await page.mouse.move(viewport.width - 1, viewport.height - 1);
+    // Visual baselines describe the resting state. Chromium can leave an input
+    // focused after navigation or provider scripts run; that adds focus rings
+    // to the password field and changes adjacent focus-within styling. Blur
+    // only for this screenshot after functional assertions have completed.
+    // Keyboard focus and visible focus indicators remain covered by E2E/a11y.
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
     const maskSelectors = [...(shot.maskSelectors ?? [])];
     const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
