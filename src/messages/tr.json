@@ -2179,7 +2179,8 @@
       "aiPreCheck": "AI Ön Kontrol",
       "aiChecking": "Kontrol ediliyor…",
       "aiPreCheckResult": "Ön İnceleme Sonucu",
-      "aiDecisionNote": "Karar notu"
+      "aiDecisionNote": "Karar notu",
+      "moderationNoteTitle": "Yönetici inceleme notu"
     }
   },
   "TalentPool": {
