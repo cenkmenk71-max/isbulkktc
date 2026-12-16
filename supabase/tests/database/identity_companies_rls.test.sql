@@ -313,7 +313,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $$public.activate_user_account_type('employer'::public.account_type)$$,
+  $$select public.activate_user_account_type('employer'::public.account_type)$$,
   'a candidate identity can activate an employer workspace without creating another auth user'
 );
 
@@ -327,24 +327,24 @@ select is(
 );
 
 select lives_ok(
-  $$public.activate_user_account_type('candidate'::public.account_type)$$,
+  $$select public.activate_user_account_type('candidate'::public.account_type)$$,
   'a dual-workspace identity can switch its selected context back to candidate'
 );
 
 select throws_ok(
-  $$public.create_company('Candidate Context Company', 'candidate-context-company')$$,
+  $$select public.create_company('Candidate Context Company', 'candidate-context-company')$$,
   '42501',
   null,
   'an active employer membership cannot create companies while candidate context is selected'
 );
 
 select lives_ok(
-  $$public.activate_user_account_type('employer'::public.account_type)$$,
+  $$select public.activate_user_account_type('employer'::public.account_type)$$,
   'the same identity can switch back to its active employer workspace'
 );
 
 select lives_ok(
-  $$public.create_company('A Aday Company', 'v4-candidate-a-company')$$,
+  $$select public.create_company('A Aday Company', 'v4-candidate-a-company')$$,
   'selected employer workspace creates a company through the secure transaction'
 );
 
