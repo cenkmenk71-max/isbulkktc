@@ -2294,7 +2294,8 @@
     "activateEmployer": "Arbeitgeberbereich aktivieren",
     "suspendEmployer": "Arbeitgeberbereich sperren",
     "updateSuccess": "Der Kontobereich wurde aktualisiert.",
-    "updateError": "Der Kontobereich konnte nicht aktualisiert werden. Prüfen Sie den Kontostatus und die Administratorberechtigungen."
+    "updateError": "Der Kontobereich konnte nicht aktualisiert werden. Prüfen Sie den Kontostatus und die Administratorberechtigungen.",
+    "workspaceControlsUnavailable": "Die Verwaltung der Arbeitsbereiche ist erst nach der Datenbankmigration verfügbar. Die aktuelle Kontoklassifizierung wird bis dahin schreibgeschützt angezeigt."
   },
   "CompanyBilling": {
     "title": "Zahlungen und Anzeigenpakete",
