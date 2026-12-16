@@ -1,6 +1,6 @@
 begin;
 
-select plan(44);
+select plan(45);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -359,6 +359,16 @@ select is(
 set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"63000000-0000-4000-8000-000000000001","role":"authenticated"}';
+
+select ok(
+  not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname = 'public'
+      and tablename = 'applications'
+      and policyname = 'applications_read_consolidated'
+  ),
+  'the legacy permissive applications policy is removed before workspace policies apply'
+);
 
 select is(
   (select count(*)::integer from public.user_account_types),
