@@ -17,8 +17,9 @@ export type CandidateJobType =
   | "contract"
   | "temporary"
   | "internship"
-  | "freelance";
-export type CandidateWorkplaceMode = "on_site" | "hybrid" | "remote";
+  | "freelance"
+  | "unspecified";
+export type CandidateWorkplaceMode = "on_site" | "hybrid" | "remote" | "unspecified";
 export type OrderStatus =
   | "awaiting_transfer"
   | "payment_submitted"
@@ -271,6 +272,7 @@ export type Database = {
           directory_location_index: number | null;
           source_profile_url: string | null;
           logo_url: string | null;
+          verified_logo_url: string | null;
           created_at: string;
           updated_at: string;
         },
@@ -279,6 +281,7 @@ export type Database = {
           name: string;
           slug: string;
           verification_status?: never;
+          verified_logo_url?: never;
           created_at?: never;
           updated_at?: never;
         },
