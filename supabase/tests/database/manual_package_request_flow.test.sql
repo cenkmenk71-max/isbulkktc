@@ -11,6 +11,20 @@ values
 insert into public.user_roles (user_id, role)
 values ('f1000000-0000-4000-8000-000000000003', 'platform_admin');
 
+insert into public.payment_instruction_versions (
+  id, beneficiary_name, bank_name, iban_restricted_value, currency, instructions, active_from, created_by
+)
+values (
+  'f4000000-0000-4000-8000-000000000001',
+  'Synthetic Test Beneficiary',
+  'Synthetic Test Bank',
+  'GB82WEST12345698765432',
+  'TRY',
+  'Database-test-only payment instructions.',
+  pg_catalog.now(),
+  'f1000000-0000-4000-8000-000000000003'
+);
+
 insert into public.companies (id, name, slug, verification_status)
 values
   ('f2000000-0000-4000-8000-000000000001', 'Manual Company A', 'manual-company-a', 'verified'),
