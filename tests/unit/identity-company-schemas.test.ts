@@ -21,12 +21,17 @@ import {
   isNewOAuthAccount,
   parseOAuthSignupIntent,
 } from "../../src/features/identity/oauth-signup-intent";
+import { slugifyCompanyName } from "../../src/features/companies/company-slug";
 
-test("company creation trims names and canonicalizes ASCII slugs", () => {
+test("company creation trims the name and does not require a client-supplied slug", () => {
   assert.deepEqual(
-    createCompanySchema.parse({ name: " Örnek Şirket ", slug: "Ornek-Sirket" }),
-    { name: "Örnek Şirket", slug: "ornek-sirket" },
+    createCompanySchema.parse({
+      name: " Örnek Şirket ",
+      slug: "../client-value-is-ignored",
+    }),
+    { name: "Örnek Şirket" },
   );
+  assert.equal(slugifyCompanyName("Örnek Şirket"), "ornek-sirket");
 });
 
 test("company profile submissions accept only the six supported districts", () => {
@@ -60,17 +65,20 @@ test("company profile submissions accept only the six supported districts", () =
   );
 });
 
-test("company slugs reject path separators, whitespace, and empty segments", () => {
-  for (const slug of [
-    "../admin",
-    "two words",
-    "-leading",
-    "trailing-",
-    "a--b",
-    "valid-\n-trailing",
-  ]) {
-    assert.equal(createCompanySchema.safeParse({ name: "Geçerli Şirket", slug }).success, false);
+test("company creation rejects invalid names and ignores a caller-defined slug", () => {
+  for (const name of ["", "A", "x".repeat(121)]) {
+    assert.equal(createCompanySchema.safeParse({ name }).success, false);
   }
+
+  const parsed = createCompanySchema.parse({
+    name: "Geçerli Şirket",
+    slug: "../admin",
+  });
+  assert.deepEqual(parsed, { name: "Geçerli Şirket" });
+
+  const generated = slugifyCompanyName("Geçerli Şirket");
+  assert.match(generated, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assert.ok(generated.length >= 2 && generated.length <= 80);
 });
 
 test("company verification review accepts only a UUID and explicit review decision", () => {

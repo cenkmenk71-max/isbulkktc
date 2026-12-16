@@ -93,7 +93,7 @@ test("an employer can create and submit a listing using the current form values"
     await page.goto("/en/company/new");
 
     await page.getByLabel("Company name").fill(companyName);
-    await page.getByRole("button", { name: "Submit for review" }).click();
+    await page.getByRole("button", { name: "Create company workspace" }).click();
     await expect(page).toHaveURL(/\/en\/company\/dashboard\?company=/, {
       timeout: 20_000,
     });

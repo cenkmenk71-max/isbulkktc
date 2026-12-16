@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  appendUniqueSlugSuffix,
   finalizeSlug,
   normalizeSlugInput,
   slugifyCompanyName,
@@ -36,6 +37,13 @@ test("falls back when the name has no usable characters", () => {
   assert.equal(slugifyCompanyName(""), "sirket");
   assert.equal(slugifyCompanyName("!!!"), "sirket");
   assert.equal(slugifyCompanyName("A"), "sirket");
+});
+
+test("adds a collision suffix without violating the database slug constraint", () => {
+  const slug = appendUniqueSlugSuffix("sahin-insaat", "12ab34cd");
+  assert.equal(slug, "sahin-insaat-12ab34cd");
+  assert.ok(slug.length <= 80);
+  assert.match(slug, /^[a-z0-9]+(-[a-z0-9]+)*$/);
 });
 
 test("clamps long names at a word boundary", () => {

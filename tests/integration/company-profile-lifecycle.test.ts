@@ -135,19 +135,18 @@ function activeOwner(extra: Parameters<typeof resetBoundary>[0] = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// createCompany — the RPC result gates the redirect
+// createCompany — the server derives a unique company URL from the company name
 // ---------------------------------------------------------------------------
 
-test("createCompany mints the company through the RPC and redirects to its dashboard", async () => {
+test("createCompany creates the company from its name alone and redirects to its dashboard", async () => {
   activeOwner({ rpcs: { create_company: { data: COMPANY, error: null } } });
 
   const { createCompany } = await actions();
   await assert.rejects(
-    () => createCompany({ status: "idle", message: "idle" }, form({ name: " Örnek Şirket ", slug: "Ornek-Sirket" })),
+    () => createCompany({ status: "idle", message: "idle" }, form({ name: " Örnek Şirket " })),
     (error: unknown) => isRedirect(error),
   );
 
-  // The RPC receives the *validated* values: trimmed name, lowercased slug.
   assert.deepEqual(rpcArgs("create_company"), {
     company_name: "Örnek Şirket",
     company_slug: "ornek-sirket",
@@ -157,13 +156,39 @@ test("createCompany mints the company through the RPC and redirects to its dashb
   ]);
 });
 
-test("createCompany treats a null company id as a failure, not a redirect", async () => {
+test("createCompany retries a natural slug collision with an automatically generated unique suffix", async () => {
+  let attempts = 0;
+  activeOwner({
+    rpcs: {
+      create_company: () => {
+        attempts += 1;
+        return attempts === 1
+          ? { data: null, error: { code: "23505", message: "duplicate slug" } }
+          : { data: COMPANY, error: null };
+      },
+    },
+  });
+
+  const { createCompany } = await actions();
+  await assert.rejects(
+    () => createCompany({ status: "idle", message: "idle" }, form({ name: "Örnek Şirket" })),
+    (error: unknown) => isRedirect(error),
+  );
+
+  const calls = rpcCalls("create_company");
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].args.company_slug, "ornek-sirket");
+  assert.equal(calls[1].args.company_name, "Örnek Şirket");
+  assert.match(String(calls[1].args.company_slug), /^ornek-sirket-[a-f0-9]{8}$/);
+});
+
+test("createCompany treats a missing company id as a failure, not a redirect", async () => {
   activeOwner({ rpcs: { create_company: { data: null, error: null } } });
 
   const { createCompany } = await actions();
   const state = await createCompany(
     { status: "idle", message: "idle" },
-    form({ name: "Örnek Şirket", slug: "ornek-sirket" }),
+    form({ name: "Örnek Şirket" }),
   );
 
   assert.equal(state.status, "error");
@@ -171,18 +196,25 @@ test("createCompany treats a null company id as a failure, not a redirect", asyn
   assert.deepEqual(recorded.redirects, [], "a missing id must not redirect");
 });
 
-test("createCompany maps a unique-violation to the duplicate message", async () => {
+test("createCompany returns a retryable duplicate message only if the generated fallback also collides", async () => {
   activeOwner({
-    rpcs: { create_company: { data: null, error: { code: "23505", message: "duplicate key" } } },
+    rpcs: {
+      create_company: () => ({
+        data: null,
+        error: { code: "23505", message: "duplicate key" },
+      }),
+    },
   });
 
   const { createCompany } = await actions();
   const state = await createCompany(
     { status: "idle", message: "idle" },
-    form({ name: "Örnek Şirket", slug: "ornek-sirket" }),
+    form({ name: "Örnek Şirket" }),
   );
 
+  assert.equal(state.status, "error");
   assert.equal(state.message, "duplicate");
+  assert.equal(rpcCalls("create_company").length, 2);
 });
 
 test("createCompany maps a permission error from the RPC to unauthorized", async () => {
@@ -193,7 +225,7 @@ test("createCompany maps a permission error from the RPC to unauthorized", async
   const { createCompany } = await actions();
   const state = await createCompany(
     { status: "idle", message: "idle" },
-    form({ name: "Örnek Şirket", slug: "ornek-sirket" }),
+    form({ name: "Örnek Şirket" }),
   );
 
   assert.equal(state.message, "unauthorized");
@@ -209,7 +241,7 @@ test("createCompany refuses a non-active account before it reaches the RPC", asy
   const { createCompany } = await actions();
   const state = await createCompany(
     { status: "idle", message: "idle" },
-    form({ name: "Örnek Şirket", slug: "ornek-sirket" }),
+    form({ name: "Örnek Şirket" }),
   );
 
   assert.equal(state.status, "error");
@@ -217,17 +249,17 @@ test("createCompany refuses a non-active account before it reaches the RPC", asy
   assert.deepEqual(rpcCalls("create_company"), [], "a suspended account must not mint a company");
 });
 
-test("createCompany rejects an invalid slug before it reaches the RPC", async () => {
+test("createCompany rejects a short company name before it reaches the RPC", async () => {
   activeOwner();
 
   const { createCompany } = await actions();
   const state = await createCompany(
     { status: "idle", message: "idle" },
-    form({ name: "Örnek Şirket", slug: "Not A Slug!" }),
+    form({ name: "A" }),
   );
 
   assert.equal(state.message, "invalid");
-  assert.deepEqual(rpcCalls("create_company"), [], "an invalid slug must not reach the RPC");
+  assert.deepEqual(rpcCalls("create_company"), [], "an invalid company name must not reach the RPC");
 });
 
 // ---------------------------------------------------------------------------

@@ -31,6 +31,24 @@ export function slugifyCompanyName(value: string): string {
 }
 
 /**
+ * Adds a random, ASCII-safe suffix after a unique-constraint collision.
+ * The stored identifier remains within the database's 2–80 character rule.
+ */
+export function appendUniqueSlugSuffix(value: string, suffix: string): string {
+  const cleanSuffix = suffix.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);
+  if (cleanSuffix.length < 4) {
+    throw new Error("A company slug suffix must contain at least four ASCII characters.");
+  }
+
+  const prefixLimit = maximumSlugLength - cleanSuffix.length - 1;
+  const prefix = normalizeSlugInput(value)
+    .slice(0, prefixLimit)
+    .replace(/-+$/g, "") || fallbackSlug;
+
+  return `${prefix}-${cleanSuffix}`;
+}
+
+/**
  * Sanitizes a partially typed identifier without forcing a minimum length, so
  * the input can be edited character by character. Turkish letters are folded to
  * ASCII and any other character becomes a single hyphen.
