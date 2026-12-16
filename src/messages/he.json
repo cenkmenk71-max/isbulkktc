@@ -537,11 +537,11 @@
           "title": "Corporate",
           "summary": "For organisations that need a written quote with clearly defined listing quantities and durations."
         }
-      },
-      "companySetupSuccess": {
-        "title": "Your company has been successfully registered!",
-        "description": "Choose the right job package for your company and start publishing immediately."
       }
+    },
+    "companySetupSuccess": {
+      "title": "Your company has been successfully registered!",
+      "description": "Choose the right job package for your company and start publishing immediately."
     }
   },
   "Nav": {
