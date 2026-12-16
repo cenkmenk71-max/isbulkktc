@@ -2236,7 +2236,8 @@
     "pendingPayments": "Bekleyen Ödemeler",
     "contentManagement": "İçerik Yönetimi",
     "outreachEmails": "Tanıtım E-Postaları",
-    "returnToSite": "Siteye Dön"
+    "returnToSite": "Siteye Dön",
+    "accountDirectory": "Hesap Sınıflandırması"
   },
   "AdminAccountDirectory": {
     "eyebrow": "Kullanıcı ve kimlik yönetimi",
