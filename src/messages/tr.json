@@ -2285,7 +2285,12 @@
     "statusUnknown": "Bilinmiyor",
     "candidateProfilePresent": "Aday profili mevcut",
     "noCompanyYet": "Henüz şirket oluşturulmamış",
-    "workspaceNotRegistered": "Kayıtlı değil"
+    "workspaceNotRegistered": "Kayıtlı değil",
+    "activateWorkspace": "Çalışma alanını etkinleştir",
+    "suspendWorkspace": "Çalışma alanını askıya al",
+    "workspaceUpdated": "Çalışma alanı durumu güncellendi.",
+    "workspaceFailed": "Çalışma alanı durumu güncellenemedi. Kullanıcı durumunu ve yetkinizi kontrol edin.",
+    "workspaceDenied": "Bu işlem için AAL2 doğrulaması gerekiyor."
   },
   "CompanyBilling": {
     "title": "Ödeme ve ilan paketlerim",
