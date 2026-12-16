@@ -2285,7 +2285,12 @@
     "statusUnknown": "Άγνωστο",
     "candidateProfilePresent": "Υπάρχει προφίλ υποψηφίου",
     "noCompanyYet": "Δεν έχει δημιουργηθεί εταιρεία",
-    "workspaceNotRegistered": "Δεν έχει εγγραφεί"
+    "workspaceNotRegistered": "Δεν έχει εγγραφεί",
+    "activateWorkspace": "Ενεργοποίηση χώρου εργασίας",
+    "suspendWorkspace": "Αναστολή χώρου εργασίας",
+    "workspaceUpdated": "Η κατάσταση του χώρου εργασίας ενημερώθηκε.",
+    "workspaceFailed": "Δεν ήταν δυνατή η ενημέρωση της κατάστασης του χώρου εργασίας. Ελέγξτε την κατάσταση του λογαριασμού και τα δικαιώματά σας.",
+    "workspaceDenied": "Απαιτείται επαλήθευση AAL2 για αυτή την ενέργεια."
   },
   "CompanyBilling": {
     "title": "Πληρωμές και πακέτα αγγελιών",
