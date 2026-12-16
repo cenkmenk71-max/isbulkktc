@@ -839,29 +839,28 @@
   },
   "CompanyRegistration": {
     "eyebrow": "{name} · İşveren alanı",
-    "title": "Şirketinizi kaydedin.",
-    "description": "Şirket bilgilerinizi ekleyin. Kaydınız incelemeye alınır; doğrulama tamamlanana kadar ilan yayımlanamaz.",
-    "back": "Aday profilime dön",
+    "title": "Şirket hesabınızı oluşturun.",
+    "description": "Önce şirket adınızı girerek işveren şirket hesabınızı oluşturun. Şirket bağlantı adı otomatik hazırlanır. Sonraki adımda şirket profilinizi tamamlayıp incelemeye gönderebilirsiniz. Şirket doğrulanana kadar ilan yayımlanamaz.",
+    "back": "Ana sayfaya dön",
     "nameLabel": "Şirket adı",
     "namePlaceholder": "Şirketinizin adı",
-    "slugLabel": "Şirket bağlantı adı",
-    "slugHint": "Şirketinizin platformda görünecek kısa adı.",
+    "slugHint": "Şirket bağlantı adı şirket adınızdan otomatik oluşturulur; ayrıca yazmanız gerekmez.",
     "saving": "Kaydediliyor…",
-    "submit": "İncelemeye gönder",
-    "storyEyebrow": "ŞİRKET KAYIT AKIŞI",
-    "storyTitle": "Önce bilgilerinizi iletin.",
-    "storyBody": "Gönderdiğiniz şirket bilgileri inceleme sürecine alınır. Doğrulama tamamlanmadan ilan yayımlama etkin değildir.",
+    "submit": "Şirket hesabını oluştur",
+    "storyEyebrow": "ŞİRKET HESABI OLUŞTURMA",
+    "storyTitle": "Önce şirket hesabınızı oluşturun.",
+    "storyBody": "Şirket hesabınız oluşturulduğunda işveren paneliniz açılır. Şirket profilinizi panelden tamamlayıp incelemeye gönderebilirsiniz. Doğrulama tamamlanana kadar ilan yayımlayamazsınız.",
     "sceneMediaLabel": "Kıbrıs'tan görüntüler ve videolar",
     "sceneVideoUnavailable": "Video şu anda oynatılamıyor.",
     "messages": {
-      "invalid": "Şirket adı ve bağlantı adını kontrol edip tekrar deneyin.",
-      "duplicate": "Bu şirket bağlantı adı zaten kullanılıyor.",
+      "invalid": "Şirket adını kontrol edip tekrar deneyin.",
+      "duplicate": "Benzersiz şirket bağlantı adı oluşturulamadı. Lütfen tekrar deneyin.",
       "unauthorized": "Oturumunuz sona ermiş olabilir. Yeniden giriş yapıp deneyin.",
       "failed": "Şirket kaydı oluşturulamadı. Lütfen tekrar deneyin.",
-      "saved": "Şirketiniz inceleme için kaydedildi. Doğrulama tamamlanana kadar ilan yayımlanamaz."
+      "saved": "Şirket hesabınız oluşturuldu. Şirket profilinizi tamamlamak için işveren paneline yönlendiriliyorsunuz."
     },
-    "slugPurpose": "Bu, şirketinizin platformdaki kısa ve benzersiz adıdır. Şirket adınızdan otomatik oluşturulur; isterseniz değiştirebilirsiniz.",
-    "slugPreviewLabel": "Kısa ad:"
+    "slugPurpose": "Bu kısa ad şirket sayfanızın bağlantısında kullanılır. Sistem, bağlantının benzersiz olmasını sağlar ve gerekirse kısa adı otomatik olarak farklılaştırır.",
+    "slugPreviewLabel": "Önerilen kısa ad:"
   },
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC özellikleri",
