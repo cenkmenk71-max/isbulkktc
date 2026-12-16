@@ -466,6 +466,7 @@ export async function sendEngagementEmail(input: {
   });
   // The promotional family carries the one-click unsubscribe header (#196).
   return deliver(email, input.to, `engagement/${input.campaignId}`, {
+    from: MARKETING_FROM,
     unsubscribeUrl: input.unsubscribeUrl,
   });
 }

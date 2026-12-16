@@ -1084,12 +1084,14 @@
       "contract": "Σύμβαση",
       "temporary": "Προσωρινή εργασία",
       "internship": "Πρακτική άσκηση",
-      "freelance": "Freelance"
+      "freelance": "Freelance",
+      "unspecified": "Δεν έχει καθοριστεί"
     },
     "workplaceModes": {
       "on_site": "Στον χώρο εργασίας",
       "hybrid": "Υβριδική",
-      "remote": "Εξ αποστάσεως"
+      "remote": "Εξ αποστάσεως",
+      "unspecified": "Δεν έχει καθοριστεί"
     },
     "unavailable": "Οι αγγελίες εργασίας δεν είναι προσωρινά διαθέσιμες. Δοκιμάστε ξανά σύντομα."
   },
@@ -1123,7 +1125,15 @@
     "sourceBadge": "Εξωτερική πηγή",
     "companyPhone": "Τηλέφωνο εταιρείας",
     "companyFullAddress": "Πλήρης διεύθυνση",
-    "companyEmail": "Email εταιρείας"
+    "companyEmail": "Email εταιρείας",
+    "workLocationLabel": "Τοποθεσία εργασίας",
+    "applicationContactTitle": "Τρόπος υποβολής αίτησης",
+    "applicationContactPerson": "Υπεύθυνος επικοινωνίας",
+    "applicationInstructionsLabel": "Οδηγίες αίτησης",
+    "callToApply": "Τηλεφωνική επικοινωνία",
+    "whatsappToApply": "Αίτηση μέσω WhatsApp",
+    "emailToApply": "Αίτηση μέσω email",
+    "openApplicationForm": "Άνοιγμα σελίδας αίτησης"
   },
   "JobApplication": {
     "title": "Υποβάλετε αίτηση για τη θέση",
@@ -1495,7 +1505,17 @@
         "unauthorized": "Συνδεθείτε για να εισαγάγετε βιογραφικό.",
         "inactive": "Αυτός ο λογαριασμός δεν μπορεί να εισαγάγει βιογραφικό αυτήν τη στιγμή."
       }
-    }
+    },
+    "jobEmailTitle": "Email για νέες θέσεις εργασίας",
+    "jobEmailDescription": "Λάβετε email όταν δημοσιεύονται νέες θέσεις εργασίας στο İşBul KKTC.",
+    "jobEmailConsentLabel": "Συμφωνώ να λαμβάνω email με ανακοινώσεις νέων θέσεων εργασίας.",
+    "jobEmailOptInNote": "Μπορείτε να απενεργοποιήσετε αυτή την επιλογή οποιαδήποτε στιγμή. Οι ανακοινώσεις είναι ξεχωριστές από τα email αιτήσεων και ασφάλειας λογαριασμού και αποστέλλονται μόνο με τη ρητή συγκατάθεσή σας.",
+    "jobEmailSave": "Αποθήκευση επιλογής",
+    "jobEmailSaving": "Αποθήκευση…",
+    "jobEmailEnabled": "Τα email για νέες θέσεις εργασίας ενεργοποιήθηκαν.",
+    "jobEmailDisabled": "Τα email για νέες θέσεις εργασίας απενεργοποιήθηκαν.",
+    "jobEmailLoadFailed": "Δεν ήταν δυνατή η ασφαλής φόρτωση της προτίμησής σας. Δεν άλλαξε καμία ρύθμιση.",
+    "jobEmailSaveFailed": "Δεν ήταν δυνατή η αποθήκευση της προτίμησής σας. Δοκιμάστε ξανά."
   },
   "resumeRegister": {
     "label": "Εγγραφή αυτού του βιογραφικού για αιτήσεις",
@@ -2137,7 +2157,8 @@
       "packageUnavailable": "Η εταιρεία σας δεν διαθέτει ενεργό πακέτο αγγελιών. Επιλέξτε πακέτο για να δημοσιεύσετε θέσεις.",
       "viewPackages": "Προβολή πακέτων",
       "publishApproved": "Δημοσίευση εγκεκριμένης αγγελίας",
-      "publishing": "Δημοσίευση…"
+      "publishing": "Δημοσίευση…",
+      "unspecified": "Δεν έχει καθοριστεί"
     },
     "admin": {
       "title": "Ουρά ελέγχου αγγελιών",
@@ -2165,7 +2186,8 @@
       "aiPreCheck": "Προκαταλογική επιθεώρηση ΙΙ",
       "aiChecking": "Έλεγχος…",
       "aiPreCheckResult": "Αποτέλεσμα Προκαταλογικής Επιθεώρησης",
-      "aiDecisionNote": "Σημείωμα Απόφασης"
+      "aiDecisionNote": "Σημείωμα Απόφασης",
+      "moderationNoteTitle": "Σημειώσεις ελέγχου διαχειριστή"
     }
   },
   "TalentPool": {

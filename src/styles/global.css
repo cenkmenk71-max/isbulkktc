@@ -19369,3 +19369,214 @@ body:has(.pwa-update-toast) .support-widget {
 .company-billing-feedback{padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 @media(max-width:760px){.company-billing-details,.company-billing-bank dl{grid-template-columns:repeat(2,minmax(0,1fr))}.company-billing-transfer-form{grid-template-columns:1fr}}
 @media(max-width:480px){.company-billing-card-heading,.company-billing-section-heading{flex-direction:column}.company-billing-details,.company-billing-bank dl{grid-template-columns:1fr}}
+
+
+/* Explicit candidate opt-in for new job-announcement emails. Kept separate
+   from the browser push-notification preferences above. */
+.candidate-job-email-preference {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr);
+  align-items: start;
+  gap: 16px 24px;
+  margin-top: 16px;
+  padding: clamp(15px, 2.4vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.candidate-job-email-preference__copy {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.candidate-job-email-preference__title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+}
+
+.candidate-job-email-preference__title svg {
+  flex: 0 0 auto;
+  color: var(--green);
+}
+
+.candidate-job-email-preference__copy > p:not(.candidate-job-email-preference__title) {
+  max-width: 560px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.candidate-job-email-preference__form {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.candidate-job-email-preference__choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.candidate-job-email-preference__choice input {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  accent-color: var(--green);
+}
+
+.candidate-job-email-preference__choice input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.candidate-job-email-preference__note {
+  margin: 0;
+  color: var(--ink-4);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.candidate-job-email-preference__form .button {
+  min-height: 39px;
+  padding-inline: 14px;
+  font-size: 11px;
+}
+
+.candidate-job-email-preference__feedback {
+  margin: 0;
+  color: var(--color-status-success);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.candidate-job-email-preference__feedback[role="alert"] {
+  color: var(--color-status-error);
+}
+
+@media (max-width: 720px) {
+  .candidate-job-email-preference {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+}
+
+
+/* Verified job-site and job-specific application contacts. These are separate
+   from the employer's registered/HQ details in the company card. */
+.jobs-card-work-location {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.job-detail-work-location {
+  min-width: 0;
+  align-items: flex-start !important;
+  overflow-wrap: anywhere;
+}
+
+.job-detail-work-location > span {
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.job-detail-map-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: -4px 0 -4px 2px;
+  border: 1px solid var(--border-green);
+  border-radius: 50%;
+  color: var(--brand-green-vivid);
+}
+
+.job-detail-map-link:hover {
+  background: var(--green-soft);
+}
+
+.job-application-contact-card {
+  display: grid;
+  gap: 11px;
+  padding: clamp(18px, 2.4vw, 22px);
+  border: 1px solid var(--border-green);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.job-application-contact-eyebrow {
+  color: var(--green-deep);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.job-application-contact-card > strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.job-application-contact-instructions {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.job-application-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.job-application-contact-actions a,
+.job-application-contact-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--green-deep);
+  font-size: 11px;
+  font-weight: 680;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.job-application-contact-actions a:hover,
+.job-application-contact-link:hover {
+  border-color: var(--border-green);
+  background: var(--green-soft);
+}
+
+.job-application-contact-link {
+  justify-self: start;
+  max-width: 100%;
+  word-break: break-word;
+}

@@ -111,24 +111,59 @@ her iki rotada da **401** döner.
 > Not: GitHub sırları **yazılınca bir daha okunamaz** (write-only). Üretilen değeri
 > güvenli bir yerde sakla; hem GitHub'a hem Vercel'e **aynı** değeri koy.
 
-### Engagement digest — FAIL-CLOSED consent gate
+### Candidate job-announcement campaign — explicit candidate consent
 
-The engagement digest is promotional email. The current production
-`list_engagement_recipients` RPC selects active, email-confirmed, non-deleted
-accounts and excludes opt-outs, but it has **no affirmative marketing-consent
-predicate**. Email verification and the absence of an unsubscribe record are
-not proof of marketing permission.
+The daily job-announcement email is a promotional message sent through Resend.
+It must use the existing shared branded email layout and the sender
+`İşBul KKTC <info@isbulkktc.com>`. It is not a transactional application or
+account-security message.
 
-The route therefore returns **503 before any database read or send** unless
-`ENGAGEMENT_MARKETING_CONSENT_READY=true`. Do not set this Vercel variable
-until a versioned consent source, user-facing opt-in/withdrawal flow, SQL
-recipient predicate, role/ACL protections and integration/pgTAP coverage have
-all shipped and have been verified in production. The flag is a release gate,
-not a replacement for the database predicate. The GitHub Actions workflow must
-treat this 503 as a failed run.
+The candidate preference is stored independently from browser push preferences
+in `candidate_job_email_preferences`. It defaults to **off**. A candidate must
+actively enable it in the candidate dashboard; the database records the consent
+timestamp and version and writes enable/disable events. The authenticated RPCs
+are bound to `auth.uid()` and require an active candidate workspace/profile.
 
-Tracked in issue #728. Transactional mail remains separate and is not blocked
-by this promotional-mail gate.
+The worker uses only the service-role
+`list_candidate_job_announcement_recipients(uuid, integer)` RPC. That function
+requires all of the following: active candidate account mode, a candidate
+profile, active profile status, confirmed non-deleted account email, explicit
+current consent with timestamp/version, no active company membership, and no
+global `email_engagement_optouts` record. Its execution privilege is revoked
+from `anon` and `authenticated`; clients cannot enumerate recipients or read
+the consent tables directly. Do not substitute `push_notification_preferences`
+or email verification for consent.
+
+The route reads the public job-search RPC in newest-first pages and includes
+only publicly visible jobs published during the preceding 24 hours (up to 40).
+Pending-review listings, unverified companies, expired jobs and contact details
+are not included. Every message carries the existing signed unsubscribe link
+and RFC 8058 one-click unsubscribe header. The daily Resend idempotency key is
+stable per UTC day and recipient, so workflow retries do not duplicate an
+accepted message even if another job is published while recipient pagination
+is running.
+
+The GitHub Actions workflow dispatches via the DNS-only mail-ingress host
+`https://hooks.isbulkktc.com`; the host permits only the exact
+`POST /api/email/engagement-digest` route and the handler still requires
+`ENGAGEMENT_CRON_SECRET`. The workflow fails on non-200 responses, malformed
+cursors or Resend rejections. A missing GitHub secret produces a warning and
+skips the run; it must not be mistaken for successful delivery.
+
+**Production release gate:** the consent migration and seed migration have
+been tested in QA. Before enabling candidate announcement delivery in
+production, first reconcile outstanding production migration history and the
+required backup/release gate, apply the candidate-consent migration, verify
+RLS/ACL and recipient RPC behavior in production, and confirm the candidate
+dashboard preference control is live. Then run the workflow manually only
+after confirming a newly published job and an opted-in synthetic/test account.
+Do not enable the legacy `ENGAGEMENT_MARKETING_CONSENT_READY` flag; this route
+no longer uses it. At present, the image-import listings are still
+`pending_review`, so they are intentionally absent from the public job search
+and no announcement email is sent for them.
+
+Transactional mail remains separate. Employer users must never receive this
+candidate announcement campaign.
 
 ### 5. Resend webhook — `RESEND_WEBHOOK_SECRET` — TAMAM `[x]`
 

@@ -1084,12 +1084,14 @@
       "contract": "Контракт",
       "temporary": "Временная работа",
       "internship": "Стажировка",
-      "freelance": "Фриланс"
+      "freelance": "Фриланс",
+      "unspecified": "Не указано"
     },
     "workplaceModes": {
       "on_site": "На месте",
       "hybrid": "Гибридный",
-      "remote": "Удалённый"
+      "remote": "Удалённый",
+      "unspecified": "Не указано"
     },
     "unavailable": "Вакансии временно недоступны. Пожалуйста, попробуйте немного позже."
   },
@@ -1123,7 +1125,15 @@
     "sourceBadge": "Внешний источник",
     "companyPhone": "Телефон компании",
     "companyFullAddress": "Полный адрес",
-    "companyEmail": "Электронная почта компании"
+    "companyEmail": "Электронная почта компании",
+    "workLocationLabel": "Место работы",
+    "applicationContactTitle": "Как подать заявку",
+    "applicationContactPerson": "Контакт для отклика",
+    "applicationInstructionsLabel": "Инструкции по отклику",
+    "callToApply": "Позвонить для отклика",
+    "whatsappToApply": "Откликнуться через WhatsApp",
+    "emailToApply": "Отправить заявку по email",
+    "openApplicationForm": "Открыть страницу отклика"
   },
   "JobApplication": {
     "title": "Откликнуться на вакансию",
@@ -1495,7 +1505,17 @@
       "title": "Ссылки",
       "add": "Добавить ссылку",
       "description": "Добавьте LinkedIn, GitHub и другие профессиональные ссылки"
-    }
+    },
+    "jobEmailTitle": "Письма о новых вакансиях",
+    "jobEmailDescription": "Получайте письма, когда на İşBul KKTC публикуются новые вакансии.",
+    "jobEmailConsentLabel": "Я согласен(на) получать письма о новых вакансиях.",
+    "jobEmailOptInNote": "Вы можете отключить эту настройку в любое время. Эти объявления не относятся к письмам о заявках и безопасности аккаунта и отправляются только с вашего явного согласия.",
+    "jobEmailSave": "Сохранить настройки",
+    "jobEmailSaving": "Сохранение…",
+    "jobEmailEnabled": "Письма о новых вакансиях включены.",
+    "jobEmailDisabled": "Письма о новых вакансиях отключены.",
+    "jobEmailLoadFailed": "Не удалось безопасно загрузить настройки электронной почты. Изменения не внесены.",
+    "jobEmailSaveFailed": "Не удалось сохранить настройки электронной почты. Попробуйте ещё раз."
   },
   "resumeImport": {
     "title": "Импортировать данные из резюме",
@@ -2137,7 +2157,8 @@
       "packageUnavailable": "У вашей компании нет активного пакета объявлений. Выберите пакет, чтобы публиковать вакансии.",
       "viewPackages": "Посмотреть пакеты",
       "publishApproved": "Опубликовать одобренное объявление",
-      "publishing": "Публикация…"
+      "publishing": "Публикация…",
+      "unspecified": "Не указано"
     },
     "admin": {
       "title": "Очередь модерации вакансий",
@@ -2165,7 +2186,8 @@
       "aiPreCheck": "Предварительная проверка ИИ",
       "aiChecking": "Проверка…",
       "aiPreCheckResult": "Результат предварительной проверки",
-      "aiDecisionNote": "Замечание к решению"
+      "aiDecisionNote": "Замечание к решению",
+      "moderationNoteTitle": "Заметки модератора"
     }
   },
   "TalentPool": {

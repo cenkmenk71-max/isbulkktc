@@ -1,0 +1,121 @@
+name: Candidate job announcements
+
+# Sends the daily new-public-jobs announcement only to candidates who explicitly
+# enabled job-announcement emails. The server-side recipient RPC also excludes
+# active employer memberships, unconfirmed/deleted users and global opt-outs.
+# The mail-ingress hostname bypasses Cloudflare/Vercel SSO; the route still
+# requires the shared Bearer secret and the Resend one-click unsubscribe header.
+on:
+  schedule:
+    # 07:15 UTC (09:15 Cyprus winter time / 10:15 summer time).
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-job-announcements
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    name: Send new job announcements to opted-in candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check configuration
+        id: config
+        env:
+          CRON_SECRET: ${{ secrets.CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET }}
+          READY: ${{ vars.CANDIDATE_JOB_ANNOUNCEMENTS_READY }}
+        run: |
+          if [ "${READY:-}" = "true" ] && [ -n "${CRON_SECRET:-}" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Candidate job announcements disabled::Set the dedicated CANDIDATE_JOB_ANNOUNCEMENTS_READY variable to true and configure the dedicated CRON secret only after the production consent migration and approved rollout. Skipping this run."
+          fi
+
+      - name: Dispatch daily candidate job announcements
+        if: steps.config.outputs.configured == 'true'
+        env:
+          CRON_SECRET: ${{ secrets.CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET }}
+          DISPATCH_ORIGIN: https://hooks.isbulkktc.com
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          base_url="${DISPATCH_ORIGIN%/}/api/email/engagement-digest"
+          cursor=""
+          total_sent=0
+          total_failed=0
+
+          # Each API call handles at most 20 recipients. The cursor is advanced
+          # only after the whole page is processed. Re-running the workflow is
+          # safe: Resend receives the same day+recipient idempotency key.
+          for page in $(seq 1 200); do
+            request_url="$base_url"
+            if [ -n "$cursor" ]; then
+              request_url="${request_url}?after=${cursor}"
+            fi
+
+            response_file="$(mktemp)"
+            status="$(curl --silent --show-error --max-time 75 \
+              --output "$response_file" --write-out '%{http_code}' \
+              --request POST \
+              --header "Authorization: Bearer ${CRON_SECRET}" \
+              "$request_url")"
+
+            echo "Recipient page ${page}: HTTP ${status}"
+            if [ "$status" != "200" ]; then
+              cat "$response_file"
+              rm -f "$response_file"
+              exit 1
+            fi
+
+            if ! jq -e '
+              (.sent | type == "number") and
+              (.failed | type == "number") and
+              (.complete | type == "boolean") and
+              (.nextCursor == null or (.nextCursor | type == "string"))
+            ' "$response_file" >/dev/null; then
+              echo "::error::The announcement endpoint returned an invalid response."
+              cat "$response_file"
+              rm -f "$response_file"
+              exit 1
+            fi
+
+            sent="$(jq -r '.sent' "$response_file")"
+            failed="$(jq -r '.failed' "$response_file")"
+            complete="$(jq -r '.complete' "$response_file")"
+            next_cursor="$(jq -r '.nextCursor // empty' "$response_file")"
+            total_sent=$((total_sent + sent))
+            total_failed=$((total_failed + failed))
+            echo "Page result: accepted=${sent}, failed=${failed}"
+
+            rm -f "$response_file"
+
+            if [ "$failed" -gt 0 ]; then
+              echo "::error::One or more candidate emails were rejected by Resend. Rerun this workflow to retry with the same idempotency keys."
+              exit 1
+            fi
+
+            if [ "$complete" = "true" ]; then
+              echo "Candidate job announcements finished: accepted=${total_sent}, failed=${total_failed}."
+              exit 0
+            fi
+
+            if ! [[ "$next_cursor" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
+              echo "::error::The announcement endpoint returned a missing or invalid next cursor."
+              exit 1
+            fi
+            if [ "$next_cursor" = "$cursor" ]; then
+              echo "::error::The recipient cursor did not advance."
+              exit 1
+            fi
+            cursor="$next_cursor"
+          done
+
+          echo "::error::The campaign exceeded 200 recipient pages (4,000 recipients)."
+          exit 1

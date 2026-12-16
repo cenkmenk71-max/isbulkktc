@@ -4,12 +4,14 @@ export type JobTypeMessageKey =
   | "jobTypes.contract"
   | "jobTypes.temporary"
   | "jobTypes.internship"
-  | "jobTypes.freelance";
+  | "jobTypes.freelance"
+  | "jobTypes.unspecified";
 
 export type WorkplaceModeMessageKey =
   | "workplaceModes.on_site"
   | "workplaceModes.hybrid"
-  | "workplaceModes.remote";
+  | "workplaceModes.remote"
+  | "workplaceModes.unspecified";
 
 export type DistrictMessageKey =
   | "districts.lefkosia"
@@ -71,6 +73,8 @@ export function getJobTypeMessageKey(value: string): JobTypeMessageKey {
       return "jobTypes.internship";
     case "freelance":
       return "jobTypes.freelance";
+    case "unspecified":
+      return "jobTypes.unspecified";
     default:
       throw new Error("A published job has an unsupported employment type.");
   }
@@ -86,6 +90,8 @@ export function getWorkplaceModeMessageKey(
       return "workplaceModes.hybrid";
     case "remote":
       return "workplaceModes.remote";
+    case "unspecified":
+      return "workplaceModes.unspecified";
     default:
       throw new Error("A published job has an unsupported workplace mode.");
   }

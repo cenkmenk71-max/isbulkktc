@@ -1084,12 +1084,14 @@
       "contract": "قراردادی",
       "temporary": "موقت",
       "internship": "کارآموزی",
-      "freelance": "آزادکاری"
+      "freelance": "آزادکاری",
+      "unspecified": "مشخص نشده"
     },
     "workplaceModes": {
       "on_site": "حضوری",
       "hybrid": "ترکیبی",
-      "remote": "دورکاری"
+      "remote": "دورکاری",
+      "unspecified": "مشخص نشده"
     },
     "unavailable": "آگهی‌های شغلی موقتاً در دسترس نیستند. لطفاً کمی بعد دوباره تلاش کنید."
   },
@@ -1123,7 +1125,15 @@
     "sourceBadge": "منبع خارجی",
     "companyPhone": "تلفن شرکت",
     "companyFullAddress": "نشانی کامل",
-    "companyEmail": "ایمیل شرکت"
+    "companyEmail": "ایمیل شرکت",
+    "workLocationLabel": "محل کار",
+    "applicationContactTitle": "نحوه درخواست",
+    "applicationContactPerson": "راه ارتباط برای درخواست",
+    "applicationInstructionsLabel": "راهنمای درخواست",
+    "callToApply": "تماس برای درخواست",
+    "whatsappToApply": "درخواست از طریق واتساپ",
+    "emailToApply": "ارسال درخواست از طریق ایمیل",
+    "openApplicationForm": "باز کردن صفحه درخواست"
   },
   "JobApplication": {
     "title": "برای این موقعیت درخواست دهید",
@@ -1495,7 +1505,17 @@
       "title": "خلاصه",
       "add": "افزودن خلاصه",
       "description": "یک توضیح کوتاه که پروفایل شما را متمایز می‌کند"
-    }
+    },
+    "jobEmailTitle": "ایمیل آگهی‌های شغلی جدید",
+    "jobEmailDescription": "هنگام انتشار آگهی‌های شغلی جدید در İşBul KKTC از طریق ایمیل مطلع شوید.",
+    "jobEmailConsentLabel": "موافقت می‌کنم ایمیل آگهی‌های شغلی جدید را دریافت کنم.",
+    "jobEmailOptInNote": "هر زمان بخواهید می‌توانید این گزینه را خاموش کنید. این اعلان‌ها جدا از ایمیل‌های درخواست شغل و امنیت حساب هستند و فقط با رضایت صریح شما ارسال می‌شوند.",
+    "jobEmailSave": "ذخیره تنظیمات",
+    "jobEmailSaving": "در حال ذخیره…",
+    "jobEmailEnabled": "اعلان ایمیلی آگهی‌های جدید فعال شد.",
+    "jobEmailDisabled": "اعلان ایمیلی آگهی‌های جدید غیرفعال شد.",
+    "jobEmailLoadFailed": "تنظیم ایمیل شما به‌صورت امن بارگیری نشد. هیچ تغییری اعمال نشد.",
+    "jobEmailSaveFailed": "تنظیم ایمیل شما ذخیره نشد. دوباره تلاش کنید."
   },
   "resumeRegister": {
     "label": "ثبت این رزومه برای درخواست‌ها",
@@ -2137,7 +2157,8 @@
       "packageUnavailable": "شرکت شما بسته فعال آگهی ندارد. برای انتشار شغل یک بسته انتخاب کنید.",
       "viewPackages": "مشاهده بسته‌ها",
       "publishApproved": "انتشار آگهی تأییدشده",
-      "publishing": "در حال انتشار…"
+      "publishing": "در حال انتشار…",
+      "unspecified": "مشخص نشده"
     },
     "admin": {
       "title": "صف بررسی آگهی‌ها",
@@ -2165,7 +2186,8 @@
       "aiPreCheck": "پیش‌بررسی هو مصنوعی",
       "aiChecking": "در حال بررسی…",
       "aiPreCheckResult": "نتیجه پیش‌بررسی",
-      "aiDecisionNote": "یادداشت تصمیم"
+      "aiDecisionNote": "یادداشت تصمیم",
+      "moderationNoteTitle": "یادداشت‌های بررسی مدیر"
     }
   },
   "TalentPool": {

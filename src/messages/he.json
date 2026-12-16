@@ -1084,12 +1084,14 @@
       "contract": "חוזה",
       "temporary": "משרה זמנית",
       "internship": "התמחות",
-      "freelance": "פרילנס"
+      "freelance": "פרילנס",
+      "unspecified": "לא צוין"
     },
     "workplaceModes": {
       "on_site": "במקום העבודה",
       "hybrid": "במתכונת היברידית",
-      "remote": "מרחוק"
+      "remote": "מרחוק",
+      "unspecified": "לא צוין"
     },
     "unavailable": "רשימות המשרות אינן זמינות כרגע. נסו שוב בעוד זמן קצר."
   },
@@ -1123,7 +1125,15 @@
     "sourceBadge": "External source",
     "companyPhone": "טלפון החברה",
     "companyFullAddress": "כתובת מלאה",
-    "companyEmail": "דוא״ל החברה"
+    "companyEmail": "דוא״ל החברה",
+    "workLocationLabel": "מיקום העבודה",
+    "applicationContactTitle": "איך מגישים מועמדות",
+    "applicationContactPerson": "איש קשר להגשת מועמדות",
+    "applicationInstructionsLabel": "הנחיות להגשת מועמדות",
+    "callToApply": "להתקשר להגשת מועמדות",
+    "whatsappToApply": "להגיש מועמדות ב‑WhatsApp",
+    "emailToApply": "להגיש מועמדות בדוא״ל",
+    "openApplicationForm": "פתיחת דף הגשת מועמדות"
   },
   "JobApplication": {
     "title": "Apply for this role",
@@ -1495,7 +1505,17 @@
       "title": "Links",
       "add": "Add link",
       "description": "Add LinkedIn, GitHub and other professional links"
-    }
+    },
+    "jobEmailTitle": "עדכונים בדוא״ל על משרות חדשות",
+    "jobEmailDescription": "קבלו הודעה בדוא״ל כאשר מתפרסמות משרות חדשות ב‑İşBul KKTC.",
+    "jobEmailConsentLabel": "אני מסכים/ה לקבל הודעות בדוא״ל על משרות חדשות.",
+    "jobEmailOptInNote": "אפשר לבטל את ההעדפה בכל עת. הודעות אלה נפרדות מהודעות על מועמדויות ואבטחת החשבון, ונשלחות רק בהסכמתכם המפורשת.",
+    "jobEmailSave": "שמירת ההעדפה",
+    "jobEmailSaving": "שומר…",
+    "jobEmailEnabled": "הודעות בדוא״ל על משרות חדשות הופעלו.",
+    "jobEmailDisabled": "הודעות בדוא״ל על משרות חדשות כובו.",
+    "jobEmailLoadFailed": "לא ניתן לטעון את העדפת הדוא״ל באופן מאובטח. ההגדרה לא שונתה.",
+    "jobEmailSaveFailed": "לא ניתן לשמור את העדפת הדוא״ל. נסו שוב."
   },
   "resumeImport": {
     "title": "Import from your CV",
@@ -2137,7 +2157,8 @@
       "packageUnavailable": "Your company does not have an active listing package. Choose a package to publish jobs.",
       "viewPackages": "View packages",
       "publishApproved": "פרסום מודעה שאושרה",
-      "publishing": "מפרסם…"
+      "publishing": "מפרסם…",
+      "unspecified": "לא צוין"
     },
     "admin": {
       "title": "Job moderation queue",
@@ -2165,7 +2186,8 @@
       "aiPreCheck": "AI Pre-check",
       "aiChecking": "Checking…",
       "aiPreCheckResult": "Pre-check Result",
-      "aiDecisionNote": "Decision note"
+      "aiDecisionNote": "Decision note",
+      "moderationNoteTitle": "הערות בדיקת מנהל"
     }
   },
   "TalentPool": {

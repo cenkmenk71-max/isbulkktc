@@ -39,8 +39,9 @@ const JobPreCheckDataSchema = z.object({
     "temporary",
     "internship",
     "freelance",
+    "unspecified",
   ]),
-  workplace_mode: z.enum(["on_site", "hybrid", "remote"]),
+  workplace_mode: z.enum(["on_site", "hybrid", "remote", "unspecified"]),
   district: z.enum(northernCyprusDistrictValues).nullable(),
   company_id: z.string().uuid().optional(),
 }).strict();
@@ -210,6 +211,7 @@ function localRuleBasedPreCheck(type: "job" | "company", data: Record<string, un
     if (!jobType.trim()) missing.push("çalışma türü");
 
     if (missing.length) summary.push(`Eksik bilgi: ${missing.join(", ")}.`);
+    if (jobType === "unspecified") summary.push("Çalışma türü kaynak ilanda belirtilmediği için bilinmiyor olarak bırakıldı.");
     else summary.push("Temel ilan alanları (başlık, açıklama, özet, ilçe, çalışma türü) mevcut.");
 
     if (description.trim().length < 100) summary.push("İlan açıklaması çok kısa; daha fazla detay eklenmeli.");
