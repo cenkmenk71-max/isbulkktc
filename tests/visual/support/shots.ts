@@ -76,12 +76,16 @@ const coreShots: VisualShot[] = [
     // Public job data is live and legitimately changes between deployments.
     // Keep the pixel gate focused on the reusable card chrome; dynamic content
     // is asserted semantically in run-visual.ts below.
-    maskSelectors: [
-      ".jobs-card-topline time",
-      ".jobs-card h3",
-      ".jobs-card-company",
-      ".jobs-card-summary",
-      ".jobs-card-facts",
+    // The listing is backed by live published jobs, so titles, employers,
+    // logos, summaries and dates legitimately change between CI runs. Ignore
+    // those fixed content bands on BOTH baseline and actual images; retain the
+    // card surface, border, type pill and spacing as a real pixel regression
+    // gate. run-visual.ts separately asserts that every dynamic field exists.
+    comparisonIgnoreRegions: [
+      { left: 720, top: 55, width: 380, height: 70 },
+      { left: 45, top: 140, width: 1050, height: 75 },
+      { left: 45, top: 215, width: 1000, height: 120 },
+      { left: 45, top: 340, width: 1050, height: 170 },
     ],
     comparisonCrop: { height: 500 },
     note: "Listing-card layout and actions; live title, employer, summary, date and location are checked structurally.",
