@@ -2248,7 +2248,7 @@
     "searchButton": "חיפוש",
     "resetFilters": "ניקוי חיפוש",
     "resultCount": "{count, number} משתמשים",
-    "pageOf": "עמוד {current} מתוך {total}",
+    "pageOf": "עמוד {current, number} מתוך {total, number}",
     "previousPage": "הקודם",
     "nextPage": "הבא",
     "emptyTitle": "לא נמצאו משתמשים",
