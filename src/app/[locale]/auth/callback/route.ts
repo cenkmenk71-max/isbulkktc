@@ -325,7 +325,7 @@ export async function GET(request: NextRequest) {
       request.cookies.get(oauthSignupIntentCookieName)?.value,
     );
 
-    if (user && intent?.locale === locale) {
+    if (user && intent?.locale === locale && intent.audience === audience) {
       // The email templates can only read `auth.users.user_metadata.locale`
       // (`.Data.locale`), which only the password sign-up path sets. Without
       // this an OAuth account is mailed in Turkish whatever language it used.
@@ -344,6 +344,18 @@ export async function GET(request: NextRequest) {
 
       if (isNewOAuthAccount(user.created_at, intent)) {
         createdAccount = true;
+
+        const { error: workspaceError } = await supabase.rpc(
+          "activate_user_account_type",
+          { _account_type: intent.audience },
+        );
+        if (workspaceError) {
+          console.error("The new OAuth account workspace could not be activated.", {
+            code: workspaceError.code,
+            audience: intent.audience,
+          });
+        }
+
         const { error: profileError } = await supabase
           .from("profiles")
           .update({ locale: intent.locale })
