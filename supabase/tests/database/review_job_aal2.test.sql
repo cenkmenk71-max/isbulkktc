@@ -127,6 +127,13 @@ select is(
   'the AAL1 rejection creates no moderation audit entry'
 );
 
+select ok(
+  (select reviewed_by is null and reviewed_at is null
+   from public.jobs
+   where id = '98000000-0000-4000-8000-000000000101'),
+  'the AAL1 rejection writes no review metadata'
+);
+
 set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"98000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}';
