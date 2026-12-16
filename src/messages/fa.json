@@ -2247,7 +2247,7 @@
     "searchPlaceholder": "نام یا شناسه کاربر",
     "searchButton": "جستجو",
     "resetFilters": "پاک کردن جستجو",
-    "resultCount": "تعداد کاربران: {count}",
+    "resultCount": "تعداد کاربران: {count, number}",
     "pageOf": "صفحه {current} از {total}",
     "previousPage": "قبلی",
     "nextPage": "بعدی",
