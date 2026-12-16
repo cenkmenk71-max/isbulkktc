@@ -665,12 +665,12 @@
       "localTitle": "Lokale Bedürfnisse zuerst",
       "localBody": "Sprache, Geografie und den lokalen Arbeitskontext stellen wir in den Mittelpunkt.",
       "clearTitle": "Klarheit und Ehrlichkeit",
-      "clearBody": "Wir unterscheiden verfügbare Funktionen und Quellen von noch nicht aktiven Schritten.",
+      "clearBody": "Wir gestalten Jobsuche und Personalgewinnung klar, verständlich und einfach.",
       "careTitle": "Ein durchdachtes Erlebnis",
       "careBody": "Barrierefreiheit, verständliche Sprache und sorgfältiges Design sind uns bei jedem Schritt wichtig."
     },
     "realityKicker": "AKTUELLER STAND",
-    "realityTitle": "Wir zeigen klar, was verfügbar ist und woran noch gearbeitet wird.",
+    "realityTitle": "Wir erklären unsere Leistungen und deren Ablauf verständlich.",
     "realityBody": "Das Unternehmensverzeichnis macht Einträge durchsuchbar; ein Eintrag bedeutet nicht, dass İşBul KKTC das Unternehmen geprüft hat. Pakete können auf der Website angesehen werden; die Zahlung per IBAN erfolgt außerhalb der Website. IBAN und Zahlungsanweisungen werden nach Besprechung der Konditionen privat per E-Mail oder WhatsApp mitgeteilt.",
     "packagesLink": "Aktuellen Paketstatus ansehen",
     "closingKicker": "GEMEINSAM ENTWICKELT",
@@ -716,6 +716,7 @@
   "FeatureStrip": {
     "ariaLabel": "Funktionen von İşBul KKTC",
     "trustedTitle": "Aktuelle Stellen entdecken",
+    "trustedBody": "Suchen Sie nach Standort und Ihrem bevorzugten Arbeitsmodell.",
     "localTitle": "Vom Lebenslauf zum Profilentwurf",
     "localBody": "Prüfen Sie die übernommenen Angaben vor dem Speichern.",
     "applyTitle": "Ihr Profil bleibt in Ihrer Hand",
@@ -848,7 +849,7 @@
       "eyebrow": "SICHERER KONTOZUGANG",
       "title": "Mit Ihrem Konto fortfahren",
       "orEmail": "oder mit E-Mail fortfahren",
-      "setupPending": "Einige Social-Login-Anbieter sind nicht konfiguriert. Sie können mit E-Mail fortfahren."
+      "setupPending": "Die Anmeldung über ein soziales Konto ist derzeit nicht verfügbar. Fahren Sie mit E-Mail und Passwort fort."
     },
     "messages": {
       "invalid": "Prüfen Sie Ihre Angaben und versuchen Sie es erneut.",
@@ -1013,14 +1014,14 @@
         },
         "resume": {
           "title": "Lebenslauf auswählen",
-          "description": "Ihr Lebenslauf wird auf unserem Server verarbeitet. Türkisch, Englisch, Russisch und weitere Sprachen werden unterstützt; gescannte PDFs können mit einem konfigurierten Vision-Anbieter verarbeitet werden."
+          "description": "Laden Sie Ihren Lebenslauf hoch, um aus Ihren Erfahrungen und Fähigkeiten einen Profilentwurf zu erstellen."
         },
         "profile": {
           "title": "Prüfen und speichern",
           "description": "Bearbeiten Sie Ihre Angaben. Ihr Profil wird erst nach Ihrer Speicheraktion aktualisiert."
         }
       },
-      "privacy": "Die Datei wird zur Verarbeitung an unseren Server gesendet und kann bei entsprechender Konfiguration von Gemini oder Groq verarbeitet werden. İşBul KKTC speichert die Datei nicht.",
+      "privacy": "Ihr Lebenslauf wird zur Erstellung eines Profilentwurfs analysiert. Bei Bedarf können Dienste wie Gemini oder Groq verwendet werden; İşBul KKTC speichert die Datei nicht.",
       "action": "Bewerberkonto erstellen"
     },
     "employer": {
@@ -1048,6 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "AKTUELLE STELLENANGEBOTE",
     "title": "Entdecken Sie Chancen ohne Anmeldung.",
+    "description": "Finden Sie aktuelle Stellenangebote in Nordzypern nach Standort und bevorzugtem Arbeitsmodell.",
     "keywordLabel": "Position oder Unternehmen",
     "keywordPlaceholder": "Stellentitel, Unternehmensname oder Stichwort",
     "districtLabel": "Standort",
@@ -1109,6 +1111,7 @@
   "JobDetail": {
     "eyebrow": "KARRIERECHANCE",
     "backToListings": "Zurück zu allen Stellen",
+    "locationNotSpecified": "Standort nicht angegeben",
     "publishedOn": "Veröffentlicht am {date}",
     "descriptionTitle": "Über die Stelle",
     "responsibilitiesTitle": "Aufgaben und Verantwortlichkeiten",
@@ -1117,17 +1120,20 @@
     "companyLocation": "Unternehmensstandort",
     "companyWebsite": "Unternehmenswebsite",
     "companyDirectoryLink": "Im Unternehmensverzeichnis ansehen",
+    "sourceAttributionLink": "Auf der Veröffentlichungswebsite öffnen",
+    "platformBadge": "İşBul Plattform",
+    "sourceBadge": "Externe Quelle",
     "companyPhone": "Unternehmenstelefon",
     "companyFullAddress": "Vollständige Adresse",
     "companyEmail": "Unternehmens-E-Mail",
     "workLocationLabel": "Arbeitsort",
-    "applicationContactTitle": "Kontaktdaten",
-    "callToApply": "Telefon",
-    "whatsappToApply": "WhatsApp",
-    "emailToApply": "E-Mail",
-    "openApplicationForm": "Bewerbungsseite öffnen",
-    "companySourceProfileLink": "Unternehmensprofil öffnen",
-    "originalListingLink": "Originalanzeige öffnen"
+    "applicationContactTitle": "So bewerben Sie sich",
+    "applicationContactPerson": "Kontakt für Bewerbungen",
+    "applicationInstructionsLabel": "Bewerbungshinweise",
+    "callToApply": "Telefonisch bewerben",
+    "whatsappToApply": "Per WhatsApp bewerben",
+    "emailToApply": "Per E-Mail bewerben",
+    "openApplicationForm": "Bewerbungsseite öffnen"
   },
   "JobApplication": {
     "title": "Auf diese Stelle bewerben",
@@ -1356,7 +1362,7 @@
     "signOut": "Sicher abmelden",
     "deleteAccount": {
       "title": "Konto löschen",
-      "description": "Vor dem Löschen werden verknüpfte Datensätze geprüft. Bestehende Bewerbungen, Anzeigenhistorie oder administrative Einträge, die aufbewahrt werden müssen, können den Vorgang verhindern.",
+      "description": "Vor der Löschung prüfen wir, ob Bewerbungen oder andere Einträge aufbewahrt werden müssen. Diese können die Kontolöschung verhindern.",
       "buttonLabel": "Mein Konto löschen",
       "confirmLabel": "Mein Konto endgültig löschen",
       "warningText": "Diese Aktion kann nicht rückgängig gemacht werden. Aufzubewahrende Bewerbungs-, Anzeigen- oder Verwaltungsdaten können die Löschung verhindern. In diesem Fall bleiben Ihr Konto und dessen Daten bestehen.",
@@ -1594,7 +1600,7 @@
       "listingPrivacyNote": "Diese Karte zeigt Ihre eingereichten Angaben. Vor der Freigabe sind sie nicht öffentlich.",
       "listingPublishedNote": "Diese Angaben wurden geprüft, freigegeben und im Unternehmensverzeichnis veröffentlicht.",
       "verificationNoticeTitle": "Prüfung und Verifizierung sind verschieden",
-      "verificationNoticeDescription": "Die Freigabe eines Verzeichniseintrags ändert nicht den offiziellen Prüfstatus des Unternehmens. Dokument-Uploads bleiben deaktiviert, bis sichere Speicher- und Löschregeln festgelegt sind.",
+      "verificationNoticeDescription": "Die Freigabe Ihres Firmeneintrags schließt die Unternehmensprüfung nicht ab. Diese wird separat durchgeführt.",
       "identitySection": "Unternehmensdaten",
       "contactSection": "Kontaktdaten",
       "locationSection": "Standort und Verzeichniseintrag",
@@ -2197,51 +2203,7 @@
       "aiChecking": "Wird geprüft…",
       "aiPreCheckResult": "Ergebnis der KI-Vorprüfung",
       "aiDecisionNote": "Entscheidungsnotiz",
-      "moderationNoteTitle": "Hinweise zur Admin-Prüfung",
-      "searchLabel": "Stellentitel durchsuchen",
-      "searchPlaceholder": "z. B. Verkaufsberatung, Softwareentwicklung…",
-      "searchButton": "Suchen",
-      "clearSearch": "Filter löschen",
-      "queueSummary": "Übersicht der Stellenmoderation",
-      "pendingStatHint": "Plattformanzeigen, die auf eine Admin-Entscheidung warten",
-      "approvedStatHint": "Genehmigte Anzeigen zur manuellen Veröffentlichung",
-      "approvedEyebrow": "Veröffentlichung",
-      "pendingEyebrow": "Prüfwarteschlange",
-      "noApprovedWaiting": "Es warten keine genehmigten Anzeigen auf die Veröffentlichung.",
-      "bulkToolsEyebrow": "Schnellaktionen",
-      "bulkTools": "Zentrale für Sammelaktionen",
-      "bulkToolsDescription": "Wählen Sie Anzeigen auf dieser Seite aus, um sie gemeinsam zu genehmigen, abzulehnen oder sicher zu löschen.",
-      "selectAll": "Alle Anzeigen dieser Seite auswählen",
-      "clearSelection": "Auswahl aufheben",
-      "selectedCount": "ausgewählte Anzeigen",
-      "bulkNoteLabel": "Gemeinsame Entscheidungsnotiz",
-      "bulkNotePlaceholder": "Grund für eine Ablehnung angeben. Bei Genehmigung optional.",
-      "approveSelected": "Ausgewählte genehmigen",
-      "rejectSelected": "Ausgewählte ablehnen",
-      "deleteSelectedTitle": "Ausgewählte ausstehende Anzeigen löschen",
-      "deleteSelectedDescription": "Nur noch ausstehende Anzeigen ohne Bewerbungen können gelöscht werden.",
-      "deleteSelected": "Ausgewählte löschen",
-      "bulkDeleteConfirm": "Die ausgewählten Anzeigen werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden. Fortfahren?",
-      "deleting": "Wird gelöscht…",
-      "bulkReviewed": "Sammelprüfung abgeschlossen. Bearbeitete Anzeigen:",
-      "bulkReviewFailed": "Die Sammelprüfung konnte nicht abgeschlossen werden. Aktualisieren Sie die Warteschlange und versuchen Sie es erneut.",
-      "bulkDeleted": "Die ausgewählten Anzeigen wurden gelöscht. Anzahl:",
-      "bulkDeleteFailed": "Die Anzeigen konnten nicht gelöscht werden. Möglicherweise gibt es Bewerbungen oder die Anzeigen sind nicht mehr ausstehend.",
-      "addManyTitle": "Mehrere Stellenanzeigen erstellen",
-      "addManyDescription": "Erstellen Sie Plattformanzeigen für ein Unternehmen. Jede neue Anzeige wird zuerst zur Prüfung eingereicht.",
-      "noCompanies": "Es sind keine registrierten Unternehmen zum Hinzufügen von Anzeigen verfügbar.",
-      "listingNumber": "Anzeige",
-      "companyField": "Unternehmen",
-      "chooseCompany": "Unternehmen auswählen",
-      "removeJobRow": "Anzeigenzeile entfernen",
-      "addAnotherJob": "Weitere Anzeige hinzufügen",
-      "createJobs": "Anzeigen zur Prüfwarteschlange hinzufügen",
-      "creatingJobs": "Anzeigen werden hinzugefügt…",
-      "createPendingNotice": "Sicherheit: Diese Aktion veröffentlicht oder genehmigt Anzeigen nicht automatisch. Alle Einträge werden der Admin-Prüfung vorgelegt.",
-      "bulkCreated": "Anzeigen wurden zur Prüfwarteschlange hinzugefügt. Erstellt:",
-      "bulkCreateFailed": "Die Sammelerstellung ist fehlgeschlagen. Prüfen Sie Unternehmen und Pflichtfelder; möglicherweise existiert die Anzeige bereits.",
-      "pendingStatus": "Prüfung ausstehend",
-      "selectJob": "Anzeige auswählen"
+      "moderationNoteTitle": "Hinweise zur Admin-Prüfung"
     }
   },
   "TalentPool": {
