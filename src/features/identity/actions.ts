@@ -10,6 +10,7 @@ import {
   signInSchema,
   signUpSchema,
   updatePasswordSchema,
+  accountAudienceSchema,
   type SignInFormState,
 } from "./schemas";
 import { parseEnabledOAuthProviders, resolveEnabledOAuthProviders } from "./oauth-providers";
@@ -36,6 +37,8 @@ import { getLocalePrefix } from "@/i18n/routing";
 import { sendWelcomeEmail } from "@/server/email/mailer";
 import {
   ensureCandidateProfileForCurrentUser,
+  getCurrentUser,
+  getUserAccountWorkspaces,
   persistAccountAudienceForCurrentUser,
 } from "@/server/dal/user";
 import {
@@ -151,6 +154,80 @@ export async function startOAuthSignIn(
   }
 
   redirect(data.url);
+}
+
+
+/**
+ * Register or activate the second workspace for the currently authenticated
+ * identity. The account type is never accepted from a client-supplied user id;
+ * the database RPC derives the actor from auth.uid() and refuses admin-suspended
+ * workspace types.
+ */
+export async function activateAccountWorkspace(formData: FormData): Promise<void> {
+  const parsed = accountAudienceSchema.safeParse(formData.get("accountAudience"));
+  if (!parsed.success) redirectLocalized("/login");
+
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active") {
+    redirectLocalized(`/login?audience=${parsed.data}&error=account`);
+  }
+
+  try {
+    await persistAccountAudienceForCurrentUser(parsed.data);
+    if (parsed.data === "candidate") {
+      await ensureCandidateProfileForCurrentUser();
+    }
+  } catch (error) {
+    console.error("The requested account workspace could not be activated.", {
+      error: error instanceof Error ? error.name : "unknown_error",
+    });
+    redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
+  }
+
+  redirect(resolveAuthDestination(parsed.data, user.locale));
+}
+
+/**
+ * Change the active workspace without adding or removing account types.
+ * A suspended or unregistered workspace can never be selected through this
+ * action; only admin AAL2 can restore a suspended workspace.
+ */
+export async function selectAccountWorkspace(formData: FormData): Promise<void> {
+  const parsed = accountAudienceSchema.safeParse(formData.get("accountAudience"));
+  if (!parsed.success) redirectLocalized("/login");
+
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active") {
+    redirectLocalized(`/login?audience=${parsed.data}&error=account`);
+  }
+
+  let workspaces;
+  try {
+    workspaces = await getUserAccountWorkspaces();
+  } catch (error) {
+    console.error("The account workspaces could not be verified before switching.", {
+      error: error instanceof Error ? error.name : "unknown_error",
+    });
+    redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
+  }
+
+  if (!workspaces.active.includes(parsed.data)) {
+    redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
+  }
+
+  try {
+    await persistAccountAudienceForCurrentUser(parsed.data);
+    if (parsed.data === "candidate") {
+      await ensureCandidateProfileForCurrentUser();
+    }
+  } catch (error) {
+    console.error("The selected account workspace could not be persisted.", {
+      error: error instanceof Error ? error.name : "unknown_error",
+    });
+    redirectLocalized(`/login?audience=${parsed.data}&error=workspace`);
+  }
+
+  redirect(resolveAuthDestination(parsed.data, user.locale));
 }
 
 export async function signIn(
@@ -286,6 +363,7 @@ export async function signUp(
       data: {
         display_name: result.data.displayName,
         locale: result.data.locale,
+        account_type: result.data.audience,
       },
       emailRedirectTo: new URL(
         `${getLocalePrefix(result.data.locale)}/auth/callback?next=${callbackAudienceParam(
