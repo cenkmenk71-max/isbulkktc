@@ -2247,7 +2247,7 @@
     "searchPlaceholder": "Ad veya kullanıcı kimliği",
     "searchButton": "Ara",
     "resetFilters": "Aramayı temizle",
-    "resultCount": "{count} kullanıcı",
+    "resultCount": "{count, number} kullanıcı",
     "pageOf": "Sayfa {current} / {total}",
     "previousPage": "Önceki",
     "nextPage": "Sonraki",
