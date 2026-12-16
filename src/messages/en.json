@@ -865,7 +865,7 @@
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC features",
     "trustedTitle": "Explore live vacancies",
-    "trustedBody": "Previews show verified company names and job titles.",
+    "trustedBody": "Discover new opportunities and employers.",
     "localTitle": "From CV to profile draft",
     "localBody": "Review the extracted details before saving them.",
     "applyTitle": "Your profile stays in your hands",
@@ -1049,7 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "OPEN ROLES FOR YOUR NEXT STEP",
     "title": "Explore opportunities without signing up.",
-    "description": "Privacy-minded previews show only the job title and verified company name.",
+    "description": "Discover job opportunities across North Cyprus by location and work type.",
     "keywordLabel": "Role or company",
     "keywordPlaceholder": "Job title, company name or keyword",
     "districtLabel": "Location",
