@@ -5,6 +5,7 @@ import {
   extractResumeDocument,
 } from "./cv-text-extractor";
 import { parseResumeWithFallback, type ParseDiagnostics } from "./cv-parser-core";
+import { buildCvParserWarnings } from "./cv-parser-diagnostics";
 
 export { DocumentImportError };
 export type { ParseDiagnostics };
@@ -53,14 +54,23 @@ export async function parseResumeFile(file: File, pageImages?: string[]) {
     .filter(([, count]) => count === 0)
     .map(([field]) => field);
 
+  const extractionWarnings = buildCvParserWarnings(
+    diagnostics.warnings,
+    text,
+    fieldCounts,
+  );
+
   console.info("[cv-parser] Parse completed", {
     providerUsed: diagnostics.providerUsed,
     providersUsed: diagnostics.providersUsed,
     fallbackReason: diagnostics.fallbackReason,
-    warnings: diagnostics.warnings,
+    warnings: extractionWarnings,
+    providerWarnings: diagnostics.warnings,
+    textExtractionSucceeded: Boolean(text.trim()),
     extractedTextCharacters: text.length,
     extractedTextLines: diagnostics.textQuality.totalLines,
     visionPageCount: pageImages?.length ?? 0,
+    skillsLimitReached: fieldCounts.skills >= 40,
     fieldCounts,
     emptyFields,
   });
