@@ -2237,5 +2237,17 @@
     "contentManagement": "ניהול תוכן",
     "outreachEmails": "הודעות דוא״ל שיווקיות",
     "returnToSite": "חזרה לאתר"
+  },
+  "AccountWorkspace": {
+    "menuLabel": "סביבות עבודה",
+    "candidate": "מועמד",
+    "employer": "מעסיק",
+    "switchCandidate": "מעבר לסביבת מועמד",
+    "switchEmployer": "מעבר לסביבת מעסיק",
+    "activateCandidate": "הוספת סביבת מועמד",
+    "activateEmployer": "הוספת סביבת מעסיק",
+    "selected": "נבחר",
+    "suspended": "הושעה על ידי מנהל",
+    "adminAccounts": "סיווג חשבונות"
   }
 }
