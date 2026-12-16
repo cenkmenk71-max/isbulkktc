@@ -39,7 +39,7 @@ export async function getHeaderSession(): Promise<HeaderSessionState> {
   return {
     signedIn: true,
     displayName: user.displayName,
-    dashboardHref: resolveHeaderDashboardHref((count ?? 0) > 0),
+    dashboardHref: resolveHeaderDashboardHref((count ?? 0) > 0, user.accountAudience),
     isPlatformAdmin,
   };
 }
