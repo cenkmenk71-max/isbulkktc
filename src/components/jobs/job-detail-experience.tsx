@@ -39,14 +39,14 @@ function bulletLines(
   const visibleText = cleanPublicJobText(value);
   if (!visibleText) return [];
   const existing = new Set(
-    alreadyShown.map((line) => line.replace(/\s+/g, " ").trim().toLocaleLowerCase("tr")),
+    alreadyShown.map((line) => line.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr")),
   );
   const seen = new Set<string>();
   return visibleText
     .split(/\n+/)
     .map((line) => line.trim())
     .filter((line) => {
-      const key = line.replace(/\s+/g, " ").trim().toLocaleLowerCase("tr");
+      const key = line.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr");
       if (!key || existing.has(key) || seen.has(key)) return false;
       seen.add(key);
       return true;
