@@ -186,7 +186,6 @@ export async function JobDetailExperience({
                   </p>
                 ) : null}
               </div>
-              
             </div>
             <div className="job-detail-facts">
               <span>
@@ -332,8 +331,8 @@ export async function JobDetailExperience({
                 </section>
               ) : null}
               <section className="job-detail-company-card">
-                  <span>{t("companyLabel")}</span>
-{companyProfileDescription ? <p>{companyProfileDescription}</p> : null}
+                <span>{t("companyLabel")}</span>
+                {companyProfileDescription ? <p>{companyProfileDescription}</p> : null}
                   {companyWebsiteHost && job.company.website ? (
                     <p>
                       <ArrowUpRight size={15} aria-hidden="true" />
