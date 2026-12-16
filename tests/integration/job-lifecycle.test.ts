@@ -669,8 +669,9 @@ test("adminBulkCreateJobs creates manual platform listings only after AAL2", asy
   );
   assert.deepEqual(state, { status: "success", message: "bulkCreated", count: 1 });
   const call = rpcCalls("admin_bulk_create_jobs")[0];
-  assert.equal(call.args._jobs[0].slug, "kidemli-urun-tasarimcisi");
-  assert.equal(call.args._jobs[0].companyId, COMPANY);
+  const submittedJobs = call.args._jobs as Array<Record<string, unknown>>;
+  assert.equal(submittedJobs[0].slug, "kidemli-urun-tasarimcisi");
+  assert.equal(submittedJobs[0].companyId, COMPANY);
 });
 
 test("adminBulkCreateJobs rejects malformed or oversized imports before authentication", async () => {
@@ -767,7 +768,7 @@ test("moderation queue uses stable keyset pagination and excludes imported sourc
     },
     tables: {
       user_roles: { data: { role: "platform_admin" }, error: null },
-      jobs: { data: rows, error: null },
+      jobs: { data: rows, count: 51, error: null },
       companies: { data: [{ id: COMPANY, name: "Acme" }], error: null },
     },
   });
