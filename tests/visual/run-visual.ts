@@ -69,7 +69,7 @@ async function assertShotContent(page: Page, shot: VisualShot): Promise<void> {
   const visibleText = await page.locator("body").innerText();
   const redFlag = redFlags.find((pattern) => pattern.test(visibleText));
   if (redFlag) {
-    throw new Error(\`public page contains internal or awkward copy: \${redFlag}\`);
+    throw new Error("public page contains internal or awkward copy: " + redFlag);
   }
 
   if (shot.name.startsWith("home-search")) {
@@ -95,7 +95,7 @@ async function assertShotContent(page: Page, shot: VisualShot): Promise<void> {
     }
     if (shot.locale === "fa" || shot.locale === "he") {
       const direction = await search.evaluate((element) => getComputedStyle(element).direction);
-      if (direction !== "rtl") throw new Error(\`expected RTL search layout for \${shot.locale}, received \${direction}\`);
+      if (direction !== "rtl") throw new Error("expected RTL search layout for " + shot.locale + ", received " + direction);
     }
   }
 
@@ -126,7 +126,7 @@ async function assertShotContent(page: Page, shot: VisualShot): Promise<void> {
     }
     const lines = await card.locator(".job-detail-list-item").allInnerTexts();
     const normalized = lines.map((line) =>
-      line.replace(/\\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr"),
+      line.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr"),
     );
     if (new Set(normalized).size !== normalized.length) {
       throw new Error("the public job detail repeats an identical list item");
@@ -147,7 +147,7 @@ function cropRgba(
     const start = row * image.width * 4;
     image.data.copy(data, row * rowBytes, start, start + rowBytes);
   }
-  return { width, height, data };
+  return { width, height, channels: 4, data };
 }
 
 async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
@@ -162,7 +162,6 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
   const page = await context.newPage();
   try {
     await page.goto(`${baseURL}${shot.path}`, { waitUntil: "load" });
-    await assertShotContent(page, shot);
     // A short, bounded network-idle wait: analytics beacons keep a connection
     // open indefinitely, so the default 30s timeout would stall every shot.
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
@@ -196,6 +195,7 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
 
     const target = page.locator(shot.selector).first();
     await target.waitFor({ state: "visible", timeout: 30_000 });
+    await assertShotContent(page, shot);
     if (shot.captureViewport) {
       // The section now fits in the declared viewport. Pin its top edge at
       // viewport y=0 so changes above it cannot shift glyphs onto half pixels.
