@@ -623,12 +623,12 @@
       "localTitle": "הצרכים המקומיים קודמים לכול",
       "localBody": "אנו משלבים בחוויה שאנו מתכננים את השפה, הגאוגרפיה וההקשר המקומי של עולם העבודה.",
       "clearTitle": "בהירות וכנות",
-      "clearBody": "אנו מבחינים בין תכונות ושירותים הזמינים כעת לבין שלבים שעדיין אינם פעילים.",
+      "clearBody": "אנו שואפים להפוך את חיפוש העבודה ואת תהליכי הגיוס לברורים ונוחים.",
       "careTitle": "חוויה מתוכננת בקפידה",
       "careBody": "אנו מקפידים על נגישות, שפה ברורה ותכנון מוקפד בכל שלב."
     },
     "realityKicker": "המצב הנוכחי",
-    "realityTitle": "אנו מציגים בבירור מה זמין ומה עדיין נמצא בפיתוח.",
+    "realityTitle": "אנחנו מסבירים בבירור על השירותים שלנו ועל אופן פעולתם.",
     "realityBody": "מדריך החברות מאפשר לחפש רשומות; הופעת חברה בו אינה מעידה ש־İşBul KKTC אימתה אותה. ניתן לעיין בחבילות באתר; התשלום מתבצע מחוץ לאתר באמצעות IBAN, וההוראות נשלחות באופן פרטי בדוא״ל או ב־WhatsApp לאחר בירור תנאי החבילה.",
     "packagesLink": "למצב החבילות העדכני",
     "closingKicker": "בונים יחד",
@@ -865,7 +865,7 @@
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC features",
     "trustedTitle": "Explore live vacancies",
-    "trustedBody": "Previews show verified company names and job titles.",
+    "trustedBody": "חפשו משרות לפי מיקום ומתכונת העבודה המועדפת עליכם.",
     "localTitle": "From CV to profile draft",
     "localBody": "Review the extracted details before saving them.",
     "applyTitle": "Your profile stays in your hands",
@@ -1014,14 +1014,14 @@
         },
         "resume": {
           "title": "בחירת קורות החיים",
-          "description": "קורות החיים מעובדים בשרת שלנו. נתמכות טורקית, אנגלית, רוסית ושפות נוספות; קובצי PDF סרוקים יכולים להשתמש בספק Vision שהוגדר."
+          "description": "העלו את קורות החיים כדי ליצור טיוטת פרופיל על סמך הניסיון והכישורים שלכם."
         },
         "profile": {
           "title": "בדיקה ולאחר מכן שמירה",
           "description": "ערכו את הפרטים הנדרשים. הפרופיל שלכם ישתנה רק לאחר שתבחרו לשמור."
         }
       },
-      "privacy": "הקובץ נשלח לשרת שלנו לצורך ניתוח, ועשוי להיות מעובד באמצעות Gemini או Groq כאשר הם מוגדרים. İşBul KKTC אינה שומרת את הקובץ.",
+      "privacy": "קורות החיים מנותחים לצורך הכנת טיוטת פרופיל. בעת הצורך ניתן להשתמש בשירותים כמו Gemini או Groq; İşBul KKTC אינה שומרת את הקובץ.",
       "action": "יצירת חשבון מועמד"
     },
     "employer": {
@@ -1049,7 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "משרות פתוחות לצעד הבא בקריירה",
     "title": "גלו הזדמנויות תעסוקה ללא הרשמה.",
-    "description": "התצוגה המקדימה שומרת על פרטיות ומציגה רק את שם המשרה ואת שם החברה המאומתת.",
+    "description": "מצאו משרות עדכניות בצפון קפריסין לפי מיקום ומתכונת העבודה המועדפת עליכם.",
     "keywordLabel": "תפקיד או חברה",
     "keywordPlaceholder": "שם משרה, שם חברה או מילת חיפוש",
     "districtLabel": "מיקום",
@@ -1362,7 +1362,7 @@
     "signOut": "Sign out securely",
     "deleteAccount": {
       "title": "Account deletion",
-      "description": "Account deletion is checked against related records. Existing applications, job history, or administrative records that must be retained may prevent completion.",
+      "description": "לפני מחיקת החשבון נבדוק אם קיימות מועמדויות או רשומות שיש לשמור. רשומות כאלה עשויות למנוע את השלמת המחיקה.",
       "buttonLabel": "Delete my account",
       "confirmLabel": "Delete my account permanently",
       "warningText": "This action cannot be undone. Retained application, job, or administrative records may block deletion. If deletion is blocked, your account and its data will remain.",
@@ -1621,7 +1621,7 @@
       "listingPrivacyNote": "This card reflects the details you submitted. They are not public until approved.",
       "listingPublishedNote": "These details were reviewed, approved, and published in the company directory.",
       "verificationNoticeTitle": "Review and verification are different",
-      "verificationNoticeDescription": "Approving a directory profile does not change the company's formal verification status. Document uploads stay disabled until secure storage and deletion rules are established.",
+      "verificationNoticeDescription": "אישור פרופיל החברה במדריך אינו משלים את אימות החברה. האימות נבדק בנפרד.",
       "identitySection": "Company identity",
       "contactSection": "Contact details",
       "locationSection": "Location and directory match",
