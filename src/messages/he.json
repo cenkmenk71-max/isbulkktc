@@ -2285,7 +2285,12 @@
     "statusUnknown": "לא ידוע",
     "candidateProfilePresent": "קיים פרופיל מועמד",
     "noCompanyYet": "עדיין לא נוצרה חברה",
-    "workspaceNotRegistered": "לא רשום"
+    "workspaceNotRegistered": "לא רשום",
+    "activateWorkspace": "הפעלת סביבת עבודה",
+    "suspendWorkspace": "השהיית סביבת עבודה",
+    "workspaceUpdated": "סטטוס סביבת העבודה עודכן.",
+    "workspaceFailed": "לא ניתן לעדכן את סטטוס סביבת העבודה. יש לבדוק את מצב החשבון ואת ההרשאות.",
+    "workspaceDenied": "נדרש אימות AAL2 לפעולה זו."
   },
   "CompanyBilling": {
     "title": "תשלומים וחבילות פרסום",
