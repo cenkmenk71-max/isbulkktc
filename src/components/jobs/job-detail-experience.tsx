@@ -15,6 +15,10 @@ import type { AppLocale } from "@/i18n/routing";
 import type { PublicJobListing } from "@/server/dal/jobs";
 import { listMyResumes } from "@/server/dal/resumes";
 
+function normalisePhoneKey(value: string | null | undefined): string {
+  return value?.replace(/\\D/g, "") ?? "";
+}
+
 function bulletLines(
   value: string | null | undefined,
   alreadyShown: string[] = [],
@@ -84,7 +88,7 @@ export async function JobDetailExperience({
   const companyWebsite = (() => {
     if (!job.company.website?.trim()) return null;
     try {
-      const url = new URL(job.company.website.trim());
+      const url = new URL(/^https?:\\/\\//i.test(job.company.website.trim()) ? job.company.website.trim() : `https://${job.company.website.trim()}`);
       return url.protocol === "https:" || url.protocol === "http:" ? url : null;
     } catch {
       return null;
