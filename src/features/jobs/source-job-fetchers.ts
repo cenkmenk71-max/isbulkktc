@@ -1,7 +1,6 @@
 import {
   buildSourceCompanySlug,
   buildSourceJobSlug,
-  ensureMinimumText,
   htmlToPlainText,
   isWithinSourceWindow,
   normalizeHttpsUrl,
@@ -229,19 +228,8 @@ function resolveIskibrisExpiry(detail: IskibrisDetail): string | null {
   return new Date(Math.min(...candidates)).toISOString();
 }
 
-function buildIskibrisSummary(
-  detail: IskibrisDetail,
-  description: string,
-): string {
-  const summary = summarizeSourceText(description, 400);
-  if (summary.length >= 20) return summary;
-  const company = detail.company_name ?? "İşveren";
-  const district = normalizeSourceDistrict(detail.place_name ?? detail.city_name);
-  const parts = [
-    `${company} ${district ? `${district} bölgesinde` : "Kuzey Kıbrıs'ta"} çalışacak takım arkadaşı arıyor.`,
-    "İlan detayları ve başvuru koşulları kaynak ilanda listelenmektedir.",
-  ];
-  return summarizeSourceText(parts.join(" "), 400);
+function buildIskibrisSummary(description: string): string {
+  return summarizeSourceText(description, 400);
 }
 
 function toIskibrisRecord(
@@ -278,11 +266,9 @@ function toIskibrisRecord(
   }
 
   const bodyText = htmlToPlainText(detail.body ?? "");
-  const description = ensureMinimumText(
-    bodyText,
-    50,
-    `${companyName} tarafından verilen "${title}" ilanının ayrıntıları kaynak ilanda listelenmektedir. Başvuru koşulları ve çalışma düzeni için kaynak ilanı inceleyebilirsiniz.`,
-  );
+  // Skip incomplete source content rather than inventing public job copy.
+  if (bodyText.length < 50) return null;
+  const description = bodyText;
 
   const companyWebsite = normalizeHttpsUrl(detail.company?.website);
   const employer: SourceEmployerRecord = {
@@ -311,7 +297,7 @@ function toIskibrisRecord(
     sourceJobId: String(detail.id),
     title,
     slug: buildSourceJobSlug("iskibris", title, companyName, new Set()),
-    summary: buildIskibrisSummary(detail, bodyText),
+    summary: buildIskibrisSummary(bodyText),
     description,
     requirements: "",
     responsibilities: "",
@@ -328,18 +314,8 @@ function toIskibrisRecord(
   };
 }
 
-function buildIsbulkibrisSummary(
-  detail: IsbulkibrisDetail,
-  description: string,
-): string {
-  const summary = summarizeSourceText(description, 400);
-  if (summary.length >= 20) return summary;
-  const company = detail.company?.name ?? "İşveren";
-  const district = normalizeSourceDistrict(detail.locationName);
-  return summarizeSourceText(
-    `${company} ${district ? `${district} bölgesinde` : "Kuzey Kıbrıs'ta"} çalışacak takım arkadaşı arıyor. Başvuru koşulları kaynak ilanda listelenmektedir.`,
-    400,
-  );
+function buildIsbulkibrisSummary(description: string): string {
+  return summarizeSourceText(description, 400);
 }
 
 function toIsbulkibrisRecord(
@@ -359,11 +335,9 @@ function toIsbulkibrisRecord(
   if (!isWithinSourceWindow(publishedAtRaw, expiresAtRaw, now)) return null;
 
   const bodyText = htmlToPlainText(detail.description ?? "");
-  const description = ensureMinimumText(
-    bodyText,
-    50,
-    `${companyName} tarafından verilen "${title}" ilanının ayrıntıları kaynak ilanda listelenmektedir. Başvuru koşulları ve çalışma düzeni için kaynak ilanı inceleyebilirsiniz.`,
-  );
+  // Skip incomplete source content rather than inventing public job copy.
+  if (bodyText.length < 50) return null;
+  const description = bodyText;
 
   const employer: SourceEmployerRecord = {
     name: companyName,
@@ -391,7 +365,7 @@ function toIsbulkibrisRecord(
     sourceJobId: detail.id,
     title,
     slug: buildSourceJobSlug("isbulkibris", title, companyName, new Set()),
-    summary: buildIsbulkibrisSummary(detail, bodyText),
+    summary: buildIsbulkibrisSummary(bodyText),
     description,
     requirements: "",
     responsibilities: "",
