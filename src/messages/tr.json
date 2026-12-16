@@ -1493,7 +1493,17 @@
         "unauthorized": "CV içe aktarmak için oturum açın.",
         "inactive": "Bu hesap şu anda CV içe aktaramıyor."
       }
-    }
+    },
+    "jobEmailTitle": "Yeni iş ilanları e-postaları",
+    "jobEmailDescription": "İşBul KKTC'de yeni ve yayına alınmış iş ilanları olduğunda e-posta ile haberdar olun.",
+    "jobEmailConsentLabel": "Yeni iş ilanı duyurularını e-posta ile almak istiyorum.",
+    "jobEmailOptInNote": "Bu tercihi dilediğiniz zaman kapatabilirsiniz. Bu bildirimler başvuru ve hesap güvenliği e-postalarından ayrıdır; yalnızca açık izninizle gönderilir.",
+    "jobEmailSave": "Tercihi kaydet",
+    "jobEmailSaving": "Kaydediliyor…",
+    "jobEmailEnabled": "Yeni iş ilanları için e-posta bildiriminiz açıldı.",
+    "jobEmailDisabled": "Yeni iş ilanları için e-posta bildiriminiz kapatıldı.",
+    "jobEmailLoadFailed": "E-posta tercihiniz şu anda güvenli şekilde yüklenemedi. Ayar değiştirilemedi.",
+    "jobEmailSaveFailed": "E-posta tercihiniz kaydedilemedi. Lütfen yeniden deneyin."
   },
   "resumeRegister": {
     "label": "Bu CV'yi başvurularımda kullan",
