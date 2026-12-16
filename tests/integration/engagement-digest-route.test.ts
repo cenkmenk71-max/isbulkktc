@@ -207,6 +207,7 @@ test("the candidate-only recipient RPC is used even when the legacy marketing-co
   resetBoundary({}, serviceScript([[recipient()]]));
   const restore = withEnv({
     CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: CRON_SECRET,
+    CANDIDATE_JOB_ANNOUNCEMENTS_READY: "true",
     ENGAGEMENT_UNSUBSCRIBE_SECRET: UNSUB_SECRET,
     ENGAGEMENT_MARKETING_CONSENT_READY: undefined,
   });
