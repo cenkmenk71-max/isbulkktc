@@ -220,8 +220,7 @@ export type JobFormState = {
     | "saveFailed"
     | "saved"
     | "submitted"
-    | "submitFailed"
-    ;
+    | "submitFailed";
   jobId?: string;
 };
 
