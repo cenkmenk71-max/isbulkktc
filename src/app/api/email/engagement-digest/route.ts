@@ -35,15 +35,21 @@ type EngagementRecipient = {
   email: string;
   display_name: string | null;
   locale: string | null;
-  marketing_consent: boolean;
-  marketing_consent_at: string | null;
-  marketing_consent_version: string | null;
+  job_email_consent: boolean;
+  job_email_consent_at: string | null;
+  job_email_consent_version: string | null;
 };
 
 export async function POST(request: Request) {
-  const secret = process.env.ENGAGEMENT_CRON_SECRET;
+  const secret = process.env.CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return jsonNoStore({ message: "Unauthorized" }, { status: 401 });
+  }
+  if (process.env.CANDIDATE_JOB_ANNOUNCEMENTS_READY !== "true") {
+    return jsonNoStore(
+      { message: "Candidate job announcements are not enabled" },
+      { status: 503 },
+    );
   }
 
   const after = new URL(request.url).searchParams.get("after");
@@ -110,24 +116,24 @@ export async function POST(request: Request) {
 
   const consentEvidenceIsValid = recipients.every((recipient) => {
     if (
-      recipient.marketing_consent !== true ||
-      typeof recipient.marketing_consent_at !== "string" ||
-      typeof recipient.marketing_consent_version !== "string" ||
-      recipient.marketing_consent_version.trim().length === 0 ||
-      recipient.marketing_consent_version.length > 64
+      recipient.job_email_consent !== true ||
+      typeof recipient.job_email_consent_at !== "string" ||
+      typeof recipient.job_email_consent_version !== "string" ||
+      recipient.job_email_consent_version.trim().length === 0 ||
+      recipient.job_email_consent_version.length > 64
     ) {
       return false;
     }
 
     if (
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(
-        recipient.marketing_consent_at,
+        recipient.job_email_consent_at,
       )
     ) {
       return false;
     }
 
-    const consentAt = Date.parse(recipient.marketing_consent_at);
+    const consentAt = Date.parse(recipient.job_email_consent_at);
     return Number.isFinite(consentAt) && consentAt <= Date.now();
   });
   if (!consentEvidenceIsValid) {
