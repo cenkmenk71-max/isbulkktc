@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setUserWorkspaceStatusAction } from "@/features/admin/account-workspace-actions";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
@@ -13,7 +14,7 @@ export const metadata = noIndexMetadata;
 
 type AdminAccountDirectoryPageProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[]; workspace?: string | string[] }>;
 };
 
 function firstValue(value: string | string[] | undefined): string {
@@ -59,6 +60,38 @@ export default async function AdminAccountDirectoryPage({
     unclassified: copy("classificationUnclassified"),
   } as const;
 
+  const renderWorkspaceControl = (
+    entry: (typeof directory.entries)[number],
+    accountType: "candidate" | "employer",
+  ) => {
+    const active = entry.activeAccountTypes.includes(accountType);
+    const suspended = entry.suspendedAccountTypes.includes(accountType);
+    const statusLabel = active
+      ? copy("statusActive")
+      : suspended
+        ? copy("statusSuspended")
+        : copy("workspaceNotRegistered");
+
+    return (
+      <div className="admin-account-workspace-control">
+        <span>{statusLabel}</span>
+        {entry.status === "active" ? (
+          <form action={setUserWorkspaceStatusAction}>
+            <input type="hidden" name="userId" value={entry.id} />
+            <input type="hidden" name="accountType" value={accountType} />
+            <input type="hidden" name="enabled" value={active ? "false" : "true"} />
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="q" value={directory.search} />
+            <input type="hidden" name="page" value={directory.page} />
+            <button type="submit" className="button button-outline">
+              {active ? copy("suspendWorkspace") : copy("activateWorkspace")}
+            </button>
+          </form>
+        ) : null}
+      </div>
+    );
+  };
+
   const pageHref = (page: number) => ({
     pathname: "/admin/accounts" as const,
     query: {
@@ -77,6 +110,18 @@ export default async function AdminAccountDirectoryPage({
         </p>
         <h1>{copy("title")}</h1>
         <p>{copy("description")}</p>
+        {firstValue(query.workspace) ? (
+          <p
+            className="company-billing-feedback"
+            role={firstValue(query.workspace) === "updated" ? "status" : "alert"}
+          >
+            {firstValue(query.workspace) === "updated"
+              ? copy("workspaceUpdated")
+              : firstValue(query.workspace) === "denied"
+                ? copy("workspaceDenied")
+                : copy("workspaceFailed")}
+          </p>
+        ) : null}
         <p className="admin-list-result-count">
           {copy("resultCount", { count: directory.totalCount })}
         </p>
@@ -139,7 +184,16 @@ export default async function AdminAccountDirectoryPage({
                       {classificationLabel[entry.classification]}
                     </span>
                   </td>
-                  <td>{entry.hasCandidateProfile ? copy("candidate") : copy("missing")}</td>
+                  <td>
+                    <div className="admin-account-workspace-cell">
+                      <span>
+                        {entry.hasCandidateProfile
+                          ? copy("candidateProfilePresent")
+                          : copy("missing")}
+                      </span>
+                      {renderWorkspaceControl(entry, "candidate")}
+                    </div>
+                  </td>
                   <td>
                     {entry.activeCompanies.length > 0 ? (
                       <div className="admin-account-company-list">
@@ -155,6 +209,7 @@ export default async function AdminAccountDirectoryPage({
                         {copy("inactiveMembership")}: {entry.inactiveMembershipCount}
                       </small>
                     ) : null}
+                    {renderWorkspaceControl(entry, "employer")}
                   </td>
                   <td>
                     {entry.accountAudience === "candidate"
