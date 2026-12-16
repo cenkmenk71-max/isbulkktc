@@ -1125,7 +1125,9 @@
     "callToApply": "טלפון",
     "whatsappToApply": "WhatsApp",
     "emailToApply": "דוא״ל",
-    "openApplicationForm": "פתיחת דף הגשת מועמדות"
+    "openApplicationForm": "פתיחת דף הגשת מועמדות",
+    "companySourceProfileLink": "פתיחת פרופיל החברה",
+    "originalListingLink": "פתיחת המודעה המקורית"
   },
   "JobApplication": {
     "title": "Apply for this role",
