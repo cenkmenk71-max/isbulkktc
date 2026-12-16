@@ -812,7 +812,7 @@
       "eyebrow": "GÜVENLİ HESAP GİRİŞİ",
       "title": "Hesabınızla devam edin",
       "orEmail": "veya e-posta ile devam edin",
-      "setupPending": "Bazı sosyal giriş sağlayıcıları yapılandırılmamış. E-posta ile devam edebilirsiniz."
+      "setupPending": "Sosyal hesapla giriş şu anda kullanılamıyor. E-posta ve şifrenizle devam edebilirsiniz."
     },
     "messages": {
       "invalid": "Bilgileri kontrol edip tekrar deneyin.",
