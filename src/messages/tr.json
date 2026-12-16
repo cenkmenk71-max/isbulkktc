@@ -623,12 +623,12 @@
       "localTitle": "Önce yerel ihtiyaçlar",
       "localBody": "Dil, coğrafya ve çalışma hayatına dair yerel bağlamı merkeze alan bir deneyim tasarlıyoruz.",
       "clearTitle": "Açık ve dürüst bilgi",
-      "clearBody": "Kullanılabilir özellikleri, kaynakları ve henüz devrede olmayan adımları birbirinden ayırıyoruz.",
+      "clearBody": "İş arama ve işe alım süreçlerini açık, anlaşılır ve kolay yönetilebilir hale getirmeyi önemsiyoruz.",
       "careTitle": "Özenli bir deneyim",
       "careBody": "Her adımda erişilebilirliği, anlaşılır dili ve kullanıcıya saygılı tasarımı gözetiyoruz."
     },
     "realityKicker": "BUGÜNÜN DURUMU",
-    "realityTitle": "Ne sunduğumuzu, neyin henüz hazır olmadığını açıkça anlatıyoruz.",
+    "realityTitle": "Hizmetlerimizi ve çalışma biçimimizi açıkça paylaşıyoruz.",
     "realityBody": "Şirket rehberi kayıtları aramaya açar; listelenmek, şirketin İşBul KKTC tarafından doğrulandığı anlamına gelmez. Paketler sitede incelenir; ödeme web sitesinde alınmaz. IBAN ve ödeme talimatı, paket koşulları görüşüldükten sonra e-posta veya WhatsApp gibi kanallardan özel olarak iletilir.",
     "packagesLink": "Paketlerin güncel durumunu görün",
     "closingKicker": "BİRLİKTE GELİŞELİM",
@@ -865,7 +865,7 @@
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC özellikleri",
     "trustedTitle": "Yayındaki ilanları keşfedin",
-    "trustedBody": "Önizlemede doğrulanmış şirket adı ve ilan başlığı yer alır.",
+    "trustedBody": "Konum ve çalışma tercihlerinize göre arama yapın.",
     "localTitle": "CV’nizden profil taslağına",
     "localBody": "Bilgileri gözden geçirip siz kaydedersiniz.",
     "applyTitle": "Profiliniz sizin kontrolünüzde",
@@ -1014,14 +1014,14 @@
         },
         "resume": {
           "title": "CV’nizi seçin",
-          "description": "CV’niz sunucuda işlenir; Türkçe, İngilizce, Rusça ve diğer diller desteklenir. Taranmış PDF’ler yapılandırılmış bir görüntü sağlayıcısıyla işlenebilir."
+          "description": "CV’nizi yükleyin; deneyim ve becerilerinizden bir profil taslağı oluşturun."
         },
         "profile": {
           "title": "Kontrol edin ve kaydedin",
           "description": "Bilgileri düzenleyin; profiliniz siz kaydettiğinizde güncellensin."
         }
       },
-      "privacy": "Dosya ayrıştırma için sunucuya gönderilir ve yapılandırılmışsa Gemini veya Groq tarafından işlenebilir. İşBul KKTC dosyayı saklamaz.",
+      "privacy": "CV’niz profil taslağı hazırlamak için analiz edilir. Gerektiğinde Gemini veya Groq gibi hizmetler kullanılabilir; dosyanız İşBul KKTC tarafından saklanmaz.",
       "action": "Aday hesabı oluştur"
     },
     "employer": {
@@ -1049,7 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "KARİYERİNİZ İÇİN AÇIK İLANLAR",
     "title": "Fırsatları hesap açmadan keşfedin.",
-    "description": "Gizliliği gözeten önizlemelerde yalnızca ilan başlığı ve doğrulanmış şirket adı gösterilir.",
+    "description": "Kuzey Kıbrıs'taki güncel iş fırsatlarını konum ve çalışma tercihlerinize göre bulun.",
     "keywordLabel": "Pozisyon veya şirket",
     "keywordPlaceholder": "Unvan, şirket adı ya da anahtar kelime",
     "districtLabel": "Konum",
@@ -1372,7 +1372,7 @@
     "signOut": "Güvenli çıkış",
     "deleteAccount": {
       "title": "Hesap silme",
-      "description": "Hesap silme işlemi, ilişkili kayıtlar denetlenerek gerçekleştirilir. Geçmiş başvuru, ilan veya yönetim kayıtları gibi korunması gereken ilişkiler işlemin tamamlanmasını engelleyebilir.",
+      "description": "Hesabınız silinmeden önce saklanması gereken başvuru ve işlem kayıtları kontrol edilir. Bu kayıtlar varsa silme işlemi tamamlanamayabilir.",
       "buttonLabel": "Hesabımı sil",
       "confirmLabel": "Evet, hesabımı sil",
       "warningText": "Bu işlem geri alınamaz. Geçmiş başvuru ve işlem kayıtları silmeyi engelleyebilir. Silme engellenirse hesabınız ve verileriniz silinmez.",
@@ -1600,7 +1600,7 @@
       "listingPrivacyNote": "Bu kart, gönderdiğiniz bilgileri gösterir. Onaylanana kadar herkese açık olmaz.",
       "listingPublishedNote": "Bu içerik incelenip onaylandı ve şirket rehberinde yayımlandı.",
       "verificationNoticeTitle": "İnceleme ve doğrulama farklıdır",
-      "verificationNoticeDescription": "Rehber profilinin onaylanması şirketin resmi doğrulama durumunu değiştirmez. Belge yükleme, güvenli saklama ve silme kuralları netleşene kadar kapalıdır.",
+      "verificationNoticeDescription": "Şirket rehberi profilinizin onaylanması, şirket doğrulamasının tamamlandığı anlamına gelmez. Doğrulama ayrı olarak değerlendirilir.",
       "identitySection": "Şirket kimliği",
       "contactSection": "İletişim bilgileri",
       "locationSection": "Konum ve rehber eşleşmesi",
