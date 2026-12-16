@@ -34,9 +34,9 @@ test("MFA completion verifies refreshed signed claims for the same admin", async
     "utf8",
   );
   const start = source.indexOf("export async function verifyAdminMfa");
-  const end = source.indexOf("\n}", start);
-  assert.ok(start >= 0 && end > start, "admin MFA verification action must exist");
-  const functionSource = source.slice(start, end);
+  const nextExport = source.indexOf("\nexport ", start + 1);
+  assert.ok(start >= 0, "admin MFA verification action must exist");
+  const functionSource = source.slice(start, nextExport >= 0 ? nextExport : source.length);
   assert.match(functionSource, /supabase\.auth\.getClaims\(\)/);
   assert.match(functionSource, /hasVerifiedAal2Claim\(claimsData\?\.claims, user\.id\)/);
   assert.doesNotMatch(functionSource, /getAuthenticatorAssuranceLevel\(/);
