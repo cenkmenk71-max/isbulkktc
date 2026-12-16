@@ -2248,7 +2248,7 @@
     "searchButton": "Αναζήτηση",
     "resetFilters": "Καθαρισμός",
     "resultCount": "Χρήστες: {count, number}",
-    "pageOf": "Σελίδα {current} από {total}",
+    "pageOf": "Σελίδα {current, number} από {total, number}",
     "previousPage": "Προηγούμενη",
     "nextPage": "Επόμενη",
     "emptyTitle": "Δεν βρέθηκαν χρήστες",
