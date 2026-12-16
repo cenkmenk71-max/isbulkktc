@@ -2236,7 +2236,8 @@
     "pendingPayments": "תשלומים ממתינים",
     "contentManagement": "ניהול תוכן",
     "outreachEmails": "הודעות דוא״ל שיווקיות",
-    "returnToSite": "חזרה לאתר"
+    "returnToSite": "חזרה לאתר",
+    "accountDirectory": "סיווג חשבונות"
   },
   "AdminAccountDirectory": {
     "eyebrow": "ניהול משתמשים וזהויות",
