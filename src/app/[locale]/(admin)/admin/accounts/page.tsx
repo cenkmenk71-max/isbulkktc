@@ -75,7 +75,7 @@ export default async function AdminAccountDirectoryPage({
     return (
       <div className="admin-account-workspace-control">
         <span>{statusLabel}</span>
-        {entry.status === "active" ? (
+        {directory.workspacesTableAvailable && entry.status === "active" ? (
           <form action={setUserWorkspaceStatusAction}>
             <input type="hidden" name="userId" value={entry.id} />
             <input type="hidden" name="accountType" value={accountType} />
@@ -110,6 +110,11 @@ export default async function AdminAccountDirectoryPage({
         </p>
         <h1>{copy("title")}</h1>
         <p>{copy("description")}</p>
+        {!directory.workspacesTableAvailable ? (
+          <p className="company-billing-feedback" role="status">
+            {copy("workspaceControlsUnavailable")}
+          </p>
+        ) : null}
         {firstValue(query.workspace) ? (
           <p
             className="company-billing-feedback"
