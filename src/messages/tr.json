@@ -1109,7 +1109,6 @@
   "JobDetail": {
     "eyebrow": "KARİYER FIRSATI",
     "backToListings": "Tüm ilanlara dön",
-    "locationNotSpecified": "Konum belirtilmedi",
     "publishedOn": "{date} tarihinde yayımlandı",
     "descriptionTitle": "Pozisyon hakkında",
     "responsibilitiesTitle": "Görev ve sorumluluklar",
