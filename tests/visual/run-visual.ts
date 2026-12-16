@@ -292,6 +292,19 @@ async function capture(browser: Browser, shot: VisualShot): Promise<Buffer> {
     // Provider-owned Turnstile content is masked at the screenshot layer:
     // this hides its pixels without blocking or changing the iframe lifecycle.
     const maskSelectors = [...(shot.maskSelectors ?? [])];
+    // Capture the resting UI, not a transient focus state left by browser
+    // navigation or third-party scripts. Focus visibility remains covered by
+    // the dedicated keyboard and accessibility tests.
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
     const masks = maskSelectors.map((selector) => page.locator(selector));
     return await target.screenshot({
       mask: masks,
