@@ -19591,3 +19591,106 @@ body:has(.pwa-update-toast) .support-widget {
   max-width: 100%;
   word-break: break-word;
 }
+
+
+/* Admin job moderation: clear queue hierarchy, selection tools and batch editor. */
+.admin-job-review-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.admin-job-review-stat { display:grid; gap:.45rem; min-width:0; padding:clamp(1rem,2vw,1.4rem); border:1px solid var(--line); border-radius:1rem; background:linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--green-soft) 22%,var(--surface))); box-shadow:var(--shadow-xs,0 2px 12px rgb(23 27 26 / 4%)); }
+.admin-job-review-stat-primary { border-color:color-mix(in srgb,var(--green-mid) 50%,var(--line)); background:linear-gradient(135deg,color-mix(in srgb,var(--green-soft) 72%,var(--surface)),var(--surface) 76%); }
+.admin-job-review-stat>span { color:var(--ink-4); font-size:var(--type-caption); font-weight:700; }
+.admin-job-review-stat>strong { color:var(--ink); font-size:clamp(1.9rem,4vw,2.65rem); font-variant-numeric:tabular-nums; letter-spacing:-.045em; line-height:1; }
+.admin-job-review-stat>small { color:var(--ink-4); font-size:var(--type-caption); }
+.admin-job-review-notice { padding:.9rem 1rem; border:1px solid color-mix(in srgb,var(--color-status-success) 28%,var(--line)); border-radius:.85rem; background:var(--color-status-success-bg); color:var(--color-status-success); font-weight:650; }
+.admin-job-review-notice[data-status="error"] { border-color:color-mix(in srgb,var(--color-status-error) 28%,var(--line)); background:var(--color-status-error-bg); color:var(--color-status-error); }
+.admin-job-review-section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; }
+.admin-job-review-section-heading h2 { margin:.25rem 0 0; font-size:clamp(1.2rem,2.4vw,1.65rem); letter-spacing:-.03em; }
+.admin-job-review-section-heading .eyebrow { margin:0; color:var(--green-deep); font-size:var(--type-caption); font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+.admin-job-review-count { display:inline-grid; min-width:2.4rem; height:2.4rem; place-items:center; padding-inline:.6rem; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); font-size:.95rem; font-weight:750; font-variant-numeric:tabular-nums; }
+.admin-job-review-approved,.admin-job-review-queue,.admin-job-moderation-workspace { display:grid; gap:1rem; min-width:0; }
+.admin-job-review-approved-list { display:grid; gap:.7rem; margin:0; padding:0; list-style:none; }
+.admin-job-review-approved-card { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.1rem; border:1px solid var(--line); border-radius:.9rem; background:var(--surface); }
+.admin-job-review-approved-card h3 { margin:.2rem 0; font-size:1rem; }
+.admin-job-review-approved-card p { margin:.2rem 0; color:var(--ink-4); font-size:var(--type-caption); overflow-wrap:anywhere; }
+.admin-job-review-search { display:grid; gap:.45rem; }
+.admin-job-review-search>label { color:var(--ink); font-size:var(--type-caption); font-weight:700; }
+.admin-job-review-search-control { display:flex; align-items:center; gap:.65rem; min-width:0; padding-block:.45rem; padding-inline:.9rem .5rem; border:1px solid var(--line); border-radius:.9rem; background:var(--surface); color:var(--ink-4); }
+.admin-job-review-search-control:focus-within { border-color:var(--green-mid); box-shadow:0 0 0 3px color-mix(in srgb,var(--green-mid) 15%,transparent); }
+.admin-job-review-search-control input { flex:1 1 auto; width:100%; min-width:0; min-height:2.65rem; border:0; outline:0; background:transparent; color:var(--ink); font:inherit; }
+.admin-job-review-clear-search { padding-inline:.35rem; color:var(--ink-4); font-size:var(--type-caption); font-weight:650; white-space:nowrap; }
+.admin-job-review-bulk-toolbar { display:grid; gap:1rem; padding:clamp(1rem,2.2vw,1.45rem); border:1px solid color-mix(in srgb,var(--green-mid) 42%,var(--line)); border-radius:1.15rem; background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--green-soft) 54%,transparent),transparent 48%),var(--surface); box-shadow:var(--shadow-sm,0 8px 28px rgb(23 27 26 / 6%)); }
+.admin-job-review-bulk-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
+.admin-job-review-bulk-heading .eyebrow { margin:0 0 .25rem; color:var(--green-deep); font-size:var(--type-caption); font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+.admin-job-review-bulk-heading h2 { margin:0; font-size:clamp(1.15rem,2.4vw,1.55rem); letter-spacing:-.03em; }
+.admin-job-review-bulk-heading p:last-child { max-width:44rem; margin:.35rem 0 0; color:var(--ink-4); font-size:var(--type-caption); line-height:1.55; }
+.admin-job-review-selection-count { display:grid; flex:0 0 auto; min-width:5.1rem; justify-items:center; gap:.15rem; padding:.55rem .7rem; border:1px solid var(--line); border-radius:.8rem; background:var(--surface); }
+.admin-job-review-selection-count strong { color:var(--green-deep); font-size:1.35rem; font-variant-numeric:tabular-nums; }
+.admin-job-review-selection-count span { color:var(--ink-4); font-size:.7rem; font-weight:700; }
+.admin-job-review-selection-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-block:.2rem .75rem; border-bottom:1px solid var(--line); }
+.admin-job-review-select-all,.admin-job-review-card-select { display:inline-flex; align-items:center; gap:.6rem; color:var(--ink); font-size:var(--type-caption); font-weight:700; cursor:pointer; }
+.admin-job-review-select-all input,.admin-job-review-card-select input { width:1.15rem; height:1.15rem; margin:0; accent-color:var(--green-deep); cursor:pointer; }
+.admin-job-review-text-button { display:inline-flex; align-items:center; gap:.35rem; padding:.35rem .1rem; border:0; background:transparent; color:var(--ink-4); font:inherit; font-size:var(--type-caption); font-weight:650; cursor:pointer; }
+.admin-job-review-bulk-grid { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(15rem,.7fr); gap:1rem; }
+.admin-job-review-bulk-review-form,.admin-job-review-bulk-delete-form { display:grid; align-content:start; gap:.8rem; min-width:0; }
+.admin-job-review-bulk-review-form>label { display:grid; gap:.4rem; color:var(--ink); font-size:var(--type-caption); font-weight:700; }
+.admin-job-review-bulk-review-form textarea { width:100%; min-width:0; padding:.75rem .85rem; border:1px solid var(--line); border-radius:.7rem; background:var(--surface); color:var(--ink); font:inherit; resize:vertical; }
+.admin-job-review-bulk-review-form textarea:focus-visible,.admin-job-review-create-form input:focus-visible,.admin-job-review-create-form textarea:focus-visible,.admin-job-review-create-form select:focus-visible { outline:2px solid var(--green-mid); outline-offset:2px; }
+.admin-job-review-bulk-actions,.admin-job-review-create-footer { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; }
+.admin-job-review-bulk-actions button,.admin-job-review-bulk-delete-form button,.admin-job-review-create-footer button { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; }
+.admin-job-review-bulk-delete-form { padding:1rem; border:1px solid color-mix(in srgb,var(--color-status-error) 26%,var(--line)); border-radius:.85rem; background:color-mix(in srgb,var(--color-status-error-bg) 38%,var(--surface)); }
+.admin-job-review-bulk-delete-form strong { color:var(--ink); font-size:var(--type-caption); }
+.admin-job-review-bulk-delete-form p { margin:.3rem 0 0; color:var(--ink-4); font-size:var(--type-caption); line-height:1.5; }
+.admin-job-review-danger-button { width:fit-content; min-height:2.65rem; padding:.55rem .85rem; border:1px solid color-mix(in srgb,var(--color-status-error) 45%,transparent); border-radius:.65rem; background:var(--color-status-error); color:white; font:inherit; font-size:var(--type-caption); font-weight:750; cursor:pointer; }
+.admin-job-review-danger-button:disabled { opacity:.5; cursor:not-allowed; }
+.admin-job-review-feedback { margin:0; color:var(--ink-4); font-size:var(--type-caption); line-height:1.45; }
+.admin-job-review-feedback[data-status="success"] { color:var(--color-status-success); }
+.admin-job-review-feedback[data-status="error"] { color:var(--color-status-error); }
+.admin-job-review-create-panel { overflow:hidden; border:1px solid var(--line); border-radius:1rem; background:var(--surface); }
+.admin-job-review-create-panel>summary { display:flex; align-items:center; gap:.8rem; padding:1rem 1.15rem; color:var(--ink); cursor:pointer; list-style:none; }
+.admin-job-review-create-panel>summary::-webkit-details-marker { display:none; }
+.admin-job-review-create-summary-icon { display:grid; flex:0 0 auto; width:2.45rem; height:2.45rem; place-items:center; border:1px solid var(--line); border-radius:.75rem; background:var(--green-soft); color:var(--green-deep); }
+.admin-job-review-create-panel>summary strong,.admin-job-review-create-panel>summary small { display:block; }
+.admin-job-review-create-panel>summary strong { font-weight:750; }
+.admin-job-review-create-panel>summary small { margin-top:.2rem; color:var(--ink-4); font-size:var(--type-caption); }
+.admin-job-review-create-chevron { flex:0 0 auto; margin-inline-start:auto; color:var(--ink-4); transition:transform var(--motion-fast) var(--ease-premium); }
+.admin-job-review-create-panel[open] .admin-job-review-create-chevron { transform:rotate(180deg); }
+.admin-job-review-create-form { display:grid; gap:1rem; padding:0 1.15rem 1.15rem; border-top:1px solid var(--line); }
+.admin-job-review-create-list { display:grid; gap:1rem; padding-top:1rem; }
+.admin-job-review-create-row { min-width:0; margin:0; padding:1rem; border:1px solid var(--line); border-radius:.85rem; background:color-mix(in srgb,var(--surface) 80%,var(--green-soft)); }
+.admin-job-review-create-row legend { display:flex; align-items:center; justify-content:space-between; width:100%; padding-inline:.2rem; color:var(--green-deep); font-size:var(--type-caption); font-weight:800; }
+.admin-job-review-icon-button { display:inline-grid; width:2rem; height:2rem; place-items:center; border:1px solid var(--line); border-radius:.6rem; background:var(--surface); color:var(--ink-4); cursor:pointer; }
+.admin-job-review-create-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; }
+.admin-job-review-create-fields>label { display:grid; gap:.35rem; min-width:0; color:var(--ink); font-size:var(--type-caption); font-weight:700; }
+.admin-job-review-create-fields input,.admin-job-review-create-fields textarea,.admin-job-review-create-fields select { width:100%; min-width:0; min-height:2.75rem; padding:.65rem .75rem; border:1px solid var(--line); border-radius:.65rem; background:var(--surface); color:var(--ink); font:inherit; font-size:.9rem; }
+.admin-job-review-create-fields textarea { resize:vertical; }
+.admin-job-review-create-wide { grid-column:1 / -1; }
+.admin-job-review-create-footer { justify-content:space-between; }
+.admin-job-review-create-notice { margin:0; color:var(--ink-4); font-size:var(--type-caption); line-height:1.5; }
+.admin-job-review-card[data-selected="true"] { border-color:color-mix(in srgb,var(--green-mid) 60%,var(--line)); background:linear-gradient(135deg,color-mix(in srgb,var(--green-soft) 26%,var(--surface)),var(--surface) 55%); box-shadow:0 0 0 2px color-mix(in srgb,var(--green-mid) 11%,transparent); }
+.admin-job-review-card-heading { align-items:flex-start; }
+.admin-job-review-card-select { flex:0 0 auto; padding-top:.15rem; }
+.admin-job-review-card-main { flex:1 1 auto; min-width:0; }
+.admin-job-review-card-main h2 { overflow-wrap:anywhere; }
+.admin-job-review-slug { color:var(--ink-4); font-size:var(--type-caption); overflow-wrap:anywhere; }
+.admin-job-review-card-date { display:grid; justify-items:end; gap:.4rem; flex:0 0 auto; text-align:end; }
+.admin-job-review-status { display:inline-flex; align-items:center; width:fit-content; padding:.3rem .55rem; border:1px solid color-mix(in srgb,var(--color-status-warning) 30%,transparent); border-radius:999px; background:var(--color-status-warning-bg); color:var(--color-status-warning); font-size:.72rem; font-weight:800; }
+.admin-job-review-verification[data-status="verified"] { color:var(--color-status-success); }
+.admin-job-review-verification[data-status="rejected"],.admin-job-review-verification[data-status="suspended"] { color:var(--color-status-error); }
+.admin-job-review-card-actions { display:grid; gap:1rem; }
+.admin-job-review-card-actions .job-review-form { padding-top:.85rem; }
+.admin-job-review-card-actions .job-review-form textarea { min-height:5rem; }
+@media (max-width:760px) { .admin-job-review-bulk-grid { grid-template-columns:1fr; } .admin-job-review-card-date { justify-items:start; text-align:start; } }
+@media (max-width:600px) {
+  .admin-job-review-stats { grid-template-columns:1fr 1fr; gap:.65rem; }
+  .admin-job-review-stat { padding:.85rem; }
+  .admin-job-review-approved-card,.admin-job-review-bulk-heading { align-items:stretch; flex-direction:column; }
+  .admin-job-review-search-control { flex-wrap:wrap; padding:.7rem; }
+  .admin-job-review-search-control input { flex-basis:calc(100% - 2.2rem); }
+  .admin-job-review-search-control .button { flex:1 1 auto; }
+  .admin-job-review-card-heading { flex-wrap:wrap; }
+  .admin-job-review-card-date { grid-column:1 / -1; justify-items:start; }
+  .admin-job-review-create-fields { grid-template-columns:1fr; }
+  .admin-job-review-create-wide { grid-column:auto; }
+  .admin-job-review-create-footer { align-items:stretch; flex-direction:column; }
+  .admin-job-review-create-footer button { width:100%; }
+}
+@media (prefers-reduced-motion:reduce) { .admin-job-review-create-chevron,.admin-job-review-card,.admin-job-review-stat { transition:none; } }

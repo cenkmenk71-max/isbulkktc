@@ -627,8 +627,10 @@ const moderationCursorSchema = z.object({
 export async function getPendingJobsForReview(input?: {
   afterCreatedAt?: string;
   afterId?: string;
+  query?: string;
 }): Promise<{
   jobs: JobRow[];
+  totalCount: number;
   companyNames: Record<string, string>;
   creatorNames: Record<string, string>;
   companyVerificationStatuses: Record<string, string>;
@@ -648,6 +650,22 @@ export async function getPendingJobsForReview(input?: {
   }
 
   const supabase = await createSupabaseServerClient();
+  const searchTerm = (input?.query ?? "").trim().replace(/[\\%_]/g, "").slice(0, 80);
+
+  // Count the full filtered queue, independent of the active keyset cursor.
+  let countQuery = supabase
+    .from("jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending_review")
+    .eq("publication_source", "platform");
+  if (searchTerm) countQuery = countQuery.ilike("title", `%${searchTerm}%`);
+  const { count, error: countError } = await countQuery;
+  if (countError) {
+    throw new Error("The moderation queue count could not be loaded.", {
+      cause: countError,
+    });
+  }
+
   let query = supabase
     .from("jobs")
     .select("*")
@@ -655,6 +673,8 @@ export async function getPendingJobsForReview(input?: {
     .eq("publication_source", "platform")
     .order("created_at", { ascending: true })
     .order("id", { ascending: true });
+
+  if (searchTerm) query = query.ilike("title", `%${searchTerm}%`);
 
   if (cursor?.success) {
     const { createdAt, id } = cursor.data;
@@ -716,6 +736,7 @@ export async function getPendingJobsForReview(input?: {
 
   return {
     jobs,
+    totalCount: count ?? jobs.length,
     companyNames,
     creatorNames,
     companyVerificationStatuses,

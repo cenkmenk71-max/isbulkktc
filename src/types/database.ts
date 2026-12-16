@@ -1287,6 +1287,18 @@ export type Database = {
         Args: { _job_id: string; _decision: string; _review_note?: string | null };
         Returns: undefined;
       };
+      admin_bulk_review_jobs: {
+        Args: { _job_ids: string[]; _decision: string; _review_note?: string | null };
+        Returns: number;
+      };
+      admin_bulk_delete_pending_jobs: {
+        Args: { _job_ids: string[] };
+        Returns: number;
+      };
+      admin_bulk_create_jobs: {
+        Args: { _jobs: Json };
+        Returns: number;
+      };
       apply_to_job: {
         Args: {
           _job_id: string;
