@@ -51,7 +51,7 @@ function isbulkibrisDetail(overrides: Record<string, unknown> = {}) {
   return {
     id: "abc",
     title: "Developer",
-    description: "<p>Build and ship the platform with the team.</p>",
+    description: "<p>Build, test and ship the platform with the engineering team, improve backend services, and maintain reliable production systems.</p>",
     employmentType: "full_time",
     remote: true,
     locationName: "Lefkoşa",
@@ -294,6 +294,18 @@ test("an isbulkibris detail maps to a source record field by field", async () =>
   assert.equal(record.employer.sourceProfileUrl, "https://isbulkibris.com/firmalar/acme");
   // The source publishes no modification date; the importer must not invent one.
   assert.equal(record.sourceUpdatedAt, null);
+});
+
+test("an isbulkibris detail with an insufficient description is not imported", async () => {
+  const jobs = await withFetch(
+    (url) =>
+      url.includes("api/jobs?")
+        ? json({ items: [{ id: "short" }] })
+        : json(isbulkibrisDetail({ id: "short", description: "<p>Short text.</p>" })),
+    () => fetchIsbulkibrisJobs({ now: NOW, concurrency: 1 }),
+  );
+
+  assert.deepEqual(jobs, []);
 });
 
 // ---------------------------------------------------------------------------
