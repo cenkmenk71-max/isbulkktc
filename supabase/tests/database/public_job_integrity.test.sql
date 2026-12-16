@@ -803,6 +803,10 @@ set local "request.jwt.claims" =
   '{"sub":"91000000-0000-4000-8000-000000000003","role":"authenticated"}';
 set local role authenticated;
 
+-- Inspect the underlying fixture with the trusted worker role. The
+-- authenticated employer workspace must not read its own candidate-profile row.
+reset role;
+set local role service_role;
 select ok(
   exists (
     select 1 from public.candidate_profiles
@@ -819,6 +823,8 @@ select ok(
   'fixture user 3 has candidate evidence and active employer membership with employer selected'
 );
 
+reset role;
+set local role authenticated;
 select is(
   public.can_view_employer_contacts(),
   false,
@@ -849,6 +855,11 @@ set local "request.jwt.claims" =
   '{"sub":"91000000-0000-4000-8000-000000000005","role":"authenticated"}';
 set local role authenticated;
 
+-- The candidate profile remains stored, but is deliberately not readable
+-- from employer workspace. Verify fixture evidence with service_role, then
+-- resume authenticated checks for the actual visibility contract.
+reset role;
+set local role service_role;
 select ok(
   (select account_audience from public.profiles
    where id = '91000000-0000-4000-8000-000000000005') = 'employer'
@@ -864,6 +875,8 @@ select ok(
   'fixture user 5 has legacy candidate profile evidence but no employer membership'
 );
 
+reset role;
+set local role authenticated;
 select is(
   public.can_view_employer_contacts(),
   false,
