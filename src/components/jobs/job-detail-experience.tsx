@@ -188,32 +188,30 @@ export async function JobDetailExperience({
               </div>
             </div>
             <div className="job-detail-facts">
-              <span>
-                <BriefcaseBusiness size={16} aria-hidden="true" />
-                {searchCopy(getJobTypeMessageKey(job.job_type))}
-              </span>
-              <span className="job-detail-work-location">
-                <MapPin size={16} aria-hidden="true" />
-                {workLocation ? (
-                  <span>{workLocation}</span>
-                ) : job.district ? (
-                  searchCopy(getDistrictMessageKey(job.district))
-                ) : (
-                  t("locationNotSpecified")
-                )}
-                {workLocationMapUrl ? (
-                  <a
-                    className="job-detail-map-link"
-                    href={workLocationMapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t("workLocationLabel")}
-                  >
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                  </a>
-                ) : null}
-              </span>
-              {job.workplace_mode ? (
+              {job.job_type !== "unspecified" ? (
+                <span>
+                  <BriefcaseBusiness size={16} aria-hidden="true" />
+                  {searchCopy(getJobTypeMessageKey(job.job_type))}
+                </span>
+              ) : null}
+              {workLocation || job.district ? (
+                <span className="job-detail-work-location">
+                  <MapPin size={16} aria-hidden="true" />
+                  {workLocation ?? searchCopy(getDistrictMessageKey(job.district!))}
+                  {workLocationMapUrl ? (
+                    <a
+                      className="job-detail-map-link"
+                      href={workLocationMapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t("workLocationLabel")}
+                    >
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </span>
+              ) : null}
+              {job.workplace_mode && job.workplace_mode !== "unspecified" ? (
                 <span>
                   {searchCopy(getWorkplaceModeMessageKey(job.workplace_mode))}
                 </span>
