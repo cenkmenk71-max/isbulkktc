@@ -1085,12 +1085,14 @@
       "contract": "חוזה",
       "temporary": "משרה זמנית",
       "internship": "התמחות",
-      "freelance": "פרילנס"
+      "freelance": "פרילנס",
+      "unspecified": "לא צוין"
     },
     "workplaceModes": {
       "on_site": "במקום העבודה",
       "hybrid": "במתכונת היברידית",
-      "remote": "מרחוק"
+      "remote": "מרחוק",
+      "unspecified": "לא צוין"
     },
     "unavailable": "רשימות המשרות אינן זמינות כרגע. נסו שוב בעוד זמן קצר."
   },
@@ -2148,7 +2150,8 @@
       "packageUnavailable": "Your company does not have an active listing package. Choose a package to publish jobs.",
       "viewPackages": "View packages",
       "publishApproved": "פרסום מודעה שאושרה",
-      "publishing": "מפרסם…"
+      "publishing": "מפרסם…",
+      "unspecified": "לא צוין"
     },
     "admin": {
       "title": "Job moderation queue",
