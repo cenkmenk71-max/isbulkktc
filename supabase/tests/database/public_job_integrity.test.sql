@@ -872,6 +872,22 @@ select is(
   'dual-workspace employer mode does not grant candidate contact visibility'
 );
 
+select ok(
+  public.get_public_job_details('integrity-platform-role')->>'work_location_address' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_name' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_phone' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_contact_email' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_url' is null
+  and public.get_public_job_details('integrity-platform-role')->>'application_instructions' is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'work_location_address') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_name') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_phone') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_contact_email') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_url') is null
+  and (((public.search_public_jobs('Integrity Platform Role', null, null, null, 1)->'jobs')->0)->>'application_instructions') is null,
+  'dual-workspace employer mode receives no job application contacts from search or detail RPCs'
+);
+
 select is(
   (select phone from public.companies where slug = 'source-integrity-source-co'),
   '0533 987 65 43',
