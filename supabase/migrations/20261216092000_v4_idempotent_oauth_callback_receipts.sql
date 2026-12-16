@@ -25,4 +25,6 @@ grant select, insert, update, delete on table public.oauth_callback_receipts
 comment on table public.oauth_callback_receipts is
   'Short-lived, service-role-only idempotency locks for Supabase PKCE callbacks. Contains no codes, verifiers, sessions, tokens, or user identifiers.';
 
+notify pgrst, 'reload schema';
+
 commit;
