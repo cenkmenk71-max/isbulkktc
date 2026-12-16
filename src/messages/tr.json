@@ -1085,12 +1085,14 @@
       "contract": "Sözleşmeli",
       "temporary": "Geçici",
       "internship": "Staj",
-      "freelance": "Serbest çalışma"
+      "freelance": "Serbest çalışma",
+      "unspecified": "Belirtilmemiş"
     },
     "workplaceModes": {
       "on_site": "İş yerinde",
       "hybrid": "Hibrit",
-      "remote": "Uzaktan"
+      "remote": "Uzaktan",
+      "unspecified": "Belirtilmemiş"
     },
     "unavailable": "İlanlar şu anda yüklenemiyor. Lütfen biraz sonra yeniden deneyin."
   },
@@ -2148,7 +2150,8 @@
       "packageUnavailable": "Şirketinizde etkin ilan paketi bulunmuyor. İlan yayınlamak için paket seçin.",
       "viewPackages": "Paketleri görüntüle",
       "publishApproved": "Onaylanan ilanı yayımla",
-      "publishing": "Yayımlanıyor…"
+      "publishing": "Yayımlanıyor…",
+      "unspecified": "Belirtilmemiş"
     },
     "admin": {
       "title": "İlan inceleme kuyruğu",
