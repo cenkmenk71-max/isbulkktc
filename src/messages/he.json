@@ -2290,7 +2290,8 @@
     "suspendWorkspace": "השהיית סביבת עבודה",
     "workspaceUpdated": "סטטוס סביבת העבודה עודכן.",
     "workspaceFailed": "לא ניתן לעדכן את סטטוס סביבת העבודה. יש לבדוק את מצב החשבון ואת ההרשאות.",
-    "workspaceDenied": "נדרש אימות AAL2 לפעולה זו."
+    "workspaceDenied": "נדרש אימות AAL2 לפעולה זו.",
+    "workspaceControlsUnavailable": "ניהול סביבות העבודה אינו זמין עד לפריסת עדכון מסד הנתונים. סיווג החשבון הקיים מוצג לקריאה בלבד."
   },
   "CompanyBilling": {
     "title": "תשלומים וחבילות פרסום",
