@@ -8,6 +8,7 @@ import type { PublicJobSearchFilters } from "@/features/jobs/schemas";
 import { EmployerLogo } from "@/components/jobs/employer-logo";
 import { PendingGetForm } from "@/components/forms/pending-get-form";
 import { buildPublicJobSearchHref } from "@/features/jobs/search-href";
+import { cleanPublicJobText } from "@/features/jobs/presentation";
 import {
   getDistrictMessageKey,
   getJobTypeMessageKey,
@@ -199,9 +200,11 @@ export async function JobsExperience({
                     <li className="jobs-list-item" key={job.id}>
                       <article className="jobs-card" data-reveal>
                         <div className="jobs-card-topline">
-                          <span className="jobs-card-type">
-                            {searchCopy(getJobTypeMessageKey(job.job_type))}
-                          </span>
+                          {job.job_type !== "unspecified" ? (
+                            <span className="jobs-card-type">
+                              {searchCopy(getJobTypeMessageKey(job.job_type))}
+                            </span>
+                          ) : null}
                           {job.published_at ? (
                             <time dateTime={job.published_at}>
                               {t("postedOn", {
@@ -234,14 +237,14 @@ export async function JobsExperience({
                             ) : null}
                           </div>
                         </div>
-                        {job.summary ? (
-                          <p className="jobs-card-summary">{job.summary}</p>
+                        {cleanPublicJobText(job.summary) ? (
+                          <p className="jobs-card-summary">{cleanPublicJobText(job.summary)}</p>
                         ) : null}
                         <div className="jobs-card-facts">
-                          {job.work_location_address?.trim() ? (
+                          {cleanPublicJobText(job.work_location_address) ? (
                             <span className="jobs-card-work-location">
                               <MapPin size={14} aria-hidden="true" />
-                              {job.work_location_address}
+                              {cleanPublicJobText(job.work_location_address)}
                             </span>
                           ) : job.district ? (
                             <span>
@@ -249,11 +252,7 @@ export async function JobsExperience({
                               {searchCopy(getDistrictMessageKey(job.district))}
                             </span>
                           ) : null}
-                          <span>
-                            <BriefcaseBusiness size={14} aria-hidden="true" />
-                            {searchCopy(getJobTypeMessageKey(job.job_type))}
-                          </span>
-                          {job.workplace_mode ? (
+                          {job.workplace_mode && job.workplace_mode !== "unspecified" ? (
                             <span>
                               {searchCopy(getWorkplaceModeMessageKey(job.workplace_mode))}
                             </span>
