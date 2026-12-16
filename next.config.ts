@@ -120,6 +120,20 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "www.taskinhomes.com",
+        port: "",
+        pathname: "/images/logo.png",
+        search: "",
+      },
+      {
+        protocol: "https",
+        hostname: "www.akfinansbank.com.tr",
+        port: "",
+        pathname: "/img/logo-dark.png",
+        search: "",
+      },
+      {
+        protocol: "https",
         hostname: "www.yeniduzen.com",
         port: "",
         pathname: "/**",
