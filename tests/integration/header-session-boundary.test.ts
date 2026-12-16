@@ -79,7 +79,10 @@ test("a suspended account reports signed out", async () => {
 test("an employer owner gets the company dashboard and their display name", async () => {
   resetBoundary({
     user: fakeAuthUser(),
-    tables: signedInTables({ data: null, error: null, count: 2 }),
+    tables: {
+      ...signedInTables({ data: null, error: null, count: 2 }),
+      profiles: { data: fakeProfileRow({ account_audience: null }), error: null },
+    },
   });
   const { getHeaderSession } = await headerSession();
 
@@ -98,6 +101,42 @@ test("an employer owner gets the company dashboard and their display name", asyn
   assert.ok(membership.ops.some((op) => op === `eq:user_id="${ID}"`));
   assert.ok(membership.ops.includes("eq:membership_role=\"owner\""));
   assert.ok(membership.ops.includes("eq:status=\"active\""));
+});
+
+test("an employer account without a company opens the employer dashboard entry", async () => {
+  resetBoundary({
+    user: fakeAuthUser(),
+    tables: {
+      profiles: { data: fakeProfileRow({ account_audience: "employer" }), error: null },
+      company_members: { data: null, error: null, count: 0 },
+    },
+  });
+  const { getHeaderSession } = await headerSession();
+
+  assert.deepEqual(await getHeaderSession(), {
+    signedIn: true,
+    displayName: "Ada Lovelace",
+    dashboardHref: "/company/dashboard",
+    isPlatformAdmin: false,
+  });
+});
+
+test("a dual-workspace account in candidate mode stays on the candidate dashboard", async () => {
+  resetBoundary({
+    user: fakeAuthUser(),
+    tables: {
+      profiles: { data: fakeProfileRow({ account_audience: "candidate" }), error: null },
+      company_members: { data: null, error: null, count: 1 },
+    },
+  });
+  const { getHeaderSession } = await headerSession();
+
+  assert.deepEqual(await getHeaderSession(), {
+    signedIn: true,
+    displayName: "Ada Lovelace",
+    dashboardHref: "/profile/dashboard",
+    isPlatformAdmin: false,
+  });
 });
 
 test("a candidate with no owner membership gets the candidate dashboard", async () => {
