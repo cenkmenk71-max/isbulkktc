@@ -849,7 +849,7 @@
       "eyebrow": "SICHERER KONTOZUGANG",
       "title": "Mit Ihrem Konto fortfahren",
       "orEmail": "oder mit E-Mail fortfahren",
-      "setupPending": "Einige Social-Login-Anbieter sind nicht konfiguriert. Sie können mit E-Mail fortfahren."
+      "setupPending": "Die Anmeldung über ein soziales Konto ist derzeit nicht verfügbar. Fahren Sie mit E-Mail und Passwort fort."
     },
     "messages": {
       "invalid": "Prüfen Sie Ihre Angaben und versuchen Sie es erneut.",
