@@ -2285,7 +2285,16 @@
     "statusUnknown": "Unknown",
     "candidateProfilePresent": "Candidate profile exists",
     "noCompanyYet": "No company created yet",
-    "workspaceNotRegistered": "Not registered"
+    "workspaceNotRegistered": "Not registered",
+    "workspaceActive": "Active",
+    "workspaceSuspended": "Suspended by an administrator",
+    "workspaceMissing": "Not assigned",
+    "activateCandidate": "Enable candidate workspace",
+    "suspendCandidate": "Suspend candidate workspace",
+    "activateEmployer": "Enable employer workspace",
+    "suspendEmployer": "Suspend employer workspace",
+    "updateSuccess": "The account workspace was updated.",
+    "updateError": "The workspace could not be updated. Check the account status and administrator permissions."
   },
   "CompanyBilling": {
     "title": "Payments and listing packages",
