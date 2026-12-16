@@ -93,13 +93,6 @@ select set_config(
   true
 );
 
-select public.submit_package_payment(
-  current_setting('test.manual_request_a')::uuid,
-  'Manual Owner A',
-  'TRANSFER-RECEIPT-A',
-  pg_catalog.now()
-);
-
 select is(
   (select amount
    from public.payment_confirmations
@@ -148,6 +141,13 @@ select is(
      and status = 'pending'),
   1,
   'rapid repeat requests do not create duplicate pending records'
+);
+
+select public.submit_package_payment(
+  current_setting('test.manual_request_a')::uuid,
+  'Manual Owner A',
+  'TRANSFER-RECEIPT-A',
+  pg_catalog.now()
 );
 
 set local "request.jwt.claims" =
