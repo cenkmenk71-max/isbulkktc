@@ -74,7 +74,8 @@ values
     'A sufficiently long summary for the source listing update boundary regression test.',
     'A sufficiently long description for the source imported published listing policy regression test.',
     'full_time', 'on_site', 'published', 'source_site',
-    null, null, now(), now() + interval '30 days'
+    '99000000-0000-4000-8000-000000000001', now(),
+    now(), now() + interval '30 days'
   );
 
 select ok(
