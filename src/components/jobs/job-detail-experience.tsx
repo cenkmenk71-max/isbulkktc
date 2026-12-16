@@ -16,7 +16,7 @@ import type { PublicJobListing } from "@/server/dal/jobs";
 import { listMyResumes } from "@/server/dal/resumes";
 
 function normalisePhoneKey(value: string | null | undefined): string {
-  return value?.replace(/\\D/g, "") ?? "";
+  return value?.replace(/\D/g, "") ?? "";
 }
 
 function bulletLines(
@@ -88,7 +88,7 @@ export async function JobDetailExperience({
   const companyWebsite = (() => {
     if (!job.company.website?.trim()) return null;
     try {
-      const url = new URL(/^https?:\\/\\//i.test(job.company.website.trim()) ? job.company.website.trim() : `https://${job.company.website.trim()}`);
+      const url = new URL(/^https?:\/\//i.test(job.company.website.trim()) ? job.company.website.trim() : `https://${job.company.website.trim()}`);
       return url.protocol === "https:" || url.protocol === "http:" ? url : null;
     } catch {
       return null;
@@ -122,7 +122,7 @@ export async function JobDetailExperience({
     (companyWebsiteHost && job.company.website) ||
     companySourceProfileUrl ||
     originalListingUrl ||
-    (companyPhone && companyPhone.replace(/\s+/g, "") !== applicationPhone?.replace(/\s+/g, "")) ||
+    (companyPhone && normalisePhoneKey(companyPhone) !== normalisePhoneKey(applicationPhone)) ||
     (companyEmail && companyEmail.toLocaleLowerCase() !== applicationEmail?.toLocaleLowerCase()) ||
     companyFullAddress ||
     companyPublicDistrict,
