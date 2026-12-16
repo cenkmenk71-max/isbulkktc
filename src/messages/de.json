@@ -1622,8 +1622,8 @@
     },
     "directoryTarget": "Unternehmen und Standort im bestehenden Verzeichnis",
     "directorySearchLabel": "Unternehmen im Verzeichnis finden",
-    "directorySearchPlaceholder": "Unternehmensname oder Standort eingeben",
-    "directorySearchHint": "Wählen Sie den von Ihnen verwalteten Standort. Verfügbare Branchen-, Kontakt- und Standortangaben füllen nur leere Felder aus. Prüfen und bearbeiten Sie diese vor dem Einreichen. Wenn Sie das Unternehmen nicht finden, lassen Sie das Feld leer.",
+    "directorySearchPlaceholder": "Unternehmen, Filiale, Bezirk oder Adresse eingeben…",
+    "directorySearchHint": "Während der Eingabe werden höchstens die 8 passendsten Standorte angezeigt. Verzeichnisdaten füllen nur leere Felder. Wenn Sie Ihr Unternehmen nicht finden, heben Sie die Verzeichnisauswahl auf und tragen Sie den Namen unten manuell im Feld „Unternehmensname“ ein. Prüfen und bearbeiten Sie die Angaben vor dem Absenden.",
     "directoryMatchApplied": "Verfügbare Verzeichnisangaben wurden in leere Felder übernommen. Prüfen Sie sie vor dem Einreichen.",
     "optionalDetails": "Optionale Profilangaben",
     "optionalDetailsHint": "Hier können Sie Beschreibung, Branche, Kontakt- und Standortangaben ergänzen oder bearbeiten. Bei einem Verzeichnistreffer werden verfügbare Angaben automatisch übernommen; alle weiteren Felder sind freiwillig.",
@@ -1661,7 +1661,12 @@
       "saveFailed": "Das Unternehmensprofil konnte nicht eingereicht werden. Bitte versuchen Sie es erneut.",
       "submitted": "Ihre Änderungen wurden zur Prüfung eingereicht.",
       "pending": "Eine Profilprüfung läuft bereits. Sie können die ausstehenden Angaben aktualisieren."
-    }
+    },
+    "directorySearchPrompt": "Suchen Sie nach Unternehmen, Filiale, Bezirk oder Adresse. Das gesamte Verzeichnis wird nicht geöffnet.",
+    "directorySearchNoResults": "Kein passender Standort gefunden. Heben Sie die Verzeichnisauswahl auf und geben Sie den Unternehmensnamen unten selbst ein.",
+    "directorySearchClear": "Verzeichnisauswahl aufheben",
+    "directorySearchResultSummary": "{shown} Treffer angezeigt · insgesamt {total}",
+    "companyNameHint": "Die Zuordnung zum Verzeichnis ist optional. Sie können den offiziellen Unternehmensnamen hier selbst eingeben oder bearbeiten."
   },
   "CompanyReview": {
     "eyebrow": "UNTERNEHMENSVERZEICHNIS",

@@ -1622,8 +1622,8 @@
     },
     "directoryTarget": "Rehberdeki mevcut şirket ve şube",
     "directorySearchLabel": "Şirketinizi rehberde bulun",
-    "directorySearchPlaceholder": "Şirket adını veya konumunu yazın",
-    "directorySearchHint": "Listeden yönettiğiniz doğru şubeyi seçin. Rehberdeki sektör, iletişim ve konum bilgileri boş alanlara eklenir; göndermeden önce kontrol edip değiştirebilirsiniz. Bulamazsanız boş bırakın.",
+    "directorySearchPlaceholder": "Şirket, şube, ilçe veya adres adı yazın…",
+    "directorySearchHint": "Yazdıkça en iyi eşleşen en fazla 8 şube gösterilir. Rehber bilgileri yalnızca boş alanları doldurur. Şirketinizi bulamazsanız seçimi kaldırın ve aşağıdaki Şirket adı alanına kendiniz yazın. Göndermeden önce bilgileri kontrol edip düzenleyin.",
     "directoryMatchApplied": "Mevcut rehber bilgileri boş alanlara eklendi. Göndermeden önce gözden geçirin.",
     "optionalDetails": "İsteğe bağlı profil bilgileri",
     "optionalDetailsHint": "Açıklama, sektör, iletişim ve konum bilgilerini buradan ekleyip düzenleyebilirsiniz. Rehber eşleşmesi bulunan alanları otomatik doldurur; hiçbir ek alan zorunlu değildir.",
@@ -1661,7 +1661,12 @@
       "saveFailed": "Şirket profili gönderilemedi. Lütfen tekrar deneyin.",
       "submitted": "Değişiklikleriniz incelemeye gönderildi.",
       "pending": "Profil incelemesi zaten sürüyor. Bekleyen bilgileri güncelleyebilirsiniz."
-    }
+    },
+    "directorySearchPrompt": "Şirket adı, şube, ilçe veya adres yazarak arayın. Tüm rehber listesi açılmaz.",
+    "directorySearchNoResults": "Eşleşme bulunamadı. Rehber seçimini kaldırıp şirket adını aşağıdaki alana kendiniz yazabilirsiniz.",
+    "directorySearchClear": "Rehber seçimini kaldır",
+    "directorySearchResultSummary": "{shown} eşleşme gösteriliyor · toplam {total} sonuç",
+    "companyNameHint": "Rehber eşleşmesi isteğe bağlıdır. Şirketinizin resmî adını buraya kendiniz yazabilir veya düzenleyebilirsiniz."
   },
   "CompanyReview": {
     "eyebrow": "ŞİRKET REHBERİ",

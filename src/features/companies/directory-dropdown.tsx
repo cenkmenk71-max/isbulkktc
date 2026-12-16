@@ -1,96 +1,216 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, MapPin } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MapPin, Search } from "lucide-react";
 import type { DirectoryTargetOption } from "./company-profile-form";
+import { searchDirectoryTargets } from "./directory-target-search";
+import styles from "./directory-dropdown.module.css";
+
+type DirectoryDropdownProps = {
+  targets: DirectoryTargetOption[];
+  value: string;
+  selectedValue: string;
+  id: string;
+  ariaLabel: string;
+  placeholder: string;
+  searchPrompt: string;
+  noResultsLabel: string;
+  clearSelectionLabel: string;
+  selectedCaption: string;
+  resultSummary: (shown: number, total: number) => string;
+  onSelect: (target: DirectoryTargetOption) => void;
+  onClear: () => void;
+};
+
+const maximumVisibleResults = 8;
 
 export function DirectoryDropdown({
   targets,
   value,
+  selectedValue,
+  id,
+  ariaLabel,
+  placeholder,
+  searchPrompt,
+  noResultsLabel,
+  clearSelectionLabel,
+  selectedCaption,
+  resultSummary,
   onSelect,
-}: {
-  targets: DirectoryTargetOption[];
-  value: string;
-  onSelect: (target: DirectoryTargetOption) => void;
-}) {
-  const [open, setOpen] = useState(false);
+  onClear,
+}: DirectoryDropdownProps) {
   const [query, setQuery] = useState("");
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const filtered = targets.filter((target) =>
-    target.label.toLowerCase().includes(query.toLowerCase()),
+  const search = useMemo(
+    () => searchDirectoryTargets(targets, query, maximumVisibleResults),
+    [targets, query],
   );
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    if (!open) return;
+
+    function handlePointerDown(event: PointerEvent) {
       if (
-        buttonRef.current &&
-        !buttonRef.current.contains(event.target as Node) &&
-        listRef.current &&
-        !listRef.current.contains(event.target as Node)
+        rootRef.current &&
+        event.target instanceof Node &&
+        !rootRef.current.contains(event.target)
       ) {
         setOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [open]);
+
+  function choose(index: number) {
+    const target = search.results[index];
+    if (!target) return;
+    onSelect(target);
+    setQuery("");
+    setOpen(false);
+    setActiveIndex(-1);
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown" && search.results.length > 0) {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((current) =>
+        Math.min(current + 1, search.results.length - 1),
+      );
+    } else if (event.key === "ArrowUp" && search.results.length > 0) {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((current) => Math.max(current - 1, 0));
+    } else if (
+      event.key === "Enter" &&
+      open &&
+      search.results.length > 0
+    ) {
+      event.preventDefault();
+      choose(activeIndex >= 0 ? activeIndex : 0);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      setQuery("");
+      setOpen(false);
+    }
+  }
+
+  const hasQuery = query.trim().length > 0;
+  const listboxId = `${id}-results`;
 
   return (
-    <div className="directory-dropdown" style={{ position: "relative", display: "inline-block", width: "100%" }}>
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        className="directory-dropdown-button"
-      >
-        <span className="directory-dropdown-value">{value || "Şirket rehberi seçin"}</span>
-        <ChevronDown size={16} className="directory-dropdown-chevron" />
-      </button>
-
-      {open && (
-        <ul ref={listRef} className="directory-dropdown-list" role="listbox">
-          <div className="directory-dropdown-search">
-            <input
-              autoComplete="off"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Şirket ara…"
-              className="directory-dropdown-search-input"
-            />
+    <div className={styles.root} ref={rootRef}>
+      {value ? (
+        <div className={styles.selected}>
+          <div className={styles.selectedCopy}>
+            <span className={styles.selectedCaption}>{selectedCaption}</span>
+            <span className={styles.selectedName}>{value}</span>
           </div>
-          {filtered.length === 0 ? (
-            <li className="directory-dropdown-empty" role="none">
-              {query ? "Eşleşen şirket bulunamadı" : "Rehberde kayıtlı şirket yok"}
-            </li>
-          ) : (
-            filtered.map((target) => (
-              <li
-                key={target.value}
-                role="option"
-                aria-selected={target.value === value}
-                className="directory-dropdown-item"
-                onClick={() => {
-                  onSelect(target);
-                  setOpen(false);
-                  setQuery("");
-                }}
+          <button
+            className={styles.clearButton}
+            onClick={() => {
+              onClear();
+              setQuery("");
+              setOpen(false);
+              setActiveIndex(0);
+            }}
+            type="button"
+          >
+            {clearSelectionLabel}
+          </button>
+        </div>
+      ) : null}
+
+      <div className={styles.searchField}>
+        <Search aria-hidden="true" className={styles.searchIcon} size={17} />
+        <input
+          aria-activedescendant={
+            open && hasQuery && activeIndex >= 0 && search.results[activeIndex]
+              ? `${id}-option-${activeIndex}`
+              : undefined
+          }
+          aria-autocomplete="list"
+          aria-controls={listboxId}
+          aria-expanded={open && hasQuery}
+          aria-haspopup="listbox"
+          autoComplete="off"
+          className={styles.searchInput}
+          id={id}
+          onChange={(event) => {
+            setQuery(event.currentTarget.value);
+            setActiveIndex(-1);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          ref={inputRef}
+          role="combobox"
+          type="search"
+          value={query}
+          aria-label={ariaLabel}
+        />
+      </div>
+
+      {open && !hasQuery ? (
+        <p className={styles.feedback} role="status">
+          {searchPrompt}
+        </p>
+      ) : null}
+
+      {open && hasQuery ? (
+        <div className={styles.resultPanel}>
+          {search.results.length > 0 ? (
+            <>
+              <p className={styles.resultSummary} role="status">
+                {resultSummary(search.results.length, search.total)}
+              </p>
+              <ul
+                aria-label={ariaLabel}
+                className={styles.resultList}
+                id={listboxId}
+                role="listbox"
               >
-                <div className="directory-dropdown-item-main">
-                  {target.label}
-                </div>
-                <div className="directory-dropdown-item-meta">
-                  <MapPin size={12} aria-hidden="true" />
-                  <span className="directory-dropdown-district">{target.label}</span>
-                </div>
-              </li>
-            ))
+                {search.results.map((target, index) => (
+                  <li
+                    aria-selected={target.value === selectedValue}
+                    className={styles.resultItem}
+                    data-active={index === activeIndex ? "true" : "false"}
+                    id={`${id}-option-${index}`}
+                    key={target.value}
+                    onClick={() => choose(index)}
+                    onMouseDown={(event) => event.preventDefault()}
+                    role="option"
+                  >
+                    <span className={styles.resultName}>{target.name}</span>
+                    <span className={styles.resultMeta}>
+                      {target.locationLabel ? (
+                        <>
+                          <MapPin aria-hidden="true" size={12} />
+                          {target.locationLabel}
+                        </>
+                      ) : null}
+                      {target.categories.length > 0
+                        ? ` · ${target.categories.slice(0, 2).join(" · ")}`
+                        : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className={styles.resultEmpty} role="status">
+              {noResultsLabel}
+            </p>
           )}
-        </ul>
-      )}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -82,6 +82,70 @@ async function deleteUser(
   });
 }
 
+async function createEmployerCompany(
+  request: APIRequestContext,
+  userId: string,
+  stamp: number,
+): Promise<string> {
+  const response = await request.post(supabaseUrl + "/rest/v1/companies", {
+    headers: { ...adminHeaders, Prefer: "return=representation" },
+    data: {
+      name: "E2E Directory Picker Company " + stamp,
+      slug: "e2e-directory-picker-company-" + stamp,
+      verification_status: "pending",
+      profile_description: "E2E employer company profile for directory picker regression coverage.",
+      categories: ["Education"],
+    },
+  });
+  if (!response.ok()) {
+    throw new Error("The company fixture must be created (got " + response.status() + ").");
+  }
+
+  const [company] = (await response.json()) as Array<{ id: string }>;
+  const membershipResponse = await request.post(supabaseUrl + "/rest/v1/company_members", {
+    headers: adminHeaders,
+    data: {
+      company_id: company.id,
+      user_id: userId,
+      membership_role: "owner",
+      status: "active",
+    },
+  });
+  if (!membershipResponse.ok()) {
+    throw new Error("The employer membership fixture must be created (got " + membershipResponse.status() + ").");
+  }
+
+  return company.id;
+}
+
+async function deleteEmployerCompany(
+  request: APIRequestContext,
+  companyId: string,
+): Promise<void> {
+  // company_members has a restrictive FK to companies; remove the synthetic
+  // membership first so cleanup cannot leave orphaned fixture data or mask
+  // the actual directory-picker assertion failure with a 409.
+  const membershipResponse = await request.delete(
+    supabaseUrl + "/rest/v1/company_members?company_id=eq." + encodeURIComponent(companyId),
+    { headers: adminHeaders },
+  );
+  if (!membershipResponse.ok()) {
+    throw new Error(
+      "The company membership fixture cleanup must succeed (got " +
+        membershipResponse.status() +
+        ").",
+    );
+  }
+
+  const response = await request.delete(
+    supabaseUrl + "/rest/v1/companies?id=eq." + encodeURIComponent(companyId),
+    { headers: adminHeaders },
+  );
+  if (!response.ok()) {
+    throw new Error("The company fixture cleanup must succeed (got " + response.status() + ").");
+  }
+}
+
 test("the employer registration page renders the account scene media", async ({
   page,
   request,
@@ -152,6 +216,81 @@ test("the employer registration page renders the account scene media", async ({
     // The scene copy and the form both survive alongside the media.
     await expect(page.locator("#editorial-page-title")).toBeVisible();
   } finally {
+    await deleteUser(request, userId);
+  }
+});
+
+test("employer can change or clear a directory branch and enter a company name manually", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(180_000);
+
+  const stamp = Date.now();
+  const address = "e2e-employer-directory-picker-" + stamp + "@example.com";
+  const userId = await createConfirmedEmployer(request, address);
+  let companyId: string | null = null;
+
+  try {
+    companyId = await createEmployerCompany(request, userId, stamp);
+
+    await page.goto("/en/login?audience=employer");
+    await page.getByLabel("Account email address").fill(address);
+    await page
+      .getByLabel("Password", { exact: true })
+      .fill("Employer-pass-2026");
+    await setLocalTurnstileToken(page);
+    await page.getByRole("button", { name: "Employer sign in" }).click();
+    await expect(page).toHaveURL(new RegExp("/en/company/dashboard"), {
+      timeout: 20_000,
+    });
+
+    await page.goto("/en/company/dashboard?company=" + companyId);
+    await expect(page.locator("#company-profile-title")).toBeVisible();
+
+    const directorySearch = page.getByRole("combobox", {
+      name: "Find your company in the directory",
+    });
+    const options = page.locator('[role="listbox"] [role="option"]');
+
+    // A one-character query must never render the full directory.
+    await directorySearch.fill("a");
+    await expect.poll(() => options.count()).toBeGreaterThan(0);
+    expect(await options.count()).toBeLessThanOrEqual(8);
+
+    // Select a wrong branch, then correct it by searching for another company.
+    await directorySearch.fill("19 Mayıs Türk Maarif Koleji");
+    const wrongCompany = options.filter({
+      hasText: "19 Mayıs Türk Maarif Koleji",
+    }).first();
+    await expect(wrongCompany).toBeVisible();
+    await wrongCompany.click();
+    const directoryTarget = page.locator('input[name="directoryTarget"]');
+    const firstSelection = await directoryTarget.inputValue();
+    expect(firstSelection).toContain(":");
+
+    await directorySearch.fill("2H Design");
+    const correctCompany = options.filter({ hasText: "2H Design" }).first();
+    await expect(correctCompany).toBeVisible();
+    await directorySearch.press("ArrowDown");
+    const keyboardActiveOption = page.locator('[role="option"][data-active="true"]');
+    await expect(keyboardActiveOption).toContainText("2H Design");
+    await directorySearch.press("Enter");
+    const secondSelection = await directoryTarget.inputValue();
+    expect(secondSelection).toContain(":");
+    expect(secondSelection).not.toBe(firstSelection);
+
+    // The independently editable company name survives clearing the match.
+    const companyName = page.locator('input[name="companyName"]');
+    await companyName.fill("Manuel Şirket Adı Ltd.");
+    await page.getByRole("button", { name: "Clear directory selection" }).click();
+    await expect(directoryTarget).toHaveValue("");
+    await expect(companyName).toHaveValue("Manuel Şirket Adı Ltd.");
+
+    await directorySearch.fill("No Such Directory Match 493827");
+    await expect(page.getByText(/No matching branch found/i)).toBeVisible();
+  } finally {
+    if (companyId) await deleteEmployerCompany(request, companyId);
     await deleteUser(request, userId);
   }
 });

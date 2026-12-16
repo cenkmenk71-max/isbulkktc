@@ -84,6 +84,41 @@ test("updates untouched suggestions when a different directory branch is selecte
   assert.equal(second.fields.municipality, "Lefkoşa");
 });
 
+
+test("clears untouched directory autofill while preserving employer edits", () => {
+  const applied = applyCompanyDirectoryAutofill(
+    initialFields,
+    initialFields,
+    {},
+    getCompanyDirectoryAutofill({
+      categories: ["Education"],
+      website: "https://school.example",
+      phone: "+90 392 111 2222",
+      publicEmail: null,
+      address: "Girne",
+      municipality: "Girne",
+    }),
+  );
+
+  const edited = {
+    ...applied.fields,
+    phone: "Manually confirmed phone",
+  };
+  const cleared = applyCompanyDirectoryAutofill(
+    edited,
+    initialFields,
+    applied.autofilled,
+    {},
+  );
+
+  assert.equal(cleared.fields.categoriesText, initialFields.categoriesText);
+  assert.equal(cleared.fields.website, initialFields.website);
+  assert.equal(cleared.fields.phone, "Manually confirmed phone");
+  assert.equal(cleared.fields.address, initialFields.address);
+  assert.equal(cleared.fields.municipality, initialFields.municipality);
+  assert.deepEqual(cleared.autofilled, {});
+});
+
 test("does not invent values when the selected directory listing lacks them", () => {
   const result = applyCompanyDirectoryAutofill(
     initialFields,
