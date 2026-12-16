@@ -1643,8 +1643,8 @@
     },
     "directoryTarget": "Existing directory company and branch",
     "directorySearchLabel": "Find your company in the directory",
-    "directorySearchPlaceholder": "Type a company name or location",
-    "directorySearchHint": "Choose the exact branch you manage. Available sector, contact, and location details fill only empty fields; review and edit them before submitting. Leave this blank if you cannot find it.",
+    "directorySearchPlaceholder": "הקלידו שם חברה, סניף, מחוז או כתובת…",
+    "directorySearchHint": "במהלך ההקלדה יוצגו עד 8 הסניפים המתאימים ביותר. פרטי המדריך ימלאו שדות ריקים בלבד. אם החברה אינה מופיעה, בטלו את בחירת המדריך והזינו את שמה ידנית בשדה «שם החברה» למטה. בדקו וערכו את הפרטים לפני השליחה.",
     "directoryMatchApplied": "Available directory details were added to empty fields. Review them before submitting.",
     "optionalDetails": "Optional profile details",
     "optionalDetailsHint": "Add or edit your description, sector, contact, and location here. A directory match fills available details automatically; none of these extra fields are required.",
@@ -1682,7 +1682,12 @@
       "saveFailed": "The company profile could not be submitted. Please try again.",
       "submitted": "Your changes were submitted for review.",
       "pending": "A profile review is already in progress. You can update its pending details."
-    }
+    },
+    "directorySearchPrompt": "חפשו לפי שם חברה, סניף, מחוז או כתובת. המדריך המלא אינו נפתח.",
+    "directorySearchNoResults": "לא נמצא סניף תואם. בטלו את בחירת המדריך והזינו את שם החברה בעצמכם בשדה שבהמשך.",
+    "directorySearchClear": "ביטול בחירת המדריך",
+    "directorySearchResultSummary": "מוצגות {shown} התאמות · סך הכול {total} תוצאות",
+    "companyNameHint": "ההתאמה למדריך היא אופציונלית. אפשר להזין או לערוך כאן את השם הרשמי של החברה."
   },
   "CompanyReview": {
     "eyebrow": "COMPANY DIRECTORY",

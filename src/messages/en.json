@@ -1643,8 +1643,8 @@
     },
     "directoryTarget": "Existing directory company and branch",
     "directorySearchLabel": "Find your company in the directory",
-    "directorySearchPlaceholder": "Type a company name or location",
-    "directorySearchHint": "Choose the exact branch you manage. Available sector, contact, and location details fill only empty fields; review and edit them before submitting. Leave this blank if you cannot find it.",
+    "directorySearchPlaceholder": "Type a company, branch, district or address…",
+    "directorySearchHint": "As you type, up to 8 best-matching branches appear. Directory details fill empty fields only. If you cannot find your company, clear the selection and enter its name yourself in the Company name field below. Review and edit the details before submitting.",
     "directoryMatchApplied": "Available directory details were added to empty fields. Review them before submitting.",
     "optionalDetails": "Optional profile details",
     "optionalDetailsHint": "Add or edit your description, sector, contact, and location here. A directory match fills available details automatically; none of these extra fields are required.",
@@ -1682,7 +1682,12 @@
       "saveFailed": "The company profile could not be submitted. Please try again.",
       "submitted": "Your changes were submitted for review.",
       "pending": "A profile review is already in progress. You can update its pending details."
-    }
+    },
+    "directorySearchPrompt": "Search by company, branch, district or address. The full directory is never opened.",
+    "directorySearchNoResults": "No matching branch found. Clear the directory selection and enter your company name manually in the field below.",
+    "directorySearchClear": "Clear directory selection",
+    "directorySearchResultSummary": "Showing {shown} matches · {total} total results",
+    "companyNameHint": "A directory match is optional. You can enter or edit your company's official name here."
   },
   "CompanyReview": {
     "eyebrow": "COMPANY DIRECTORY",
