@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(37);
+select plan(42);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -352,6 +352,36 @@ select ok(
   'the ambiguous legacy three-argument apply_to_job overload is absent'
 );
 
+select ok(
+  has_function_privilege('authenticated', 'public.activate_user_account_type(public.account_type)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.activate_user_account_type(public.account_type)', 'EXECUTE'),
+  'only authenticated users can activate their own workspace type through the guarded RPC'
+);
+
+select ok(
+  has_function_privilege('authenticated', 'public.admin_list_user_account_types(text, text, integer, integer)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.admin_list_user_account_types(text, text, integer, integer)', 'EXECUTE'),
+  'the admin account directory RPC is authenticated-callable and internally AAL2-gated'
+);
+
+select ok(
+  has_function_privilege('authenticated', 'public.admin_set_user_account_type(uuid, public.account_type, boolean)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.admin_set_user_account_type(uuid, public.account_type, boolean)', 'EXECUTE'),
+  'the admin workspace assignment RPC is authenticated-callable and internally AAL2-gated'
+);
+
+select ok(
+  has_function_privilege('authenticated', 'public.has_selected_candidate_workspace()', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.has_selected_candidate_workspace()', 'EXECUTE'),
+  'only authenticated policy evaluation can invoke the selected candidate workspace helper'
+);
+
+select ok(
+  has_function_privilege('authenticated', 'public.has_selected_employer_workspace()', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.has_selected_employer_workspace()', 'EXECUTE'),
+  'only authenticated policy evaluation can invoke the selected employer workspace helper'
+);
+
 -- ---------------------------------------------------------------------------
 -- Ratchet: every client-executable function in `public` must be reviewed.
 -- Keep the expected array alphabetically sorted by function identity signature:
@@ -399,6 +429,7 @@ select is(
       )
   ),
   array[
+    'activate_user_account_type(_account_type account_type)',
     'adjust_credit_balance(_company_id uuid, _quantity_delta integer, _entry_type credit_entry_type, _idempotency_key text, _reason text, _actor_id uuid)',
     'admin_assign_company_job_package(_company_id uuid, _package_id uuid, _expires_at timestamp with time zone)',
     'admin_bulk_import_talent_pool(_entries jsonb, _consent_confirmed boolean)',
@@ -417,12 +448,14 @@ select is(
     'admin_list_site_content()',
     'admin_list_support_threads()',
     'admin_list_talent_pool_for_company(_company_id uuid)',
+    'admin_list_user_account_types(_search text, _filter text, _limit integer, _offset integer)',
     'admin_list_verified_companies()',
     'admin_reconcile_payment(_order_id uuid, _submission_id uuid, _decision reconciliation_decision, _bank_reference_normalized text, _notes text, _reviewed_by uuid)',
     'admin_reject_payment_confirmation(_confirmation_id uuid, _review_note text)',
     'admin_reply_support_thread(_thread_id uuid, _body text)',
     'admin_save_job_package(_package_id uuid, _code text, _display_name text, _description text, _max_active_jobs integer, _job_duration_days integer, _is_active boolean)',
     'admin_save_payment_instructions(_beneficiary_name text, _bank_name text, _iban_restricted_value text, _currency text, _instructions text, _active_from timestamp with time zone, _active_to timestamp with time zone, _created_by uuid)',
+    'admin_set_user_account_type(_user_id uuid, _account_type account_type, _enabled boolean)',
     'admin_upsert_directory_company(_directory_entry_id text, _name text, _categories text[], _logo_file text, _logo_domain text, _logo_width integer, _logo_height integer, _locations jsonb)',
     'admin_upsert_faq_entry(_id uuid, _locale text, _question text, _answer text, _sort_order integer, _is_published boolean)',
     'admin_upsert_listing_plan(_code text, _audience text, _name text, _blurb text, _features text[], _color text, _listing_count integer, _price_1 integer, _price_7 integer, _price_30 integer, _is_active boolean, _sort_order integer)',
@@ -454,6 +487,8 @@ select is(
     'get_support_thread(_public_ref text)',
     'grant_platform_role(_user_id uuid, _role platform_role)',
     'has_platform_role(_role platform_role)',
+    'has_selected_candidate_workspace()',
+    'has_selected_employer_workspace()',
     'is_active_company_member(_company_id uuid, _allowed_roles company_role[])',
     'is_valid_candidate_profile_section(_entries jsonb, _allowed_fields text[], _maximum_entries integer, _maximum_field_length integer)',
     'is_valid_company_categories(_categories text[], _maximum_items integer, _maximum_length integer)',
