@@ -2179,7 +2179,8 @@
       "aiPreCheck": "Предварительная проверка ИИ",
       "aiChecking": "Проверка…",
       "aiPreCheckResult": "Результат предварительной проверки",
-      "aiDecisionNote": "Замечание к решению"
+      "aiDecisionNote": "Замечание к решению",
+      "moderationNoteTitle": "Заметки модератора"
     }
   },
   "TalentPool": {
