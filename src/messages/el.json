@@ -2179,7 +2179,8 @@
       "aiPreCheck": "Προκαταλογική επιθεώρηση ΙΙ",
       "aiChecking": "Έλεγχος…",
       "aiPreCheckResult": "Αποτέλεσμα Προκαταλογικής Επιθεώρησης",
-      "aiDecisionNote": "Σημείωμα Απόφασης"
+      "aiDecisionNote": "Σημείωμα Απόφασης",
+      "moderationNoteTitle": "Σημειώσεις ελέγχου διαχειριστή"
     }
   },
   "TalentPool": {
