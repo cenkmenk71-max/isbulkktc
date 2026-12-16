@@ -76,8 +76,7 @@ export async function JobDetailExperience({
   const companyWebsiteHost = job.company.website
     ? new URL(job.company.website).hostname
     : null;
-  const canShowEmployerLogo =
-    job.publication_source === "source_site" && Boolean(job.company.logo_url);
+  const canShowEmployerLogo = Boolean(job.company.logo_url);
 
   // Only an active candidate with a candidate profile can apply and attach a
   // resume. Active employers still see company contacts but not the candidate
