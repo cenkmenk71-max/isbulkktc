@@ -1686,7 +1686,9 @@
     "directorySearchNoResults": "Eşleşme bulunamadı. Rehber seçimini kaldırıp şirket adını aşağıdaki alana kendiniz yazabilirsiniz.",
     "directorySearchClear": "Rehber seçimini kaldır",
     "directorySearchResultSummary": "{shown} eşleşme gösteriliyor · toplam {total} sonuç",
-    "companyNameHint": "Rehber eşleşmesi isteğe bağlıdır. Şirketinizin resmî adını buraya kendiniz yazabilir veya düzenleyebilirsiniz."
+    "companyNameHint": "Rehber eşleşmesi isteğe bağlıdır. Şirketinizin resmî adını buraya kendiniz yazabilir veya düzenleyebilirsiniz.",
+    "verificationNoticeDescription": "Şirket bilgileriniz incelendikten sonra rehberde yayımlanır. Rehber onayı, şirketin resmî doğrulamasından ayrı bir süreçtir.",
+    "verificationNoticeTitle": "İnceleme süreci"
   },
   "CompanyReview": {
     "eyebrow": "ŞİRKET REHBERİ",
