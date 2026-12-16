@@ -7,6 +7,7 @@ import {
   formatPdfTextItems,
 } from "@/features/documents/text-document-extractor";
 import { parseResumeText } from "@/features/candidates/resume-parser";
+import { createMinimalTextPdf } from "../helpers/minimal-text-pdf";
 
 /**
  * The CV/document import path is the front door of the résumé feature: whatever
@@ -106,6 +107,48 @@ test("uses source order for PDF text that mixes RTL and LTR directions", () => {
   ]);
 
   assert.equal(mixedDirection, "עברית English");
+});
+
+test("extracts searchable text from every page with the server-side PDF.js worker", async () => {
+  const pdfBytes = createMinimalTextPdf([
+    "Regression Page One - Candidate Profile",
+    "Regression Page Two - Skills and Experience",
+    "Regression Page Three - Education and Languages",
+  ]);
+  const pdfBuffer = new ArrayBuffer(pdfBytes.byteLength);
+  new Uint8Array(pdfBuffer).set(pdfBytes);
+  const file = new File(
+    [pdfBuffer],
+    "multi-page-regression.pdf",
+    { type: "application/pdf" },
+  );
+  const warnings: unknown[][] = [];
+  const originalWarn = console.warn;
+  console.warn = (...args: unknown[]) => {
+    warnings.push(args);
+  };
+
+  try {
+    const extracted = await extractTextDocument(file);
+    for (const expected of [
+      "Regression Page One - Candidate Profile",
+      "Regression Page Two - Skills and Experience",
+      "Regression Page Three - Education and Languages",
+    ]) {
+      assert.ok(extracted.includes(expected), `missing PDF text: ${expected}`);
+    }
+
+    assert.equal(
+      warnings.some(
+        (args) =>
+          args[0] === "[document-text-extractor] PDF.js text extraction failed",
+      ),
+      false,
+      "the test must exercise PDF.js rather than silently passing through the stream fallback",
+    );
+  } finally {
+    console.warn = originalWarn;
+  }
 });
 
 test("a legacy .doc (OLE) file is rejected with legacyDoc code", async () => {
