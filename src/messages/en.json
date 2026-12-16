@@ -812,7 +812,7 @@
       "eyebrow": "SECURE ACCOUNT ACCESS",
       "title": "Continue with your account",
       "orEmail": "or continue with email",
-      "setupPending": "Some social sign-in providers are not configured. You can continue with email."
+      "setupPending": "Social sign-in isn't available right now. Continue with your email and password."
     },
     "messages": {
       "invalid": "Check your details and try again.",
