@@ -131,16 +131,16 @@ select is(
     7
   )::text,
   current_setting('test.manual_request_a'),
-  'repeated submission reuses the pending request for the same company, package and duration'
+  'repeated submission reuses the same open request after transfer details have been submitted'
 );
 
 select is(
   (select count(*)::integer
    from public.payment_confirmations
    where company_id = 'f2000000-0000-4000-8000-000000000001'
-     and status = 'pending'),
+     and status in ('pending', 'payment_submitted')),
   1,
-  'rapid repeat requests do not create duplicate pending records'
+  'rapid repeat requests do not create duplicate open payment requests'
 );
 
 select public.submit_package_payment(
