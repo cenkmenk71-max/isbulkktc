@@ -2236,7 +2236,8 @@
     "pendingPayments": "Εκκρεμείς πληρωμές",
     "contentManagement": "Διαχείριση περιεχομένου",
     "outreachEmails": "Ενημερωτικά email",
-    "returnToSite": "Επιστροφή στον ιστότοπο"
+    "returnToSite": "Επιστροφή στον ιστότοπο",
+    "accountDirectory": "Κατηγοριοποίηση λογαριασμών"
   },
   "AdminAccountDirectory": {
     "eyebrow": "Διαχείριση χρηστών και ταυτοτήτων",
