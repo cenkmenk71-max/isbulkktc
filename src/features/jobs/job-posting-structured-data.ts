@@ -2,6 +2,7 @@ import { toJobDescriptionHtml } from "@/content/ai-visibility/job-description-ht
 import { jobLocationPostalAddress } from "@/content/ai-visibility/postal-codes";
 import { regionNames, SITE_NAME } from "@/content/ai-visibility/site";
 import { routing } from "@/i18n/routing";
+import { cleanPublicJobText } from "./presentation";
 import { getLocalizedPageUrl } from "@/lib/seo";
 import type { PublicJobListing } from "@/server/dal/jobs";
 import { resolveJobDateModified } from "./job-modified-at";
@@ -57,7 +58,9 @@ export function buildJobPostingStructuredData({
   // imported listings are a single collapsed line, so the raw text is reflowed
   // into `<p>`/`<ul>` here (see `toJobDescriptionHtml`).
   const description = toJobDescriptionHtml(
-    job.description?.trim() || job.summary?.trim() || "",
+    cleanPublicJobText(job.description) ??
+      cleanPublicJobText(job.summary) ??
+      job.title,
   );
   // Listings are stored in Turkish and served identically under every locale
   // prefix, so the JobPosting URL must be the default-locale canonical the page
