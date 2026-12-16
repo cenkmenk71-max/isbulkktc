@@ -275,6 +275,9 @@ jobs:
         env:
           NEXT_PUBLIC_APP_URL: "http://localhost:3000"
 
+      - name: Verify the PDF.js worker in the standalone server artifact
+        run: bun run verify:pdfjs-standalone
+
       # Visual regression runs against the production standalone build assembled
       # above, with the seeded Supabase stack still up — the only place in CI
       # where a real render is available. It is gated to a single shard: the
