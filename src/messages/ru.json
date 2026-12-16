@@ -1125,7 +1125,9 @@
     "callToApply": "Телефон",
     "whatsappToApply": "WhatsApp",
     "emailToApply": "Эл. почта",
-    "openApplicationForm": "Открыть страницу отклика"
+    "openApplicationForm": "Открыть страницу отклика",
+    "companySourceProfileLink": "Открыть профиль компании",
+    "originalListingLink": "Открыть исходное объявление"
   },
   "JobApplication": {
     "title": "Откликнуться на вакансию",
