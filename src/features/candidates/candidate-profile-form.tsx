@@ -31,6 +31,7 @@ import {
   setCandidateTalentPoolVisibility,
 } from "./actions";
 import { importResumeFile } from "./ai-resume-actions";
+import { selectResumeVisionPages } from "./resume-page-selection";
 import type {
   CandidateCertification,
   CandidateEducation,
@@ -480,19 +481,11 @@ export function CandidateProfileForm({
       // place skills on a later page. Keep the serialized action payload below
       // Vercel's request ceiling by allocating a fixed image budget after the
       // original PDF bytes have been accounted for.
-      const imageBudget = Math.max(0, 3_600_000 - file.size);
-      if (imageBudget < 180_000) return [];
-      const pageCount = Math.min(
-        4,
+      const { pageNumbers, perPageBudget } = selectResumeVisionPages(
         pdfDocument.numPages,
-        Math.max(1, Math.floor(imageBudget / 180_000)),
+        file.size,
       );
-      const pageNumbers = Array.from({ length: pageCount }, (_, index) =>
-        pageCount === 1
-          ? 1
-          : Math.round((index * (pdfDocument.numPages - 1)) / (pageCount - 1)) + 1,
-      );
-      const perPageBudget = Math.floor(imageBudget / pageCount);
+      if (pageNumbers.length === 0) return [];
       const images: string[] = [];
 
       for (const pageNumber of pageNumbers) {
