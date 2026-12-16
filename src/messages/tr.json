@@ -2248,7 +2248,7 @@
     "searchButton": "Ara",
     "resetFilters": "Aramayı temizle",
     "resultCount": "{count, number} kullanıcı",
-    "pageOf": "Sayfa {current} / {total}",
+    "pageOf": "Sayfa {current, number} / {total, number}",
     "previousPage": "Önceki",
     "nextPage": "Sonraki",
     "emptyTitle": "Kullanıcı bulunamadı",
