@@ -1125,7 +1125,9 @@
     "callToApply": "Telefon",
     "whatsappToApply": "WhatsApp",
     "emailToApply": "E-Mail",
-    "openApplicationForm": "Bewerbungsseite öffnen"
+    "openApplicationForm": "Bewerbungsseite öffnen",
+    "companySourceProfileLink": "Unternehmensprofil öffnen",
+    "originalListingLink": "Originalanzeige öffnen"
   },
   "JobApplication": {
     "title": "Auf diese Stelle bewerben",
