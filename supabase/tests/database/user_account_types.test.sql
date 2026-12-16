@@ -37,6 +37,24 @@ update public.profiles
 set account_audience = 'employer'
 where id = '63000000-0000-4000-8000-000000000006';
 
+-- Simulate a pre-existing profile being present when the migration's
+-- idempotent legacy-audience backfill runs.
+insert into public.user_account_types (
+  user_id, account_type, status, source
+)
+select
+  profile.id,
+  profile.account_audience::public.account_type,
+  case when profile.status = 'active'
+       then 'active'::public.account_type_status
+       else 'suspended'::public.account_type_status
+  end,
+  'legacy_account_audience'
+from public.profiles as profile
+where profile.id = '63000000-0000-4000-8000-000000000006'
+  and profile.account_audience in ('candidate', 'employer')
+on conflict (user_id, account_type) do nothing;
+
 select ok(
   exists (
     select 1
