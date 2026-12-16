@@ -477,6 +477,12 @@ export type Database = {
           job_type: string;
           workplace_mode: string;
           district: string | null;
+          work_location_address: string | null;
+          application_contact_name: string | null;
+          application_contact_phone: string | null;
+          application_contact_email: string | null;
+          application_url: string | null;
+          application_instructions: string | null;
           status: string;
           moderation_note: string | null;
           reviewed_by: string | null;
@@ -501,6 +507,12 @@ export type Database = {
           job_type: string;
           workplace_mode: string;
           district?: string | null;
+          work_location_address?: string | null;
+          application_contact_name?: string | null;
+          application_contact_phone?: string | null;
+          application_contact_email?: string | null;
+          application_url?: string | null;
+          application_instructions?: string | null;
           status?: never;
           moderation_note?: never;
           reviewed_by?: never;
@@ -522,6 +534,12 @@ export type Database = {
           job_type?: string;
           workplace_mode?: string;
           district?: string | null;
+          work_location_address?: string | null;
+          application_contact_name?: string | null;
+          application_contact_phone?: string | null;
+          application_contact_email?: string | null;
+          application_url?: string | null;
+          application_instructions?: string | null;
           id?: never;
           company_id?: never;
           created_by?: never;
