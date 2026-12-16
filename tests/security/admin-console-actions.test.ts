@@ -26,6 +26,10 @@ const companyQueueDal = read("../../src/server/dal/companies.ts");
 const companyDeleteButton = read("../../src/app/[locale]/(admin)/admin/company-profiles/delete-company-button.tsx");
 const marketingPreview = read("../../src/server/email/marketing-preview.ts");
 const outreachComposer = read("../../src/features/admin/outreach-composer.tsx");
+const jobAdminActions = read("../../src/features/jobs/actions.ts");
+const jobModerationClient = read("../../src/features/jobs/admin-job-moderation-client.tsx");
+const bulkJobModerationMigration = read("../../supabase/migrations/20261216180000_admin_bulk_job_moderation.sql");
+const jobModerationDal = read("../../src/server/dal/jobs.ts");
 
 
 test("the public site header exposes only one admin entry point on desktop and mobile", () => {
@@ -76,6 +80,55 @@ test("manual IBAN payment review is AAL2-gated and activates entitlements atomic
   assert.doesNotMatch(action, /admin_assign_company_job_package/);
   assert.doesNotMatch(action, /\.from\("payment_confirmations"\)[\s\S]*?\.delete\(/);
   assert.match(action, /z\.string\(\)\.uuid\(\)/);
+});
+
+test("job moderation bulk actions independently require an active AAL2 platform administrator", () => {
+  assert.match(jobAdminActions, /async function getAal2PlatformAdmin[\s\S]*?user\.status !== "active"[\s\S]*?hasPlatformRole\("platform_admin"\)[\s\S]*?getPlatformAdminMfaStatus\(\)[\s\S]*?mfa\.aal2/);
+  for (const [actionName, rpcName] of [
+    ["bulkReviewJobs", "admin_bulk_review_jobs"],
+    ["bulkDeletePendingJobs", "admin_bulk_delete_pending_jobs"],
+    ["adminBulkCreateJobs", "admin_bulk_create_jobs"],
+  ] as const) {
+    const start = jobAdminActions.indexOf(`export async function ${actionName}`);
+    assert.ok(start >= 0, `${actionName} action is missing`);
+    const next = jobAdminActions.indexOf("\nexport async function ", start + 1);
+    const action = jobAdminActions.slice(start, next < 0 ? undefined : next);
+    assert.match(action, /getAal2PlatformAdmin\(\)/, `${actionName} does not enforce the MFA boundary`);
+    assert.match(action, new RegExp(`rpc\\("\${rpcName}"`), `${actionName} uses the wrong RPC`);
+  }
+  assert.match(jobAdminPage, /if \(!mfa\.aal2\)/);
+  assert.match(jobAdminPage, /getPendingJobsForReview/);
+  assert.match(jobAdminPage, /AdminJobModerationClient/);
+});
+
+test("the moderation workspace provides page selection, safe deletion and multi-listing creation", () => {
+  assert.match(jobModerationClient, /type="checkbox"/);
+  assert.match(jobModerationClient, /Select|selectAll/);
+  assert.match(jobModerationClient, /bulkReviewJobs/);
+  assert.match(jobModerationClient, /bulkDeletePendingJobs/);
+  assert.match(jobModerationClient, /adminBulkCreateJobs/);
+  assert.match(jobModerationClient, /window\.confirm/);
+  assert.match(jobModerationClient, /jobsJson/);
+  assert.match(jobModerationClient, /length >= 25/);
+  assert.match(jobModerationDal, /select\("id", \{ count: "exact", head: true \}\)/);
+  assert.match(jobModerationDal, /ilike\("title"/);
+  for (const locale of ["tr", "en", "ru", "el", "fa", "de", "he"]) {
+    const messages = JSON.parse(read(`../../src/messages/${locale}.json`));
+    assert.ok(messages.JobManagement.admin.bulkTools, `${locale}: bulk moderation labels missing`);
+    assert.ok(messages.JobManagement.admin.bulkCreateFailed, `${locale}: bulk creation feedback missing`);
+  }
+});
+
+test("bulk moderation RPCs are atomic, AAL2-gated, auditable and preserve application history", () => {
+  assert.match(bulkJobModerationMigration, /security definer[\s\S]*?set search_path = ''/);
+  assert.match(bulkJobModerationMigration, /auth\.jwt\(\) ->> 'aal'[\s\S]*?'aal2'/);
+  assert.match(bulkJobModerationMigration, /for update/);
+  assert.match(bulkJobModerationMigration, /status = 'pending_review'[\s\S]*?publication_source = 'platform'/);
+  assert.match(bulkJobModerationMigration, /application_row\.job_id = any\(_job_ids\)/);
+  assert.match(bulkJobModerationMigration, /job_match_notifications/);
+  assert.match(bulkJobModerationMigration, /insert into public\.audit_logs/);
+  assert.match(bulkJobModerationMigration, /revoke all on function public\.admin_bulk_review_jobs/);
+  assert.match(bulkJobModerationMigration, /grant execute on function public\.admin_bulk_create_jobs\(jsonb\) to authenticated/);
 });
 
 test("the managed-content editor accepts Hebrew while SQL read and write guards accept it", () => {

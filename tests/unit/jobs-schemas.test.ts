@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   applicationTransitionSchema,
+  adminManualJobsSchema,
+  bulkJobDeleteSchema,
+  bulkJobReviewSchema,
   applyToJobSchema,
   companyJobPackageAssignmentSchema,
   jobDraftSchema,
@@ -84,6 +87,43 @@ test("job reviews require a reason for rejection", () => {
     }).success,
     true,
   );
+});
+
+test("bulk moderation validates unique ids, supported decisions and mandatory rejection reasons", () => {
+  const jobId = "30000000-0000-4000-8000-000000000001";
+  const secondJobId = "30000000-0000-4000-8000-000000000002";
+  assert.equal(bulkJobReviewSchema.safeParse({
+    jobIds: [jobId, secondJobId], decision: "approved", reviewNote: "",
+  }).success, true);
+  assert.equal(bulkJobReviewSchema.safeParse({
+    jobIds: [jobId], decision: "rejected", reviewNote: " ",
+  }).success, false);
+  assert.equal(bulkJobReviewSchema.safeParse({
+    jobIds: [jobId, jobId], decision: "approved", reviewNote: "",
+  }).success, false);
+  assert.equal(bulkJobReviewSchema.safeParse({
+    jobIds: [jobId], decision: "approved", reviewNote: "x".repeat(1001),
+  }).success, false);
+  assert.equal(bulkJobDeleteSchema.safeParse({
+    jobIds: Array.from({ length: 51 }, (_, index) =>
+      `30000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`
+    ),
+  }).success, false);
+});
+
+test("admin manual batch schema caps records and enforces complete platform listing fields", () => {
+  const valid = {
+    companyId: "10000000-0000-4000-8000-000000000001",
+    title: "Senior Product Designer",
+    summary: "Design useful products for our users and local community.",
+    description: "Work with product and engineering teams to plan, design and improve digital services.",
+    jobType: "full_time",
+    workplaceMode: "hybrid",
+    district: "Girne",
+  };
+  assert.equal(adminManualJobsSchema.safeParse([valid]).success, true);
+  assert.equal(adminManualJobsSchema.safeParse([{ ...valid, companyId: "bad-id" }]).success, false);
+  assert.equal(adminManualJobsSchema.safeParse(Array.from({ length: 26 }, () => valid)).success, false);
 });
 
 test("application input rejects malformed ids and overlong cover letters", () => {

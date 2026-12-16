@@ -172,6 +172,15 @@ begin
       using errcode = '22023';
   end if;
 
+  if exists (
+    select 1
+    from public.job_match_notifications as match_row
+    where match_row.job_id = any(_job_ids)
+  ) then
+    raise exception 'A listing with candidate match notifications cannot be deleted.'
+      using errcode = '22023';
+  end if;
+
   insert into public.audit_logs (
     actor_id, action, resource_type, resource_id, metadata_redacted
   )

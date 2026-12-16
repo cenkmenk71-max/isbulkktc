@@ -539,6 +539,163 @@ test("reviewJob maps 22023 to reviewFailed", async () => {
 
 
 // ---------------------------------------------------------------------------
+// Bulk admin moderation — Server Action validation and role/MFA boundary
+// ---------------------------------------------------------------------------
+
+function jobsJsonForm(jobs: Array<Record<string, unknown>>): FormData {
+  return form({ jobsJson: JSON.stringify(jobs) });
+}
+
+function appendJobIds(values: string[]): FormData {
+  const data = new FormData();
+  for (const id of values) data.append("jobIds", id);
+  return data;
+}
+
+function aal2AdminScript() {
+  return {
+    assuranceLevel: "aal2" as const,
+    tables: { user_roles: { data: { role: "platform_admin" }, error: null } },
+    rpcs: { has_platform_role: { data: true, error: null } },
+  };
+}
+
+test("bulkReviewJobs requires an MFA-verified platform administrator before the RPC", async () => {
+  signedIn({
+    assuranceLevel: "aal1",
+    tables: { user_roles: { data: { role: "platform_admin" }, error: null } },
+    rpcs: { has_platform_role: { data: true, error: null } },
+  });
+  const { bulkReviewJobs } = await actions();
+  const state = await bulkReviewJobs(
+    { status: "idle", message: "idle" },
+    appendJobIds([JOB]),
+  );
+  assert.equal(state.message, "invalid");
+  assert.deepEqual(rpcCalls("admin_bulk_review_jobs"), []);
+});
+
+test("bulkReviewJobs validates rejection notes before contacting Supabase", async () => {
+  signedIn(aal2AdminScript());
+  const { bulkReviewJobs } = await actions();
+  const data = appendJobIds([JOB]);
+  data.set("decision", "rejected");
+  data.set("reviewNote", "   ");
+  const state = await bulkReviewJobs({ status: "idle", message: "idle" }, data);
+  assert.equal(state.message, "invalid");
+  assert.deepEqual(rpcCalls("admin_bulk_review_jobs"), []);
+});
+
+test("bulkReviewJobs sends one atomic selection to the AAL2-only RPC", async () => {
+  const secondJob = "00000000-0000-4000-8000-0000000000b2";
+  signedIn({
+    ...aal2AdminScript(),
+    rpcs: {
+      ...aal2AdminScript().rpcs,
+      admin_bulk_review_jobs: { data: 2, error: null },
+    },
+  });
+  const { bulkReviewJobs } = await actions();
+  const data = appendJobIds([JOB, secondJob]);
+  data.set("decision", "approved");
+  data.set("reviewNote", "Kontroller tamamlandı.");
+  const state = await bulkReviewJobs({ status: "idle", message: "idle" }, data);
+  assert.deepEqual(state, { status: "success", message: "bulkReviewed", count: 2 });
+  assert.deepEqual(rpcCalls("admin_bulk_review_jobs")[0].args, {
+    _job_ids: [JOB, secondJob],
+    _decision: "approved",
+    _review_note: "Kontroller tamamlandı.",
+  });
+});
+
+test("bulkDeletePendingJobs requires AAL2 before the deletion RPC", async () => {
+  signedIn({
+    assuranceLevel: "aal1",
+    tables: { user_roles: { data: { role: "platform_admin" }, error: null } },
+    rpcs: { has_platform_role: { data: true, error: null } },
+  });
+  const { bulkDeletePendingJobs } = await actions();
+  const state = await bulkDeletePendingJobs(
+    { status: "idle", message: "idle" },
+    appendJobIds([JOB]),
+  );
+  assert.equal(state.message, "unauthorized");
+  assert.deepEqual(rpcCalls("admin_bulk_delete_pending_jobs"), []);
+});
+
+test("bulkDeletePendingJobs returns the number of atomically deleted listings", async () => {
+  signedIn({
+    ...aal2AdminScript(),
+    rpcs: {
+      ...aal2AdminScript().rpcs,
+      admin_bulk_delete_pending_jobs: { data: 1, error: null },
+    },
+  });
+  const { bulkDeletePendingJobs } = await actions();
+  const state = await bulkDeletePendingJobs(
+    { status: "idle", message: "idle" },
+    appendJobIds([JOB]),
+  );
+  assert.deepEqual(state, { status: "success", message: "bulkDeleted", count: 1 });
+  assert.deepEqual(rpcCalls("admin_bulk_delete_pending_jobs")[0].args, {
+    _job_ids: [JOB],
+  });
+});
+
+test("adminBulkCreateJobs creates manual platform listings only after AAL2", async () => {
+  signedIn({
+    ...aal2AdminScript(),
+    rpcs: {
+      ...aal2AdminScript().rpcs,
+      admin_bulk_create_jobs: { data: 1, error: null },
+    },
+  });
+  const { adminBulkCreateJobs } = await actions();
+  const state = await adminBulkCreateJobs(
+    { status: "idle", message: "idle" },
+    jobsJsonForm([{
+      companyId: COMPANY,
+      title: "Kıdemli Ürün Tasarımcısı",
+      summary: "Fintech ekibimiz için deneyimli ürün tasarımcısı arıyoruz.",
+      description: "Ürün ekibimizde araştırmadan teslimata kadar tasarım süreçlerini yürütecek uzman arıyoruz.",
+      requirements: "Ürün tasarımı deneyimi.",
+      responsibilities: "Tasarım kararlarını ekiplerle yürütmek.",
+      jobType: "full_time",
+      workplaceMode: "hybrid",
+      district: "Girne",
+    }]),
+  );
+  assert.deepEqual(state, { status: "success", message: "bulkCreated", count: 1 });
+  const call = rpcCalls("admin_bulk_create_jobs")[0];
+  assert.equal(call.args._jobs[0].slug, "kidemli-urun-tasarimcisi");
+  assert.equal(call.args._jobs[0].companyId, COMPANY);
+});
+
+test("adminBulkCreateJobs rejects malformed or oversized imports before authentication", async () => {
+  signedIn();
+  const { adminBulkCreateJobs } = await actions();
+  const invalid = await adminBulkCreateJobs(
+    { status: "idle", message: "idle" },
+    form({ jobsJson: "{not json" }),
+  );
+  assert.equal(invalid.message, "invalid");
+  assert.deepEqual(rpcCalls("admin_bulk_create_jobs"), []);
+  const tooMany = await adminBulkCreateJobs(
+    { status: "idle", message: "idle" },
+    jobsJsonForm(Array.from({ length: 26 }, (_, index) => ({
+      companyId: COMPANY,
+      title: `Job title number ${index}`,
+      summary: "A sufficiently long summary for this imported listing.",
+      description: "A sufficiently long description for this imported platform job listing.",
+      jobType: "full_time",
+      workplaceMode: "on_site",
+    }))),
+  );
+  assert.equal(tooMany.message, "invalid");
+  assert.deepEqual(rpcCalls("admin_bulk_create_jobs"), []);
+});
+
+// ---------------------------------------------------------------------------
 // Employer ownership and moderation queue boundaries
 // ---------------------------------------------------------------------------
 
