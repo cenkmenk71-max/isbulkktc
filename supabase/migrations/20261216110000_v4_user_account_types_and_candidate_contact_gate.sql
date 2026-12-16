@@ -1229,8 +1229,8 @@ create policy applications_candidate_read_own
     )
   );
 
-drop policy if exists applications_employer_read_company on public.applications;
-create policy applications_employer_read_company
+drop policy if exists applications_company_read_job_applicants on public.applications;
+create policy applications_company_read_job_applicants
   on public.applications for select to authenticated
   using (
     exists (
@@ -1247,6 +1247,13 @@ create policy applications_employer_read_company
       where profile.id = (select auth.uid()) and profile.status = 'active'
     )
   );
+
+-- Platform administrators have a separate AAL2-gated read path. The helper
+-- checks both the active platform role and the current JWT assurance level.
+drop policy if exists applications_platform_admin_read on public.applications;
+create policy applications_platform_admin_read
+  on public.applications for select to authenticated
+  using (public.has_platform_role('platform_admin'::public.platform_role));
 
 -- Existing member/admin company policies remain in force; this removes only
 -- the older broad member-or-admin policy that bypasses selected-workspace checks.
