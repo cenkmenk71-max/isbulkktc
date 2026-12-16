@@ -45,10 +45,10 @@ select is(
 );
 
 select lives_ok(
-  $insert into public.oauth_callback_receipts
+  'insert into public.oauth_callback_receipts
     (flow_id, auth_flow, state, locale, audience, expires_at)
-    values ('a0000000000000000000000000000002', 'oauth', 'blocked', 'tr',
-      'candidate', pg_catalog.now() + interval '30 minutes')$,
+    values (''a0000000000000000000000000000002'', ''oauth'', ''blocked'', ''tr'',
+      ''candidate'', pg_catalog.now() + interval ''30 minutes'')',
   'an account-blocked callback outcome is persisted separately'
 );
 
