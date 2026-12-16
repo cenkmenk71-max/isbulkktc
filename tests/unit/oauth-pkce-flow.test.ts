@@ -220,3 +220,22 @@ test("a present malformed PKCE flow id is rejected before any verifier fallback"
   assert.ok(clientIndex > rejectionIndex, "reject before reading any verifier cookie storage");
   assert.match(route.slice(rejectionIndex, clientIndex), /flow_state_not_found/);
 });
+
+
+test("the callback reserves a PKCE flow before it exchanges the one-time code", async () => {
+  const route = await read("src/app/[locale]/auth/callback/route.ts");
+  const helper = await read("src/server/auth/oauth-callback-receipts.ts");
+  assert.ok(route.indexOf("claimOAuthCallbackReceipt(") < route.indexOf("exchangeCodeForSession("));
+  assert.equal((route.match(/exchangeCodeForSession\(/g) ?? []).length, 1);
+  assert.match(route, /if \(receiptReplay\)/);
+  assert.match(route, /waitForOAuthCallbackReceipt\(flowId\)/);
+  assert.match(helper, /23505/);
+  assert.match(helper, /hasVerifierCookie/);
+});
+
+test("callback receipts never persist authorization codes, verifiers, or tokens", async () => {
+  const helper = await read("src/server/auth/oauth-callback-receipts.ts");
+  const migration = await read("supabase/migrations/20261216092000_v4_idempotent_oauth_callback_receipts.sql");
+  assert.doesNotMatch(helper, /code_verifier|access_token|refresh_token|authorization_code/i);
+  assert.doesNotMatch(migration, /code_verifier|access_token|refresh_token|authorization_code/i);
+});
