@@ -7,6 +7,8 @@ export type Json =
   | Json[];
 
 export type PlatformRole = "platform_admin" | "billing_admin";
+export type AccountType = "candidate" | "employer";
+export type AccountTypeStatus = "active" | "suspended";
 export type CompanyRole = "owner" | "recruiter" | "billing" | "viewer";
 export type CompanyVerificationStatus = "pending" | "verified" | "rejected" | "suspended";
 export type MembershipStatus = "active" | "pending" | "suspended";
@@ -95,6 +97,20 @@ export type Database = {
           created_at?: never;
           updated_at?: never;
         }
+      >;
+      user_account_types: Table<
+        {
+          user_id: string;
+          account_type: AccountType;
+          status: AccountTypeStatus;
+          source: string;
+          created_by: string | null;
+          updated_by: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        never,
+        never
       >;
       user_roles: Table<
         {
@@ -1149,6 +1165,35 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
       };
+      activate_user_account_type: {
+        Args: { _account_type: AccountType };
+        Returns: undefined;
+      };
+      admin_list_user_account_types: {
+        Args: {
+          _search?: string | null;
+          _filter?: string;
+          _limit?: number;
+          _offset?: number;
+        };
+        Returns: Json;
+      };
+      admin_set_user_account_type: {
+        Args: {
+          _user_id: string;
+          _account_type: AccountType;
+          _enabled: boolean;
+        };
+        Returns: undefined;
+      };
+      has_selected_candidate_workspace: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      has_selected_employer_workspace: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       has_platform_role: {
         Args: { _role: PlatformRole };
         Returns: boolean;
@@ -1965,6 +2010,8 @@ export type Database = {
       };
     };
     Enums: {
+      account_type: AccountType;
+      account_type_status: AccountTypeStatus;
       platform_role: PlatformRole;
       company_role: CompanyRole;
       company_verification_status: CompanyVerificationStatus;
