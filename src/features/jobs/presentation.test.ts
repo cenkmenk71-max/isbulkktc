@@ -17,7 +17,7 @@ test("cleanPublicJobText preserves phone and e-mail details as plain text", () =
     cleanPublicJobText(
       "Müşteri taleplerini yanıtlayın.\nTelefon: +90 533 885 65 45.\nE-posta: jobs@example.com.",
     ),
-    "Müşteri taleplerini yanıtlayın.\\nTelefon: +90 533 885 65 45.\\nE-posta: jobs@example.com.",
+    "Müşteri taleplerini yanıtlayın.\nTelefon: +90 533 885 65 45.\nE-posta: jobs@example.com.",
   );
 });
 
@@ -26,7 +26,7 @@ test("cleanPublicJobText preserves dates and contact details while removing inte
     cleanPublicJobText(
       "Başvurular 26 Aralık 2026 tarihine kadar kabul edilir.\nTelefon: +90 533 885 65 45.\nE-posta: jobs@example.com.",
     ),
-    "Başvurular 26 Aralık 2026 tarihine kadar kabul edilir.\\nTelefon: +90 533 885 65 45.\\nE-posta: jobs@example.com.",
+    "Başvurular 26 Aralık 2026 tarihine kadar kabul edilir.\nTelefon: +90 533 885 65 45.\nE-posta: jobs@example.com.",
   );
 });
 
