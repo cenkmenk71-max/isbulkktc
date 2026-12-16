@@ -1085,12 +1085,14 @@
       "contract": "Vertrag",
       "temporary": "Befristet",
       "internship": "Praktikum",
-      "freelance": "Freiberuflich"
+      "freelance": "Freiberuflich",
+      "unspecified": "Nicht angegeben"
     },
     "workplaceModes": {
       "on_site": "Vor Ort",
       "hybrid": "Hybrid",
-      "remote": "Remote"
+      "remote": "Remote",
+      "unspecified": "Nicht angegeben"
     },
     "unavailable": "Stellenanzeigen sind vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut."
   },
@@ -2148,7 +2150,8 @@
       "packageUnavailable": "Ihr Unternehmen hat kein aktives Anzeigenpaket. Wählen Sie ein Paket, um Stellen zu veröffentlichen.",
       "viewPackages": "Pakete anzeigen",
       "publishApproved": "Freigegebene Anzeige veröffentlichen",
-      "publishing": "Wird veröffentlicht…"
+      "publishing": "Wird veröffentlicht…",
+      "unspecified": "Nicht angegeben"
     },
     "admin": {
       "title": "Prüfwarteschlange für Stellenanzeigen",
