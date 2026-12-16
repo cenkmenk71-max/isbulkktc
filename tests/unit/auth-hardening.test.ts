@@ -23,7 +23,7 @@ const templateFiles = readdirSync(templateDirectory).filter((name) =>
   name.endsWith(".html"),
 );
 
-const locales = ["tr", "en", "ru", "el", "fa", "de"] as const;
+const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 const appLocales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 
 // ---------------------------------------------------------------------------
@@ -487,7 +487,7 @@ test("the auth email directory covers every GoTrue template the app can trigger"
   ]);
 });
 
-test("each template renders in all six locales without leftover actions", () => {
+test("each template renders in all seven locales without leftover actions", () => {
   for (const file of templateFiles) {
     const source = readTemplate(file);
     for (const locale of locales) {
@@ -496,7 +496,7 @@ test("each template renders in all six locales without leftover actions", () => 
       assert.match(html, new RegExp(`lang="${locale}"`), `${file} did not set lang=${locale}`);
       assert.match(
         html,
-        new RegExp(`dir="${locale === "fa" ? "rtl" : "ltr"}"`),
+        new RegExp(`dir="${locale === "fa" || locale === "he" ? "rtl" : "ltr"}"`),
         `${file} set the wrong text direction for ${locale}`,
       );
       assert.ok(html.includes("İşBul KKTC"), `${file} dropped the brand for ${locale}`);
@@ -507,7 +507,7 @@ test("each template renders in all six locales without leftover actions", () => 
 test("templates fall back to Turkish when the profile locale is absent or unknown", () => {
   for (const file of templateFiles) {
     const source = readTemplate(file);
-    for (const data of [{}, { locale: "" }, { locale: "xx" }, { locale: "he" }]) {
+    for (const data of [{}, { locale: "" }, { locale: "xx" }]) {
       const html = renderGoTemplate(source, {
         Data: data,
         Email: "a@b.co",
@@ -906,7 +906,7 @@ test("the templates the app relies on are all wired in config.toml", () => {
 // ---------------------------------------------------------------------------
 // Subjects are Go templates too: GoTrue renders the subject through the same
 // engine, with the same `.Data`. A Turkish-only subject undoes the localized
-// body, so pin the same six-locale contract here.
+// body, so pin the same seven-locale contract here.
 // ---------------------------------------------------------------------------
 
 /** Reads the `subject = "…"` value of a `[section]`, TOML-unescaping `\"`. */
