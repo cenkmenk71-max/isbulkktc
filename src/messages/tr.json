@@ -1126,7 +1126,15 @@
     "sourceBadge": "Harici kaynak",
     "companyPhone": "Şirket telefonu",
     "companyFullAddress": "Açık adres",
-    "companyEmail": "Şirket e-postası"
+    "companyEmail": "Şirket e-postası",
+    "workLocationLabel": "İşin yapılacağı yer",
+    "applicationContactTitle": "Başvuru ve iletişim",
+    "applicationContactPerson": "Başvuru iletişim noktası",
+    "applicationInstructionsLabel": "Başvuru bilgisi",
+    "callToApply": "Telefonla başvur",
+    "whatsappToApply": "WhatsApp ile başvur",
+    "emailToApply": "E-posta ile başvur",
+    "openApplicationForm": "Başvuru sayfasını aç"
   },
   "JobApplication": {
     "title": "Bu ilana başvurun",
