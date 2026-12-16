@@ -1,27 +1,36 @@
 /**
  * Session state the global header renders, plus the pure routing rule behind it.
  *
- * The header lives in the shared locale layout, and several public routes
- * (`/about`, `/blog`, `/packages`, …) are statically prerendered. Reading the
- * session in the layout itself would call `cookies()` and turn every one of
- * those routes dynamic, so the header asks a server action instead and hydrates
- * client-side. The routing rule is kept here, free of `server-only`, so the unit
- * suite can pin it.
+ * The header is hydrated client-side so statically prerendered public pages do
+ * not become dynamic merely to read cookies. Workspace links reflect the user's
+ * active account types; company access is still checked independently by the
+ * company DAL and company_members RLS policies.
  */
 
 export const headerDashboardHrefs = {
   employer: "/company/dashboard",
   candidate: "/profile/dashboard",
+  home: "/",
 } as const;
 
 export type HeaderSessionState =
   | { signedIn: false }
-  | { signedIn: true; displayName: string; dashboardHref: string; isPlatformAdmin: boolean };
+  | {
+      signedIn: true;
+      displayName: string;
+      dashboardHref: string;
+      isPlatformAdmin: boolean;
+      candidateWorkspace: boolean;
+      employerWorkspace: boolean;
+      candidateWorkspaceSuspended: boolean;
+      employerWorkspaceSuspended: boolean;
+    };
 
 export function resolveHeaderDashboardHref(
-  hasEmployerMembership: boolean,
+  candidateWorkspace: boolean,
+  employerWorkspace: boolean,
 ): string {
-  return hasEmployerMembership
-    ? headerDashboardHrefs.employer
-    : headerDashboardHrefs.candidate;
+  if (candidateWorkspace) return headerDashboardHrefs.candidate;
+  if (employerWorkspace) return headerDashboardHrefs.employer;
+  return headerDashboardHrefs.home;
 }
