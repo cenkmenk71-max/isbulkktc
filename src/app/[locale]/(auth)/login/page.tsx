@@ -8,8 +8,8 @@ import { accountAudienceSchema } from "@/features/identity/schemas";
 import { messageKeyForOAuthFailureReason } from "@/features/identity/auth-errors";
 import { createAuthPageMetadata } from "@/features/identity/auth-metadata";
 import { resolveEnabledOAuthProviders } from "@/features/identity/oauth-providers";
-import { resolveAuthDestination } from "@/features/identity/auth-routing";
-import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import { getCurrentUser, getSignedInAuthDestination } from "@/server/dal/user";
+import { redirectLocalized } from "@/i18n/redirect";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -70,35 +70,17 @@ export default async function LoginPage({
 
   if (error !== "account") {
     try {
-      const supabase = await createSupabaseServerClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getCurrentUser();
+      if (user?.status === "active") {
+        const destination = await getSignedInAuthDestination(
+          audience.success ? audience.data : "candidate",
+          locale,
+        );
+        if (destination) redirect(destination);
 
-      if (user) {
-        const [{ data: profile }, { data: membership }] = await Promise.all([
-          supabase
-            .from("profiles")
-            .select("status")
-            .eq("id", user.id)
-            .maybeSingle(),
-          supabase
-            .from("company_members")
-            .select("company_id")
-            .eq("user_id", user.id)
-            .eq("status", "active")
-            .limit(1)
-            .maybeSingle(),
-        ]);
-
-        if (!profile || profile.status === "active") {
-          // An active company membership overrides the chosen audience; the
-          // chosen audience is used only when no membership exists.
-          const resolvedAudience = membership
-            ? "employer"
-            : (audience.success ? audience.data : "candidate");
-          redirect(resolveAuthDestination(resolvedAudience, locale));
-        }
+        // A signed-in legacy or unclassified account can add its first
+        // workspace from the shared header without seeing a second login form.
+        redirectLocalized("/");
       }
     } catch (authCheckError) {
       if (
