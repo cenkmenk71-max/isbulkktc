@@ -19215,6 +19215,129 @@ body:has(.pwa-update-toast) .support-widget {
 }
 
 
+/* Selected candidate/employer workspace switcher in the global header. */
+.workspace-picker {
+  position: relative;
+  flex: 0 0 auto;
+}
+.workspace-picker > summary {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid rgba(31, 51, 41, 0.16);
+  border-radius: 999px;
+  color: var(--color-ink, #1d2b24);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.workspace-picker > summary::-webkit-details-marker {
+  display: none;
+}
+.workspace-picker > summary:focus-visible,
+.workspace-picker a:focus-visible,
+.workspace-picker button:focus-visible {
+  outline: 3px solid rgba(38, 105, 73, 0.36);
+  outline-offset: 3px;
+}
+.workspace-picker-menu {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  width: min(320px, calc(100vw - 32px));
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid rgba(26, 47, 36, 0.14);
+  border-radius: 14px;
+  background: #fffefa;
+  box-shadow: 0 18px 48px rgba(13, 30, 21, 0.18);
+}
+.workspace-picker-row {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 8px;
+  border-radius: 9px;
+}
+.workspace-picker-row + .workspace-picker-row {
+  border-top: 1px solid rgba(26, 47, 36, 0.08);
+}
+.workspace-picker-label {
+  color: #23342b;
+  font-size: 13px;
+  font-weight: 650;
+}
+.workspace-picker-action {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid rgba(40, 85, 59, 0.2);
+  border-radius: 8px;
+  background: #eff5ef;
+  color: #214b35;
+  font-size: 11px;
+  font-weight: 700;
+}
+.workspace-picker-status,
+.workspace-picker-suspended {
+  font-size: 11px;
+  font-weight: 700;
+}
+.workspace-picker-status {
+  color: #26734a;
+}
+.workspace-picker-suspended {
+  color: #8d5c20;
+}
+.workspace-picker-admin {
+  margin-top: 5px;
+  padding: 10px 8px 4px;
+  border-top: 1px solid rgba(26, 47, 36, 0.1);
+  color: #214b35;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.mobile-workspace-picker {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid rgba(26, 47, 36, 0.12);
+  border-radius: 12px;
+  background: #fffefa;
+}
+.mobile-workspace-picker > p {
+  margin: 0 0 4px;
+  color: #526359;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mobile-workspace-picker .workspace-picker-row {
+  padding: 7px 2px;
+}
+.mobile-workspace-picker .workspace-picker-label {
+  font-size: 13px;
+}
+.mobile-workspace-picker .workspace-picker-admin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+}
+@media (max-width: 760px) {
+  .header-actions > .workspace-picker {
+    display: none;
+  }
+}
+
 .company-billing-page{display:grid;gap:clamp(24px,4vw,42px);width:min(calc(100% - 2 * var(--page-gutter)),var(--page-max));margin-inline:auto;padding-block:clamp(96px,9vw,126px) clamp(56px,7vw,88px)}
 .company-billing-heading,.company-billing-section,.company-billing-list{display:grid;gap:18px}
 .company-billing-heading{max-width:860px;gap:12px}
