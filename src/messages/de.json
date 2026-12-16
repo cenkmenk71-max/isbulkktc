@@ -716,7 +716,7 @@
   "FeatureStrip": {
     "ariaLabel": "Funktionen von İşBul KKTC",
     "trustedTitle": "Aktuelle Stellen entdecken",
-    "trustedBody": "Vorschauen zeigen Stellentitel und verifizierte Unternehmen.",
+    "trustedBody": "Entdecken Sie neue Stellenangebote und Arbeitgeber.",
     "localTitle": "Vom Lebenslauf zum Profilentwurf",
     "localBody": "Prüfen Sie die übernommenen Angaben vor dem Speichern.",
     "applyTitle": "Ihr Profil bleibt in Ihrer Hand",
@@ -1049,7 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "AKTUELLE STELLENANGEBOTE",
     "title": "Entdecken Sie Chancen ohne Anmeldung.",
-    "description": "Datenschutzfreundliche Vorschauen zeigen nur Stellentitel und verifizierte Unternehmen.",
+    "description": "Entdecken Sie Stellenangebote in ganz Nordzypern nach Standort und Beschäftigungsart.",
     "keywordLabel": "Position oder Unternehmen",
     "keywordPlaceholder": "Stellentitel, Unternehmensname oder Stichwort",
     "districtLabel": "Standort",
