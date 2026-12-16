@@ -2236,7 +2236,8 @@
     "pendingPayments": "Pending Payments",
     "contentManagement": "Content Management",
     "outreachEmails": "Promotional Emails",
-    "returnToSite": "Return to Site"
+    "returnToSite": "Return to Site",
+    "accountDirectory": "Account Directory"
   },
   "AdminAccountDirectory": {
     "eyebrow": "User and identity management",
