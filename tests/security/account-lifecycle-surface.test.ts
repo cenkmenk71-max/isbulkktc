@@ -120,10 +120,13 @@ test("account suspension and closure remain an explicit, tested product gap", ()
     const sql = statement
       .replace(/^\s*--.*$/gm, "")
       .replace(/\/\*[\s\S]*?\*\//g, "");
-    return (
-      /\bupdate\s+public\.profiles\b/i.test(sql) &&
-      /\bstatus\s*=/i.test(sql)
-    );
+    // A status predicate in WHERE is not a transition. Inspect only the
+    // UPDATE SET assignments so account_audience writes cannot be mistaken
+    // for writes to the account kill-switch column.
+    const setClause = sql.match(
+      /\bupdate\s+public\.profiles\b[\s\S]*?\bset\s+([\s\S]*?)(?:\bwhere\b|;|$)/i,
+    )?.[1];
+    return Boolean(setClause && /(?:^|,)\s*"?status"?\s*=/i.test(setClause));
   }
 
   const statusWriters = statements.filter(isProfileStatusWriter);
@@ -133,6 +136,13 @@ test("account suspension and closure remain an explicit, tested product gap", ()
   const representativeWriter =
     "update public.profiles set status = 'suspended' where id = auth.uid();";
   assert.equal(isProfileStatusWriter(representativeWriter), true);
+  assert.equal(
+    isProfileStatusWriter(
+      "update public.profiles set account_audience = 'candidate' where status = 'active';",
+    ),
+    false,
+    "a status predicate in WHERE is not a status transition",
+  );
   assert.equal(
     isProfileStatusWriter(["-- update public.profiles set status = 'closed';", "select 1;"].join("\n")),
     false,
