@@ -2236,7 +2236,8 @@
     "pendingPayments": "Ausstehende Zahlungen",
     "contentManagement": "Inhaltsverwaltung",
     "outreachEmails": "Marketing-E-Mails",
-    "returnToSite": "Zur Website"
+    "returnToSite": "Zur Website",
+    "accountDirectory": "Kontoklassifizierung"
   },
   "AdminAccountDirectory": {
     "eyebrow": "Benutzer- und Identitätsverwaltung",
