@@ -2285,7 +2285,16 @@
     "statusUnknown": "Άγνωστο",
     "candidateProfilePresent": "Υπάρχει προφίλ υποψηφίου",
     "noCompanyYet": "Δεν έχει δημιουργηθεί εταιρεία",
-    "workspaceNotRegistered": "Δεν έχει εγγραφεί"
+    "workspaceNotRegistered": "Δεν έχει εγγραφεί",
+    "workspaceActive": "Ενεργός",
+    "workspaceSuspended": "Σε αναστολή από διαχειριστή",
+    "workspaceMissing": "Δεν έχει εκχωρηθεί",
+    "activateCandidate": "Ενεργοποίηση χώρου υποψηφίου",
+    "suspendCandidate": "Αναστολή χώρου υποψηφίου",
+    "activateEmployer": "Ενεργοποίηση χώρου εργοδότη",
+    "suspendEmployer": "Αναστολή χώρου εργοδότη",
+    "updateSuccess": "Ο χώρος εργασίας του λογαριασμού ενημερώθηκε.",
+    "updateError": "Δεν ήταν δυνατή η ενημέρωση του χώρου εργασίας. Ελέγξτε την κατάσταση του λογαριασμού και τα δικαιώματα διαχειριστή."
   },
   "CompanyBilling": {
     "title": "Πληρωμές και πακέτα αγγελιών",
