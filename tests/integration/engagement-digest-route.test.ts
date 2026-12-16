@@ -41,9 +41,9 @@ type Recipient = {
   email: string;
   display_name: string | null;
   locale: string | null;
-  job_email_consent: boolean;
-  job_email_consent_at: string | null;
-  job_email_consent_version: string | null;
+  marketing_consent: boolean;
+  marketing_consent_at: string | null;
+  marketing_consent_version: string | null;
 };
 
 function recipient(overrides: Partial<Recipient> = {}): Recipient {
@@ -52,9 +52,9 @@ function recipient(overrides: Partial<Recipient> = {}): Recipient {
     email: "ada@example.com",
     display_name: "Ada Lovelace",
     locale: "en",
-    job_email_consent: true,
-    job_email_consent_at: new Date().toISOString(),
-    job_email_consent_version: "candidate-job-announcements-v1",
+    marketing_consent: true,
+    marketing_consent_at: new Date().toISOString(),
+    marketing_consent_version: "candidate-job-announcements-v1",
     ...overrides,
   };
 }
@@ -175,9 +175,9 @@ test("the candidate-only recipient RPC is used even when the legacy consent flag
 
 test("a configured sender still fails closed when the recipient RPC omits affirmative consent evidence", async () => {
   resetBoundary({}, serviceScript([[recipient({
-    job_email_consent: undefined as unknown as boolean,
-    job_email_consent_at: null,
-    job_email_consent_version: null,
+    marketing_consent: undefined as unknown as boolean,
+    marketing_consent_at: null,
+    marketing_consent_version: null,
   })]]));
   const restore = configured();
   try {
@@ -199,7 +199,7 @@ test("a configured sender still fails closed when the recipient RPC omits affirm
 
 test("a malformed or future affirmative-consent timestamp blocks the entire digest batch", async () => {
   for (const consentAt of ["yesterday", "2999-01-01T00:00:00.000Z"]) {
-    resetBoundary({}, serviceScript([[recipient({ job_email_consent_at: consentAt })]]));
+    resetBoundary({}, serviceScript([[recipient({ marketing_consent_at: consentAt })]]));
     const restore = configured();
     try {
       const { POST } = await digestRoute();
