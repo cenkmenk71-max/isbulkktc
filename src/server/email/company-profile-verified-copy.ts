@@ -6,7 +6,7 @@
  * 1. Welcome email to the employer with next steps
  * 2. Admin notification with full company details for record-keeping
  *
- * 6 locales: tr, en, ru, el, fa, de
+ * 7 locales: tr, en, ru, el, fa, de, he
  */
 
 import {

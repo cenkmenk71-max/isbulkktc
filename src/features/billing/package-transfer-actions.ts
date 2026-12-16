@@ -11,7 +11,7 @@ const transferSchema = z.object({
   companyId: z.string().uuid(),
   senderName: z.string().trim().min(2).max(120),
   transferReference: z.string().trim().min(2).max(128),
-  transferredAt: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+  transferredAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   locale: z.string(),
 }).strict();
 
