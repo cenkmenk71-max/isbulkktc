@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(43);
+select plan(45);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -240,6 +240,16 @@ select ok(
 );
 
 select ok(
+  has_function_privilege('authenticated', 'public.admin_get_job_moderation_context(uuid[])', 'EXECUTE'),
+  'authenticated sessions can invoke the internally AAL2-gated job moderation context RPC'
+);
+
+select ok(
+  not has_function_privilege('anon', 'public.admin_get_job_moderation_context(uuid[])', 'EXECUTE'),
+  'anonymous visitors cannot invoke the private job moderation context RPC'
+);
+
+select ok(
   has_function_privilege(
     'authenticated',
     'public.admin_list_payment_review_queue()',
@@ -445,6 +455,7 @@ select is(
     'admin_delete_directory_company(_directory_entry_id text)',
     'admin_delete_faq_entry(_id uuid)',
     'admin_delete_talent_pool_entry(_entry_id uuid)',
+    'admin_get_job_moderation_context(_job_ids uuid[])',
     'admin_list_company_records_page(_search text, _status text, _limit integer, _offset integer)',
     'admin_list_company_verifications()',
     'admin_list_faq_entries()',

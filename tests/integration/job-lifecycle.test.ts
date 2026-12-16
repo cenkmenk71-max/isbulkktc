@@ -40,6 +40,7 @@ const USER = "00000000-0000-4000-8000-000000000001";
 const OTHER = "00000000-0000-4000-8000-0000000000a2";
 const JOB = "00000000-0000-4000-8000-0000000000b1";
 const COMPANY = "00000000-0000-4000-8000-0000000000c1";
+const CREATOR = "00000000-0000-4000-8000-0000000000e1";
 const PACKAGE = "00000000-0000-4000-8000-0000000000d1";
 
 function form(values: Record<string, string> = {}): FormData {
@@ -590,10 +591,21 @@ test("moderation queue uses stable keyset pagination and excludes imported sourc
   const rows = Array.from({ length: 51 }, (_, index) => ({
     id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
     company_id: COMPANY,
+    created_by: CREATOR,
     created_at: new Date(Date.parse(timestamp) + index * 1000).toISOString(),
   }));
   signedIn({
-    rpcs: { has_platform_role: { data: true, error: null } },
+    rpcs: {
+      has_platform_role: { data: true, error: null },
+      admin_get_job_moderation_context: {
+        data: rows.map((row) => ({
+          job_id: row.id,
+          creator_display_name: "Job Owner",
+          company_verification_status: "verified",
+        })),
+        error: null,
+      },
+    },
     tables: {
       user_roles: { data: { role: "platform_admin" }, error: null },
       jobs: { data: rows, error: null },
@@ -610,6 +622,8 @@ test("moderation queue uses stable keyset pagination and excludes imported sourc
     id: rows[49].id,
   });
   assert.equal(firstPage.companyNames[COMPANY], "Acme");
+  assert.equal(firstPage.creatorNames[rows[0].id], "Job Owner");
+  assert.equal(firstPage.companyVerificationStatuses[rows[0].id], "verified");
 
   const query = fromCalls("jobs").at(-1);
   assert.ok(query);

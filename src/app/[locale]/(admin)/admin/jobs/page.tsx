@@ -43,7 +43,7 @@ export default async function AdminJobsPage({
     );
   }
 
-  const { jobs, companyNames, nextCursor } = await getPendingJobsForReview({
+  const { jobs, companyNames, creatorNames, companyVerificationStatuses, nextCursor } = await getPendingJobsForReview({
     afterCreatedAt: query.afterCreatedAt,
     afterId: query.afterId,
   });
@@ -77,6 +77,28 @@ export default async function AdminJobsPage({
                 <p className="admin-job-review-summary">{job.summary}</p>
                 <dl className="admin-job-review-details">
                   <div><dt>{copy("createdAt")}</dt><dd>{dateFormatter.format(new Date(job.created_at))}</dd></div>
+                  <div>
+                    <dt>{copy("creatorLabel")}</dt>
+                    <dd>{job.created_by ? creatorNames[job.id] ?? copy("unknownCreator") : copy("unknownCreator")}</dd>
+                  </div>
+                  <div>
+                    <dt>{copy("companyVerification")}</dt>
+                    <dd>
+                      {companyVerificationStatuses[job.id] === "verified"
+                        ? copy("verified")
+                        : companyVerificationStatuses[job.id] === "pending"
+                          ? copy("verificationPending")
+                          : companyVerificationStatuses[job.id] === "rejected"
+                            ? copy("verificationRejected")
+                            : companyVerificationStatuses[job.id] === "suspended"
+                              ? copy("verificationSuspended")
+                              : copy("verificationUnknown")}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{copy("sourceLabel")}</dt>
+                    <dd>{job.created_by ? copy("employerAccount") : copy("unknownSource")}</dd>
+                  </div>
                 </dl>
                 <details className="admin-job-review-full-details">
                   <summary>{copy("viewDetails")}</summary>
