@@ -1707,7 +1707,9 @@
     "directorySearchNoResults": "No matching branch found. Clear the directory selection and enter your company name manually in the field below.",
     "directorySearchClear": "Clear directory selection",
     "directorySearchResultSummary": "Showing {shown} matches · {total} total results",
-    "companyNameHint": "A directory match is optional. You can enter or edit your company's official name here."
+    "companyNameHint": "A directory match is optional. You can enter or edit your company's official name here.",
+    "verificationNoticeDescription": "Your company details are reviewed before they appear in the directory. Directory approval is separate from formal company verification.",
+    "verificationNoticeTitle": "Review process"
   },
   "CompanyReview": {
     "eyebrow": "COMPANY DIRECTORY",
