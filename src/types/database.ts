@@ -1216,6 +1216,10 @@ export type Database = {
         Args: { _company_id: string };
         Returns: undefined;
       };
+      admin_publish_approved_job: {
+        Args: { _job_id: string };
+        Returns: undefined;
+      };
       admin_get_job_moderation_context: {
         Args: { _job_ids: string[] };
         Returns: {
