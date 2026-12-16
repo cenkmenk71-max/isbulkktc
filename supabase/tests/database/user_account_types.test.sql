@@ -291,6 +291,8 @@ select lives_ok(
   'AAL2 administrator can assign a workspace to an active unclassified user'
 );
 
+reset role;
+
 select ok(
   exists (
     select 1 from public.user_account_types
@@ -301,6 +303,10 @@ select ok(
   ),
   'administrator assignment is persisted with explicit admin provenance'
 );
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"63000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal2"}';
 
 select ok(
   exists (
@@ -326,12 +332,18 @@ select lives_ok(
   'AAL2 administrator can suspend one workspace without deleting the other'
 );
 
+set local "request.jwt.claims" =
+  '{"sub":"63000000-0000-4000-8000-000000000003","role":"authenticated"}';
+
 select throws_ok(
-  $$select public.activate_user_account_type('candidate'::public.account_type)$$,
+  $select public.activate_user_account_type('candidate'::public.account_type)$,
   '42501',
   null,
   'a self-activation attempt cannot reactivate an administrator-suspended workspace'
 );
+
+set local "request.jwt.claims" =
+  '{"sub":"63000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal2"}';
 
 select ok(
   exists (
