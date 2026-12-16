@@ -839,29 +839,28 @@
   },
   "CompanyRegistration": {
     "eyebrow": "{name} · Employer workspace",
-    "title": "Register your company.",
-    "description": "Add your company details. Your registration will be reviewed; listings cannot be published until verification is complete.",
-    "back": "Back to my candidate profile",
+    "title": "יצירת סביבת העבודה של החברה",
+    "description": "הזינו את שם החברה כדי ליצור סביבת עבודה למעסיק. כתובת החברה הקצרה נוצרת באופן אוטומטי. לאחר מכן השלימו את פרופיל החברה ושלחו אותו לבדיקה. ניתן לפרסם משרות רק לאחר אימות החברה.",
+    "back": "חזרה לדף הבית",
     "nameLabel": "Company name",
     "namePlaceholder": "Your company name",
-    "slugLabel": "Company URL name",
-    "slugHint": "The short name your company will use on the platform.",
+    "slugHint": "כתובת החברה הקצרה נוצרת אוטומטית משם החברה; אין צורך להזין אותה.",
     "saving": "Saving…",
-    "submit": "Submit for review",
-    "storyEyebrow": "COMPANY REGISTRATION",
-    "storyTitle": "Start by sharing your details.",
-    "storyBody": "Submitted company details enter the review process. Publishing listings is not available until verification is complete.",
+    "submit": "יצירת סביבת העבודה של החברה",
+    "storyEyebrow": "הגדרת סביבת עבודה למעסיק",
+    "storyTitle": "תחילה צרו את סביבת העבודה של החברה.",
+    "storyBody": "לאחר יצירת סביבת העבודה ייפתח לוח הבקרה למעסיקים. השלימו בו את פרופיל החברה ושלחו אותו לבדיקה. פרסום משרות יישאר מושבת עד להשלמת האימות.",
     "sceneMediaLabel": "Northern Cyprus in pictures and video",
     "sceneVideoUnavailable": "This video is unavailable right now.",
     "messages": {
-      "invalid": "Check the company name and URL name, then try again.",
-      "duplicate": "This company URL name is already in use.",
+      "invalid": "בדקו את שם החברה ונסו שוב.",
+      "duplicate": "לא ניתן ליצור כתובת ייחודית לחברה. נסו שוב.",
       "unauthorized": "Your session may have expired. Sign in again and retry.",
       "failed": "The company registration could not be created. Please try again.",
-      "saved": "Your company has been submitted for review. Listings cannot be published until verification is complete."
+      "saved": "סביבת העבודה של החברה נוצרה. מועברים כעת ללוח הבקרה למעסיקים כדי להשלים את פרופיל החברה."
     },
-    "slugPurpose": "This is your company's short, unique name on the platform. It is generated automatically from the company name, and you can change it.",
-    "slugPreviewLabel": "Short name:"
+    "slugPurpose": "השם הקצר משמש בכתובת דף החברה. המערכת מבטיחה את ייחודו ומתאימה אותו אוטומטית כשצריך.",
+    "slugPreviewLabel": "שם קצר מוצע:"
   },
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC features",
