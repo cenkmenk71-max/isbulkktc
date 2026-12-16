@@ -18,6 +18,13 @@ insert into auth.users (
     '{"display_name":"Other Candidate"}'
   );
 
+update public.profiles
+set account_audience = 'candidate'
+where id in (
+  'a8000000-0000-4000-8000-000000000001',
+  'a8000000-0000-4000-8000-000000000003'
+);
+
 insert into public.candidate_profiles (user_id)
 values
   ('a8000000-0000-4000-8000-000000000001'),
