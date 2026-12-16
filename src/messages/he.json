@@ -865,7 +865,7 @@
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC features",
     "trustedTitle": "Explore live vacancies",
-    "trustedBody": "Previews show verified company names and job titles.",
+    "trustedBody": "גלו הזדמנויות חדשות ומעסיקים.",
     "localTitle": "From CV to profile draft",
     "localBody": "Review the extracted details before saving them.",
     "applyTitle": "Your profile stays in your hands",
@@ -1049,7 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "משרות פתוחות לצעד הבא בקריירה",
     "title": "גלו הזדמנויות תעסוקה ללא הרשמה.",
-    "description": "התצוגה המקדימה שומרת על פרטיות ומציגה רק את שם המשרה ואת שם החברה המאומתת.",
+    "description": "גלו משרות ברחבי צפון קפריסין לפי מיקום וסוג ההעסקה.",
     "keywordLabel": "תפקיד או חברה",
     "keywordPlaceholder": "שם משרה, שם חברה או מילת חיפוש",
     "districtLabel": "מיקום",
