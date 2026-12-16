@@ -87,7 +87,7 @@ const coreShots: VisualShot[] = [
       // The source-site badge was intentionally removed from the public header.
       { left: 1240, top: 220, width: 250, height: 90 },
       // The published date is dynamic; the visible value is asserted in the page.
-      { left: 620, top: 320, width: 550, height: 90 },
+      { left: 400, top: 320, width: 800, height: 90 },
     ],
     note: "Stable job-detail header; structured duties, contact privacy and removal of source notes are checked structurally.",
 
