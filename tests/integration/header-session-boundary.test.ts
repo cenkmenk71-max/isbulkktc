@@ -33,6 +33,10 @@ function headerSession() {
   return import("@/features/identity/header-session-actions");
 }
 
+function userDestination() {
+  return import("@/server/dal/user");
+}
+
 function fromCalls(table: string) {
   return recorded.supabase.filter(
     (call): call is Extract<(typeof recorded.supabase)[number], { kind: "from" }> =>
@@ -152,6 +156,38 @@ test("a candidate with no owner membership gets the candidate dashboard", async 
     dashboardHref: "/profile/dashboard",
     isPlatformAdmin: false,
   });
+});
+
+test("a persisted candidate selection wins over an existing employer membership on auth redirects", async () => {
+  resetBoundary({
+    user: fakeAuthUser(),
+    tables: {
+      profiles: { data: fakeProfileRow({ account_audience: "candidate" }), error: null },
+      company_members: { data: { company_id: ID }, error: null },
+    },
+  });
+  const { getSignedInAuthDestination } = await userDestination();
+
+  assert.equal(
+    await getSignedInAuthDestination("employer", "en"),
+    "/en/profile/dashboard",
+  );
+});
+
+test("a persisted employer selection opens company setup before membership exists", async () => {
+  resetBoundary({
+    user: fakeAuthUser(),
+    tables: {
+      profiles: { data: fakeProfileRow({ account_audience: "employer" }), error: null },
+      company_members: { data: null, error: null },
+    },
+  });
+  const { getSignedInAuthDestination } = await userDestination();
+
+  assert.equal(
+    await getSignedInAuthDestination("candidate", "en"),
+    "/en/company/dashboard",
+  );
 });
 
 test("a failed membership lookup fails closed to the candidate dashboard", async () => {
