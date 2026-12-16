@@ -10,7 +10,8 @@ import { getAppBaseUrl } from "@/server/config/app-url";
 import { getPublicJobBySlug } from "@/server/dal/jobs";
 import {
   getActiveCandidateContact,
-  getActiveMemberContact,
+  getActiveCandidateViewerContact,
+  getCurrentUser,
 } from "@/server/dal/user";
 
 type JobDetailPageProps = {
@@ -54,12 +55,19 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   const job = await getPublicJobBySlug(validSlug.data);
   if (!job) notFound();
 
-  // Any active account may view employer contact details. The application form
-  // remains candidate-only because applying requires a candidate profile.
+  // Only an active candidate account may view other employers' contact details.
+  // Employer accounts remain able to manage their own company in the workspace.
   let viewerContact: { email: string | null; emailConfirmed: boolean } | null = null;
   let applicationContact: { email: string | null; emailConfirmed: boolean } | null = null;
+  let isAuthenticatedMember = false;
   try {
-    viewerContact = await getActiveMemberContact();
+    const currentUser = await getCurrentUser();
+    isAuthenticatedMember = currentUser?.status === "active";
+  } catch {
+    isAuthenticatedMember = false;
+  }
+  try {
+    viewerContact = await getActiveCandidateViewerContact();
   } catch {
     viewerContact = null;
   }
@@ -90,6 +98,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
         job={job}
         viewerContact={viewerContact}
         applicationContact={applicationContact}
+        isAuthenticatedMember={isAuthenticatedMember}
       />
     </>
   );

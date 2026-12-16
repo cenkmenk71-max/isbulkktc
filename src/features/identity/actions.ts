@@ -35,6 +35,10 @@ import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import { sendWelcomeEmail } from "@/server/email/mailer";
 import {
+  ensureCandidateProfileForCurrentUser,
+  persistAccountAudienceForCurrentUser,
+} from "@/server/dal/user";
+import {
   createOAuthSignupIntent,
   oauthSignupIntentCookieName,
   oauthSignupIntentMaxAgeSeconds,
@@ -227,7 +231,23 @@ export async function signIn(
     );
   }
 
-  redirect(resolveAuthDestination(result.data.audience, result.data.locale));
+  let effectiveAudience = result.data.audience;
+  try {
+    effectiveAudience = await persistAccountAudienceForCurrentUser(
+      result.data.audience,
+    );
+    if (effectiveAudience === "candidate") {
+      await ensureCandidateProfileForCurrentUser();
+    }
+  } catch (profileError) {
+    console.error("The account mode could not be initialized after sign-in.", {
+      error: profileError instanceof Error ? profileError.name : "unknown_error",
+    });
+    await supabase.auth.signOut();
+    return { status: "error", message: "signInFailed" };
+  }
+
+  redirect(resolveAuthDestination(effectiveAudience, result.data.locale));
 }
 
 export async function signUp(
@@ -287,6 +307,21 @@ export async function signUp(
 
   if (data.session) {
     if (data.user) {
+      try {
+        const effectiveAudience = await persistAccountAudienceForCurrentUser(
+          result.data.audience,
+        );
+        if (effectiveAudience === "candidate") {
+          await ensureCandidateProfileForCurrentUser();
+        }
+      } catch (profileError) {
+        console.error("The account mode could not be initialized after sign-up.", {
+          error: profileError instanceof Error ? profileError.name : "unknown_error",
+        });
+        await supabase.auth.signOut();
+        return { status: "error", message: "signUpFailed" };
+      }
+
       // Best-effort and off the critical path: the account already exists, so a
       // mail problem must never stop the post-signup redirect, and the send is an
       // outbound HTTPS call to the mail provider — awaiting it here delayed the

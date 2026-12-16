@@ -619,8 +619,9 @@ test("public company directory preserves district but withholds phone, e-mail an
   assert.equal(guest.locations[0].phone, null);
   assert.equal(guest.locations[0].email, null);
   assert.equal(guest.locations[0].website, "https://example.test/");
+  assert.equal(guest.description, "Local retail team");
   assert.doesNotMatch(guest.description ?? "", /\+90 548 850 53 09|hr@example\.test|12 Example Sokak/);
-  assert.match(guest.description ?? "", /Local retail team/);
+  assert.doesNotMatch(guest.description ?? "", /üyeler için gizlidir|\[(?:Phone|E-mail|Address)/i);
 
   const candidate = redactCompanyDirectoryContacts([company], true)[0];
   assert.equal(candidate.locations[0].phone, company.locations[0].phone);

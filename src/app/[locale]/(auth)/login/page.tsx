@@ -79,7 +79,7 @@ export default async function LoginPage({
         const [{ data: profile }, { data: membership }] = await Promise.all([
           supabase
             .from("profiles")
-            .select("status")
+            .select("status, account_audience")
             .eq("id", user.id)
             .maybeSingle(),
           supabase
@@ -92,11 +92,22 @@ export default async function LoginPage({
         ]);
 
         if (!profile || profile.status === "active") {
-          // An active company membership overrides the chosen audience; the
-          // chosen audience is used only when no membership exists.
-          const resolvedAudience = membership
-            ? "employer"
-            : (audience.success ? audience.data : "candidate");
+          // The last successfully selected workspace mode is authoritative.
+          // A dual-role user may have an active company membership and still
+          // explicitly enter as a candidate. Use membership only for legacy
+          // profiles whose mode has not yet been persisted.
+          const storedAudience =
+            profile?.account_audience === "candidate" ||
+            profile?.account_audience === "employer"
+              ? profile.account_audience
+              : null;
+          const resolvedAudience =
+            storedAudience ??
+            (audience.success
+              ? audience.data
+              : membership
+                ? "employer"
+                : "candidate");
           redirect(resolveAuthDestination(resolvedAudience, locale));
         }
       }

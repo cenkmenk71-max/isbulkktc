@@ -63,6 +63,7 @@ export type Database = {
           display_name: string;
           locale: string;
           status: string;
+          account_audience: string | null;
           avatar_url: string | null;
           given_name: string | null;
           family_name: string | null;
@@ -74,6 +75,7 @@ export type Database = {
           display_name?: string;
           locale?: string;
           status?: never;
+          account_audience?: string | null;
           avatar_url?: string | null;
           given_name?: string | null;
           family_name?: string | null;
@@ -83,6 +85,7 @@ export type Database = {
         {
           display_name?: string;
           locale?: string;
+          account_audience?: string | null;
           id?: never;
           status?: never;
           avatar_url?: string | null;

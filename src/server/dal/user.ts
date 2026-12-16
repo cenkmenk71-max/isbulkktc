@@ -3,7 +3,10 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { PlatformRole } from "@/types/database";
-import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import {
+  createSupabaseServerClient,
+  createSupabaseServiceClient,
+} from "@/server/db/supabase-server";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix, isAppLocale, type AppLocale } from "@/i18n/routing";
 import { isCorruptedSupabaseAuthError } from "@/server/auth/supabase-guards";
@@ -23,6 +26,7 @@ export type CurrentUserDTO = {
   displayName: string;
   locale: AppLocale;
   status: "active" | "suspended" | "closed";
+  accountAudience: AccountAudience | null;
   /**
    * Provider-sourced identity claims (Google/LinkedIn), written by the auth
    * trigger and `sync_oauth_profile`. Read-only for the user — the columns are
@@ -77,33 +81,19 @@ function isMissingOrUnauthenticatedAuthError(error: unknown): boolean {
 }
 
 /**
- * Returns the contact-view entitlement for any authenticated active member.
- * Candidate-profile completion is intentionally not required to view employer
- * contact information; candidate profiles only unlock the application workflow.
- */
-export const getActiveMemberContact = cache(async (): Promise<{
-  email: string | null;
-  emailConfirmed: boolean;
-} | null> => {
-  const user = await getCurrentUser();
-  if (!user || user.status !== "active") return null;
-
-  return {
-    email: user.email,
-    emailConfirmed: user.emailConfirmed,
-  };
-});
-
-/**
- * Returns candidate-only application entitlement. A valid active account must
- * also have its candidate profile before the CV/application flow is rendered.
+ * Returns a candidate account's active contact/application entitlement.
+ * A persisted candidate account mode and candidate profile are both required.
  */
 export const getActiveCandidateContact = cache(async (): Promise<{
   email: string | null;
   emailConfirmed: boolean;
 } | null> => {
   const user = await getCurrentUser();
-  if (!user || user.status !== "active") return null;
+  if (
+    !user ||
+    user.status !== "active" ||
+    user.accountAudience !== "candidate"
+  ) return null;
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -124,6 +114,114 @@ export const getActiveCandidateContact = cache(async (): Promise<{
     emailConfirmed: user.emailConfirmed,
   };
 });
+
+/**
+ * Public employer contacts are visible only to an active candidate account.
+ * An account with an active company membership is an employer account and
+ * never receives this entitlement, even if it also has a candidate profile.
+ */
+export const getActiveCandidateViewerContact = cache(async (): Promise<{
+  email: string | null;
+  emailConfirmed: boolean;
+} | null> => {
+  const candidate = await getActiveCandidateContact();
+  if (!candidate) return null;
+
+  const user = await getCurrentUser();
+  if (
+    !user ||
+    user.status !== "active" ||
+    user.accountAudience !== "candidate"
+  ) {
+    return null;
+  }
+
+  // The active account mode is selected explicitly at sign-in. A dual-role
+  // user can be a candidate on one session and an employer on another; the
+  // employer's company membership must not override an explicit candidate mode.
+  return candidate;
+});
+
+/**
+ * Creates the minimal candidate marker for a user who has explicitly entered
+ * through the candidate registration/sign-in flow. The row is idempotent and
+ * its owner is always derived from the verified server session. A dual-role
+ * user may have both candidate and employer memberships; the active account
+ * mode is what determines public contact visibility.
+ */
+/**
+ * Persists the explicitly selected account mode after successful authentication.
+ * The identity is always obtained from the server-verified session. Users with
+ * both workspaces may choose either mode at sign-in; the selection controls
+ * public employer-contact visibility for the authenticated session.
+ */
+export async function persistAccountAudienceForCurrentUser(
+  requestedAudience: AccountAudience,
+): Promise<AccountAudience> {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error("The authenticated account could not be verified.", {
+      cause: authError,
+    });
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("status")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileError || profile?.status !== "active") {
+    throw new Error("An active profile is required to persist account mode.", {
+      cause: profileError,
+    });
+  }
+
+  const effectiveAudience: AccountAudience = requestedAudience;
+  const serviceClient = createSupabaseServiceClient();
+  const { error: updateError } = await serviceClient
+    .from("profiles")
+    .update({ account_audience: effectiveAudience })
+    .eq("id", user.id);
+
+  if (updateError) {
+    throw new Error("The account mode could not be persisted.", {
+      cause: updateError,
+    });
+  }
+
+  return effectiveAudience;
+}
+
+export async function ensureCandidateProfileForCurrentUser(): Promise<void> {
+  const user = await getCurrentUser();
+  if (
+    !user ||
+    user.status !== "active" ||
+    user.accountAudience !== "candidate"
+  ) {
+    throw new Error("An active candidate account is required.");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("candidate_profiles")
+    .upsert(
+      { user_id: user.id },
+      { onConflict: "user_id", ignoreDuplicates: true },
+    );
+
+  if (error) {
+    throw new Error("The candidate profile could not be initialized.", {
+      cause: error,
+    });
+  }
+}
 
 export const getCurrentUser = cache(
   async (): Promise<CurrentUserDTO | null> => {
@@ -162,7 +260,7 @@ export const getCurrentUser = cache(
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select(
-        "id, display_name, locale, status, avatar_url, given_name, family_name",
+        "id, display_name, locale, status, account_audience, avatar_url, given_name, family_name",
       )
       .eq("id", user.id)
       .maybeSingle();
@@ -198,6 +296,11 @@ export const getCurrentUser = cache(
       displayName: profile.display_name,
       locale: profile.locale,
       status: profile.status,
+      accountAudience:
+        profile.account_audience === "candidate" ||
+        profile.account_audience === "employer"
+          ? profile.account_audience
+          : null,
       avatarUrl: profile.avatar_url,
       givenName: profile.given_name,
       familyName: profile.family_name,
@@ -230,7 +333,7 @@ export async function getSignedInAuthDestination(
   }
 
   return resolveAuthDestination(
-    membership ? "employer" : fallbackAudience,
+    membership ? "employer" : user.accountAudience ?? fallbackAudience,
     locale,
   );
 }

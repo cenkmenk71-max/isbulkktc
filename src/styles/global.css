@@ -14143,25 +14143,6 @@ html[dir="rtl"] input[name="slug"] {
   font-size: 12px;
   line-height: 1.6;
 }
-.job-detail-contact-gate {
-  display: grid;
-  gap: 9px;
-  margin-top: 5px;
-  padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--brand-green-vivid) 20%, var(--line));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--surface-raised) 72%, var(--color-shade-green-50));
-}
-.job-detail-contact-gate > p {
-  color: var(--ink-4);
-  font-size: 12px;
-  line-height: 1.55;
-}
-.job-detail-contact-gate-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-}
 .job-detail-company-card a {
   display: inline-flex;
   width: fit-content;

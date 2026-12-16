@@ -1121,10 +1121,7 @@
     "sourceBadge": "External source",
     "companyPhone": "טלפון החברה",
     "companyFullAddress": "כתובת מלאה",
-    "companyEmail": "דוא״ל החברה",
-    "contactsMembersOnly": "התחברו כדי לראות את מספר הטלפון, כתובת הדוא״ל והכתובת המלאה של המעסיק.",
-    "contactSignIn": "התחברות",
-    "contactSignUp": "הרשמה בחינם"
+    "companyEmail": "דוא״ל החברה"
   },
   "JobApplication": {
     "title": "Apply for this role",

@@ -26,33 +26,35 @@ export async function JobDetailExperience({
   job,
   viewerContact,
   applicationContact,
+  isAuthenticatedMember,
 }: {
   locale: AppLocale;
   job: PublicJobListing;
   viewerContact: { email: string | null; emailConfirmed: boolean } | null;
   applicationContact: { email: string | null; emailConfirmed: boolean } | null;
+  isAuthenticatedMember: boolean;
 }) {
   const [t, searchCopy] = await Promise.all([
     getTranslations({ locale, namespace: "JobDetail" }),
     getTranslations({ locale, namespace: "HomeJobSearch" }),
   ]);
 
-  const isActiveMember = viewerContact !== null;
+  const canViewEmployerContacts = viewerContact !== null;
   const summaryIsRedundant = job.summary
     ? isRedundantJobSummary(job.summary, job.description ?? "")
     : true;
-  const companyPhone = isActiveMember ? job.company.phone?.trim() || null : null;
-  const companyEmail = isActiveMember
+  const companyPhone = canViewEmployerContacts ? job.company.phone?.trim() || null : null;
+  const companyEmail = canViewEmployerContacts
     ? job.company.public_email?.trim() || null
     : null;
   const normalizedCompanyPhone = companyPhone?.replace(/[^\d+]/g, "") ?? "";
   const canCallCompany = /^\+?\d{7,15}$/.test(normalizedCompanyPhone);
-  const companyStreetAddress = isActiveMember
+  const companyStreetAddress = canViewEmployerContacts
     ? job.company.address?.trim() ?? ""
     : "";
   const companyMunicipality = job.company.municipality?.trim() ?? "";
   const companyFullAddress =
-    isActiveMember && companyStreetAddress
+    canViewEmployerContacts && companyStreetAddress
       ? companyMunicipality &&
         !companyStreetAddress
           .toLocaleLowerCase()
@@ -194,7 +196,7 @@ export async function JobDetailExperience({
             </div>
             <aside className="job-detail-aside">
               {job.publication_source === "platform" &&
-              (!isActiveMember || applicationContact) ? (
+              (!isAuthenticatedMember || canViewEmployerContacts) ? (
                 <JobApplicationForm
                   contact={applicationContact}
                   jobId={job.id}
@@ -247,25 +249,6 @@ export async function JobDetailExperience({
                     <MapPin size={15} aria-hidden="true" />
                     {t("companyLocation")}: {companyPublicDistrict}
                   </p>
-                ) : null}
-                {!isActiveMember ? (
-                  <div className="job-detail-contact-gate">
-                    <p>{t("contactsMembersOnly")}</p>
-                    <div className="job-detail-contact-gate-actions">
-                      <Link
-                        className="job-detail-company-link"
-                        href={`/login?next=${encodeURIComponent(`/jobs/${job.slug}`)}`}
-                      >
-                        {t("contactSignIn")}
-                      </Link>
-                      <Link
-                        className="job-detail-company-link"
-                        href={`/register?next=${encodeURIComponent(`/jobs/${job.slug}`)}`}
-                      >
-                        {t("contactSignUp")}
-                      </Link>
-                    </div>
-                  </div>
                 ) : null}
                 <div className="job-detail-company-links">
                   <Link className="job-detail-company-link" href="/companies">

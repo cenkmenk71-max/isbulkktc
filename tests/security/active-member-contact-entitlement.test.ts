@@ -5,82 +5,130 @@ import test from "node:test";
 const read = (relative: string) =>
   readFileSync(new URL(`../../${relative}`, import.meta.url), "utf8");
 
-test("any active authenticated member receives employer contacts without a candidate profile", () => {
+test("only the explicitly selected active candidate workspace can view employer contacts", () => {
   const migration = read(
-    "supabase/migrations/20261215133000_v4_active_member_employer_contact_access.sql",
+    "supabase/migrations/20261215230000_v4_candidate_only_contact_visibility_no_markers.sql",
   );
+  const audienceMigration = read(
+    "supabase/migrations/20261215233000_v4_persist_account_audience_contact_entitlement.sql",
+  );
+  const selectedModeMigration = read(
+    "supabase/migrations/20261216000000_v4_respect_selected_candidate_workspace_mode.sql",
+  );
+  const userDal = read("src/server/dal/user.ts");
+  const jobPage = read("src/app/[locale]/(public)/jobs/[slug]/page.tsx");
+  const companyPage = read("src/app/[locale]/(public)/companies/page.tsx");
+  const companyDal = read("src/server/dal/companies.ts");
 
-  assert.doesNotMatch(
-    migration,
-    /candidate_profiles/,
-    "candidate professional-profile completion must not be used as an account-membership gate",
+  assert.match(
+    selectedModeMigration,
+    /create or replace function public\.can_view_employer_contacts[\s\S]*?actor_profile\.status = 'active'[\s\S]*?actor_profile\.account_audience = 'candidate'[\s\S]*?public\.candidate_profiles/,
+    "contact entitlement requires an active profile in explicitly selected candidate mode",
+
   );
   assert.match(
     migration,
-    /create policy companies_read_verified_active[\s\S]*?actor_profile\.status = 'active'[\s\S]*?\);/,
-    "verified-company contacts must be visible to any active authenticated account",
+    /create policy companies_read_verified_active[\s\S]*?public\.can_view_employer_contacts\(\)/,
+    "global verified-company contacts are available only to candidate accounts",
   );
   assert.match(
     migration,
-    /create policy company_directory_overrides_read_active[\s\S]*?actor_profile\.status = 'active'[\s\S]*?\);/,
-    "directory override contacts must use the same active-account boundary",
+    /create policy company_directory_overrides_read_active[\s\S]*?public\.can_view_employer_contacts\(\)/,
+    "global company-directory overrides use the same candidate-only entitlement",
   );
   assert.match(
-    migration,
-    /create or replace function public\.get_public_job_details[\s\S]*?actor_profile\.status = 'active'[\s\S]*?into v_has_active_account/,
-    "the job detail RPC must reveal contact fields only when profiles.status is active",
+    audienceMigration,
+    /add column if not exists account_audience[\s\S]*?account_audience = 'candidate'[\s\S]*?actor_profile\.account_audience = 'candidate'/,
+    "the stored account mode must be candidate before employer contacts can be exposed",
   );
   assert.doesNotMatch(
     migration,
     /drop policy if exists companies_read_active_member/,
-    "employers must retain their own active company-membership access",
+    "employers must retain access to manage their own company record",
+  );
+
+  assert.match(
+    userDal,
+    /getActiveCandidateViewerContact[\s\S]*?getActiveCandidateContact\(\)[\s\S]*?user\.accountAudience !== "candidate"[\s\S]*?return candidate/,
+    "the server-rendered contact entitlement must follow the explicitly selected candidate mode",
+  );
+  assert.match(
+    jobPage,
+    /viewerContact = await getActiveCandidateViewerContact\(\)/,
+    "the job-detail page must not use the generic active-member session",
+  );
+  assert.match(
+    companyPage,
+    /getActiveCandidateViewerContact/,
+    "the public company directory must use candidate-only contact access",
+  );
+  assert.match(
+    companyDal,
+    /getActiveCandidateViewerContact/g,
+    "company directory DAL reads private fields only for candidate accounts",
   );
 });
 
-test("public company directory exposes only contact-redacted profile text to guests", () => {
-  const migration = read(
-    "supabase/migrations/20261215142500_v4_public_company_directory_redacted_profiles.sql",
-  );
-  const companiesDal = read("src/server/dal/companies.ts");
-
-  assert.match(
-    migration,
-    /revoke select \(profile_description\)[\s\S]*?public\.companies from public, anon/,
-    "anonymous PostgREST access must not expose raw verified-company profile text",
-  );
-  assert.match(
-    migration,
-    /revoke select \(profile_description\)[\s\S]*?public\.company_directory_overrides from public, anon/,
-    "anonymous PostgREST access must not expose raw directory-override profile text",
-  );
-  assert.match(
-    migration,
-    /create or replace function public\.get_public_directory_companies[\s\S]*?redact_unregistered_job_contacts/,
-    "guest company directory profile descriptions must be redacted inside the database",
-  );
-  assert.match(
-    migration,
-    /create or replace function public\.get_public_directory_overrides[\s\S]*?redact_unregistered_job_contacts/,
-    "guest directory override descriptions must be redacted inside the database",
-  );
-  assert.match(
-    companiesDal,
-    /getPublicCompanyDirectoryOverrides[\s\S]*?rpc\([\s\S]*?get_public_directory_overrides/,
-    "guest company-directory overrides must use the safe RPC projection",
-  );
-  assert.match(
-    companiesDal,
-    /getAllVerifiedCompanies[\s\S]*?rpc\("get_public_directory_companies"\)/,
-    "guest verified-company directory reads must use the safe RPC projection",
-  );
-});
-
-test("candidate-profile completion stays separate from account sign-in", () => {
-  const dal = read("src/server/dal/user.ts");
+test("candidate sign-up and sign-in initialize the candidate account marker", () => {
+  const userDal = read("src/server/dal/user.ts");
   const actions = read("src/features/identity/actions.ts");
   const callback = read("src/app/[locale]/auth/callback/route.ts");
+  const accountModeMigration = read(
+    "supabase/migrations/20261216001000_v4_server_authoritative_account_mode.sql",
+  );
 
-  assert.doesNotMatch(dal, /ensureCandidateProfileForCurrentUser/);
-  assert.doesNotMatch(actions, /ensureCandidateProfileForCurrentUser/);
-  assert.doesNotMatch(callback, /ensureCandidateProfileForCurrentUser/);
+  assert.match(
+    userDal,
+    /ensureCandidateProfileForCurrentUser[\s\S]*?user\.accountAudience !== "candidate"[\s\S]*?from\("candidate_profiles"\)[\s\S]*?upsert/,
+    "candidate initialization must only run after the candidate workspace was selected",
+  );
+  assert.match(
+    actions,
+    /persistAccountAudienceForCurrentUser\([\s\S]*?result\.data\.audience[\s\S]*?ensureCandidateProfileForCurrentUser\(\)/,
+    "password sign-in must persist its chosen account mode before candidate provisioning",
+  );
+  assert.doesNotMatch(
+    actions,
+    /account_audience:\s*result\.data\.audience/,
+    "password sign-up must not expose the server-maintained account mode through mutable Auth metadata",
+  );
+  assert.match(
+    accountModeMigration,
+    /insert into public\.profiles \(id, display_name, locale\)[\s\S]*?on conflict \(id\) do nothing/,
+    "the auth trigger must initialize profile identity without trusting account-mode metadata",
+  );
+  assert.match(
+    callback,
+    /persistAccountAudienceForCurrentUser\(audience\)[\s\S]*?ensureCandidateProfileForCurrentUser\(\)/,
+    "email confirmation and OAuth callback must persist the selected mode before candidate provisioning",
+  );
+  assert.match(
+    read("src/app/[locale]/(auth)/login/page.tsx"),
+    /select\("status, account_audience"\)[\s\S]*?profile\.account_audience/,
+    "an already authenticated account must be routed using its stored mode",
+  );
+});
+
+test("guest and employer contact redaction removes private text without placeholder messages", () => {
+  const migration = read(
+    "supabase/migrations/20261215230000_v4_candidate_only_contact_visibility_no_markers.sql",
+  );
+  const directory = read("src/features/companies/directory.ts");
+  const detailComponent = read("src/components/jobs/job-detail-experience.tsx");
+
+  assert.doesNotMatch(
+    migration,
+    /\[(?:Tam konum|İletişim bilgileri|Telefon|E-posta) üyeler için gizlidir\]/,
+    "SQL projections must remove contact text rather than insert user-facing placeholders",
+  );
+  assert.doesNotMatch(
+    directory,
+    /\[(?:Tam konum|İletişim bilgileri|Telefon|E-posta) üyeler için gizlidir\]/,
+    "company-directory text redaction must not insert placeholder messages",
+  );
+  assert.doesNotMatch(
+    detailComponent,
+    /job-detail-contact-gate|contactsMembersOnly|contactSignIn|contactSignUp/,
+    "job detail must not render an extra hidden-contact warning box",
+  );
 });
