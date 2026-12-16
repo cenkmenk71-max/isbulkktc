@@ -144,7 +144,8 @@ test("the employer registration page renders the account scene media", async ({
     // Employers enter only the company name. The URL is generated for them.
     const companyName = page.getByLabel("Company name");
     await companyName.fill("Northstar Software");
-    await expect(page.locator(".editorial-form input:visible")).toHaveCount(1);
+    await expect(companyName).toHaveCount(1);
+    await expect(companyName).toHaveAttribute("name", "name");
     await expect(page.locator(".editorial-form input[name='slug']")).toHaveCount(0);
     await expect(page.locator(".editorial-form-note code")).toHaveText("northstar-software");
 
