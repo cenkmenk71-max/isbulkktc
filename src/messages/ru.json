@@ -2285,7 +2285,16 @@
     "statusUnknown": "Неизвестно",
     "candidateProfilePresent": "Профиль соискателя создан",
     "noCompanyYet": "Компания еще не создана",
-    "workspaceNotRegistered": "Не зарегистрировано"
+    "workspaceNotRegistered": "Не зарегистрировано",
+    "workspaceActive": "Активна",
+    "workspaceSuspended": "Приостановлена администратором",
+    "workspaceMissing": "Не назначена",
+    "activateCandidate": "Включить кабинет соискателя",
+    "suspendCandidate": "Приостановить кабинет соискателя",
+    "activateEmployer": "Включить кабинет работодателя",
+    "suspendEmployer": "Приостановить кабинет работодателя",
+    "updateSuccess": "Рабочая область аккаунта обновлена.",
+    "updateError": "Не удалось обновить рабочую область. Проверьте статус аккаунта и права администратора."
   },
   "CompanyBilling": {
     "title": "Платежи и пакеты объявлений",
