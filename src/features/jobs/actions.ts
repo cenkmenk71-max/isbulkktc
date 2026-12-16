@@ -612,3 +612,38 @@ export async function reviewJob(
   revalidatePath(`${prefix}/company/dashboard`);
   return { status: "success", message: "reviewed" };
 }
+
+
+/**
+ * Platform administrators may publish an already-approved platform listing
+ * without consuming an employer package. The database RPC independently
+ * enforces active-admin + AAL2 authorization and records the audit event.
+ */
+export async function adminPublishApprovedJob(formData: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active" || !(await hasPlatformRole("platform_admin"))) {
+    throw new Error("An active platform administrator is required.");
+  }
+  const mfa = await getPlatformAdminMfaStatus();
+  if (!mfa.aal2) {
+    redirect(`${getLocalePrefix(user.locale)}/admin/jobs?publishError=mfa`);
+  }
+  const jobId = z.string().uuid().safeParse(formData.get("jobId"));
+  if (!jobId.success) {
+    redirect(`${getLocalePrefix(user.locale)}/admin/jobs?publishError=invalid`);
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("admin_publish_approved_job", {
+    _job_id: jobId.data,
+  });
+  if (error) {
+    console.error("Admin manual job publication failed.", { code: error.code });
+    redirect(`${getLocalePrefix(user.locale)}/admin/jobs?publishError=failed`);
+  }
+  const prefix = getLocalePrefix(user.locale);
+  revalidatePath(`${prefix}/admin/jobs`);
+  revalidatePath(`${prefix}/jobs`);
+  revalidatePath(`${prefix}/companies`);
+  revalidatePath(`${prefix}/sitemap.xml`);
+  redirect(`${prefix}/admin/jobs?published=1`);
+}
