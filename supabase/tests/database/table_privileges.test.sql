@@ -62,6 +62,7 @@ select is(
     'notifications',
     'orders',
     'payment_confirmations',
+    'payment_instruction_versions',
     'payment_submissions',
     'profiles',
     'resume_versions',
