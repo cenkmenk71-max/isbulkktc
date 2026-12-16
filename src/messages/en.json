@@ -2285,7 +2285,12 @@
     "statusUnknown": "Unknown",
     "candidateProfilePresent": "Candidate profile exists",
     "noCompanyYet": "No company created yet",
-    "workspaceNotRegistered": "Not registered"
+    "workspaceNotRegistered": "Not registered",
+    "activateWorkspace": "Activate workspace",
+    "suspendWorkspace": "Suspend workspace",
+    "workspaceUpdated": "Workspace status was updated.",
+    "workspaceFailed": "Workspace status could not be updated. Check the user status and your permissions.",
+    "workspaceDenied": "AAL2 verification is required for this action."
   },
   "CompanyBilling": {
     "title": "Payments and listing packages",
