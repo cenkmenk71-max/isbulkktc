@@ -2237,5 +2237,17 @@
     "contentManagement": "Inhaltsverwaltung",
     "outreachEmails": "Marketing-E-Mails",
     "returnToSite": "Zur Website"
+  },
+  "AccountWorkspace": {
+    "menuLabel": "Arbeitsbereiche",
+    "candidate": "Bewerber",
+    "employer": "Arbeitgeber",
+    "switchCandidate": "Zum Bewerberbereich wechseln",
+    "switchEmployer": "Zum Arbeitgeberbereich wechseln",
+    "activateCandidate": "Bewerberbereich hinzufügen",
+    "activateEmployer": "Arbeitgeberbereich hinzufügen",
+    "selected": "Ausgewählt",
+    "suspended": "Von einem Administrator gesperrt",
+    "adminAccounts": "Kontoklassifizierung"
   }
 }
