@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { AdminMfaGate } from "@/features/identity/admin-mfa-gate";
 import { JobReviewForm } from "@/features/jobs/job-management-forms";
+import { adminPublishApprovedJob } from "@/features/jobs/actions";
+import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { AiPreCheckButton } from "@/features/admin/ai-pre-check-button";
 import { getPendingJobsForReview } from "@/server/dal/jobs";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
@@ -16,7 +18,7 @@ export const metadata = noIndexMetadata;
 
 type AdminJobsPageProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ afterCreatedAt?: string; afterId?: string }>;
+  searchParams: Promise<{ afterCreatedAt?: string; afterId?: string; published?: string; publishError?: string }>;
 };
 
 export default async function AdminJobsPage({
@@ -47,6 +49,30 @@ export default async function AdminJobsPage({
     afterCreatedAt: query.afterCreatedAt,
     afterId: query.afterId,
   });
+  const supabase = await createSupabaseServerClient();
+  const { data: approvedJobs, error: approvedJobsError } = await supabase
+    .from("jobs")
+    .select("id, title, slug, company_id, created_at")
+    .eq("publication_source", "platform")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (approvedJobsError) throw new Error("Approved jobs could not be loaded.", { cause: approvedJobsError });
+  const approvedCompanyIds = [...new Set((approvedJobs ?? []).map((job) => job.company_id))];
+  const { data: approvedCompanies, error: approvedCompaniesError } = approvedCompanyIds.length
+    ? await supabase.from("companies").select("id, name").in("id", approvedCompanyIds)
+    : { data: [], error: null };
+  if (approvedCompaniesError) throw new Error("Approved job companies could not be loaded.", { cause: approvedCompaniesError });
+  const approvedCompanyNames = Object.fromEntries((approvedCompanies ?? []).map((company) => [company.id, company.name]));
+  const adminCopy = {
+    tr: { title: "Yayınlanmayı bekleyen onaylı ilanlar", button: "Manuel yayınla", published: "İlan başarıyla yayınlandı.", error: "İlan yayınlanamadı." },
+    en: { title: "Approved jobs awaiting publication", button: "Publish manually", published: "The job was published.", error: "The job could not be published." },
+    ru: { title: "Одобренные вакансии, ожидающие публикации", button: "Опубликовать вручную", published: "Вакансия опубликована.", error: "Не удалось опубликовать вакансию." },
+    el: { title: "Εγκεκριμένες αγγελίες προς δημοσίευση", button: "Μη αυτόματη δημοσίευση", published: "Η αγγελία δημοσιεύτηκε.", error: "Η δημοσίευση απέτυχε." },
+    fa: { title: "آگهی‌های تأییدشده در انتظار انتشار", button: "انتشار دستی", published: "آگهی منتشر شد.", error: "انتشار آگهی ناموفق بود." },
+    de: { title: "Genehmigte Stellen zur Veröffentlichung", button: "Manuell veröffentlichen", published: "Die Stelle wurde veröffentlicht.", error: "Die Veröffentlichung ist fehlgeschlagen." },
+    he: { title: "משרות מאושרות הממתינות לפרסום", button: "פרסום ידני", published: "המשרה פורסמה.", error: "פרסום המשרה נכשל." },
+  }[locale];
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -60,6 +86,28 @@ export default async function AdminJobsPage({
         <h1>{copy("title")}</h1>
         <p>{copy("description")}</p>
       </header>
+
+      {query.published === "1" ? <p role="status">{adminCopy.published}</p> : null}
+      {query.publishError ? <p role="alert">{adminCopy.error}</p> : null}
+
+      <section aria-labelledby="admin-approved-jobs-title">
+        <h2 id="admin-approved-jobs-title">{adminCopy.title} ({approvedJobs?.length ?? 0})</h2>
+        {approvedJobs?.length ? (
+          <ol className="admin-job-review-list">
+            {approvedJobs.map((job) => (
+              <li key={job.id}>
+                <article className="admin-job-review-card">
+                  <header><div><p className="admin-job-review-company">{companyNames[job.company_id] ?? approvedCompanyNames[job.company_id] ?? job.company_id}</p><h3>{job.title}</h3><p>{job.slug}</p></div></header>
+                  <form action={adminPublishApprovedJob}>
+                    <input type="hidden" name="jobId" value={job.id} />
+                    <button className="button button-dark" type="submit">{adminCopy.button}</button>
+                  </form>
+                </article>
+              </li>
+            ))}
+          </ol>
+        ) : <p>{locale === "tr" ? "Yayın bekleyen onaylı ilan yok." : "No approved jobs are awaiting publication."}</p>}
+      </section>
 
       {jobs.length ? (
         <ol className="admin-job-review-list">

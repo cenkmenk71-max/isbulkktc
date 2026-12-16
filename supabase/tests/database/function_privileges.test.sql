@@ -468,6 +468,7 @@ select is(
     'admin_list_talent_pool_for_company(_company_id uuid)',
     'admin_list_user_account_types(_search text, _filter text, _limit integer, _offset integer)',
     'admin_list_verified_companies()',
+    'admin_publish_approved_job(_job_id uuid)',
     'admin_reconcile_payment(_order_id uuid, _submission_id uuid, _decision reconciliation_decision, _bank_reference_normalized text, _notes text, _reviewed_by uuid)',
     'admin_reject_payment_confirmation(_confirmation_id uuid, _review_note text)',
     'admin_reply_support_thread(_thread_id uuid, _body text)',
