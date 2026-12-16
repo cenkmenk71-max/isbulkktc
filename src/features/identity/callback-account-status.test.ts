@@ -92,11 +92,18 @@ test("the callback drops the session it minted for a blocked account", () => {
     "the blocked-account exit must sign the session out",
   );
   const gateSites = source.match(/redirectBlockedAccount\(/g) ?? [];
-  // One definition plus the two gate call sites (retry path, main path).
+  // One definition plus three gate call sites (retry, main path and completed
+  // replay of a previously blocked callback). Replays must preserve the same
+  // fail-closed account outcome without attempting another PKCE exchange.
+  assert.match(
+    source,
+    /if \(receiptBlockedReplay\)[\s\S]{0,300}return redirectBlockedAccount\(/,
+    "a replay of a blocked callback must stay on the inactive-account path",
+  );
   assert.equal(
     gateSites.length,
-    3,
-    "both kill-switch gates must drop the session through redirectBlockedAccount",
+    4,
+    "all blocked-account exits, including PKCE replays, must sign the session out",
   );
 });
 

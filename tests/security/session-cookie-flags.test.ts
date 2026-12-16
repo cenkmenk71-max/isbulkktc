@@ -258,3 +258,17 @@ test("the OAuth sign-up intent cookie is HttpOnly, Secure and SameSite", () => {
     "the intent cookie must set Secure in production",
   );
 });
+
+
+test("the Supabase SSR client is memoized within a request, never shared across requests", () => {
+  const source = readFileSync(
+    new URL("../../src/server/db/supabase-server.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(source, /import\s*\{\s*cache\s*\}\s*from\s*["']react["']/);
+  assert.match(source, /getRequestSupabaseServerClient\s*=\s*cache\(/);
+  assert.match(
+    source,
+    /getRequestSupabaseServerClient\(\s*Boolean\(options\?\.experimental\?\.appendPkceFlowIdToRedirects\),?\s*\)/,
+  );
+});
