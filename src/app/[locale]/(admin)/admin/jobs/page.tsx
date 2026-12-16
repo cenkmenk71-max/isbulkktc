@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { noIndexMetadata } from "@/lib/seo";
 import { AdminConsoleNav } from "@/components/admin/admin-console-nav";
+import { cleanPublicJobText, splitPublicJobCopySections } from "@/features/jobs/presentation";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -111,7 +112,28 @@ export default async function AdminJobsPage({
 
       {jobs.length ? (
         <ol className="admin-job-review-list">
-          {jobs.map((job) => (
+          {jobs.map((job) => {
+            const summary = cleanPublicJobText(job.summary);
+            const copySections = splitPublicJobCopySections(job.description);
+            const responsibilities = [
+              ...copySections.responsibilities,
+              ...(cleanPublicJobText(job.responsibilities)?.split(/\n+|\s*•\s*/) ?? []),
+            ].filter((line, index, lines) =>
+              lines.findIndex((candidate) =>
+                candidate.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr") ===
+                line.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr")
+              ) === index
+            );
+            const requirements = [
+              ...copySections.requirements,
+              ...(cleanPublicJobText(job.requirements)?.split(/\n+|\s*•\s*/) ?? []),
+            ].filter((line, index, lines) =>
+              lines.findIndex((candidate) =>
+                candidate.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr") ===
+                line.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr")
+              ) === index
+            );
+            return (
             <li key={job.id}>
               <article className="admin-job-review-card">
                 <header>
@@ -122,7 +144,7 @@ export default async function AdminJobsPage({
                   </div>
                   <time dateTime={job.created_at}>{dateFormatter.format(new Date(job.created_at))}</time>
                 </header>
-                <p className="admin-job-review-summary">{job.summary}</p>
+                {summary ? <p className="admin-job-review-summary">{summary}</p> : null}
                 <dl className="admin-job-review-details">
                   <div><dt>{copy("createdAt")}</dt><dd>{dateFormatter.format(new Date(job.created_at))}</dd></div>
                   <div>
@@ -156,9 +178,19 @@ export default async function AdminJobsPage({
                     <div><dt>{listingCopy("district")}</dt><dd>{job.district ?? "—"}</dd></div>
                   </dl>
                   <h3>{listingCopy("descriptionLabel")}</h3>
-                  <p>{job.description}</p>
-                  {job.requirements ? <><h3>{listingCopy("requirements")}</h3><p>{job.requirements}</p></> : null}
-                  {job.responsibilities ? <><h3>{listingCopy("responsibilities")}</h3><p>{job.responsibilities}</p></> : null}
+                  {copySections.description ? <p>{copySections.description}</p> : null}
+                  {responsibilities.length > 0 ? (
+                    <>
+                      <h3>{listingCopy("responsibilities")}</h3>
+                      <ul>{responsibilities.map((line, index) => <li key={index}>{line}</li>)}</ul>
+                    </>
+                  ) : null}
+                  {requirements.length > 0 ? (
+                    <>
+                      <h3>{listingCopy("requirements")}</h3>
+                      <ul>{requirements.map((line, index) => <li key={index}>{line}</li>)}</ul>
+                    </>
+                  ) : null}
                 </details>
                 {job.moderation_note ? (
                   <aside className="admin-job-review-moderation-note" aria-label={copy("moderationNoteTitle")}>
@@ -173,10 +205,10 @@ export default async function AdminJobsPage({
                     id: job.id,
                     title: job.title,
                     slug: job.slug,
-                    summary: job.summary,
-                    description: job.description,
-                    requirements: job.requirements,
-                    responsibilities: job.responsibilities,
+                    summary: summary ?? "",
+                    description: copySections.description ?? "",
+                    requirements: requirements.join("\n"),
+                    responsibilities: responsibilities.join("\n"),
                     job_type: job.job_type,
                     workplace_mode: job.workplace_mode,
                     district: job.district,
@@ -185,7 +217,8 @@ export default async function AdminJobsPage({
                 />
               </article>
             </li>
-          ))}
+            );
+          })}
         </ol>
       ) : (
         <p className="admin-job-review-empty" role="status">{copy("noPending")}</p>
