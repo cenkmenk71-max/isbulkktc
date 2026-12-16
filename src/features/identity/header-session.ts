@@ -20,7 +20,11 @@ export type HeaderSessionState =
 
 export function resolveHeaderDashboardHref(
   hasEmployerMembership: boolean,
+  selectedAudience?: "candidate" | "employer" | null,
 ): string {
+  if (selectedAudience === "employer") return headerDashboardHrefs.employer;
+  if (selectedAudience === "candidate") return headerDashboardHrefs.candidate;
+
   return hasEmployerMembership
     ? headerDashboardHrefs.employer
     : headerDashboardHrefs.candidate;
