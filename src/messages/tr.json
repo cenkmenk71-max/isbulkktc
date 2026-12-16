@@ -2290,7 +2290,8 @@
     "suspendWorkspace": "Çalışma alanını askıya al",
     "workspaceUpdated": "Çalışma alanı durumu güncellendi.",
     "workspaceFailed": "Çalışma alanı durumu güncellenemedi. Kullanıcı durumunu ve yetkinizi kontrol edin.",
-    "workspaceDenied": "Bu işlem için AAL2 doğrulaması gerekiyor."
+    "workspaceDenied": "Bu işlem için AAL2 doğrulaması gerekiyor.",
+    "workspaceControlsUnavailable": "Çalışma alanı yönetimi, veritabanı güncellemesi tamamlanana kadar kullanılamıyor. Mevcut hesap sınıflandırması salt okunur gösteriliyor."
   },
   "CompanyBilling": {
     "title": "Ödeme ve ilan paketlerim",
