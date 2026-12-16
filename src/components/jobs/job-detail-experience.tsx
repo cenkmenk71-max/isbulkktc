@@ -8,6 +8,7 @@ import {
   getJobTypeMessageKey,
   getWorkplaceModeMessageKey,
   isRedundantJobSummary,
+  cleanPublicJobText,
 } from "@/features/jobs/presentation";
 import type { AppLocale } from "@/i18n/routing";
 import type { PublicJobListing } from "@/server/dal/jobs";
@@ -31,12 +32,25 @@ function normaliseContactPhone(phone: string): { tel: string; whatsapp: string }
   return { tel: `tel:${international}`, whatsapp: `https://wa.me/${whatsapp}` };
 }
 
-function bulletLines(value: string | null | undefined): string[] {
-  if (!value) return [];
-  return value
-    .split(/\n/)
+function bulletLines(
+  value: string | null | undefined,
+  alreadyShown: string[] = [],
+): string[] {
+  const visibleText = cleanPublicJobText(value);
+  if (!visibleText) return [];
+  const existing = new Set(
+    alreadyShown.map((line) => line.replace(/\s+/g, " ").trim().toLocaleLowerCase("tr")),
+  );
+  const seen = new Set<string>();
+  return visibleText
+    .split(/\n+/)
     .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+    .filter((line) => {
+      const key = line.replace(/\s+/g, " ").trim().toLocaleLowerCase("tr");
+      if (!key || existing.has(key) || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }
 
 export async function JobDetailExperience({
@@ -58,8 +72,10 @@ export async function JobDetailExperience({
   ]);
 
   const canViewEmployerContacts = viewerContact !== null;
-  const summaryIsRedundant = job.summary
-    ? isRedundantJobSummary(job.summary, job.description ?? "")
+  const summary = cleanPublicJobText(job.summary);
+  const description = cleanPublicJobText(job.description);
+  const summaryIsRedundant = summary
+    ? isRedundantJobSummary(summary, description ?? "")
     : true;
   const companyPhone = canViewEmployerContacts ? job.company.phone?.trim() || null : null;
   const companyEmail = canViewEmployerContacts
@@ -84,23 +100,20 @@ export async function JobDetailExperience({
     companyMunicipality && companyMunicipality !== job.district
       ? companyMunicipality
       : null;
-  const sourceListingHost =
-    job.publication_source === "source_site" && job.source_listing_url
-      ? new URL(job.source_listing_url).hostname
-      : null;
-  const sourceProfileHost = job.company.source_profile_url
-    ? new URL(job.company.source_profile_url).hostname
-    : null;
   const companyWebsiteHost = job.company.website
     ? new URL(job.company.website).hostname
     : null;
   const canShowEmployerLogo = Boolean(job.company.logo_url);
-  const workLocation = job.work_location_address?.trim() || null;
+  const workLocation = cleanPublicJobText(job.work_location_address);
   const applicationPhone = job.application_contact_phone?.trim() || null;
   const applicationEmail = job.application_contact_email?.trim() || null;
   const applicationUrl = job.application_url?.trim() || null;
-  const applicationContactName = job.application_contact_name?.trim() || null;
-  const applicationInstructions = job.application_instructions?.trim() || null;
+  const rawApplicationContactName = cleanPublicJobText(job.application_contact_name);
+  const applicationContactName = rawApplicationContactName &&
+    !job.company.name.toLocaleLowerCase("tr").includes(rawApplicationContactName.toLocaleLowerCase("tr"))
+      ? rawApplicationContactName
+      : null;
+  const applicationInstructions = cleanPublicJobText(job.application_instructions);
   const applicationPhoneLinks = applicationPhone
     ? normaliseContactPhone(applicationPhone)
     : null;
@@ -137,8 +150,10 @@ export async function JobDetailExperience({
     }
   }
 
-  const responsibilities = bulletLines(job.responsibilities);
-  const requirements = bulletLines(job.requirements);
+  const alreadyShown = [description, summary].filter((value): value is string => Boolean(value));
+  const responsibilities = bulletLines(job.responsibilities, alreadyShown);
+  const requirements = bulletLines(job.requirements, [...alreadyShown, ...responsibilities]);
+  const companyProfileDescription = cleanPublicJobText(job.company.profile_description);
 
   return (
     <div className="job-detail-page">
@@ -171,9 +186,7 @@ export async function JobDetailExperience({
                   </p>
                 ) : null}
               </div>
-              <span className="job-detail-badge">
-                {job.publication_source === "platform" ? t("platformBadge") : t("sourceBadge")}
-              </span>
+              
             </div>
             <div className="job-detail-facts">
               <span>
@@ -217,17 +230,17 @@ export async function JobDetailExperience({
                 </span>
               ) : null}
             </div>
-            {job.summary && !summaryIsRedundant ? (
-              <p className="job-detail-summary">{job.summary}</p>
+            {summary && !summaryIsRedundant ? (
+              <p className="job-detail-summary">{summary}</p>
             ) : null}
           </header>
 
           <div className="job-detail-columns">
             <div className="job-detail-main">
-              {job.description ? (
+              {description ? (
                 <section className="job-detail-section" data-reveal>
                   <h2>{t("descriptionTitle")}</h2>
-                  <p className="job-detail-body">{job.description}</p>
+                  <p className="job-detail-body">{description}</p>
                 </section>
               ) : null}
               {responsibilities.length > 0 ? (
@@ -277,7 +290,7 @@ export async function JobDetailExperience({
                   ) : null}
                   {applicationInstructions ? (
                     <p className="job-application-contact-instructions">
-                      {t("applicationInstructionsLabel")}: {applicationInstructions}
+                      {applicationInstructions}
                     </p>
                   ) : null}
                   {applicationPhone && applicationPhoneLinks ? (
@@ -320,10 +333,7 @@ export async function JobDetailExperience({
               ) : null}
               <section className="job-detail-company-card">
                   <span>{t("companyLabel")}</span>
-                  <strong>{job.company.name}</strong>
-                  {job.company.profile_description ? (
-                    <p>{job.company.profile_description}</p>
-                  ) : null}
+{companyProfileDescription ? <p>{companyProfileDescription}</p> : null}
                   {companyWebsiteHost && job.company.website ? (
                     <p>
                       <ArrowUpRight size={15} aria-hidden="true" />
@@ -367,30 +377,6 @@ export async function JobDetailExperience({
                     {t("companyDirectoryLink")}
                     <ArrowUpRight size={14} aria-hidden="true" />
                   </Link>
-                  {job.publication_source === "source_site" && job.company.source_profile_url ? (
-                    <a
-                      aria-label={`${sourceProfileHost} — ${t("sourceAttributionLink")}`}
-                      className="job-detail-source-link"
-                      href={job.company.source_profile_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {sourceProfileHost}
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  ) : null}
-                  {job.publication_source === "source_site" && job.source_listing_url ? (
-                    <a
-                      aria-label={`${sourceListingHost} — ${t("sourceAttributionLink")}`}
-                      className="job-detail-source-link"
-                      href={job.source_listing_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {sourceListingHost}
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  ) : null}
                 </div>
               </section>
             </aside>
