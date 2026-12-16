@@ -876,29 +876,28 @@
   },
   "CompanyRegistration": {
     "eyebrow": "{name} · Arbeitgeberbereich",
-    "title": "Registrieren Sie Ihr Unternehmen.",
-    "description": "Ergänzen Sie Ihre Unternehmensdaten. Die Registrierung wird geprüft; Anzeigen können erst nach abgeschlossener Bestätigung veröffentlicht werden.",
-    "back": "Zurück zu meinem Bewerberprofil",
+    "title": "Erstellen Sie Ihren Unternehmensbereich.",
+    "description": "Geben Sie Ihren Unternehmensnamen ein, um den Arbeitgeberbereich zu erstellen. Die kurze Unternehmensadresse wird automatisch erzeugt. Ergänzen Sie anschließend das Unternehmensprofil und reichen Sie es zur Prüfung ein. Anzeigen können erst nach der Unternehmensbestätigung veröffentlicht werden.",
+    "back": "Zur Startseite",
     "nameLabel": "Unternehmensname",
     "namePlaceholder": "Name Ihres Unternehmens",
-    "slugLabel": "Unternehmensname für die URL",
-    "slugHint": "Der Kurzname, den Ihr Unternehmen auf der Plattform verwendet.",
+    "slugHint": "Die kurze Unternehmensadresse wird automatisch aus dem Unternehmensnamen erstellt; Sie müssen sie nicht eingeben.",
     "saving": "Wird gespeichert…",
-    "submit": "Zur Prüfung einreichen",
-    "storyEyebrow": "UNTERNEHMENSREGISTRIERUNG",
-    "storyTitle": "Beginnen Sie mit Ihren Angaben.",
-    "storyBody": "Eingereichte Unternehmensdaten werden geprüft. Anzeigen können erst nach abgeschlossener Bestätigung veröffentlicht werden.",
+    "submit": "Unternehmensbereich erstellen",
+    "storyEyebrow": "EINRICHTUNG DES ARBEITGEBERBEREICHS",
+    "storyTitle": "Erstellen Sie zuerst Ihren Unternehmensbereich.",
+    "storyBody": "Nach dem Erstellen wird Ihr Arbeitgeber-Dashboard geöffnet. Vervollständigen Sie dort das Unternehmensprofil und reichen Sie es zur Prüfung ein. Bis zur Bestätigung können keine Anzeigen veröffentlicht werden.",
     "sceneMediaLabel": "Nordzypern in Bildern und Videos",
     "sceneVideoUnavailable": "Dieses Video ist derzeit nicht verfügbar.",
     "messages": {
-      "invalid": "Prüfen Sie Unternehmensnamen und URL-Namen und versuchen Sie es erneut.",
-      "duplicate": "Dieser Unternehmens-URL-Name wird bereits verwendet.",
+      "invalid": "Prüfen Sie den Unternehmensnamen und versuchen Sie es erneut.",
+      "duplicate": "Eine eindeutige Unternehmensadresse konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
       "unauthorized": "Ihre Sitzung ist möglicherweise abgelaufen. Melden Sie sich erneut an und versuchen Sie es noch einmal.",
       "failed": "Die Unternehmensregistrierung konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
-      "saved": "Ihr Unternehmen wurde zur Prüfung eingereicht. Anzeigen können erst nach abgeschlossener Bestätigung veröffentlicht werden."
+      "saved": "Ihr Unternehmensbereich wurde erstellt. Sie gelangen zum Arbeitgeber-Dashboard, um das Unternehmensprofil zu ergänzen."
     },
-    "slugPurpose": "Dies ist der kurze, eindeutige Name Ihres Unternehmens auf der Plattform. Er wird automatisch aus dem Unternehmensnamen erzeugt und Sie können ihn ändern.",
-    "slugPreviewLabel": "Kurzname:"
+    "slugPurpose": "Dieser Kurzname wird in der URL Ihrer Unternehmensseite verwendet. Die Plattform stellt seine Eindeutigkeit sicher und passt ihn bei Bedarf automatisch an.",
+    "slugPreviewLabel": "Vorgeschlagener Kurzname:"
   },
   "HomePage": {
     "eyebrow": "JOBS UND BESCHÄFTIGUNGSNETZWERK IN NORDZYPERN",
