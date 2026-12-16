@@ -623,12 +623,12 @@
       "localTitle": "Önce yerel ihtiyaçlar",
       "localBody": "Dil, coğrafya ve çalışma hayatına dair yerel bağlamı merkeze alan bir deneyim tasarlıyoruz.",
       "clearTitle": "Açık ve dürüst bilgi",
-      "clearBody": "Kullanılabilir özellikleri, kaynakları ve henüz devrede olmayan adımları birbirinden ayırıyoruz.",
+      "clearBody": "İş arama ve işe alım süreçlerini açık, anlaşılır ve kolay yönetilebilir hale getirmeyi önemsiyoruz.",
       "careTitle": "Özenli bir deneyim",
       "careBody": "Her adımda erişilebilirliği, anlaşılır dili ve kullanıcıya saygılı tasarımı gözetiyoruz."
     },
     "realityKicker": "BUGÜNÜN DURUMU",
-    "realityTitle": "Ne sunduğumuzu, neyin henüz hazır olmadığını açıkça anlatıyoruz.",
+    "realityTitle": "Hizmetlerimizi ve çalışma biçimimizi açıkça paylaşıyoruz.",
     "realityBody": "Şirket rehberi kayıtları aramaya açar; listelenmek, şirketin İşBul KKTC tarafından doğrulandığı anlamına gelmez. Paketler sitede incelenir; ödeme web sitesinde alınmaz. IBAN ve ödeme talimatı, paket koşulları görüşüldükten sonra e-posta veya WhatsApp gibi kanallardan özel olarak iletilir.",
     "packagesLink": "Paketlerin güncel durumunu görün",
     "closingKicker": "BİRLİKTE GELİŞELİM",
@@ -812,7 +812,7 @@
       "eyebrow": "GÜVENLİ HESAP GİRİŞİ",
       "title": "Hesabınızla devam edin",
       "orEmail": "veya e-posta ile devam edin",
-      "setupPending": "Bazı sosyal giriş sağlayıcıları yapılandırılmamış. E-posta ile devam edebilirsiniz."
+      "setupPending": "Sosyal hesapla giriş şu anda kullanılamıyor. E-posta ve şifrenizle devam edebilirsiniz."
     },
     "messages": {
       "invalid": "Bilgileri kontrol edip tekrar deneyin.",
@@ -865,6 +865,7 @@
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC özellikleri",
     "trustedTitle": "Yayındaki ilanları keşfedin",
+    "trustedBody": "Konum ve çalışma tercihlerinize göre arama yapın.",
     "localTitle": "CV’nizden profil taslağına",
     "localBody": "Bilgileri gözden geçirip siz kaydedersiniz.",
     "applyTitle": "Profiliniz sizin kontrolünüzde",
@@ -1013,14 +1014,14 @@
         },
         "resume": {
           "title": "CV’nizi seçin",
-          "description": "CV’niz sunucuda işlenir; Türkçe, İngilizce, Rusça ve diğer diller desteklenir. Taranmış PDF’ler yapılandırılmış bir görüntü sağlayıcısıyla işlenebilir."
+          "description": "CV’nizi yükleyin; deneyim ve becerilerinizden bir profil taslağı oluşturun."
         },
         "profile": {
           "title": "Kontrol edin ve kaydedin",
           "description": "Bilgileri düzenleyin; profiliniz siz kaydettiğinizde güncellensin."
         }
       },
-      "privacy": "Dosya ayrıştırma için sunucuya gönderilir ve yapılandırılmışsa Gemini veya Groq tarafından işlenebilir. İşBul KKTC dosyayı saklamaz.",
+      "privacy": "CV’niz profil taslağı hazırlamak için analiz edilir. Gerektiğinde Gemini veya Groq gibi hizmetler kullanılabilir; dosyanız İşBul KKTC tarafından saklanmaz.",
       "action": "Aday hesabı oluştur"
     },
     "employer": {
@@ -1048,6 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "KARİYERİNİZ İÇİN AÇIK İLANLAR",
     "title": "Fırsatları hesap açmadan keşfedin.",
+    "description": "Kuzey Kıbrıs'taki güncel iş fırsatlarını konum ve çalışma tercihlerinize göre bulun.",
     "keywordLabel": "Pozisyon veya şirket",
     "keywordPlaceholder": "Unvan, şirket adı ya da anahtar kelime",
     "districtLabel": "Konum",
@@ -1109,6 +1111,7 @@
   "JobDetail": {
     "eyebrow": "KARİYER FIRSATI",
     "backToListings": "Tüm ilanlara dön",
+    "locationNotSpecified": "Konum belirtilmedi",
     "publishedOn": "{date} tarihinde yayımlandı",
     "descriptionTitle": "Pozisyon hakkında",
     "responsibilitiesTitle": "Görev ve sorumluluklar",
@@ -1117,17 +1120,20 @@
     "companyLocation": "Şirket konumu",
     "companyWebsite": "Şirket web sitesi",
     "companyDirectoryLink": "Şirket rehberinde görüntüle",
+    "sourceAttributionLink": "İlanı yayımlayan sitede aç",
+    "platformBadge": "İşBul platformu",
+    "sourceBadge": "Harici kaynak",
     "companyPhone": "Şirket telefonu",
     "companyFullAddress": "Açık adres",
     "companyEmail": "Şirket e-postası",
     "workLocationLabel": "İşin yapılacağı yer",
-    "applicationContactTitle": "İletişim bilgileri",
-    "callToApply": "Telefon",
-    "whatsappToApply": "WhatsApp",
-    "emailToApply": "E-posta",
-    "openApplicationForm": "Başvuru sayfasını aç",
-    "companySourceProfileLink": "Şirketin profil sayfasını aç",
-    "originalListingLink": "Orijinal ilanı aç"
+    "applicationContactTitle": "Başvuru ve iletişim",
+    "applicationContactPerson": "Başvuru iletişim noktası",
+    "applicationInstructionsLabel": "Başvuru bilgisi",
+    "callToApply": "Telefonla başvur",
+    "whatsappToApply": "WhatsApp ile başvur",
+    "emailToApply": "E-posta ile başvur",
+    "openApplicationForm": "Başvuru sayfasını aç"
   },
   "JobApplication": {
     "title": "Bu ilana başvurun",
@@ -1366,7 +1372,7 @@
     "signOut": "Güvenli çıkış",
     "deleteAccount": {
       "title": "Hesap silme",
-      "description": "Hesap silme işlemi, ilişkili kayıtlar denetlenerek gerçekleştirilir. Geçmiş başvuru, ilan veya yönetim kayıtları gibi korunması gereken ilişkiler işlemin tamamlanmasını engelleyebilir.",
+      "description": "Hesabınız silinmeden önce saklanması gereken başvuru ve işlem kayıtları kontrol edilir. Bu kayıtlar varsa silme işlemi tamamlanamayabilir.",
       "buttonLabel": "Hesabımı sil",
       "confirmLabel": "Evet, hesabımı sil",
       "warningText": "Bu işlem geri alınamaz. Geçmiş başvuru ve işlem kayıtları silmeyi engelleyebilir. Silme engellenirse hesabınız ve verileriniz silinmez.",
@@ -1594,7 +1600,7 @@
       "listingPrivacyNote": "Bu kart, gönderdiğiniz bilgileri gösterir. Onaylanana kadar herkese açık olmaz.",
       "listingPublishedNote": "Bu içerik incelenip onaylandı ve şirket rehberinde yayımlandı.",
       "verificationNoticeTitle": "İnceleme ve doğrulama farklıdır",
-      "verificationNoticeDescription": "Rehber profilinin onaylanması şirketin resmi doğrulama durumunu değiştirmez. Belge yükleme, güvenli saklama ve silme kuralları netleşene kadar kapalıdır.",
+      "verificationNoticeDescription": "Şirket rehberi profilinizin onaylanması, şirket doğrulamasının tamamlandığı anlamına gelmez. Doğrulama ayrı olarak değerlendirilir.",
       "identitySection": "Şirket kimliği",
       "contactSection": "İletişim bilgileri",
       "locationSection": "Konum ve rehber eşleşmesi",
@@ -2197,51 +2203,7 @@
       "aiChecking": "Kontrol ediliyor…",
       "aiPreCheckResult": "Ön İnceleme Sonucu",
       "aiDecisionNote": "Karar notu",
-      "moderationNoteTitle": "Yönetici inceleme notu",
-      "searchLabel": "İlan başlığında ara",
-      "searchPlaceholder": "Örn. satış danışmanı, yazılım uzmanı…",
-      "searchButton": "Ara",
-      "clearSearch": "Filtreyi temizle",
-      "queueSummary": "İlan moderasyonu özeti",
-      "pendingStatHint": "Yönetici kararı bekleyen platform ilanları",
-      "approvedStatHint": "Manuel yayına hazır ilanlar",
-      "approvedEyebrow": "Yayın adımı",
-      "pendingEyebrow": "İnceleme kuyruğu",
-      "noApprovedWaiting": "Yayına alınmayı bekleyen onaylı ilan yok.",
-      "bulkToolsEyebrow": "Hızlı işlemler",
-      "bulkTools": "Toplu işlem merkezi",
-      "bulkToolsDescription": "Bu sayfadaki ilanları seçerek tek işlemde onaylayın, reddedin veya güvenli biçimde silin.",
-      "selectAll": "Bu sayfadaki tümünü seç",
-      "clearSelection": "Seçimi temizle",
-      "selectedCount": "seçili ilan",
-      "bulkNoteLabel": "Toplu karar notu",
-      "bulkNotePlaceholder": "Ret işlemi için gerekçeyi yazın. Onayda isteğe bağlıdır.",
-      "approveSelected": "Seçilenleri onayla",
-      "rejectSelected": "Seçilenleri reddet",
-      "deleteSelectedTitle": "Seçilen bekleyen ilanları sil",
-      "deleteSelectedDescription": "Yalnızca hâlâ beklemede olan ve başvurusu bulunmayan ilanlar silinir.",
-      "deleteSelected": "Seçilenleri sil",
-      "bulkDeleteConfirm": "Seçilen ilanlar kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?",
-      "deleting": "Siliniyor…",
-      "bulkReviewed": "Toplu moderasyon tamamlandı. İşlenen ilan sayısı:",
-      "bulkReviewFailed": "Toplu moderasyon tamamlanamadı. Lütfen kuyruğu yenileyip tekrar deneyin.",
-      "bulkDeleted": "Seçilen ilanlar silindi. Silinen ilan sayısı:",
-      "bulkDeleteFailed": "İlanlar silinemedi. Seçimde başvurusu olan veya artık beklemede olmayan kayıt bulunabilir.",
-      "addManyTitle": "Birden fazla ilan oluştur",
-      "addManyDescription": "Şirket adına platform ilanı ekleyin. Her kayıt önce inceleme kuyruğuna alınır.",
-      "noCompanies": "İlan eklemek için kayıtlı bir şirket bulunamadı.",
-      "listingNumber": "İlan",
-      "companyField": "Şirket",
-      "chooseCompany": "Şirket seçin",
-      "removeJobRow": "İlan satırını kaldır",
-      "addAnotherJob": "Bir ilan daha ekle",
-      "createJobs": "İlanları inceleme kuyruğuna ekle",
-      "creatingJobs": "İlanlar ekleniyor…",
-      "createPendingNotice": "Güvenlik: Bu işlem ilanları yayımlamaz veya otomatik onaylamaz. Tüm kayıtlar yönetici incelemesine alınır.",
-      "bulkCreated": "İlanlar inceleme kuyruğuna eklendi. Eklenen ilan sayısı:",
-      "bulkCreateFailed": "Toplu ilan oluşturulamadı. Şirketi ve zorunlu alanları kontrol edin; aynı şirkette yinelenen ilan bağlantısı bulunmamalıdır.",
-      "pendingStatus": "İnceleme bekliyor",
-      "selectJob": "İlanı seç"
+      "moderationNoteTitle": "Yönetici inceleme notu"
     }
   },
   "TalentPool": {
