@@ -195,7 +195,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if (select auth.jwt() ->> 'role') is distinct from 'service_role' then
+  if (select auth.role()) <> 'service_role' then
     raise exception 'The candidate job announcement worker role is required.'
       using errcode = '42501';
   end if;
@@ -241,10 +241,10 @@ begin
 end;
 $$;
 
-revoke all on function public.get_my_candidate_job_email_preference() from public, anon;
+revoke all on function public.get_my_candidate_job_email_preference() from public, anon, authenticated;
 grant execute on function public.get_my_candidate_job_email_preference() to authenticated;
 
-revoke all on function public.set_my_candidate_job_email_preference(boolean) from public, anon;
+revoke all on function public.set_my_candidate_job_email_preference(boolean) from public, anon, authenticated;
 grant execute on function public.set_my_candidate_job_email_preference(boolean) to authenticated;
 
 revoke all on function public.list_candidate_job_announcement_recipients(uuid, integer)
