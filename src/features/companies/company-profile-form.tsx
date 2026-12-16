@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   BadgeCheck,
@@ -37,6 +37,8 @@ import {
 
 export type DirectoryTargetOption = CompanyDirectoryAutofillSource & {
   value: string;
+  name: string;
+  locationLabel: string;
   label: string;
 };
 
@@ -88,6 +90,7 @@ export function CompanyProfileForm({
   directoryTargets: DirectoryTargetOption[];
 }) {
   const copy = useTranslations("CompanyManagement");
+  const directorySearchId = useId();
   const [state, action, pending] = useActionState(submitCompanyProfile, initialState);
   const initialFields: CompanyProfileFields = {
     companyName,
@@ -215,28 +218,54 @@ export function CompanyProfileForm({
             value={selectedDirectoryTarget}
           />
           <div className="company-management-directory-search">
-            <label>
+            <label htmlFor={directorySearchId}>
               {copy("directorySearchLabel")}
-              <DirectoryDropdown
-                targets={directoryTargets}
-                value={directorySearch}
-                onSelect={(target) => {
-                  setDirectorySearch(target.label);
-                  setSelectedDirectoryTarget(target.value);
-                  setDirectoryMatchApplied(true);
-                  setDetailsOpen(true);
-                  const result = applyCompanyDirectoryAutofill(
-                    fieldsRef.current,
-                    initialFieldsRef.current,
-                    lastAutofillRef.current,
-                    getCompanyDirectoryAutofill(target),
-                  );
-                  lastAutofillRef.current = result.autofilled;
-                  fieldsRef.current = result.fields;
-                  setFields(result.fields);
-                }}
-              />
             </label>
+            <DirectoryDropdown
+              targets={directoryTargets}
+              value={directorySearch}
+              selectedValue={selectedDirectoryTarget}
+              id={directorySearchId}
+              ariaLabel={copy("directorySearchLabel")}
+              placeholder={copy("directorySearchPlaceholder")}
+              searchPrompt={copy("directorySearchPrompt")}
+              noResultsLabel={copy("directorySearchNoResults")}
+              clearSelectionLabel={copy("directorySearchClear")}
+              selectedCaption={copy("directoryTarget")}
+              resultSummary={(shown, total) =>
+                copy("directorySearchResultSummary", { shown, total })
+              }
+              onSelect={(target) => {
+                setDirectorySearch(target.label);
+                setSelectedDirectoryTarget(target.value);
+                setDirectoryMatchApplied(true);
+                setDetailsOpen(true);
+                const result = applyCompanyDirectoryAutofill(
+                  fieldsRef.current,
+                  initialFieldsRef.current,
+                  lastAutofillRef.current,
+                  getCompanyDirectoryAutofill(target),
+                );
+                lastAutofillRef.current = result.autofilled;
+                fieldsRef.current = result.fields;
+                setFields(result.fields);
+              }}
+              onClear={() => {
+                const result = applyCompanyDirectoryAutofill(
+                  fieldsRef.current,
+                  initialFieldsRef.current,
+                  lastAutofillRef.current,
+                  {},
+                );
+                lastAutofillRef.current = result.autofilled;
+                fieldsRef.current = result.fields;
+                setFields(result.fields);
+                setDirectorySearch("");
+                setSelectedDirectoryTarget("");
+                setDirectoryMatchApplied(false);
+                setDetailsOpen(true);
+              }}
+            />
             <small>{copy("directorySearchHint")}</small>
             {directoryMatchApplied ? (
               <p aria-live="polite" className="company-management-autofill-note" role="status">
