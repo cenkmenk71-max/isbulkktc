@@ -142,7 +142,7 @@ const internalJobCopyPatterns = [
 ];
 
 function normalizeJobCopyKey(value: string): string {
-  return value.normalize("NFC").replace(/\s+/g, " ").trim().toLocaleLowerCase("tr");
+  return value.normalize("NFC").replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "").toLocaleLowerCase("tr");
 }
 
 /** Remove internal source-verification notes and repeated sentences from public job copy. */
