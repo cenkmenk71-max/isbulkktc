@@ -1126,7 +1126,15 @@
     "sourceBadge": "Εξωτερική πηγή",
     "companyPhone": "Τηλέφωνο εταιρείας",
     "companyFullAddress": "Πλήρης διεύθυνση",
-    "companyEmail": "Email εταιρείας"
+    "companyEmail": "Email εταιρείας",
+    "workLocationLabel": "Τοποθεσία εργασίας",
+    "applicationContactTitle": "Τρόπος υποβολής αίτησης",
+    "applicationContactPerson": "Υπεύθυνος επικοινωνίας",
+    "applicationInstructionsLabel": "Οδηγίες αίτησης",
+    "callToApply": "Τηλεφωνική επικοινωνία",
+    "whatsappToApply": "Αίτηση μέσω WhatsApp",
+    "emailToApply": "Αίτηση μέσω email",
+    "openApplicationForm": "Άνοιγμα σελίδας αίτησης"
   },
   "JobApplication": {
     "title": "Υποβάλετε αίτηση για τη θέση",
