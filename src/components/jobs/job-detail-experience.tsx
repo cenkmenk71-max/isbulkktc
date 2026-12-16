@@ -119,6 +119,7 @@ export async function JobDetailExperience({
     : null;
   const applicationSupportsWhatsApp =
     applicationInstructions?.toLocaleLowerCase().includes("whatsapp") ?? false;
+  const companyProfileDescription = cleanPublicJobText(job.company.profile_description);
   const hasPublicApplicationContact = Boolean(
     applicationPhone ||
     applicationEmail ||
@@ -168,7 +169,7 @@ export async function JobDetailExperience({
   const alreadyShown = [description, summary].filter((value): value is string => Boolean(value));
   const responsibilities = bulletLines(job.responsibilities, alreadyShown);
   const requirements = bulletLines(job.requirements, [...alreadyShown, ...responsibilities]);
-  const companyProfileDescription = cleanPublicJobText(job.company.profile_description);
+
 
   return (
     <div className="job-detail-page">
