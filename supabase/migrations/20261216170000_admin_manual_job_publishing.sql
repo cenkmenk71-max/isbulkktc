@@ -81,7 +81,7 @@ begin
 end;
 $function$;
 
-revoke all on function public.admin_publish_approved_job(uuid) from public, anon;
+revoke all on function public.admin_publish_approved_job(uuid) from public, anon, authenticated;
 grant execute on function public.admin_publish_approved_job(uuid) to authenticated;
 
 -- Keep employer publishing unchanged. Only admin_published records receive the
