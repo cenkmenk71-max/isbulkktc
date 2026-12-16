@@ -1686,7 +1686,9 @@
     "directorySearchNoResults": "شعبه‌ای پیدا نشد. انتخاب فهرست را پاک کنید و نام شرکت را در کادر پایین خودتان وارد کنید.",
     "directorySearchClear": "پاک کردن انتخاب فهرست",
     "directorySearchResultSummary": "نمایش {shown, number} تطبیق · مجموع {total, number} نتیجه",
-    "companyNameHint": "تطبیق با فهرست اختیاری است. می‌توانید نام رسمی شرکت را اینجا خودتان وارد یا ویرایش کنید."
+    "companyNameHint": "تطبیق با فهرست اختیاری است. می‌توانید نام رسمی شرکت را اینجا خودتان وارد یا ویرایش کنید.",
+    "verificationNoticeDescription": "اطلاعات شرکت شما پیش از انتشار در فهرست بررسی می‌شود. تأیید فهرست با تأیید رسمی شرکت متفاوت است.",
+    "verificationNoticeTitle": "روند بررسی"
   },
   "CompanyReview": {
     "eyebrow": "فهرست شرکت‌ها",
