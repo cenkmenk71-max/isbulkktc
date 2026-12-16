@@ -24,10 +24,14 @@ export async function getPendingPayments() {
         max_active_jobs_snapshot,
         requested_at,
         status,
+        transfer_sender_name,
+        transfer_reference,
+        transfer_transferred_at,
+        transfer_submitted_at,
         companies!inner (name, slug, public_email)
       `,
     )
-    .eq("status", "pending")
+    .in("status", ["pending", "payment_submitted"])
     .order("requested_at", { ascending: true })
     .limit(100);
 
@@ -49,7 +53,11 @@ export async function getPendingPayments() {
     package_name_snapshot: string;
     max_active_jobs_snapshot: number;
     requested_at: string;
-    status: string;
+    status: "pending" | "payment_submitted";
+    transfer_sender_name: string | null;
+    transfer_reference: string | null;
+    transfer_transferred_at: string | null;
+    transfer_submitted_at: string | null;
     companies: PaymentCompany | PaymentCompany[] | null;
   };
 
@@ -77,6 +85,22 @@ export async function getPendingPayments() {
         currency: row.currency,
       }).format(row.amount),
       requested_at: row.requested_at,
+      status: row.status,
+      transfer_sender_name: row.transfer_sender_name,
+      transfer_reference: row.transfer_reference,
+      transfer_transferred_at: row.transfer_transferred_at,
+      transfer_submitted_at: row.transfer_submitted_at,
     };
   });
+}
+
+
+export async function getPaymentInstructionVersions() {
+  await requirePlatformRole("platform_admin");
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_list_payment_instruction_versions");
+  if (error) {
+    throw new Error("Payment instruction history could not be loaded.", { cause: error });
+  }
+  return data ?? [];
 }

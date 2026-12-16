@@ -114,6 +114,7 @@ export default async function AdminPaymentsPendingPage({
                   <th scope="col">{copy("table.duration")}</th>
                   <th scope="col">{copy("table.amount")}</th>
                   <th scope="col">{copy("table.requestedAt")}</th>
+                  <th scope="col">{copy("transferDetails")}</th>
                   <th scope="col">{copy("table.actions")}</th>
                 </tr>
               </thead>
@@ -147,8 +148,25 @@ export default async function AdminPaymentsPendingPage({
                       }).format(new Date(payment.requested_at))}
                     </td>
                     <td>
+                      {payment.status === "payment_submitted" ? (
+                        <div className="payment-company">
+                          <strong>{payment.transfer_sender_name}</strong>
+                          <span className="payment-code">{payment.transfer_reference}</span>
+                          {payment.transfer_transferred_at ? (
+                            <span className="payment-date">
+                              {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(payment.transfer_transferred_at))}
+                            </span>
+                          ) : null}
+                          {payment.transfer_submitted_at ? <span className="payment-date">{copy("transferSubmitted")}</span> : null}
+                        </div>
+                      ) : (
+                        <span className="payment-date">{copy("waitingTransfer")}</span>
+                      )}
+                    </td>
+                    <td>
                       <div className="admin-payment-review-stack">
-                        <form action={reviewPaymentAction} className="admin-payment-review-form">
+                        {payment.status === "payment_submitted" ? (
+                          <form action={reviewPaymentAction} className="admin-payment-review-form">
                           <input type="hidden" name="paymentId" value={payment.id} />
                           <label className="admin-payment-review-field">
                             {copy("bankReferenceLabel")}
@@ -167,8 +185,10 @@ export default async function AdminPaymentsPendingPage({
                           >
                             {copy("confirmButton")}
                           </button>
-                        </form>
-                        <form action={reviewPaymentAction} className="admin-payment-review-form">
+                          </form>
+                        ) : null}
+                        {payment.status === "payment_submitted" ? (
+                          <form action={reviewPaymentAction} className="admin-payment-review-form">
                           <input type="hidden" name="paymentId" value={payment.id} />
                           <label className="admin-payment-review-field">
                             {copy("reviewNoteLabel")}
@@ -187,7 +207,8 @@ export default async function AdminPaymentsPendingPage({
                           >
                             {copy("rejectButton")}
                           </button>
-                        </form>
+                          </form>
+                        ) : null}
                       </div>
                     </td>
                   </tr>
@@ -246,10 +267,10 @@ async function reviewPaymentAction(formData: FormData) {
   const { data: payment, error: paymentLookupError } = await supabase
     .from("payment_confirmations")
     .select(
-      "company_id, package_id, package_name_snapshot, max_active_jobs_snapshot, duration_days",
+      "company_id, package_id, package_name_snapshot, max_active_jobs_snapshot, duration_days, status",
     )
     .eq("id", parsed.data.paymentId)
-    .eq("status", "pending")
+    .in("status", ["pending", "payment_submitted"])
     .maybeSingle();
 
   if (paymentLookupError || !payment) {
@@ -260,6 +281,7 @@ async function reviewPaymentAction(formData: FormData) {
   }
 
   if (parsed.data.decision === "confirmed") {
+    if (payment.status !== "payment_submitted") return returnWithStatus("invalid");
     const { error } = await supabase.rpc("admin_confirm_payment", {
       _confirmation_id: parsed.data.paymentId,
       _bank_reference_normalized: parsed.data.bankReferenceNormalized,

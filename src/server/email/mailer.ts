@@ -602,7 +602,7 @@ export async function sendCompanyProfileVerifiedEmails(input: {
   const adminLocale = resolveEmailLocale(input.employerLocale); // admin email uses employer's locale
   const siteUrl = localeUrl(employerLocale, "/");
 
-  // 1. Employer welcome email with CTA to /packages
+  // 1. Employer submission-received email with CTA to the company dashboard
   if (input.employerEmail) {
     try {
       const employerEmailRendered = renderCompanyProfileVerifiedEmployerEmail({
@@ -614,7 +614,7 @@ export async function sendCompanyProfileVerifiedEmails(input: {
         phone: input.phone,
         publicEmail: input.publicEmail,
         address: input.address,
-        actionUrl: localeUrl(employerLocale, "/packages?companySetup=completed"),
+        actionUrl: localeUrl(employerLocale, "/company/dashboard"),
       });
       await deliver(employerEmailRendered, input.employerEmail, `company-profile-verified-employer/${input.submissionId}`);
     } catch (mailError) {
@@ -622,7 +622,7 @@ export async function sendCompanyProfileVerifiedEmails(input: {
     }
   }
 
-  // 2. Admin notification to info@isbulkktc.com
+  // 2. Admin review notification to info@isbulkktc.com
   const adminTo = input.adminEmail ?? "info@isbulkktc.com";
   try {
     const adminEmailRendered = renderCompanyProfileVerifiedAdminEmail({

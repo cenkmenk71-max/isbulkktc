@@ -1,0 +1,13 @@
+begin;
+select plan(9);
+select has_column('public','payment_confirmations','payment_instruction_version_id','package requests snapshot the selected IBAN instruction version');
+select has_column('public','payment_confirmations','transfer_reference','package requests persist employer bank transfer references');
+select has_function('public','submit_package_payment',array['uuid','text','text','timestamp with time zone'],'employer transfer notification RPC exists');
+select has_function('public','admin_list_payment_instruction_versions',array[]::text[],'AAL2 admin bank instruction history RPC exists');
+select is(public.is_valid_iban('GB82WEST12345698765432'),true,'IBAN mod-97 accepts valid IBAN');
+select is(public.is_valid_iban('GB82WEST12345698765433'),false,'IBAN mod-97 rejects invalid check digit');
+select ok(exists(select 1 from pg_constraint where conrelid='public.payment_confirmations'::regclass and conname='payment_confirmations_transfer_fields_check'),'submitted transfer fields are constrained');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='payment_instruction_versions' and policyname='payment_instruction_versions_company_read' and cmd='SELECT'),'IBAN instructions are company scoped by RLS');
+select ok(exists(select 1 from pg_indexes where schemaname='public' and indexname='payment_confirmations_transfer_reference_uidx'),'transfer reference cannot be reused');
+select * from finish();
+rollback;

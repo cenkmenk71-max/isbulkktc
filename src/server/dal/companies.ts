@@ -154,6 +154,52 @@ export async function getEmployerWorkspace(requestedCompanyId?: string): Promise
   return { user, companies, company, latestSubmission };
 }
 
+
+export async function getEmployerBillingWorkspace(requestedCompanyId?: string): Promise<{
+  user: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
+  companies: CompanyRow[];
+  company: CompanyRow;
+}> {
+  const user = await getCurrentUser();
+  if (!user) return redirectLocalized("/login?audience=employer");
+  if (user.status !== "active") {
+    redirect(`${getLocalePrefix(user.locale)}/login?audience=employer&error=account`);
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: memberships, error: membershipError } = await supabase
+    .from("company_members")
+    .select("company_id")
+    .eq("user_id", user.id)
+    .eq("status", "active")
+    .in("membership_role", ["owner", "recruiter", "billing"]);
+
+  if (membershipError) {
+    throw new Error("The employer's billing memberships could not be loaded.", { cause: membershipError });
+  }
+
+  const companyIds = [...new Set((memberships ?? []).map(({ company_id }) => company_id))];
+  if (!companyIds.length) redirect(`${getLocalePrefix(user.locale)}/company/new`);
+
+  const { data: companies, error: companyError } = await supabase
+    .from("companies")
+    .select("id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at")
+    .in("id", companyIds)
+    .order("name");
+
+  if (companyError) {
+    throw new Error("The employer billing companies could not be loaded.", { cause: companyError });
+  }
+
+  const companyList = companies ?? [];
+  const company = companyList.find(({ id }) => id === requestedCompanyId) ?? companyList[0];
+  if (!company || (requestedCompanyId && company.id !== requestedCompanyId)) {
+    throw new Error("The selected company is not available in this billing workspace.");
+  }
+
+  return { user, companies: companyList, company };
+}
+
 const ADMIN_COMPANY_PAGE_SIZE = 25;
 
 function normalizeAdminCompanySearch(value: string): string {

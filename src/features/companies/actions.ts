@@ -162,7 +162,7 @@ export async function submitCompanyProfile(
 
   const supabase = await createSupabaseServerClient();
 
-  // Call SECURITY DEFINER RPC to finalize company profile with auto-verification
+  // Persist the company profile and pending review submission atomically.
   const { error: rpcError } = await supabase.rpc("finalize_company_profile", {
     _company_id: company.id,
     _company_name: result.data.companyName,
@@ -188,7 +188,7 @@ export async function submitCompanyProfile(
     return { status: "error", message: "saveFailed" };
   }
 
-  // Send dual emails: employer welcome + admin notification
+  // Notify the employer that the profile was received and the admin that review is pending.
   try {
     await mailer.sendCompanyProfileVerifiedEmails({
       employerEmail: user.email,
@@ -212,8 +212,8 @@ export async function submitCompanyProfile(
   revalidatePath(`${getLocalePrefix(user.locale)}/company/dashboard`);
   revalidatePath(`${getLocalePrefix(user.locale)}/companies`);
 
-  // Redirect to packages page with success banner
-  redirect(`${getLocalePrefix(user.locale)}/packages?companySetup=completed`);
+  // Package requests are enabled only after administrator verification.
+  redirect(`${getLocalePrefix(user.locale)}/company/dashboard?company=${encodeURIComponent(company.id)}&profileSubmitted=1`);
 }
 
 export async function reviewCompanyProfile(

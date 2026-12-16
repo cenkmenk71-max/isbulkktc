@@ -249,7 +249,10 @@
     },
     "bankReferenceLabel": "Bank statement transaction / reference number",
     "reviewNoteLabel": "Rejection reason / admin note",
-    "rejectButton": "Reject request"
+    "rejectButton": "Reject request",
+    "transferDetails": "הודעת העברה",
+    "waitingTransfer": "ממתינים להודעת העברה מהמעסיק",
+    "transferSubmitted": "הודעת ההעברה נשלחה"
   },
   "AdminContent": {
     "eyebrow": "CONTENT MANAGEMENT",
@@ -1602,7 +1605,8 @@
       "verificationNoticeDescription": "Approving a directory profile does not change the company's formal verification status. Document uploads stay disabled until secure storage and deletion rules are established.",
       "identitySection": "Company identity",
       "contactSection": "Contact details",
-      "locationSection": "Location and directory match"
+      "locationSection": "Location and directory match",
+      "billing": "תשלומים וחבילות"
     },
     "addCompany": "Add a company",
     "candidateWorkspaceLink": "Candidate profile",
@@ -2132,7 +2136,9 @@
       "packageEntitlementTitle": "Active listing package",
       "jobDurationWithDays": "New listings run for {days} days",
       "packageUnavailable": "Your company does not have an active listing package. Choose a package to publish jobs.",
-      "viewPackages": "View packages"
+      "viewPackages": "View packages",
+      "publishApproved": "פרסום מודעה שאושרה",
+      "publishing": "מפרסם…"
     },
     "admin": {
       "title": "Job moderation queue",
@@ -2237,7 +2243,8 @@
     "contentManagement": "ניהול תוכן",
     "outreachEmails": "הודעות דוא״ל שיווקיות",
     "returnToSite": "חזרה לאתר",
-    "accountDirectory": "סיווג חשבונות"
+    "accountDirectory": "סיווג חשבונות",
+    "paymentInstructions": "הוראות IBAN"
   },
   "AdminAccountDirectory": {
     "eyebrow": "ניהול משתמשים וזהויות",
@@ -2276,5 +2283,50 @@
     "statusSuspended": "מושהה",
     "statusClosed": "סגור",
     "statusUnknown": "לא ידוע"
+  },
+  "CompanyBilling": {
+    "title": "תשלומים וחבילות פרסום",
+    "description": "כאן ניתן לעקוב אחר בקשות חבילה, פרטי בנק IBAN וסטטוס התשלום. התשלום מתבצע בהעברה בנקאית לחשבון IBAN בלבד. החבילה תופעל רק לאחר שמנהל יאמת את ההעברה מול דף חשבון הבנק.",
+    "backToPackages": "צפייה בחבילות פרסום",
+    "verificationRequiredTitle": "נדרש אימות חברה",
+    "verificationRequired": "יש לאמת את פרופיל החברה על ידי מנהל לפני בקשת חבילה או תשלום באמצעות IBAN.",
+    "historyEyebrow": "היסטוריית חבילות ותשלומים",
+    "historyTitle": "פעילות התשלומים של החברה",
+    "emptyTitle": "עדיין אין בקשות תשלום לחבילה",
+    "emptyDescription": "בחר חבילה ומשך מודעה וצור איתנו קשר דרך WhatsApp או דוא״ל. בקשה שנשמרה תופיע כאן.",
+    "requestReference": "מספר בקשה",
+    "duration": "משך המודעה",
+    "days": "ימים",
+    "capacity": "מודעות פעילות בו-זמנית",
+    "amount": "סכום",
+    "requestedAt": "תאריך הבקשה",
+    "bankDetails": "פרטי העברה בנקאית",
+    "bank": "בנק",
+    "beneficiary": "בעל החשבון",
+    "iban": "IBAN",
+    "currency": "מטבע",
+    "transferDescription": "תיאור / אסמכתת העברה",
+    "transferTitle": "שליחת הודעת העברה בנקאית",
+    "transferHelp": "לאחר העברה לחשבון ה-IBAN, הזן את הפרטים שבאישור הבנק. זו הודעה בלבד ולא אישור תשלום. החבילה תופעל רק לאחר שמנהל יבדוק את התנועה בחשבון.",
+    "senderName": "השם בחשבון הבנק השולח",
+    "transferReference": "אסמכתת עסקה / אישור העברה",
+    "transferredAt": "תאריך ההעברה",
+    "submitTransfer": "ביצעתי את ההעברה",
+    "noInstructions": "לא צורפו פרטי בנק לבקשה זו. יש לפנות לתמיכה.",
+    "transferUnderReview": "הודעת ההעברה התקבלה. שולח: {sender}; אסמכתה: {reference}. ממתינים לאימות הבנק.",
+    "packageActivated": "התשלום אומת מול דף חשבון הבנק וחבילת הפרסום פעילה. כעת ניתן ליצור טיוטת מודעה ולשלוח אותה לבדיקה.",
+    "paymentRejected": "הודעת ההעברה נדחתה. יש לעיין בהערת המנהל ולפנות לתמיכה.",
+    "status": {
+      "pending": "ממתינים להעברה ל-IBAN",
+      "payment_submitted": "ממתינים לאימות הבנק",
+      "confirmed": "התשלום אושר · החבילה פעילה",
+      "rejected": "נדחה"
+    },
+    "messages": {
+      "reported": "הודעת ההעברה נשמרה. החבילה תופעל לאחר בדיקת הבנק.",
+      "failed": "לא ניתן לשמור את ההודעה. בדוק את הפרטים ונסה שוב.",
+      "invalid": "בדוק את שם השולח, אסמכתת העסקה ותאריך ההעברה.",
+      "duplicateReference": "אסמכתת ההעברה הזו כבר שימשה."
+    }
   }
 }
