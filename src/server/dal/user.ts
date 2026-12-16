@@ -335,7 +335,7 @@ export async function getSignedInAuthDestination(
   }
 
   return resolveAuthDestination(
-    membership ? "employer" : user.accountAudience ?? fallbackAudience,
+    user.accountAudience ?? (membership ? "employer" : fallbackAudience),
     locale,
   );
 }
