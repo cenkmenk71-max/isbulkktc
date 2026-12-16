@@ -269,6 +269,6 @@ test("the Supabase SSR client is memoized within a request, never shared across 
   assert.match(source, /getRequestSupabaseServerClient\s*=\s*cache\(/);
   assert.match(
     source,
-    /getRequestSupabaseServerClient\(\s*Boolean\(options\?\.experimental\?\.appendPkceFlowIdToRedirects\)\s*\)/,
+    /getRequestSupabaseServerClient\(\s*Boolean\(options\?\.experimental\?\.appendPkceFlowIdToRedirects\),?\s*\)/,
   );
 });
