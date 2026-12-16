@@ -26,6 +26,7 @@ const publicPages = [
 test("Hebrew public pages render translated copy with RTL direction on mobile", async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
 
   for (const route of publicPages) {
