@@ -2294,7 +2294,8 @@
     "activateEmployer": "Enable employer workspace",
     "suspendEmployer": "Suspend employer workspace",
     "updateSuccess": "The account workspace was updated.",
-    "updateError": "The workspace could not be updated. Check the account status and administrator permissions."
+    "updateError": "The workspace could not be updated. Check the account status and administrator permissions.",
+    "workspaceControlsUnavailable": "Workspace management is unavailable until the database migration is deployed. The existing account classification is shown read-only."
   },
   "CompanyBilling": {
     "title": "Payments and listing packages",
