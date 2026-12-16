@@ -15,6 +15,8 @@ import { PushPermissionControl } from "@/components/pwa/push-permission-control"
 import { getVapidPublicKey } from "@/server/push/vapid";
 import { MarkerConversion } from "@/lib/analytics/conversion-client";
 import { PendingActionSubmitButton } from "@/components/forms/pending-action-submit-button";
+import { CandidateJobEmailPreferenceControl } from "@/components/email/candidate-job-email-preference-control";
+import { getCandidateJobEmailPreference } from "@/features/candidates/email-job-preferences";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -32,9 +34,10 @@ type MyApplication = {
 export default async function CandidateDashboardPage() {
   await requireAuthenticatedUser();
   const { user, profile } = await getCandidateWorkspace();
-  const [copy, applicationData] = await Promise.all([
+  const [copy, applicationData, emailPreference] = await Promise.all([
     getTranslations("CandidateDashboard"),
     getMyApplications(),
+    getCandidateJobEmailPreference(),
   ]);
 
   const dateTime = (value: string) =>
@@ -170,6 +173,10 @@ export default async function CandidateDashboardPage() {
         <h2 id="candidate-notifications-title">{copy("notificationsTitle")}</h2>
         <p>{copy("notificationsDescription")}</p>
         <PushPermissionControl vapidPublicKey={getVapidPublicKey()} />
+        <CandidateJobEmailPreferenceControl
+          initialEnabled={emailPreference.enabled}
+          available={emailPreference.ok}
+        />
       </section>
       <section
         aria-labelledby="candidate-danger-zone-title"
