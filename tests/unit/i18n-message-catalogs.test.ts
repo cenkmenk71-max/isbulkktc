@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const locales = ["tr", "en", "ru", "el", "fa", "de"] as const;
+const locales = ["tr", "en", "ru", "el", "fa", "de", "he"] as const;
 const readRawMessages = (locale: string) =>
   readFileSync(
     new URL(`../../src/messages/${locale}.json`, import.meta.url),
@@ -67,7 +67,7 @@ test("all supported locales include every English message key and placeholder", 
 // `JSON.parse` silently keeps the last of two identical keys, so a duplicated
 // key hides whichever copy lost — a translator's edit can vanish with no error.
 // The old root-section check missed this because the duplicates lived one level
-// down (`Header.account`/`Header.signOut` were defined twice in all six
+// down (`Header.account`/`Header.signOut` were defined twice in all seven
 // catalogs). Scanning the parsed object cannot find them either, since parsing
 // already collapsed them, so this walks the raw text.
 function duplicateKeyPaths(locale: string): string[] {
