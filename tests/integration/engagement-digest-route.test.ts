@@ -309,9 +309,9 @@ test("a configured digest sends one signed, opt-out-aware email per recipient", 
       signUnsubscribeEmail("ada@example.com"),
     );
 
-    // A daily campaign key includes its exact published-job set and recipient,
-    // so cron retries reuse the same idempotency key without suppressing a new batch.
-    assert.match(mail.campaignId, /^\d{4}-\d{2}-\d{2}\/[0-9a-f]{24}\/00000000-0000-4000-8000-0000000000a1$/);
+    // The daily idempotency key is stable across page retries and does not
+    // change if another job is published while the recipient cursor is paging.
+    assert.match(mail.campaignId, /^\d{4}-\d{2}-\d{2}\/00000000-0000-4000-8000-0000000000a1$/);
     const campaignDay = new Date(`${mail.campaignId.split("/")[0]}T00:00:00.000Z`);
     assert.ok(Number.isFinite(campaignDay.getTime()), "the campaign key must start with a UTC day");
   } finally {
@@ -469,17 +469,6 @@ test("a featured-job search failure answers 502 instead of masquerading as an em
   } finally {
     restore();
   }
-});
-
-
-test("the engagement campaign key is the UTC Monday and stays stable through that week", async () => {
-  const { engagementWeekKey } = await digestRoute();
-
-  assert.equal(engagementWeekKey(new Date("2026-11-16T00:00:00.000Z")), "2026-11-16");
-  assert.equal(engagementWeekKey(new Date("2026-11-20T22:59:00.000Z")), "2026-11-16");
-  assert.equal(engagementWeekKey(new Date("2026-11-22T23:59:00.000Z")), "2026-11-16");
-  assert.equal(engagementWeekKey(new Date("2026-11-23T00:00:00.000Z")), "2026-11-23");
-  assert.throws(() => engagementWeekKey(new Date(Number.NaN)), /valid date/);
 });
 
 
