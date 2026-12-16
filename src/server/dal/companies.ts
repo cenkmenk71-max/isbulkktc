@@ -70,7 +70,7 @@ export async function getOwnedCompany(
   const { data: company, error } = await supabase
     .from("companies")
     .select(
-      "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at",
+      "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, verified_logo_url, created_at, updated_at",
     )
     .eq("id", companyId)
     .maybeSingle();
@@ -118,7 +118,7 @@ export async function getEmployerWorkspace(requestedCompanyId?: string): Promise
   const { data: companies, error: companyError } = await supabase
     .from("companies")
     .select(
-      "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at",
+      "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, verified_logo_url, created_at, updated_at",
     )
     .in("id", companyIds)
     .order("name");
@@ -183,7 +183,7 @@ export async function getEmployerBillingWorkspace(requestedCompanyId?: string): 
 
   const { data: companies, error: companyError } = await supabase
     .from("companies")
-    .select("id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at")
+    .select("id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, verified_logo_url, created_at, updated_at")
     .in("id", companyIds)
     .order("name");
 
@@ -435,7 +435,7 @@ export async function getAllVerifiedCompanies(): Promise<
     const { data, error } = await supabase
       .from("companies")
       .select(
-        "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, created_at, updated_at",
+        "id, name, slug, verification_status, profile_description, categories, website, phone, public_email, address, municipality, directory_entry_id, directory_location_index, source_profile_url, logo_url, verified_logo_url, created_at, updated_at",
       )
       .eq("verification_status", "verified")
       .order("name");
