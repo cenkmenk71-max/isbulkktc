@@ -73,8 +73,18 @@ const coreShots: VisualShot[] = [
     path: "/jobs",
     selector: ".jobs-card",
     locale: "tr",
+    // Public job data is live and legitimately changes between deployments.
+    // Keep the pixel gate focused on the reusable card chrome; dynamic content
+    // is asserted semantically in run-visual.ts below.
+    maskSelectors: [
+      ".jobs-card-topline time",
+      ".jobs-card h3",
+      ".jobs-card-company",
+      ".jobs-card-summary",
+      ".jobs-card-facts",
+    ],
     comparisonCrop: { height: 500 },
-    note: "Stable listing-card header; single work-type and separated location/mode are checked structurally.",
+    note: "Listing-card layout and actions; live title, employer, summary, date and location are checked structurally.",
   },
   {
     name: "job-detail-card",
