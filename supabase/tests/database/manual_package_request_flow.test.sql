@@ -93,6 +93,13 @@ select set_config(
   true
 );
 
+select public.submit_package_payment(
+  current_setting('test.manual_request_a')::uuid,
+  'Manual Owner A',
+  'TRANSFER-RECEIPT-A',
+  pg_catalog.now()
+);
+
 select is(
   (select amount
    from public.payment_confirmations
@@ -219,6 +226,13 @@ select set_config(
     1
   )::text,
   true
+);
+
+select public.submit_package_payment(
+  current_setting('test.manual_request_b')::uuid,
+  'Manual Owner B',
+  'TRANSFER-RECEIPT-B',
+  pg_catalog.now()
 );
 
 set local "request.jwt.claims" =
