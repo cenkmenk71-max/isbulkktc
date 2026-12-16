@@ -46,3 +46,28 @@ test("the notification payload carries the switch for every pinned notification"
     [notificationFlagKey("password_changed_notification")]: true,
   });
 });
+
+test("every hosted Auth email template renders Hebrew copy in RTL and preserves action placeholders", () => {
+  const payload = buildTemplatePayload();
+  const expectedTokens = {
+    confirmation: [".Email", ".ConfirmationURL", ".SiteURL"],
+    recovery: [".Email", ".ConfirmationURL", ".SiteURL"],
+    invite: [".Email", ".ConfirmationURL", ".SiteURL"],
+    magic_link: [".Email", ".ConfirmationURL", ".SiteURL"],
+    email_change: [".NewEmail", ".ConfirmationURL", ".SiteURL"],
+    reauthentication: [".Token", ".SiteURL"],
+    password_changed_notification: [".Email", ".SiteURL"],
+  };
+
+  for (const name of Object.keys(AUTH_TEMPLATE_FILES)) {
+    const body = payload[`mailer_templates_${name}_content`];
+    assert.match(body, /\(eq \.locale "he"\)/, `${name} must accept Hebrew locale metadata`);
+    assert.match(body, /\$rtl := or \(eq \$locale "fa"\) \(eq \$locale "he"\)/, `${name} must set RTL for Hebrew and Farsi`);
+    assert.match(body, /else if eq \$locale "he"/, `${name} must include a Hebrew copy branch`);
+    assert.match(body, /<html lang="{{ \$locale }}" dir="{{ if \$rtl }}rtl{{ else }}ltr{{ end }}">/, `${name} must expose the correct document direction`);
+
+    for (const placeholder of expectedTokens[name] ?? []) {
+      assert.ok(body.includes(`{{ ${placeholder} }}`), `${name} lost ${placeholder}`);
+    }
+  }
+});
