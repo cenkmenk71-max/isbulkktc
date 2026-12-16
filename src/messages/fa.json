@@ -2237,5 +2237,17 @@
     "contentManagement": "مدیریت محتوا",
     "outreachEmails": "ایمیل‌های تبلیغاتی",
     "returnToSite": "بازگشت به سایت"
+  },
+  "AccountWorkspace": {
+    "menuLabel": "فضاهای کاری",
+    "candidate": "کارجو",
+    "employer": "کارفرما",
+    "switchCandidate": "رفتن به فضای کارجو",
+    "switchEmployer": "رفتن به فضای کارفرما",
+    "activateCandidate": "افزودن فضای کارجو",
+    "activateEmployer": "افزودن فضای کارفرما",
+    "selected": "انتخاب‌شده",
+    "suspended": "توسط مدیر تعلیق شده است",
+    "adminAccounts": "دسته‌بندی حساب‌ها"
   }
 }
