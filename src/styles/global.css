@@ -1167,7 +1167,7 @@ a {
   padding: 0 11px;
   border: 1px solid rgba(31, 51, 41, 0.16);
   border-radius: 999px;
-  color: var(--color-ink, #1d2b24);
+  color: var(--ink);
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
@@ -1209,7 +1209,7 @@ a {
   border-top: 1px solid rgba(26, 47, 36, 0.08);
 }
 .workspace-picker-label {
-  color: #23342b;
+  color: var(--ink-2);
   font-size: 13px;
   font-weight: 650;
 }
@@ -1218,8 +1218,8 @@ a {
   padding: 6px 10px;
   border: 1px solid rgba(40, 85, 59, 0.2);
   border-radius: 8px;
-  background: #eff5ef;
-  color: #214b35;
+  background: var(--color-shade-green-50);
+  color: var(--color-shade-green-800);
   font-size: 11px;
   font-weight: 700;
 }
@@ -1229,16 +1229,16 @@ a {
   font-weight: 700;
 }
 .workspace-picker-status {
-  color: #26734a;
+  color: var(--brand-green-vivid);
 }
 .workspace-picker-suspended {
-  color: #8d5c20;
+  color: var(--color-status-warning);
 }
 .workspace-picker-admin {
   margin-top: 5px;
   padding: 10px 8px 4px;
   border-top: 1px solid rgba(26, 47, 36, 0.1);
-  color: #214b35;
+  color: var(--color-shade-green-800);
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
@@ -1254,7 +1254,7 @@ a {
 }
 .mobile-workspace-picker > p {
   margin: 0 0 4px;
-  color: #526359;
+  color: var(--ink-4);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
