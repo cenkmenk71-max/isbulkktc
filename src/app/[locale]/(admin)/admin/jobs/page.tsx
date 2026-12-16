@@ -90,6 +90,12 @@ export default async function AdminJobsPage({
                   {job.requirements ? <><h3>{listingCopy("requirements")}</h3><p>{job.requirements}</p></> : null}
                   {job.responsibilities ? <><h3>{listingCopy("responsibilities")}</h3><p>{job.responsibilities}</p></> : null}
                 </details>
+                {job.moderation_note ? (
+                  <aside className="admin-job-review-moderation-note" aria-label={copy("moderationNoteTitle")}>
+                    <h3>{copy("moderationNoteTitle")}</h3>
+                    <p>{job.moderation_note}</p>
+                  </aside>
+                ) : null}
                 <JobReviewForm jobId={job.id} />
                 <AiPreCheckButton
                   type="job"
