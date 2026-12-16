@@ -63,7 +63,7 @@ test("every session-minting callback exit is gated by the kill switch", () => {
   // The main success path must be gated before it redirects to a destination.
   const guardIndex = source.indexOf("isCallbackAccountBlocked(supabase, user.id)");
   const destinationIndex = source.lastIndexOf(
-    "resolveAuthDestination(audience, locale)",
+    "resolveAuthDestination(effectiveAudience, locale)",
   );
   assert.ok(guardIndex > -1, "the main success path must apply the kill switch");
   assert.ok(

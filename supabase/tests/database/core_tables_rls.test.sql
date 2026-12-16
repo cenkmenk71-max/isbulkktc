@@ -14,6 +14,15 @@ values
   ('a1000000-0000-4000-8000-000000000001', 'Core Candidate A'),
   ('a1000000-0000-4000-8000-000000000003', 'Core Candidate C');
 
+-- A candidate profile is not itself a public-contact entitlement. The selected
+-- account mode must also be explicitly persisted for the active session.
+update public.profiles
+set account_audience = 'candidate'
+where id in (
+  'a1000000-0000-4000-8000-000000000001',
+  'a1000000-0000-4000-8000-000000000003'
+);
+
 insert into public.companies (id, name, slug, verification_status)
 values
   ('a2000000-0000-4000-8000-000000000001', 'Core Company B', 'core-company-b', 'verified'),

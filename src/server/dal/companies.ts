@@ -5,7 +5,7 @@ import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import {
-  getActiveMemberContact,
+  getActiveCandidateViewerContact,
   getCurrentUser,
   requirePlatformRole,
 } from "./user";
@@ -312,8 +312,8 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
 > {
   try {
     const supabase = await createSupabaseServerClient();
-    const memberContact = await getActiveMemberContact().catch(() => null);
-    if (memberContact) {
+    const candidateContact = await getActiveCandidateViewerContact().catch(() => null);
+    if (candidateContact) {
       const { data, error } = await supabase
         .from("company_directory_overrides")
         .select(
@@ -329,7 +329,7 @@ export async function getPublicCompanyDirectoryOverrides(): Promise<
       return data;
     }
 
-    // Anonymous callers use a SECURITY DEFINER projection that redacts
+    // Callers without candidate contact entitlement (guests and employers) use a SECURITY DEFINER projection that redacts
     // embedded phone, e-mail and labelled street-address values from the
     // public free-text profile description.
     const { data, error } = await supabase.rpc(
@@ -383,9 +383,9 @@ export async function getAllVerifiedCompanies(): Promise<
   }[]
 > {
   const supabase = await createSupabaseServerClient();
-  const memberContact = await getActiveMemberContact().catch(() => null);
+  const candidateContact = await getActiveCandidateViewerContact().catch(() => null);
 
-  if (memberContact) {
+  if (candidateContact) {
     const { data, error } = await supabase
       .from("companies")
       .select(
@@ -401,7 +401,7 @@ export async function getAllVerifiedCompanies(): Promise<
     return data ?? [];
   }
 
-  // Anonymous callers cannot read raw profile_description. This public RPC
+  // Callers without candidate contact entitlement cannot read raw profile_description. This public RPC
   // returns the same non-contact company fields with embedded contact values
   // redacted in the database, before PostgREST serializes the result.
   const { data, error } = await supabase.rpc("get_public_directory_companies");

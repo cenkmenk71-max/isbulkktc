@@ -18,7 +18,7 @@ begin;
 -- grant fails CI until it is added here deliberately — the same contract the
 -- function ratchet already enforces.
 
-select plan(12);
+select plan(13);
 
 select is(
   (
@@ -200,9 +200,33 @@ select ok(
 
 select ok(
   has_table_privilege('authenticated', 'public.profiles', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.profiles', 'account_audience', 'UPDATE')
   and has_table_privilege('authenticated', 'public.applications', 'SELECT')
   and has_table_privilege('authenticated', 'public.jobs', 'SELECT'),
-  'signed-in sessions keep their own-row reads'
+  'signed-in sessions can read their profile but cannot forge the persisted account mode'
+);
+
+select ok(
+  exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'profiles'
+      and column_name = 'account_audience'
+  )
+  and not has_column_privilege(
+    'authenticated',
+    'public.profiles',
+    'account_audience',
+    'INSERT'
+  )
+  and not has_column_privilege(
+    'authenticated',
+    'public.profiles',
+    'account_audience',
+    'UPDATE'
+  ),
+  'the server-authoritative account mode is stored on profiles and cannot be self-assigned'
 );
 
 -- The live-support read is a member-only table grant, scoped by RLS to the

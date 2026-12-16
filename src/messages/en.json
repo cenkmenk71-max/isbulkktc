@@ -1121,10 +1121,7 @@
     "sourceBadge": "External source",
     "companyPhone": "Company phone",
     "companyFullAddress": "Full address",
-    "companyEmail": "Company e-mail",
-    "contactsMembersOnly": "Sign in to view the employer's phone number, e-mail address and full address.",
-    "contactSignIn": "Sign in",
-    "contactSignUp": "Create a free account"
+    "companyEmail": "Company e-mail"
   },
   "JobApplication": {
     "title": "Apply for this role",

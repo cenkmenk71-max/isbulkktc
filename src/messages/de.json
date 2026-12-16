@@ -1121,10 +1121,7 @@
     "sourceBadge": "Externe Quelle",
     "companyPhone": "Unternehmenstelefon",
     "companyFullAddress": "Vollständige Adresse",
-    "companyEmail": "Unternehmens-E-Mail",
-    "contactsMembersOnly": "Melden Sie sich an, um Telefonnummer, E-Mail-Adresse und vollständige Anschrift des Arbeitgebers zu sehen.",
-    "contactSignIn": "Anmelden",
-    "contactSignUp": "Kostenlos registrieren"
+    "companyEmail": "Unternehmens-E-Mail"
   },
   "JobApplication": {
     "title": "Auf diese Stelle bewerben",

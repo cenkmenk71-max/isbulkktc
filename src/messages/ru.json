@@ -1121,10 +1121,7 @@
     "sourceBadge": "Внешний источник",
     "companyPhone": "Телефон компании",
     "companyFullAddress": "Полный адрес",
-    "companyEmail": "Электронная почта компании",
-    "contactsMembersOnly": "Войдите, чтобы увидеть телефон работодателя, адрес электронной почты и полный адрес.",
-    "contactSignIn": "Войти",
-    "contactSignUp": "Зарегистрироваться бесплатно"
+    "companyEmail": "Электронная почта компании"
   },
   "JobApplication": {
     "title": "Откликнуться на вакансию",

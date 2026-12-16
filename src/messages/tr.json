@@ -1121,10 +1121,7 @@
     "sourceBadge": "Harici kaynak",
     "companyPhone": "Şirket telefonu",
     "companyFullAddress": "Açık adres",
-    "companyEmail": "Şirket e-postası",
-    "contactsMembersOnly": "İşverenin telefonunu, e-posta adresini ve açık adresini görmek için giriş yapın.",
-    "contactSignIn": "Giriş yap",
-    "contactSignUp": "Ücretsiz kayıt ol"
+    "companyEmail": "Şirket e-postası"
   },
   "JobApplication": {
     "title": "Bu ilana başvurun",
