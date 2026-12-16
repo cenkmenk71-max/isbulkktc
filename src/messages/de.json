@@ -716,6 +716,7 @@
   "FeatureStrip": {
     "ariaLabel": "Funktionen von İşBul KKTC",
     "trustedTitle": "Aktuelle Stellen entdecken",
+    "trustedBody": "Entdecken Sie neue Stellenangebote und Arbeitgeber.",
     "localTitle": "Vom Lebenslauf zum Profilentwurf",
     "localBody": "Prüfen Sie die übernommenen Angaben vor dem Speichern.",
     "applyTitle": "Ihr Profil bleibt in Ihrer Hand",
@@ -1048,6 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "AKTUELLE STELLENANGEBOTE",
     "title": "Entdecken Sie Chancen ohne Anmeldung.",
+    "description": "Entdecken Sie Stellenangebote in ganz Nordzypern nach Standort und Beschäftigungsart.",
     "keywordLabel": "Position oder Unternehmen",
     "keywordPlaceholder": "Stellentitel, Unternehmensname oder Stichwort",
     "districtLabel": "Standort",
@@ -1109,6 +1111,7 @@
   "JobDetail": {
     "eyebrow": "KARRIERECHANCE",
     "backToListings": "Zurück zu allen Stellen",
+    "locationNotSpecified": "Standort nicht angegeben",
     "publishedOn": "Veröffentlicht am {date}",
     "descriptionTitle": "Über die Stelle",
     "responsibilitiesTitle": "Aufgaben und Verantwortlichkeiten",
@@ -1117,14 +1120,19 @@
     "companyLocation": "Unternehmensstandort",
     "companyWebsite": "Unternehmenswebsite",
     "companyDirectoryLink": "Im Unternehmensverzeichnis ansehen",
+    "sourceAttributionLink": "Auf der Veröffentlichungswebsite öffnen",
+    "platformBadge": "İşBul Plattform",
+    "sourceBadge": "Externe Quelle",
     "companyPhone": "Unternehmenstelefon",
     "companyFullAddress": "Vollständige Adresse",
     "companyEmail": "Unternehmens-E-Mail",
     "workLocationLabel": "Arbeitsort",
-    "applicationContactTitle": "Kontaktdaten",
-    "callToApply": "Telefon",
-    "whatsappToApply": "WhatsApp",
-    "emailToApply": "E-Mail",
+    "applicationContactTitle": "So bewerben Sie sich",
+    "applicationContactPerson": "Kontakt für Bewerbungen",
+    "applicationInstructionsLabel": "Bewerbungshinweise",
+    "callToApply": "Telefonisch bewerben",
+    "whatsappToApply": "Per WhatsApp bewerben",
+    "emailToApply": "Per E-Mail bewerben",
     "openApplicationForm": "Bewerbungsseite öffnen",
     "companySourceProfileLink": "Unternehmensprofil öffnen",
     "originalListingLink": "Originalanzeige öffnen"
@@ -1680,7 +1688,9 @@
     "directorySearchNoResults": "Kein passender Standort gefunden. Heben Sie die Verzeichnisauswahl auf und geben Sie den Unternehmensnamen unten selbst ein.",
     "directorySearchClear": "Verzeichnisauswahl aufheben",
     "directorySearchResultSummary": "{shown} Treffer angezeigt · insgesamt {total}",
-    "companyNameHint": "Die Zuordnung zum Verzeichnis ist optional. Sie können den offiziellen Unternehmensnamen hier selbst eingeben oder bearbeiten."
+    "companyNameHint": "Die Zuordnung zum Verzeichnis ist optional. Sie können den offiziellen Unternehmensnamen hier selbst eingeben oder bearbeiten.",
+    "verificationNoticeDescription": "Ihre Unternehmensangaben werden vor der Veröffentlichung im Verzeichnis geprüft. Die Freigabe des Eintrags ist von der offiziellen Unternehmensverifizierung getrennt.",
+    "verificationNoticeTitle": "Prüfprozess"
   },
   "CompanyReview": {
     "eyebrow": "UNTERNEHMENSVERZEICHNIS",

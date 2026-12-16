@@ -865,6 +865,7 @@
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC features",
     "trustedTitle": "Explore live vacancies",
+    "trustedBody": "Discover new opportunities and employers.",
     "localTitle": "From CV to profile draft",
     "localBody": "Review the extracted details before saving them.",
     "applyTitle": "Your profile stays in your hands",
@@ -1048,6 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "OPEN ROLES FOR YOUR NEXT STEP",
     "title": "Explore opportunities without signing up.",
+    "description": "Discover job opportunities across North Cyprus by location and work type.",
     "keywordLabel": "Role or company",
     "keywordPlaceholder": "Job title, company name or keyword",
     "districtLabel": "Location",
@@ -1109,6 +1111,7 @@
   "JobDetail": {
     "eyebrow": "CAREER OPPORTUNITY",
     "backToListings": "Back to all jobs",
+    "locationNotSpecified": "Location not specified",
     "publishedOn": "Posted {date}",
     "descriptionTitle": "About the role",
     "responsibilitiesTitle": "Responsibilities",
@@ -1117,14 +1120,19 @@
     "companyLocation": "Company location",
     "companyWebsite": "Company website",
     "companyDirectoryLink": "View in company directory",
+    "sourceAttributionLink": "Open on the publishing site",
+    "platformBadge": "İşBul platform",
+    "sourceBadge": "External source",
     "companyPhone": "Company phone",
     "companyFullAddress": "Full address",
     "companyEmail": "Company e-mail",
     "workLocationLabel": "Work location",
-    "applicationContactTitle": "Contact information",
-    "callToApply": "Phone",
-    "whatsappToApply": "WhatsApp",
-    "emailToApply": "Email",
+    "applicationContactTitle": "How to apply",
+    "applicationContactPerson": "Application contact",
+    "applicationInstructionsLabel": "Application instructions",
+    "callToApply": "Call to apply",
+    "whatsappToApply": "Apply on WhatsApp",
+    "emailToApply": "Apply by email",
     "openApplicationForm": "Open application page",
     "companySourceProfileLink": "Open company profile",
     "originalListingLink": "Open original listing"
@@ -1701,7 +1709,9 @@
     "directorySearchNoResults": "No matching branch found. Clear the directory selection and enter your company name manually in the field below.",
     "directorySearchClear": "Clear directory selection",
     "directorySearchResultSummary": "Showing {shown} matches · {total} total results",
-    "companyNameHint": "A directory match is optional. You can enter or edit your company's official name here."
+    "companyNameHint": "A directory match is optional. You can enter or edit your company's official name here.",
+    "verificationNoticeDescription": "Your company details are reviewed before they appear in the directory. Directory approval is separate from formal company verification.",
+    "verificationNoticeTitle": "Review process"
   },
   "CompanyReview": {
     "eyebrow": "COMPANY DIRECTORY",

@@ -110,6 +110,16 @@ async function assertShotContent(page: Page, shot: VisualShot): Promise<void> {
     if ((await card.locator(".jobs-card-facts").count()) !== 1) {
       throw new Error("job card facts are missing");
     }
+    const title = (await card.locator("h3 a").innerText()).trim();
+    const employer = (await card.locator(".jobs-company-link").innerText()).trim();
+    const detailsHref = await card.locator(".jobs-details-link").getAttribute("href");
+    if (!title || !employer || !detailsHref?.startsWith("/jobs/")) {
+      throw new Error("job card must expose a real title, employer and internal details link");
+    }
+    const facts = (await card.locator(".jobs-card-facts").innerText()).trim();
+    if (!facts) {
+      throw new Error("job card must expose a location or workplace-mode fact");
+    }
   }
 
   if (shot.name === "job-detail-card") {

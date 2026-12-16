@@ -865,6 +865,7 @@
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC özellikleri",
     "trustedTitle": "Yayındaki ilanları keşfedin",
+    "trustedBody": "Yeni iş fırsatlarını ve işverenleri keşfedin.",
     "localTitle": "CV’nizden profil taslağına",
     "localBody": "Bilgileri gözden geçirip siz kaydedersiniz.",
     "applyTitle": "Profiliniz sizin kontrolünüzde",
@@ -1048,6 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "KARİYERİNİZ İÇİN AÇIK İLANLAR",
     "title": "Fırsatları hesap açmadan keşfedin.",
+    "description": "KKTC genelindeki iş fırsatlarını konum ve çalışma türüne göre kolayca keşfedin.",
     "keywordLabel": "Pozisyon veya şirket",
     "keywordPlaceholder": "Unvan, şirket adı ya da anahtar kelime",
     "districtLabel": "Konum",
@@ -1109,6 +1111,7 @@
   "JobDetail": {
     "eyebrow": "KARİYER FIRSATI",
     "backToListings": "Tüm ilanlara dön",
+    "locationNotSpecified": "Konum belirtilmedi",
     "publishedOn": "{date} tarihinde yayımlandı",
     "descriptionTitle": "Pozisyon hakkında",
     "responsibilitiesTitle": "Görev ve sorumluluklar",
@@ -1117,14 +1120,19 @@
     "companyLocation": "Şirket konumu",
     "companyWebsite": "Şirket web sitesi",
     "companyDirectoryLink": "Şirket rehberinde görüntüle",
+    "sourceAttributionLink": "İlanı yayımlayan sitede aç",
+    "platformBadge": "İşBul platformu",
+    "sourceBadge": "Harici kaynak",
     "companyPhone": "Şirket telefonu",
     "companyFullAddress": "Açık adres",
     "companyEmail": "Şirket e-postası",
     "workLocationLabel": "İşin yapılacağı yer",
-    "applicationContactTitle": "İletişim bilgileri",
-    "callToApply": "Telefon",
-    "whatsappToApply": "WhatsApp",
-    "emailToApply": "E-posta",
+    "applicationContactTitle": "Başvuru ve iletişim",
+    "applicationContactPerson": "Başvuru iletişim noktası",
+    "applicationInstructionsLabel": "Başvuru bilgisi",
+    "callToApply": "Telefonla başvur",
+    "whatsappToApply": "WhatsApp ile başvur",
+    "emailToApply": "E-posta ile başvur",
     "openApplicationForm": "Başvuru sayfasını aç",
     "companySourceProfileLink": "Şirketin profil sayfasını aç",
     "originalListingLink": "Orijinal ilanı aç"
@@ -1680,7 +1688,9 @@
     "directorySearchNoResults": "Eşleşme bulunamadı. Rehber seçimini kaldırıp şirket adını aşağıdaki alana kendiniz yazabilirsiniz.",
     "directorySearchClear": "Rehber seçimini kaldır",
     "directorySearchResultSummary": "{shown} eşleşme gösteriliyor · toplam {total} sonuç",
-    "companyNameHint": "Rehber eşleşmesi isteğe bağlıdır. Şirketinizin resmî adını buraya kendiniz yazabilir veya düzenleyebilirsiniz."
+    "companyNameHint": "Rehber eşleşmesi isteğe bağlıdır. Şirketinizin resmî adını buraya kendiniz yazabilir veya düzenleyebilirsiniz.",
+    "verificationNoticeDescription": "Şirket bilgileriniz incelendikten sonra rehberde yayımlanır. Rehber onayı, şirketin resmî doğrulamasından ayrı bir süreçtir.",
+    "verificationNoticeTitle": "İnceleme süreci"
   },
   "CompanyReview": {
     "eyebrow": "ŞİRKET REHBERİ",

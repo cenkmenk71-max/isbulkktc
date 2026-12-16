@@ -865,6 +865,7 @@
   "FeatureStrip": {
     "ariaLabel": "Возможности İşBul KKTC",
     "trustedTitle": "Изучайте актуальные вакансии",
+    "trustedBody": "Открывайте новые вакансии и знакомьтесь с работодателями.",
     "localTitle": "От резюме к черновику профиля",
     "localBody": "Проверьте извлечённые данные перед сохранением.",
     "applyTitle": "Профиль под вашим контролем",
@@ -1048,6 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "АКТУАЛЬНЫЕ ВАКАНСИИ",
     "title": "Ищите возможности без регистрации.",
+    "description": "Находите вакансии по всему Северному Кипру, выбирая местоположение и тип занятости.",
     "keywordLabel": "Должность или компания",
     "keywordPlaceholder": "Должность, название компании или ключевое слово",
     "districtLabel": "Местоположение",
@@ -1109,6 +1111,7 @@
   "JobDetail": {
     "eyebrow": "КАРЬЕРНАЯ ВОЗМОЖНОСТЬ",
     "backToListings": "Вернуться ко всем вакансиям",
+    "locationNotSpecified": "Местоположение не указано",
     "publishedOn": "Опубликовано: {date}",
     "descriptionTitle": "О вакансии",
     "responsibilitiesTitle": "Обязанности",
@@ -1117,14 +1120,19 @@
     "companyLocation": "Местоположение компании",
     "companyWebsite": "Сайт компании",
     "companyDirectoryLink": "Открыть в каталоге компаний",
+    "sourceAttributionLink": "Открыть на сайте публикации",
+    "platformBadge": "Платформа İşBul",
+    "sourceBadge": "Внешний источник",
     "companyPhone": "Телефон компании",
     "companyFullAddress": "Полный адрес",
     "companyEmail": "Электронная почта компании",
     "workLocationLabel": "Место работы",
-    "applicationContactTitle": "Контактная информация",
-    "callToApply": "Телефон",
-    "whatsappToApply": "WhatsApp",
-    "emailToApply": "Эл. почта",
+    "applicationContactTitle": "Как подать заявку",
+    "applicationContactPerson": "Контакт для отклика",
+    "applicationInstructionsLabel": "Инструкции по отклику",
+    "callToApply": "Позвонить для отклика",
+    "whatsappToApply": "Откликнуться через WhatsApp",
+    "emailToApply": "Отправить заявку по email",
     "openApplicationForm": "Открыть страницу отклика",
     "companySourceProfileLink": "Открыть профиль компании",
     "originalListingLink": "Открыть исходное объявление"
@@ -1701,7 +1709,9 @@
     "directorySearchNoResults": "Подходящих филиалов не найдено. Отмените выбор в каталоге и введите название компании вручную в поле ниже.",
     "directorySearchClear": "Отменить выбор из каталога",
     "directorySearchResultSummary": "Показано совпадений: {shown} · всего результатов: {total}",
-    "companyNameHint": "Связь с каталогом необязательна. Здесь можно самостоятельно указать или изменить официальное название компании."
+    "companyNameHint": "Связь с каталогом необязательна. Здесь можно самостоятельно указать или изменить официальное название компании.",
+    "verificationNoticeDescription": "Данные компании проверяются перед публикацией в каталоге. Одобрение записи в каталоге не заменяет официальную проверку компании.",
+    "verificationNoticeTitle": "Порядок проверки"
   },
   "CompanyReview": {
     "eyebrow": "КАТАЛОГ КОМПАНИЙ",
