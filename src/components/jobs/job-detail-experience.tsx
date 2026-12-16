@@ -104,6 +104,9 @@ export async function JobDetailExperience({
   const companyWebsiteHost = job.company.website
     ? new URL(job.company.website).hostname
     : null;
+  const companySourceProfileUrl = job.company.source_profile_url;
+  const originalListingUrl =
+    job.publication_source === "source_site" ? job.source_listing_url : null;
   const canShowEmployerLogo = Boolean(job.company.logo_url);
   const workLocation = cleanPublicJobText(job.work_location_address);
   const applicationPhone = job.application_contact_phone?.trim() || null;
@@ -131,6 +134,8 @@ export async function JobDetailExperience({
   const hasCompanyPublicDetails = Boolean(
     companyProfileDescription ||
     (companyWebsiteHost && job.company.website) ||
+    companySourceProfileUrl ||
+    originalListingUrl ||
     companyPhone ||
     companyEmail ||
     companyFullAddress ||
@@ -357,6 +362,28 @@ export async function JobDetailExperience({
                   <section className="job-detail-company-card">
                     <span>{t("companyLabel")}</span>
                     {companyProfileDescription ? <p>{companyProfileDescription}</p> : null}
+                    {companySourceProfileUrl ? (
+                      <a
+                        aria-label={t("companySourceProfileLink")}
+                        className="job-detail-source-link"
+                        href={companySourceProfileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                    ) : null}
+                    {originalListingUrl ? (
+                      <a
+                        aria-label={t("originalListingLink")}
+                        className="job-detail-source-link"
+                        href={originalListingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                    ) : null}
                     {companyWebsiteHost && job.company.website ? (
                       <p>
                         <ArrowUpRight size={15} aria-hidden="true" />
