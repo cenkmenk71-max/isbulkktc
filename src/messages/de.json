@@ -1174,7 +1174,8 @@
       "confirmationId": "Application: {applicationId}",
       "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
       "confirmationDashboard": "Track your applications",
-      "dashboardLink": "Go to my applications"
+      "dashboardLink": "Go to my applications",
+      "resumeRequired": "Wählen Sie einen Lebenslauf aus, damit der Arbeitgeber Ihre Bewerbung erhalten und prüfen kann."
     }
   },
   "CVManagement": {
@@ -1215,7 +1216,8 @@
       "updated": "CV umbenannt.",
       "reordered": "CV-Reihenfolge aktualisiert.",
       "uploadFailed": "CV konnte nicht hochgeladen werden. Versuch es erneut.",
-      "registerFailed": "CV konnte nicht registriert werden. Versuch es erneut."
+      "registerFailed": "CV konnte nicht registriert werden. Versuch es erneut.",
+      "inUse": "Dieser Lebenslauf ist einer Bewerbung zugeordnet und kann nicht gelöscht werden, solange der Arbeitgeber die Bewerbung prüfen kann."
     }
   },
   "CompanyDirectory": {
