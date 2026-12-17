@@ -280,7 +280,11 @@ function CVListItem({
               {copy("title")}
             </button>
             {state.status === "error" && (
-              <span className="candidate-cv-error">{copy("messages.deleteFailed")}</span>
+              <span className="candidate-cv-error">
+                {state.message === "inUse"
+                  ? copy("messages.inUse")
+                  : copy("messages.deleteFailed")}
+              </span>
             )}
             {state.status === "success" && (
               <span className="candidate-cv-success">{copy("messages.deleted")}</span>
