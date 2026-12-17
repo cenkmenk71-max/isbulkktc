@@ -174,42 +174,47 @@ select throws_ok(
   'apply_to_job rejects a resume owned by another candidate'
 );
 
-select lives_ok(
-  $$select public.apply_to_job(
+select throws_ok(
+  $select public.apply_to_job(
       'a8200000-0000-4000-8000-000000000004',
       'No CV attached.',
       false,
       null
-    )$$,
-  'apply_to_job accepts a null resume_id'
-);
-
-select is(
-  (select resume_id from public.applications where job_id = 'a8200000-0000-4000-8000-000000000004'),
+    )$,
+  '22023',
   null,
-  'a null resume_id is stored as null on the application row'
+  'apply_to_job requires a CV for every submitted application'
 );
 
 select lives_ok(
-  $$select public.apply_to_job(
+  $select public.apply_to_job(
       'a8200000-0000-4000-8000-000000000005',
       'First application to this role.',
       false,
-      null
-    )$$,
-  'the first application to a role is accepted'
+      'a9000000-0000-4000-8000-000000000001'
+    )$,
+  'the first application with an attached CV is accepted'
 );
 
 select throws_ok(
-  $$select public.apply_to_job(
+  $select public.apply_to_job(
       'a8200000-0000-4000-8000-000000000005',
       'A second application to the same role.',
       false,
-      null
-    )$$,
+      'a9000000-0000-4000-8000-000000000001'
+    )$,
   '23505',
   null,
   'a duplicate application to the same role is rejected'
+);
+
+reset role;
+select throws_ok(
+  $delete from public.resumes
+    where id = 'a9000000-0000-4000-8000-000000000001'$,
+  '23503',
+  null,
+  'a CV attached to a submitted application cannot be deleted'
 );
 
 rollback;
