@@ -1519,7 +1519,33 @@
     "jobEmailEnabled": "Yeni iş ilanları için e-posta bildiriminiz açıldı.",
     "jobEmailDisabled": "Yeni iş ilanları için e-posta bildiriminiz kapatıldı.",
     "jobEmailLoadFailed": "E-posta tercihiniz şu anda güvenli şekilde yüklenemedi. Ayar değiştirilemedi.",
-    "jobEmailSaveFailed": "E-posta tercihiniz kaydedilemedi. Lütfen yeniden deneyin."
+    "jobEmailSaveFailed": "E-posta tercihiniz kaydedilemedi. Lütfen yeniden deneyin.",
+    "applicationResumeLabel": "Başvurudaki CV",
+    "applicationResumeAttached": "CV başvuruya eklendi.",
+    "applicationResumeAttachedAndQueued": "CV başvuruya eklendi ve işverene gönderim kuyruğuna alındı.",
+    "applicationResumeUntitled": "Adsız CV",
+    "applicationResumePlaceholder": "Başvuruda kullanacağınız CV'yi seçin",
+    "applicationResumeAttach": "CV'yi başvuruya ekle",
+    "applicationResumeAttaching": "Ekleniyor…",
+    "applicationResumeNoCv": "Bu başvuruda henüz CV yok.",
+    "applicationResumeUpload": "CV yükle",
+    "applicationDeliveryStatus": "İşverene e-posta durumu",
+    "applicationDeliveryStates": {
+      "resume_missing": "CV eksik",
+      "not_configured": "İşveren alıcısı henüz tanımlanmadı",
+      "queued": "İşverene gönderim sırada",
+      "provider_accepted": "E-posta gönderildi; teslimat teyidi bekleniyor",
+      "delivered": "E-posta işveren sunucusuna teslim edildi",
+      "delayed": "E-posta teslimatı gecikti; sistem yeniden deneyecek",
+      "bounced": "E-posta teslim edilemedi; adres kontrol edilmeli",
+      "complained": "E-posta alıcısı şikâyet bildirdi",
+      "failed": "E-posta gönderimi başarısız; admin kontrolü gerekiyor"
+    },
+    "applicationResumeMessages": {
+      "invalid": "Geçerli bir CV seçin. CV'nizi önce yüklemeniz gerekebilir.",
+      "unauthorized": "Bu başvuruya CV ekleme yetkiniz bulunmuyor.",
+      "attachFailed": "CV başvuruya eklenemedi. Sayfayı yenileyip tekrar deneyin."
+    }
   },
   "resumeRegister": {
     "label": "Bu CV'yi başvurularımda kullan",
