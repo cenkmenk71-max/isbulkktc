@@ -4,6 +4,7 @@ import { readBoundedTextBody } from "@/server/http/bounded-text-body";
 import {
   classifyResendEvent,
   eventRecipients,
+  isApplicationDeliveryEvent,
   verifyResendWebhook,
 } from "@/server/email/resend-webhook-core";
 
@@ -61,6 +62,24 @@ export async function POST(request: Request) {
   }
 
   const decision = classifyResendEvent(event.type);
+  const providerMessageId = event.data?.email_id;
+  if (isApplicationDeliveryEvent(event.type) && typeof providerMessageId === "string") {
+    const deliverySupabase = createSupabaseServiceClient();
+    if (!deliverySupabase) {
+      return jsonNoStore({ message: "Delivery tracking is not configured" }, { status: 503 });
+    }
+    const { error } = await deliverySupabase.rpc("record_application_email_delivery_event", {
+      _provider_message_id: providerMessageId,
+      _event_type: event.type,
+    });
+    if (error) {
+      console.error("Resend application delivery event could not be stored.", {
+        code: error.code,
+        eventType: event.type,
+      });
+      return jsonNoStore({ message: "Delivery event could not be stored" }, { status: 502 });
+    }
+  }
   if (!decision.suppress) {
     // Acknowledge the rest so Resend stops retrying; there is nothing to record.
     return jsonNoStore({ message: "Ignored", type: event.type ?? null });
