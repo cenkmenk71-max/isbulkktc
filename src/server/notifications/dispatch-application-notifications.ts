@@ -123,12 +123,12 @@ export async function dispatchApplicationNotifications(
       typeof value.direct_sent !== "number" ||
       !("direct_failed" in value) ||
       typeof value.direct_failed !== "number" ||
-      !("employer_delivered_application_ids" in value) ||
-      !Array.isArray(value.employer_delivered_application_ids) ||
-      !value.employer_delivered_application_ids.every((id) => typeof id === "string") ||
-      !("direct_delivered_application_ids" in value) ||
-      !Array.isArray(value.direct_delivered_application_ids) ||
-      !value.direct_delivered_application_ids.every((id) => typeof id === "string")
+      !("employer_accepted_application_ids" in value) ||
+      !Array.isArray(value.employer_accepted_application_ids) ||
+      !value.employer_accepted_application_ids.every((id) => typeof id === "string") ||
+      !("direct_accepted_application_ids" in value) ||
+      !Array.isArray(value.direct_accepted_application_ids) ||
+      !value.direct_accepted_application_ids.every((id) => typeof id === "string")
     ) {
       console.error("Application notification worker returned an invalid response.");
       return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerAcceptedApplicationIds: [], directAcceptedApplicationIds: [] };
@@ -143,8 +143,8 @@ export async function dispatchApplicationNotifications(
       directClaimed: value.direct_claimed,
       directSent: value.direct_sent,
       directFailed: value.direct_failed,
-      employerAcceptedApplicationIds: value.employer_delivered_application_ids,
-      directAcceptedApplicationIds: value.direct_delivered_application_ids,
+      employerAcceptedApplicationIds: value.employer_accepted_application_ids,
+      directAcceptedApplicationIds: value.direct_accepted_application_ids,
       status: response.status,
     };
   } catch (error) {
