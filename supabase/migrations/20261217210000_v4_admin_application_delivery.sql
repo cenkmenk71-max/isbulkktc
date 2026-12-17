@@ -693,20 +693,12 @@ begin
       using errcode = '22023';
   end if;
 
-  if v_admin_delivery then
-    if v_recipient_email is null
+  if v_admin_delivery and (
+       v_recipient_email is null
        or char_length(v_recipient_email) > 254
-       or v_recipient_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
-      raise exception 'This admin listing is not accepting applications until its delivery e-mail is configured.'
-        using errcode = '22023';
-    end if;
-  elsif not exists (
-    select 1 from public.company_members cm
-    where cm.company_id = v_company_id
-      and cm.status = 'active'
-      and cm.membership_role in ('owner','recruiter')
+       or v_recipient_email !~ '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'
   ) then
-    raise exception 'The employer account is not ready to receive applications.'
+    raise exception 'This admin listing is not accepting applications until its delivery e-mail is configured.'
       using errcode = '22023';
   end if;
 
