@@ -6,7 +6,7 @@ import {
   getCandidateWorkspace,
   requireAuthenticatedUser,
 } from "@/server/dal/user";
-import { BriefcaseBusiness, CalendarDays, Eye, LogOut } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, Eye, LogOut, Mail } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { noIndexMetadata } from "@/lib/seo";
 import { getMyApplications } from "@/server/dal/jobs";
@@ -17,6 +17,8 @@ import { MarkerConversion } from "@/lib/analytics/conversion-client";
 import { PendingActionSubmitButton } from "@/components/forms/pending-action-submit-button";
 import { CandidateJobEmailPreferenceControl } from "@/components/email/candidate-job-email-preference-control";
 import { getCandidateJobEmailPreference } from "@/features/candidates/email-job-preferences";
+import { listMyResumes } from "@/server/dal/resumes";
+import { ApplicationResumeAttachmentForm } from "@/features/candidates/application-resume-attachment-form";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -29,15 +31,18 @@ type MyApplication = {
   application_status: string;
   submitted_at: string;
   first_viewed_at: string | null;
+  resume_id: string | null;
+  employer_delivery_status: string;
 };
 
 export default async function CandidateDashboardPage() {
   await requireAuthenticatedUser();
   const { user, profile } = await getCandidateWorkspace();
-  const [copy, applicationData, emailPreference] = await Promise.all([
+  const [copy, applicationData, emailPreference, resumes] = await Promise.all([
     getTranslations("CandidateDashboard"),
     getMyApplications(),
     getCandidateJobEmailPreference(),
+    listMyResumes(),
   ]);
 
   const dateTime = (value: string) =>
@@ -140,6 +145,31 @@ export default async function CandidateDashboardPage() {
                         {application.first_viewed_at
                           ? dateTime(application.first_viewed_at)
                           : copy("applicationNotViewed")}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{copy("applicationResumeLabel")}</dt>
+                      <dd>
+                        {application.resume_id ? (
+                          <span>{copy("applicationResumeAttached")}</span>
+                        ) : (
+                          <ApplicationResumeAttachmentForm
+                            applicationId={application.application_id}
+                            resumes={resumes}
+                          />
+                        )}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <Mail size={14} aria-hidden="true" />
+                        {copy("applicationDeliveryStatus")}
+                      </dt>
+                      <dd
+                        className="candidate-application-view-state"
+                        data-delivery-state={application.employer_delivery_status}
+                      >
+                        {copy(`applicationDeliveryStates.${application.employer_delivery_status}`)}
                       </dd>
                     </div>
                   </dl>
