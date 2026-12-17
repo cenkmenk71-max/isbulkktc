@@ -9,6 +9,8 @@ export type ApplicationNotificationDispatchResult = {
   directClaimed: number;
   directSent: number;
   directFailed: number;
+  employerDeliveredApplicationIds: string[];
+  directDeliveredApplicationIds: string[];
   status?: number;
 };
 
@@ -32,7 +34,7 @@ export async function dispatchApplicationNotifications(
   const appUrlValue = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL;
 
   if (!supabaseUrlValue || !serviceKey || !resendApiKey || !emailFrom || !appUrlValue) {
-    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0 };
+    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerDeliveredApplicationIds: [], directDeliveredApplicationIds: [] };
   }
 
   let supabaseUrl: URL;
@@ -41,7 +43,7 @@ export async function dispatchApplicationNotifications(
     supabaseUrl = new URL(supabaseUrlValue);
     appUrl = new URL(appUrlValue);
   } catch {
-    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0 };
+    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerDeliveredApplicationIds: [], directDeliveredApplicationIds: [] };
   }
 
   if (
@@ -97,6 +99,8 @@ export async function dispatchApplicationNotifications(
         directClaimed: 0,
         directSent: 0,
         directFailed: 0,
+        employerDeliveredApplicationIds: [],
+        directDeliveredApplicationIds: [],
         status: response.status,
       };
     }
@@ -118,14 +122,20 @@ export async function dispatchApplicationNotifications(
       !("direct_sent" in value) ||
       typeof value.direct_sent !== "number" ||
       !("direct_failed" in value) ||
-      typeof value.direct_failed !== "number"
+      typeof value.direct_failed !== "number" ||
+      !("employer_delivered_application_ids" in value) ||
+      !Array.isArray(value.employer_delivered_application_ids) ||
+      !value.employer_delivered_application_ids.every((id) => typeof id === "string") ||
+      !("direct_delivered_application_ids" in value) ||
+      !Array.isArray(value.direct_delivered_application_ids) ||
+      !value.direct_delivered_application_ids.every((id) => typeof id === "string")
     ) {
       console.error("Application notification worker returned an invalid response.");
-      return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0 };
+      return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerDeliveredApplicationIds: [], directDeliveredApplicationIds: [] };
     }
 
     return {
-      ok: value.failed === 0,
+      ok: value.failed === 0 && value.direct_failed === 0,
       claimed: value.claimed,
       sent: value.sent,
       failed: value.failed,
@@ -133,6 +143,8 @@ export async function dispatchApplicationNotifications(
       directClaimed: value.direct_claimed,
       directSent: value.direct_sent,
       directFailed: value.direct_failed,
+      employerDeliveredApplicationIds: value.employer_delivered_application_ids,
+      directDeliveredApplicationIds: value.direct_delivered_application_ids,
       status: response.status,
     };
   } catch (error) {
