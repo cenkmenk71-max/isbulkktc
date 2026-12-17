@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getLocalePrefix } from "@/i18n/routing";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
-import { getCurrentUser, getPlatformAdminMfaStatus, hasPlatformRole } from "@/server/dal/user";
+import { getCurrentUser, getPlatformAdminMfaStatus, hasAssignedPlatformRole } from "@/server/dal/user";
 import { dispatchApplicationNotifications } from "@/server/notifications/dispatch-application-notifications";
 
 export type AdminApplicationDeliveryState = {
@@ -27,7 +27,7 @@ export async function updateAdminJobApplicationContact(
   if (
     !user ||
     user.status !== "active" ||
-    !(await hasPlatformRole("platform_admin")) ||
+    !(await hasAssignedPlatformRole("platform_admin")) ||
     !(await getPlatformAdminMfaStatus()).aal2
   ) {
     return { status: "error", message: "unauthorized" };
