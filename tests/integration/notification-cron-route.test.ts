@@ -44,7 +44,13 @@ async function runWithSecret(
   globalThis.fetch = (async (input, init) => {
     requestedUrl = String(input);
     requestHeaders = new Headers(init?.headers);
-    return Response.json({ claimed: 2, sent: 2, failed: 0 });
+    return Response.json({
+      claimed: 2, sent: 2, failed: 0,
+      employer_sent: 1,
+      employer_delivered_application_ids: ["application-1"],
+      direct_claimed: 1, direct_sent: 1, direct_failed: 0,
+      direct_delivered_application_ids: ["application-2"],
+    });
   }) as typeof fetch;
 
   const restore = withEnv({
@@ -103,7 +109,13 @@ test("an unauthenticated request is rejected before the Edge Function is called"
   let fetchCalled = false;
   globalThis.fetch = (async () => {
     fetchCalled = true;
-    return Response.json({ claimed: 0, sent: 0, failed: 0 });
+    return Response.json({
+      claimed: 0, sent: 0, failed: 0,
+      employer_sent: 0,
+      employer_delivered_application_ids: [],
+      direct_claimed: 0, direct_sent: 0, direct_failed: 0,
+      direct_delivered_application_ids: [],
+    });
   }) as typeof fetch;
   const restore = withEnv({
     CRON_SECRET: undefined,
