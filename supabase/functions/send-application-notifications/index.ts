@@ -16,6 +16,20 @@ type OutboxItem = {
   application_id: string;
 };
 
+type DirectApplicationEmail = {
+  outbox_id: string;
+  application_id: string;
+  recipient_email: string;
+  candidate_name: string;
+  job_title: string;
+  company_name: string;
+  cover_letter: string;
+  resume_storage_path: string;
+  resume_filename: string;
+  resume_mime_type: string;
+  resume_file_size_bytes: number;
+};
+
 function response(status: number, message: string) {
   return new Response(JSON.stringify({ message }), {
     status,
@@ -53,6 +67,35 @@ async function rpc<T>(
   });
 
   return readPostgrestRpcResponse<T>(result, name);
+}
+
+function safeFilename(value: string) {
+  const cleaned = value.normalize("NFKC").replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^\.+/, "").slice(0, 120);
+  return cleaned.toLowerCase().endsWith(".pdf") ? cleaned : `${cleaned || "cv"}.pdf`;
+}
+
+function bytesToBase64(bytes: Uint8Array) {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)));
+  }
+  return btoa(binary);
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character] ?? character);
+}
+
+function storageObjectUrl(baseUrl: URL, path: string) {
+  const encoded = path.split("/").map((segment) => encodeURIComponent(segment)).join("/");
+  return new URL(`/storage/v1/object/private-resumes/${encoded}`, baseUrl);
 }
 
 function getEmailContent(item: OutboxItem, appUrl: URL) {
@@ -184,6 +227,7 @@ Deno.serve(async (request) => {
 
   let sent = 0;
   let failed = 0;
+  let employerSent = 0;
   for (const item of items) {
     try {
       const email = getEmailContent(item, appUrl);
@@ -225,6 +269,7 @@ Deno.serve(async (request) => {
         _error_code: null,
       });
       sent += 1;
+      if (!item.recipient_is_candidate) employerSent += 1;
     } catch (error) {
       console.error("Application notification delivery failed.", {
         outboxId: item.outbox_id,
@@ -250,5 +295,145 @@ Deno.serve(async (request) => {
     }
   }
 
-  return Response.json({ claimed: items.length, sent, failed });
+  let directClaimed = 0;
+  let directSent = 0;
+  let directFailed = 0;
+  try {
+    const directItems = await rpc<DirectApplicationEmail[]>(
+      supabaseUrl.toString(),
+      serviceKey,
+      "claim_direct_application_email_outbox",
+      { _batch_size: Math.max(1, Math.min(batchSize, 50)) },
+    );
+    directClaimed = directItems.length;
+
+    for (const item of directItems) {
+      try {
+        if (
+          item.resume_mime_type !== "application/pdf" ||
+          !Number.isInteger(item.resume_file_size_bytes) ||
+          item.resume_file_size_bytes < 1 ||
+          item.resume_file_size_bytes > 25 * 1024 * 1024
+        ) {
+          throw new Error("resume_attachment_metadata_invalid");
+        }
+
+        const fileResponse = await fetch(
+          storageObjectUrl(supabaseUrl, item.resume_storage_path),
+          {
+            method: "GET",
+            headers: {
+              apikey: serviceKey,
+              Authorization: `Bearer ${serviceKey}`,
+            },
+          },
+        );
+        if (!fileResponse.ok) {
+          throw new Error(`resume_storage_http_${fileResponse.status}`);
+        }
+        const fileBytes = new Uint8Array(await fileResponse.arrayBuffer());
+        if (
+          fileBytes.byteLength !== item.resume_file_size_bytes ||
+          new TextDecoder().decode(fileBytes.subarray(0, 5)) !== "%PDF-"
+        ) {
+          throw new Error("resume_attachment_integrity_failed");
+        }
+
+        const filename = safeFilename(item.resume_filename);
+        const coverLetter = item.cover_letter?.trim() || "";
+        const subject = `New application: ${item.job_title}`;
+        const details = [
+          `Job: ${item.job_title}`,
+          `Company: ${item.company_name}`,
+          `Candidate: ${item.candidate_name}`,
+          `Application reference: ${item.application_id}`,
+          coverLetter ? `Cover letter:\n${coverLetter}` : "",
+          "",
+          "The candidate's CV is attached as a PDF.",
+        ].filter(Boolean).join("\n");
+        const html = `<div style="font-family:Arial,sans-serif;line-height:1.55;color:#1c2b24"><h2>New job application</h2><p><strong>Position:</strong> ${escapeHtml(item.job_title)}</p><p><strong>Company:</strong> ${escapeHtml(item.company_name)}</p><p><strong>Candidate:</strong> ${escapeHtml(item.candidate_name)}</p><p><strong>Application reference:</strong> ${escapeHtml(item.application_id)}</p>${coverLetter ? `<h3>Cover letter</h3><p style="white-space:pre-wrap">${escapeHtml(coverLetter)}</p>` : ""}<p>The candidate's CV is attached as a PDF.</p></div>`;
+
+        const resendResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+            "Idempotency-Key": `application-direct/${item.outbox_id}`,
+          },
+          body: JSON.stringify({
+            from: emailFrom,
+            to: [item.recipient_email],
+            subject,
+            text: details,
+            html,
+            attachments: [{
+              filename,
+              content: bytesToBase64(fileBytes),
+              content_type: "application/pdf",
+            }],
+          }),
+        });
+        const resendResult = await resendResponse.json();
+
+        if (
+          !resendResponse.ok ||
+          typeof resendResult !== "object" ||
+          resendResult === null ||
+          typeof resendResult.id !== "string"
+        ) {
+          await rpc(supabaseUrl.toString(), serviceKey, "finish_direct_application_email", {
+            _outbox_id: item.outbox_id,
+            _provider_message_id: null,
+            _error_code: `resend_http_${resendResponse.status}`,
+          });
+          directFailed += 1;
+          continue;
+        }
+
+        await rpc(supabaseUrl.toString(), serviceKey, "finish_direct_application_email", {
+          _outbox_id: item.outbox_id,
+          _provider_message_id: resendResult.id,
+          _error_code: null,
+        });
+        directSent += 1;
+      } catch (error) {
+        console.error("Direct application CV delivery failed.", {
+          outboxId: item.outbox_id,
+          error: error instanceof Error ? error.message : "unknown_error",
+        });
+        try {
+          await rpc(supabaseUrl.toString(), serviceKey, "finish_direct_application_email", {
+            _outbox_id: item.outbox_id,
+            _provider_message_id: null,
+            _error_code:
+              error instanceof Error && /^[A-Za-z0-9_-]+$/.test(error.message)
+                ? error.message.slice(0, 80)
+                : "direct_application_delivery_error",
+          });
+        } catch (finishError) {
+          console.error("Direct application CV retry could not be scheduled.", {
+            outboxId: item.outbox_id,
+            error: finishError instanceof Error ? finishError.message : "unknown_error",
+          });
+          return response(502, "A direct application CV could not be scheduled for retry");
+        }
+        directFailed += 1;
+      }
+    }
+  } catch (error) {
+    console.error("Direct application outbox claim failed.", {
+      error: error instanceof Error ? error.message : "unknown_error",
+    });
+    return response(502, "Direct application queue is temporarily unavailable");
+  }
+
+  return Response.json({
+    claimed: items.length,
+    sent,
+    failed,
+    employer_sent: employerSent,
+    direct_claimed: directClaimed,
+    direct_sent: directSent,
+    direct_failed: directFailed,
+  });
 });
