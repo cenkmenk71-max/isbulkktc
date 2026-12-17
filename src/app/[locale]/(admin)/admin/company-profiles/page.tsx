@@ -87,6 +87,7 @@ export default async function CompanyProfileReviewPage({
     verificationPage,
     verificationPageCount,
     unassignedApplicationCompanies,
+    unassignedApplicationCompanyCount,
   } = queues;
 
   const verificationStatusLabel = (status: string) =>
@@ -285,7 +286,7 @@ export default async function CompanyProfileReviewPage({
           <p>{copy("ownerAssignmentDescription")}</p>
           <p className="admin-list-result-count">
             {copy("ownerAssignmentResultCount", {
-              count: unassignedApplicationCompanies.length,
+              count: unassignedApplicationCompanyCount,
             })}
           </p>
         </header>
