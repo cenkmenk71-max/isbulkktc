@@ -5,6 +5,10 @@ export type ApplicationNotificationDispatchResult = {
   claimed: number;
   sent: number;
   failed: number;
+  employerSent: number;
+  directClaimed: number;
+  directSent: number;
+  directFailed: number;
   status?: number;
 };
 
@@ -28,7 +32,7 @@ export async function dispatchApplicationNotifications(
   const appUrlValue = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL;
 
   if (!supabaseUrlValue || !serviceKey || !resendApiKey || !emailFrom || !appUrlValue) {
-    return { ok: false, claimed: 0, sent: 0, failed: 0 };
+    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0 };
   }
 
   let supabaseUrl: URL;
@@ -37,7 +41,7 @@ export async function dispatchApplicationNotifications(
     supabaseUrl = new URL(supabaseUrlValue);
     appUrl = new URL(appUrlValue);
   } catch {
-    return { ok: false, claimed: 0, sent: 0, failed: 0 };
+    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0 };
   }
 
   if (
@@ -89,6 +93,10 @@ export async function dispatchApplicationNotifications(
         claimed: 0,
         sent: 0,
         failed: 0,
+        employerSent: 0,
+        directClaimed: 0,
+        directSent: 0,
+        directFailed: 0,
         status: response.status,
       };
     }
@@ -102,10 +110,18 @@ export async function dispatchApplicationNotifications(
       !("failed" in value) ||
       typeof value.claimed !== "number" ||
       typeof value.sent !== "number" ||
-      typeof value.failed !== "number"
+      typeof value.failed !== "number" ||
+      !("employer_sent" in value) ||
+      typeof value.employer_sent !== "number" ||
+      !("direct_claimed" in value) ||
+      typeof value.direct_claimed !== "number" ||
+      !("direct_sent" in value) ||
+      typeof value.direct_sent !== "number" ||
+      !("direct_failed" in value) ||
+      typeof value.direct_failed !== "number"
     ) {
       console.error("Application notification worker returned an invalid response.");
-      return { ok: false, claimed: 0, sent: 0, failed: 0 };
+      return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0 };
     }
 
     return {
@@ -113,6 +129,10 @@ export async function dispatchApplicationNotifications(
       claimed: value.claimed,
       sent: value.sent,
       failed: value.failed,
+      employerSent: value.employer_sent,
+      directClaimed: value.direct_claimed,
+      directSent: value.direct_sent,
+      directFailed: value.direct_failed,
       status: response.status,
     };
   } catch (error) {
