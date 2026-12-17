@@ -102,7 +102,7 @@ test("applyToJob does not block on unverified contact email", async () => {
   const { applyToJob } = await actions();
   const state = await applyToJob(
     { status: "idle", message: "idle" },
-    validApplicationForm(),
+    validApplicationForm({ resumeId: RESUME }),
   );
 
   assert.deepEqual(state, { status: "success", message: "applied" });
@@ -116,7 +116,7 @@ test("applyToJob rejects a malformed form without reading or writing anything", 
   const { applyToJob } = await actions();
   const state = await applyToJob(
     { status: "idle", message: "idle" },
-    validApplicationForm({ jobId: "not-a-uuid" }),
+    validApplicationForm({ jobId: "not-a-uuid", resumeId: RESUME }),
   );
 
   assert.equal(state.message, "invalid");
@@ -135,7 +135,7 @@ test("applyToJob refuses a caller with no candidate profile", async () => {
   const { applyToJob } = await actions();
   const state = await applyToJob(
     { status: "idle", message: "idle" },
-    validApplicationForm(),
+    validApplicationForm({ resumeId: RESUME }),
   );
 
   assert.equal(state.message, "unauthorized");
@@ -258,7 +258,7 @@ test("applyToJob maps each RPC error code to its own message", async () => {
     const { applyToJob } = await actions();
     const state = await applyToJob(
       { status: "idle", message: "idle" },
-      validApplicationForm(),
+      validApplicationForm({ resumeId: RESUME }),
     );
     assert.equal(state.message, expected, `RPC code ${code}`);
   }
