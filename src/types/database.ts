@@ -1252,6 +1252,14 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_list_unassigned_application_companies: {
+        Args: { _search?: string | null; _limit?: number };
+        Returns: Json;
+      };
+      admin_assign_company_owner: {
+        Args: { _company_id: string; _employer_email: string };
+        Returns: number;
+      };
       admin_list_verified_companies: {
         Args: Record<PropertyKey, never>;
         Returns: {

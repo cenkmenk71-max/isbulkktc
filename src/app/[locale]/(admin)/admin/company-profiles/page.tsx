@@ -4,6 +4,7 @@ import { Building2 } from "lucide-react";
 import { AdminMfaGate } from "@/features/identity/admin-mfa-gate";
 import { CompanyProfileReviewForm } from "@/features/companies/company-profile-review-form";
 import { CompanyVerificationReviewForm } from "@/features/companies/company-verification-review-form";
+import { CompanyOwnerAssignmentForm } from "@/features/companies/company-owner-assignment-form";
 import { getAdminCompanyProfileReviewQueues } from "@/server/dal/companies";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { routing } from "@/i18n/routing";
@@ -85,6 +86,8 @@ export default async function CompanyProfileReviewPage({
     verificationCount,
     verificationPage,
     verificationPageCount,
+    unassignedApplicationCompanies,
+    unassignedApplicationCompanyCount,
   } = queues;
 
   const verificationStatusLabel = (status: string) =>
@@ -266,6 +269,52 @@ export default async function CompanyProfileReviewPage({
             ) : null}
           </div>
         </nav>
+      </section>
+
+      <section
+        className="company-review-owner-assignment"
+        aria-labelledby="company-owner-assignment-title"
+      >
+        <header className="company-review-verification-heading">
+          <p className="eyebrow">
+            <span className="eyebrow-rule" />
+            {copy("ownerAssignmentEyebrow")}
+          </p>
+          <h2 id="company-owner-assignment-title">
+            {copy("ownerAssignmentTitle")}
+          </h2>
+          <p>{copy("ownerAssignmentDescription")}</p>
+          <p className="admin-list-result-count">
+            {copy("ownerAssignmentResultCount", {
+              count: unassignedApplicationCompanyCount,
+            })}
+          </p>
+        </header>
+        {unassignedApplicationCompanies.length === 0 ? (
+          <section className="company-review-empty" role="status">
+            <Building2 size={23} aria-hidden="true" />
+            <h3>{copy("ownerAssignmentEmptyTitle")}</h3>
+            <p>{copy("ownerAssignmentEmptyDescription")}</p>
+          </section>
+        ) : (
+          <div className="company-review-list">
+            {unassignedApplicationCompanies.map((company) => (
+              <article
+                className="company-review-card"
+                key={company.company_id}
+              >
+                <h3>{company.company_name}</h3>
+                <p><code>{company.slug}</code></p>
+                <p>
+                  {copy("openApplicationCount", {
+                    count: company.application_count,
+                  })}
+                </p>
+                <CompanyOwnerAssignmentForm companyId={company.company_id} />
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="company-review-submissions" aria-labelledby="company-submissions-title">

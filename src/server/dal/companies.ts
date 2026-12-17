@@ -210,6 +210,18 @@ type AdminCompanyQueuePayload = {
   items: CompanyVerificationQueue;
 };
 
+export type AdminUnassignedApplicationCompany = {
+  company_id: string;
+  company_name: string;
+  slug: string;
+  application_count: number;
+};
+
+type AdminUnassignedApplicationCompanyPayload = {
+  totalCount: number;
+  items: AdminUnassignedApplicationCompany[];
+};
+
 export async function getAdminCompanyProfileReviewQueues(input: {
   search?: string;
   verificationStatus?: "all" | "pending" | "rejected" | "verified";
@@ -224,6 +236,8 @@ export async function getAdminCompanyProfileReviewQueues(input: {
   verificationCount: number;
   verificationPage: number;
   verificationPageCount: number;
+  unassignedApplicationCompanies: AdminUnassignedApplicationCompany[];
+  unassignedApplicationCompanyCount: number;
 }> {
   await requirePlatformRole("platform_admin");
   const supabase = await createSupabaseServerClient();
@@ -262,13 +276,17 @@ export async function getAdminCompanyProfileReviewQueues(input: {
     return query;
   };
 
-  const [submissionResult, companyResult] = await Promise.all([
+  const [submissionResult, companyResult, unassignedCompanyResult] = await Promise.all([
     buildSubmissionQuery(requestedSubmissionsPage),
     supabase.rpc("admin_list_company_records_page", {
       _search: search || null,
       _status: verificationStatus,
       _limit: ADMIN_COMPANY_PAGE_SIZE,
       _offset: (requestedCompaniesPage - 1) * ADMIN_COMPANY_PAGE_SIZE,
+    }),
+    supabase.rpc("admin_list_unassigned_application_companies", {
+      _search: search || null,
+      _limit: 100,
     }),
   ]);
 
@@ -284,6 +302,29 @@ export async function getAdminCompanyProfileReviewQueues(input: {
     throw new Error("Company verification records could not be loaded.", {
       cause: companyResult.error,
     });
+  }
+  if (unassignedCompanyResult.error) {
+    throw new Error("Unassigned application companies could not be loaded.", {
+      cause: unassignedCompanyResult.error,
+    });
+  }
+
+  const unassignedPayload =
+    unassignedCompanyResult.data as unknown as AdminUnassignedApplicationCompanyPayload | null;
+  if (
+    !unassignedPayload ||
+    !Number.isSafeInteger(unassignedPayload.totalCount) ||
+    !Array.isArray(unassignedPayload.items) ||
+    !unassignedPayload.items.every(
+      (company) =>
+        typeof company.company_id === "string" &&
+        typeof company.company_name === "string" &&
+        typeof company.slug === "string" &&
+        Number.isSafeInteger(company.application_count) &&
+        company.application_count > 0,
+    )
+  ) {
+    throw new Error("The unassigned application company queue returned an invalid result.");
   }
 
   const companyPayload = companyResult.data as unknown as AdminCompanyQueuePayload | null;
@@ -347,6 +388,8 @@ export async function getAdminCompanyProfileReviewQueues(input: {
     verificationCount,
     verificationPage,
     verificationPageCount,
+    unassignedApplicationCompanies: unassignedPayload.items,
+    unassignedApplicationCompanyCount: unassignedPayload.totalCount,
   };
 }
 

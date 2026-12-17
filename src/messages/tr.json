@@ -1763,6 +1763,23 @@
       "invalid": "Şirket kaydı geçerli değil. Sayfayı yenileyip tekrar deneyin.",
       "notFound": "Şirket kaydı bulunamadı veya daha önce silinmiş.",
       "failed": "Şirket silinemedi. İlişkili kayıtları ve denetim günlüğünü kontrol edin."
+    },
+    "ownerAssignmentEyebrow": "İŞVEREN HESABI BAĞLAMA",
+    "ownerAssignmentTitle": "Açık başvurusu bulunan, işveren hesabı henüz bağlanmamış şirketler",
+    "ownerAssignmentDescription": "Yalnızca şirketle ilişkisi doğrulanmış, e-postası teyitli ve aktif işveren hesabını girin. Bağlama işlemi son 90 gündeki açık başvuruların bildirimini güvenli şekilde kuyruğa ekler. Herkese açık şirket e-postası veya telefon numarası alıcı olarak kullanılmaz.",
+    "ownerAssignmentResultCount": "İşveren hesabı bekleyen şirket: {count}",
+    "ownerAssignmentEmptyTitle": "İşveren hesabı bekleyen açık başvuru yok",
+    "ownerAssignmentEmptyDescription": "Doğrulanmış şirketlerde son 90 gün içinde işveren hesabı bağlanmamış açık başvuru bulunduğunda burada görünür.",
+    "openApplicationCount": "Son 90 gündeki açık başvuru: {count}",
+    "ownerEmailLabel": "İşveren hesabının doğrulanmış e-posta adresi",
+    "ownerEmailPlaceholder": "isveren@ornek.com",
+    "assignOwner": "Hesabı bağla ve bildirimleri kuyruğa al",
+    "ownerAssignmentMessages": {
+      "unauthorized": "Bu işlem için güncel MFA doğrulaması olan yönetici yetkisi gerekir.",
+      "invalid": "Şirket veya e-posta bilgisi geçerli değil.",
+      "accountNotEligible": "Bu adres, e-postası doğrulanmış ve aktif işveren hesabıyla eşleşmiyor. İşverenin önce hesap açıp e-postasını doğrulaması gerekir.",
+      "failed": "İşveren hesabı bağlanamadı. Sayfayı yenileyip tekrar deneyin.",
+      "assigned": "İşveren hesabı bağlandı. {count} başvuru bildirimi e-posta kuyruğuna eklendi."
     }
   },
   "Freelance": {

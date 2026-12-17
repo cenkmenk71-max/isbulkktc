@@ -1763,6 +1763,23 @@
       "invalid": "Der Unternehmenseintrag ist ungültig. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
       "notFound": "Der Unternehmenseintrag wurde nicht gefunden oder bereits gelöscht.",
       "failed": "Das Unternehmen konnte nicht gelöscht werden. Prüfen Sie verknüpfte Datensätze und das Audit-Protokoll."
+    },
+    "ownerAssignmentEyebrow": "ARBEITGEBERKONTO VERKNÜPFEN",
+    "ownerAssignmentTitle": "Verifizierte Unternehmen mit offenen Bewerbungen ohne aktiven Inhaber",
+    "ownerAssignmentDescription": "Geben Sie nur ein aktives Arbeitgeberkonto mit bestätigter E-Mail-Adresse an, dessen Zugehörigkeit zum Unternehmen geprüft wurde. Die Verknüpfung stellt Benachrichtigungen für offene Bewerbungen der letzten 90 Tage in die Warteschlange. Öffentliche Unternehmens-E-Mails und Telefonnummern werden nicht als Empfängeridentität verwendet.",
+    "ownerAssignmentResultCount": "Unternehmen ohne verknüpftes Arbeitgeberkonto: {count}",
+    "ownerAssignmentEmptyTitle": "Keine offenen Bewerbungen warten auf ein Arbeitgeberkonto",
+    "ownerAssignmentEmptyDescription": "Hier erscheinen verifizierte Unternehmen mit aktuellen offenen Bewerbungen und ohne aktiven Inhaber.",
+    "openApplicationCount": "Offene Bewerbungen in den letzten 90 Tagen: {count}",
+    "ownerEmailLabel": "Bestätigte E-Mail-Adresse des Arbeitgeberkontos",
+    "ownerEmailPlaceholder": "arbeitgeber@beispiel.de",
+    "assignOwner": "Konto verknüpfen und Benachrichtigungen einreihen",
+    "ownerAssignmentMessages": {
+      "unauthorized": "Für diese Aktion sind Administratorrechte und eine aktuelle MFA-Prüfung erforderlich.",
+      "invalid": "Unternehmen oder E-Mail-Adresse sind ungültig.",
+      "accountNotEligible": "Diese Adresse gehört nicht zu einem aktiven Arbeitgeberkonto mit bestätigter E-Mail-Adresse. Der Arbeitgeber muss sich zuerst registrieren und die E-Mail bestätigen.",
+      "failed": "Das Arbeitgeberkonto konnte nicht verknüpft werden. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
+      "assigned": "Das Arbeitgeberkonto wurde verknüpft. Benachrichtigungen für {count} Bewerbungen wurden in die E-Mail-Warteschlange gestellt."
     }
   },
   "Freelance": {
