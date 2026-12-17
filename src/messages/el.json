@@ -1174,7 +1174,8 @@
       "confirmationId": "Application: {applicationId}",
       "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
       "confirmationDashboard": "Track your applications",
-      "dashboardLink": "Go to my applications"
+      "dashboardLink": "Go to my applications",
+      "resumeRequired": "Επιλέξτε ένα βιογραφικό ώστε ο εργοδότης να λάβει και να εξετάσει την αίτησή σας."
     }
   },
   "CVManagement": {
@@ -1215,7 +1216,8 @@
       "updated": "Το CV μετονομάστηκε.",
       "reordered": "Η σειρά των CV ενημερώθηκε.",
       "uploadFailed": "Δεν ήταν δυνατή η ανέβασμα του CV. Προσπαθήστε ξανά.",
-      "registerFailed": "Δεν ήταν δυνατή η εγγραφή του CV. Προσπαθήστε ξανά."
+      "registerFailed": "Δεν ήταν δυνατή η εγγραφή του CV. Προσπαθήστε ξανά.",
+      "inUse": "Αυτό το βιογραφικό είναι συνημμένο σε αίτηση και δεν μπορεί να διαγραφεί όσο ο εργοδότης μπορεί να την εξετάζει."
     }
   },
   "CompanyDirectory": {
