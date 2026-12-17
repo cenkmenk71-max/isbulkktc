@@ -2270,7 +2270,28 @@
       "bulkCreated": "Anzeigen wurden zur Prüfwarteschlange hinzugefügt. Erstellt:",
       "bulkCreateFailed": "Die Sammelerstellung ist fehlgeschlagen. Prüfen Sie Unternehmen und Pflichtfelder; möglicherweise existiert die Anzeige bereits.",
       "pendingStatus": "Prüfung ausstehend",
-      "selectJob": "Anzeige auswählen"
+      "selectJob": "Anzeige auswählen",
+      "applicationEmailField": "E-Mail für den Bewerbungseingang",
+      "applicationEmailPlaceholder": "hr@company.com",
+      "applicationEmailHint": "Der vom Bewerber ausgewählte Lebenslauf wird als PDF-Anhang an diese Adresse gesendet. Geben Sie nur eine bestätigte, dem Arbeitgeber gehörende Adresse an.",
+      "deliveryTitle": "Zustellung von Bewerbungen und Lebensläufen",
+      "deliveryDesc": "Vom Administrator verwaltete Stellen benötigen keine Unternehmensprüfung oder Arbeitgeber-Dashboard. Legen Sie hier den tatsächlichen Empfänger je Stelle fest. Neue Bewerbungen senden den Lebenslauf als PDF-Anhang an diese Adresse. Der Verifizierungs- und Paketablauf normaler Arbeitgeberkonten bleibt unverändert.",
+      "deliveryEmpty": "Keine Plattform-Stellen in der Bewerbungszustellungswarteschlange.",
+      "deliveryJobStatus": "Stellenstatus: {status}",
+      "deliveryWithCv": "Bewerbungen mit Lebenslauf",
+      "deliveryWithoutCv": "Bewerbungen ohne Lebenslauf",
+      "deliveryProviderAccepted": "Vom E-Mail-Anbieter angenommen",
+      "deliveryConfirmed": "Als zugestellt bestätigt",
+      "deliveryRecipientLabel": "E-Mail-Adresse des Arbeitgebers für Bewerbungen",
+      "deliveryRecipientPlaceholder": "hr@company.com",
+      "deliverySave": "Empfänger speichern und bestehende Bewerbungen senden",
+      "deliverySaving": "Wird gespeichert und eingereiht…",
+      "deliverySaved": "Gespeichert. {queued} Bewerbungen mit Lebenslauf wurden eingereiht; {withoutResume} haben keinen Lebenslauf. Vom Anbieter angenommen: {providerAccepted}; fehlgeschlagen: {providerFailed}.",
+      "deliveryMessages": {
+        "unauthorized": "Für diese Aktion sind Administratorrechte und eine aktuelle MFA-Prüfung erforderlich.",
+        "invalid": "Geben Sie eine gültige Arbeitgeber-E-Mail-Adresse ein.",
+        "failed": "Der Zustellungsempfänger konnte nicht gespeichert werden. Aktualisieren Sie die Seite und versuchen Sie es erneut."
+      }
     }
   },
   "TalentPool": {
