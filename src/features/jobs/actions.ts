@@ -787,6 +787,7 @@ export async function adminBulkCreateJobs(
       jobType: job.jobType,
       workplaceMode: job.workplaceMode,
       district: job.district,
+      applicationContactEmail: job.applicationContactEmail,
     };
   });
 
