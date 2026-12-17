@@ -94,6 +94,25 @@ export type SuppressionDecision =
   | { suppress: true; reason: string }
   | { suppress: false };
 
+export type ApplicationDeliveryEventType =
+  | "email.delivered"
+  | "email.delivery_delayed"
+  | "email.bounced"
+  | "email.complained"
+  | "email.failed";
+
+export function isApplicationDeliveryEvent(
+  type: string | undefined,
+): type is ApplicationDeliveryEventType {
+  return (
+    type === "email.delivered" ||
+    type === "email.delivery_delayed" ||
+    type === "email.bounced" ||
+    type === "email.complained" ||
+    type === "email.failed"
+  );
+}
+
 /**
  * Which events must remove an address from future sends.
  *
