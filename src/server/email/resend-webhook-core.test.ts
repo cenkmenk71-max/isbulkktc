@@ -167,6 +167,7 @@ test("application delivery events are explicitly recognized for tracking", () =>
     "email.bounced",
     "email.complained",
     "email.failed",
+    "email.suppressed",
   ]) {
     assert.equal(isApplicationDeliveryEvent(type), true, type);
   }
