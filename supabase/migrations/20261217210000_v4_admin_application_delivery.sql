@@ -696,7 +696,7 @@ begin
   if v_admin_delivery and (
        v_recipient_email is null
        or char_length(v_recipient_email) > 254
-       or v_recipient_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+       or v_recipient_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
   ) then
     raise exception 'This admin listing is not accepting applications until its delivery e-mail is configured.'
       using errcode = '22023';
