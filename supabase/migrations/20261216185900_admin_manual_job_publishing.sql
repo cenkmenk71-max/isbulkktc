@@ -89,54 +89,49 @@ grant execute on function public.admin_publish_approved_job(uuid) to authenticat
 do $migration$
 declare
   v_definition text;
+  v_old_guard text;
+  v_new_guard text;
 begin
+  -- Reconcile both a fresh database (old guard) and a database where this
+  -- migration's effects have already been applied (new guard). This makes the
+  -- migration safe when its ledger version is corrected to the production ID.
+  v_old_guard := 'and c.verification_status = ''verified''';
+  v_new_guard := 'and (c.verification_status = ''verified'' or j.admin_published)';
+
   v_definition := pg_catalog.pg_get_functiondef(
     'public.search_public_jobs(text,text,text,text,integer)'::pg_catalog.regprocedure
   );
-  if pg_catalog.strpos(
-    v_definition,
-    'and c.verification_status = ''verified'''
-  ) = 0 then
-    raise exception 'Expected company-verification guard was not found in search_public_jobs.';
+  if pg_catalog.strpos(v_definition, v_new_guard) = 0 then
+    if pg_catalog.strpos(v_definition, v_old_guard) = 0 then
+      raise exception 'Expected company-verification guard was not found in search_public_jobs.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old_guard, v_new_guard);
+    execute v_definition;
   end if;
-  v_definition := pg_catalog.replace(
-    v_definition,
-    'and c.verification_status = ''verified''',
-    'and (c.verification_status = ''verified'' or j.admin_published)'
-  );
-  execute v_definition;
 
   v_definition := pg_catalog.pg_get_functiondef(
     'public.get_public_job_details(text)'::pg_catalog.regprocedure
   );
-  if pg_catalog.strpos(
-    v_definition,
-    'and c.verification_status = ''verified'''
-  ) = 0 then
-    raise exception 'Expected company-verification guard was not found in get_public_job_details.';
+  if pg_catalog.strpos(v_definition, v_new_guard) = 0 then
+    if pg_catalog.strpos(v_definition, v_old_guard) = 0 then
+      raise exception 'Expected company-verification guard was not found in get_public_job_details.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old_guard, v_new_guard);
+    execute v_definition;
   end if;
-  v_definition := pg_catalog.replace(
-    v_definition,
-    'and c.verification_status = ''verified''',
-    'and (c.verification_status = ''verified'' or j.admin_published)'
-  );
-  execute v_definition;
 
+  v_old_guard := 'c.verification_status = ''verified''';
+  v_new_guard := '(c.verification_status = ''verified'' or j.admin_published)';
   v_definition := pg_catalog.pg_get_functiondef(
     'public.search_public_job_previews(text,text,text,text,integer)'::pg_catalog.regprocedure
   );
-  if pg_catalog.strpos(
-    v_definition,
-    'c.verification_status = ''verified'''
-  ) = 0 then
-    raise exception 'Expected company-verification guard was not found in search_public_job_previews.';
+  if pg_catalog.strpos(v_definition, v_new_guard) = 0 then
+    if pg_catalog.strpos(v_definition, v_old_guard) = 0 then
+      raise exception 'Expected company-verification guard was not found in search_public_job_previews.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old_guard, v_new_guard);
+    execute v_definition;
   end if;
-  v_definition := pg_catalog.replace(
-    v_definition,
-    'c.verification_status = ''verified''',
-    '(c.verification_status = ''verified'' or j.admin_published)'
-  );
-  execute v_definition;
 end;
 $migration$;
 
