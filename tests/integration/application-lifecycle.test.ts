@@ -83,6 +83,22 @@ function signedIn(script: Parameters<typeof resetBoundary>[0] = {}) {
   });
 }
 
+function withEnv(vars: Record<string, string | undefined>): () => void {
+  const saved: Record<string, string | undefined> = {};
+  for (const [key, value] of Object.entries(vars)) {
+    saved[key] = process.env[key];
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  return () => {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  };
+}
+
+
 // ---------------------------------------------------------------------------
 // applyToJob — the share-contact-email guard and the RPC outcome mapping
 // ---------------------------------------------------------------------------
@@ -167,6 +183,104 @@ test("applyToJob sends the parsed form to the RPC and reports applied", async ()
     _share_contact_email: false,
     _resume_id: RESUME,
   });
+});
+
+test("a submitted CV is committed before the immediate secure email dispatch", async () => {
+  signedIn({
+    tables: {
+      profiles: { data: fakeProfileRow({ id: USER }), error: null },
+      candidate_profiles: { data: { user_id: USER }, error: null },
+    },
+    rpcs: { apply_to_job: { data: APPLICATION, error: null } },
+  });
+
+  const previousFetch = globalThis.fetch;
+  const dispatchRequests: { url: string; headers: Headers; body: Record<string, unknown> }[] = [];
+  globalThis.fetch = (async (input, init) => {
+    dispatchRequests.push({
+      url: String(input),
+      headers: new Headers(init?.headers),
+      body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+    });
+    return Response.json({ claimed: 2, sent: 2, failed: 0 });
+  }) as typeof fetch;
+  const restore = withEnv({
+    NEXT_PUBLIC_SUPABASE_URL: "https://uwmhquvzbilbfzdrlxmb.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "integration-service-role-key",
+    RESEND_API_KEY: "integration-resend-api-key",
+    RESEND_FROM_EMAIL: "İşBul KKTC <info@isbulkktc.com>",
+    APP_URL: "https://isbulkktc.com",
+  });
+
+  try {
+    const { applyToJob } = await actions();
+    const state = await applyToJob(
+      { status: "idle", message: "idle" },
+      validApplicationForm({ resumeId: RESUME }),
+    );
+
+    assert.deepEqual(state, {
+      status: "success",
+      message: "applied",
+      applicationId: APPLICATION,
+    });
+    assert.equal(rpcCalls("apply_to_job").length, 1);
+    assert.equal(dispatchRequests.length, 1);
+    assert.equal(
+      dispatchRequests[0].url,
+      "https://uwmhquvzbilbfzdrlxmb.supabase.co/functions/v1/send-application-notifications",
+    );
+    assert.equal(dispatchRequests[0].headers.get("authorization"), "Bearer integration-service-role-key");
+    assert.equal(dispatchRequests[0].headers.get("x-resend-api-key"), "integration-resend-api-key");
+    assert.equal(dispatchRequests[0].headers.get("x-resend-from-email"), "İşBul KKTC <info@isbulkktc.com>");
+    assert.equal(dispatchRequests[0].headers.get("x-app-url"), "https://isbulkktc.com/");
+    assert.equal(dispatchRequests[0].body._batch_size, 50);
+  } finally {
+    globalThis.fetch = previousFetch;
+    restore();
+  }
+});
+
+test("email provider downtime does not turn a committed application into a failed application", async () => {
+  signedIn({
+    tables: {
+      profiles: { data: fakeProfileRow({ id: USER }), error: null },
+      candidate_profiles: { data: { user_id: USER }, error: null },
+    },
+    rpcs: { apply_to_job: { data: APPLICATION, error: null } },
+  });
+
+  const previousFetch = globalThis.fetch;
+  const previousWarn = console.warn;
+  globalThis.fetch = (async () =>
+    Response.json({ message: "Unauthorized" }, { status: 401 })) as typeof fetch;
+  console.warn = () => {};
+  const restore = withEnv({
+    NEXT_PUBLIC_SUPABASE_URL: "https://uwmhquvzbilbfzdrlxmb.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "integration-service-role-key",
+    RESEND_API_KEY: "integration-resend-api-key",
+    RESEND_FROM_EMAIL: "İşBul KKTC <info@isbulkktc.com>",
+    APP_URL: "https://isbulkktc.com",
+  });
+
+  try {
+    const { applyToJob } = await actions();
+    const state = await applyToJob(
+      { status: "idle", message: "idle" },
+      validApplicationForm({ resumeId: RESUME }),
+    );
+
+    assert.deepEqual(state, {
+      status: "success",
+      message: "applied",
+      applicationId: APPLICATION,
+    });
+    assert.equal(rpcCalls("apply_to_job").length, 1);
+  } finally {
+    globalThis.fetch = previousFetch;
+    console.warn = previousWarn;
+    restore();
+  }
 });
 
 test("applyToJob rejects a missing CV before creating an application", async () => {
