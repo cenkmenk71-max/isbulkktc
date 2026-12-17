@@ -2312,7 +2312,7 @@
       "deliveryRecipientPlaceholder": "hr@company.com",
       "deliverySave": "Сохранить адрес и отправить существующие заявки",
       "deliverySaving": "Сохранение и постановка в очередь…",
-      "deliverySaved": "Сохранено. В очередь добавлено заявок с резюме: {queued}; без резюме: {withoutResume}. Принято провайдером: {providerAccepted}; ошибок: {providerFailed}.",
+      "deliverySaved": "Сохранено. В очередь доставки добавлено заявок с резюме: {queued}; без резюме: {withoutResume}. Счётчики доставки обновятся после обработки провайдером.",
       "deliveryMessages": {
         "unauthorized": "Требуются права администратора и актуальная проверка MFA.",
         "invalid": "Введите действительный адрес электронной почты работодателя.",
