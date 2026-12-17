@@ -116,11 +116,20 @@ begin
     where j.publication_source = 'platform'
       and (
         j.admin_published
-        or exists (
-          select 1 from public.applications recent
-          where recent.job_id = j.id
-            and recent.status in ('submitted','reviewing','shortlisted')
-            and recent.created_at >= now() - interval '180 days'
+        or (
+          exists (
+            select 1 from public.applications recent
+            where recent.job_id = j.id
+              and recent.status in ('submitted','reviewing','shortlisted')
+              and recent.created_at >= now() - interval '180 days'
+          )
+          and not exists (
+            select 1
+            from public.company_members member
+            where member.company_id = j.company_id
+              and member.status = 'active'
+              and member.membership_role in ('owner','recruiter')
+          )
         )
       )
     group by j.id, j.title, j.status, j.admin_published,
@@ -202,6 +211,17 @@ begin
   if not found then
     raise exception 'A platform-owned listing is required.'
       using errcode = '22023';
+  end if;
+
+  if not v_job.admin_published and exists (
+    select 1
+    from public.company_members member
+    where member.company_id = v_job.company_id
+      and member.status = 'active'
+      and member.membership_role in ('owner','recruiter')
+  ) then
+    raise exception 'A listing with an active employer account must use the normal employer delivery workflow.'
+      using errcode = '42501';
   end if;
 
   update public.jobs
@@ -501,6 +521,7 @@ begin
           when bool_or(o.delivery_status = 'complained') then 'bounced'
           when bool_or(o.delivery_status = 'provider_accepted') then 'provider_accepted'
           when bool_or(o.delivery_status = 'delayed') then 'delayed'
+          when bool_or(o.delivery_status = 'failed') then 'failed'
           else 'queued'
         end
         from public.notifications n
