@@ -55,7 +55,9 @@ export async function dispatchApplicationNotifications(
   );
 
   try {
-    const response = await fetch(
+    // Read through globalThis so runtime/test harness overrides of the
+    // platform fetch implementation are honoured consistently (Node and Bun).
+    const response = await globalThis.fetch(
       new URL("/functions/v1/send-application-notifications", supabaseUrl),
       {
         method: "POST",
