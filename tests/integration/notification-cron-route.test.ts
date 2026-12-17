@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import "../unit/support/server-only-hook";
+
 const route = () => import("@/app/api/cron/send-application-notifications/route");
 const CRON_SECRET = "integration-notification-cron-secret";
 const SERVICE_KEY = "integration-service-role-key";
