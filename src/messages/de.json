@@ -2318,7 +2318,8 @@
         "invalid": "Geben Sie eine gültige Arbeitgeber-E-Mail-Adresse ein.",
         "failed": "Der Zustellungsempfänger konnte nicht gespeichert werden. Aktualisieren Sie die Seite und versuchen Sie es erneut."
       },
-      "deliveryEyebrow": "BEWERBUNGSZUSTELLUNG"
+      "deliveryEyebrow": "BEWERBUNGSZUSTELLUNG",
+      "deliveryMustBeConfiguredFirst": "Speichern Sie zuerst die tatsächliche Arbeitgeber-E-Mail-Adresse im Abschnitt „Bewerbungs- und Lebenslaufzustellung“ unten."
     }
   },
   "TalentPool": {
