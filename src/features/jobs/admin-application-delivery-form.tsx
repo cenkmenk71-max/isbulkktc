@@ -86,7 +86,11 @@ export function AdminApplicationDeliveryForm({
                 queued: state.queued ?? 0,
                 withoutResume: state.withoutResume ?? 0,
               })
-            : copy(`deliveryMessages.${state.message}`)}
+            : state.message === "unauthorized"
+              ? copy("deliveryMessages.unauthorized")
+              : state.message === "invalid"
+                ? copy("deliveryMessages.invalid")
+                : copy("deliveryMessages.failed")}
         </p>
       ) : null}
     </article>
