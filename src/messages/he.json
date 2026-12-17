@@ -2317,7 +2317,8 @@
         "unauthorized": "An administrator with current MFA verification is required.",
         "invalid": "Enter a valid employer e-mail address.",
         "failed": "The delivery recipient could not be saved. Refresh and try again."
-      }
+      },
+      "deliveryEyebrow": "APPLICATION DELIVERY"
     }
   },
   "TalentPool": {
