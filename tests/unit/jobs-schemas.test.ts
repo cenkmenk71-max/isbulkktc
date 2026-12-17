@@ -143,40 +143,35 @@ test("application input rejects malformed ids and overlong cover letters", () =>
   );
 });
 
-test("application input accepts an optional resume id and defaults it to null", () => {
-  const base = {
-    jobId: "30000000-0000-4000-8000-000000000001",
-    coverLetter: "I am a good fit for this role.",
-  };
-
-  assert.equal(applyToJobSchema.safeParse({ ...base }).success, true);
-  assert.equal(
-    applyToJobSchema.parse({ ...base }).resumeId,
-    null,
-  );
+test("application input requires a CV and keeps the cover letter optional", () => {
+  const jobId = "30000000-0000-4000-8000-000000000001";
+  const resumeId = "40000000-0000-4000-8000-000000000001";
 
   assert.equal(
     applyToJobSchema.safeParse({
-      ...base,
-      resumeId: "40000000-0000-4000-8000-000000000001",
+      jobId,
+      coverLetter: "I am a good fit for this role.",
     }).success,
-    true,
+    false,
+    "an application without a CV is invalid",
   );
-  assert.equal(
-    applyToJobSchema.parse({ ...base, resumeId: "40000000-0000-4000-8000-000000000001" }).resumeId,
-    "40000000-0000-4000-8000-000000000001",
-  );
+
+  const parsedWithoutCoverLetter = applyToJobSchema.parse({ jobId, resumeId });
+  assert.equal(parsedWithoutCoverLetter.resumeId, resumeId);
+  assert.equal(parsedWithoutCoverLetter.coverLetter, "");
 
   assert.equal(
     applyToJobSchema.safeParse({
-      ...base,
+      jobId,
+      coverLetter: "I am a good fit for this role.",
       resumeId: "not-a-uuid",
     }).success,
     false,
   );
   assert.equal(
     applyToJobSchema.safeParse({
-      ...base,
+      jobId,
+      coverLetter: "",
       resumeId: "",
     }).success,
     false,
