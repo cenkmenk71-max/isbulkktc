@@ -1,6 +1,6 @@
 begin;
 
-select plan(24);
+select plan(29);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -211,15 +211,15 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$select public.apply_to_job(
+  $select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000004',
-      'Normal job without candidate CV ownership.',
+      'Normal job without a company member.',
       false,
-      'b8300000-0000-4000-8000-000000000002'
-    )$$,
+      'b8300000-0000-4000-8000-000000000001'
+    )$,
   '22023',
   null,
-  'a normal employer listing cannot accept another candidate CV'
+  'a normal employer listing cannot skip active owner membership'
 );
 
 select throws_ok(
@@ -283,15 +283,51 @@ select throws_ok(
 );
 
 select lives_ok(
-  $$select public.admin_update_job_application_contact(
+  $select public.admin_update_job_application_contact(
       'b8200000-0000-4000-8000-000000000005',
       'hr-approved@example.test'
-    )$$,
+    )$,
   'an approved platform listing can receive an admin-selected recipient before publication'
 );
 
+select throws_ok(
+  $select public.admin_bulk_create_jobs(
+    '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job Missing Delivery","slug":"manual-test-job-missing-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test."}]'::jsonb
+  )$,
+  '22023',
+  null,
+  'admin bulk-created listings cannot be created without an application delivery email'
+);
+
 select lives_ok(
-  $$select public.admin_publish_approved_job('b8200000-0000-4000-8000-000000000005')$$,
+  $select public.admin_bulk_create_jobs(
+    '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job With Delivery","slug":"manual-test-job-with-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test.","jobType":"full_time","workplaceMode":"on_site","district":"Girne","applicationContactEmail":"jobs-admin@example.test"}]'::jsonb
+  )$,
+  'admin bulk job creation accepts a valid recipient address'
+);
+
+select is(
+  (
+    select application_contact_email
+    from public.jobs
+    where slug = 'manual-test-job-with-delivery'
+  ),
+  'jobs-admin@example.test',
+  'admin bulk-created jobs persist the explicitly selected delivery recipient'
+);
+
+select is(
+  (
+    select admin_application_delivery
+    from public.jobs
+    where slug = 'manual-test-job-with-delivery'
+  ),
+  true,
+  'admin bulk-created jobs are marked for direct employer delivery'
+);
+
+select lives_ok(
+  $select public.admin_publish_approved_job('b8200000-0000-4000-8000-000000000005')$,
   'an MFA administrator can publish an approved listing once a direct recipient is configured'
 );
 
