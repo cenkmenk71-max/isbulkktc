@@ -45,6 +45,18 @@ export default async function CandidateDashboardPage() {
     listMyResumes(),
   ]);
 
+  const deliveryStateKeys = {
+    resume_missing: "applicationDeliveryStates.resume_missing",
+    not_configured: "applicationDeliveryStates.not_configured",
+    queued: "applicationDeliveryStates.queued",
+    provider_accepted: "applicationDeliveryStates.provider_accepted",
+    delivered: "applicationDeliveryStates.delivered",
+    delayed: "applicationDeliveryStates.delayed",
+    bounced: "applicationDeliveryStates.bounced",
+    complained: "applicationDeliveryStates.complained",
+    failed: "applicationDeliveryStates.failed",
+  } as const;
+
   const dateTime = (value: string) =>
     new Intl.DateTimeFormat(user.locale, {
       dateStyle: "medium",
@@ -169,7 +181,11 @@ export default async function CandidateDashboardPage() {
                         className="candidate-application-view-state"
                         data-delivery-state={application.employer_delivery_status}
                       >
-                        {copy(`applicationDeliveryStates.${application.employer_delivery_status}`)}
+                        {copy(
+                          application.employer_delivery_status in deliveryStateKeys
+                            ? deliveryStateKeys[application.employer_delivery_status as keyof typeof deliveryStateKeys]
+                            : "applicationDeliveryStates.queued",
+                        )}
                       </dd>
                     </div>
                   </dl>
