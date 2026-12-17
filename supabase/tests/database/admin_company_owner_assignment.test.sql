@@ -273,6 +273,8 @@ select is(
   'the target user receives an active owner membership'
 );
 
+reset role;
+
 select is(
   (
     select count(*)::integer
@@ -301,6 +303,8 @@ select is(
   'the employer notification is queued for the transactional email worker'
 );
 
+set local role authenticated;
+
 select is(
   public.admin_assign_company_owner(
     '87100000-0000-4000-8000-000000000001',
@@ -309,6 +313,8 @@ select is(
   1,
   'repeating the owner assignment remains safe and idempotent'
 );
+
+reset role;
 
 select is(
   (
@@ -337,6 +343,8 @@ select is(
   1,
   'repeating the assignment does not duplicate email outbox records'
 );
+
+set local role authenticated;
 
 select is(
   (public.admin_list_unassigned_application_companies(null, 50) ->> 'totalCount')::integer,
