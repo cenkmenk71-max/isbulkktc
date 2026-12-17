@@ -1174,7 +1174,8 @@
       "confirmationId": "Application: {applicationId}",
       "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
       "confirmationDashboard": "Track your applications",
-      "dashboardLink": "Go to my applications"
+      "dashboardLink": "Go to my applications",
+      "resumeRequired": "برای دریافت و بررسی درخواست شما توسط کارفرما، یک رزومه انتخاب کنید."
     }
   },
   "CVManagement": {
@@ -1215,7 +1216,8 @@
       "updated": "CV تغییر نام یافت.",
       "reordered": "ترتیب CVها به‌روزرسانی شد.",
       "uploadFailed": "بارگذاری CV ممکن نشد. دوباره تلاش کنید.",
-      "registerFailed": "ثبت CV ممکن نشد. دوباره تلاش کنید."
+      "registerFailed": "ثبت CV ممکن نشد. دوباره تلاش کنید.",
+      "inUse": "این رزومه به یک درخواست شغلی پیوست شده است و تا زمانی که کارفرما ممکن است آن را بررسی کند، قابل حذف نیست."
     }
   },
   "CompanyDirectory": {
