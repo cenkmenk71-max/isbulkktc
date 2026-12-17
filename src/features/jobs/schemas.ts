@@ -68,8 +68,9 @@ export const companyJobPackageAssignmentSchema = z.object({
 
 export const applyToJobSchema = z.object({
   jobId: z.string().uuid(),
-  coverLetter: z.string().trim().max(5000),
-  resumeId: z.string().uuid().nullish().default(null),
+  // A cover letter is optional; the CV is required for a valid application.
+  coverLetter: z.string().trim().max(5000).default(""),
+  resumeId: z.string().uuid(),
 });
 
 export const applicationTransitionSchema = z.object({
