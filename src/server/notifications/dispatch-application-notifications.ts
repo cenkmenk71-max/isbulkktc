@@ -69,7 +69,7 @@ export async function dispatchApplicationNotifications(
           // Edge Function authenticates the service-role bearer first and
           // never logs these headers.
           "x-resend-api-key": resendApiKey,
-          "x-resend-from-email": emailFrom,
+          "x-resend-from-email-base64": Buffer.from(emailFrom, "utf8").toString("base64"),
           "x-app-url": appUrl.toString(),
         },
         body: JSON.stringify({
