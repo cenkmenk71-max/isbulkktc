@@ -64,7 +64,7 @@ export default async function AdminJobsPage({ params, searchParams }: AdminJobsP
     { data: deliveryQueueData, error: deliveryQueueError },
   ] = await Promise.all([
     supabase.from("jobs")
-      .select("id, title, slug, company_id, created_at", { count: "exact" })
+       .select("id, title, slug, company_id, created_at, application_contact_email, admin_application_delivery", { count: "exact" })
       .eq("publication_source", "platform")
       .eq("status", "approved")
       .order("created_at", { ascending: false })
@@ -153,7 +153,21 @@ export default async function AdminJobsPage({ params, searchParams }: AdminJobsP
                   </div>
                   <form action={adminPublishApprovedJob}>
                     <input name="jobId" type="hidden" value={job.id} />
-                    <button className="button button-dark" type="submit">{adminCopy.button}</button>
+                    <button
+                      className="button button-dark"
+                      disabled={!job.admin_application_delivery || !job.application_contact_email?.trim()}
+                      title={!job.admin_application_delivery || !job.application_contact_email?.trim()
+                        ? copy("deliveryMustBeConfiguredFirst")
+                        : undefined}
+                      type="submit"
+                    >
+                      {adminCopy.button}
+                    </button>
+                    {!job.admin_application_delivery || !job.application_contact_email?.trim() ? (
+                      <small className="admin-job-review-publish-hint">
+                        {copy("deliveryMustBeConfiguredFirst")}
+                      </small>
+                    ) : null}
                   </form>
                 </article>
               </li>
