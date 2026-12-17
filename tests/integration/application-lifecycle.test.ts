@@ -154,7 +154,7 @@ test("applyToJob sends the parsed form to the RPC and reports applied", async ()
   const { applyToJob } = await actions();
   const state = await applyToJob(
     { status: "idle", message: "idle" },
-    validApplicationForm({ coverLetter: "  Merhaba  " }),
+    validApplicationForm({ coverLetter: "  Merhaba  ", resumeId: RESUME }),
   );
 
   assert.deepEqual(state, { status: "success", message: "applied" });
@@ -165,6 +165,49 @@ test("applyToJob sends the parsed form to the RPC and reports applied", async ()
     _job_id: JOB,
     _cover_letter: "Merhaba",
     _share_contact_email: false,
+    _resume_id: RESUME,
+  });
+});
+
+test("applyToJob rejects a missing CV before creating an application", async () => {
+  signedIn({
+    tables: {
+      profiles: { data: fakeProfileRow({ id: USER }), error: null },
+      candidate_profiles: { data: { user_id: USER }, error: null },
+    },
+  });
+
+  const { applyToJob } = await actions();
+  const state = await applyToJob(
+    { status: "idle", message: "idle" },
+    validApplicationForm(),
+  );
+
+  assert.deepEqual(state, { status: "error", message: "resumeRequired" });
+  assert.deepEqual(rpcCalls("apply_to_job"), []);
+});
+
+test("applyToJob accepts an empty optional cover letter when a CV is attached", async () => {
+  signedIn({
+    tables: {
+      profiles: { data: fakeProfileRow({ id: USER }), error: null },
+      candidate_profiles: { data: { user_id: USER }, error: null },
+    },
+    rpcs: { apply_to_job: { data: null, error: null } },
+  });
+
+  const { applyToJob } = await actions();
+  const state = await applyToJob(
+    { status: "idle", message: "idle" },
+    validApplicationForm({ coverLetter: "", resumeId: RESUME }),
+  );
+
+  assert.deepEqual(state, { status: "success", message: "applied" });
+  assert.deepEqual(rpcCalls("apply_to_job")[0].args, {
+    _job_id: JOB,
+    _cover_letter: "",
+    _share_contact_email: false,
+    _resume_id: RESUME,
   });
 });
 
