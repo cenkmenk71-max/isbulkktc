@@ -85,8 +85,6 @@ export function AdminApplicationDeliveryForm({
             ? copy("deliverySaved", {
                 queued: state.queued ?? 0,
                 withoutResume: state.withoutResume ?? 0,
-                providerAccepted: state.providerAccepted ?? 0,
-                providerFailed: state.providerFailed ?? 0,
               })
             : copy(`deliveryMessages.${state.message}`)}
         </p>
