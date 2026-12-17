@@ -380,6 +380,11 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".company-directory-page")).toContainText("member@example.test");
     await expect(page.locator(".company-directory-page")).toContainText("12 Example Sokak");
 
+    // A candidate cannot submit an application until a CV is available.
+    await page.goto(`/en/jobs/${jobSlug}`);
+    await expect(page.locator(".job-application-resume-card--empty")).toBeVisible();
+    await expect(page.locator(".job-application-submit")).toHaveCount(0);
+
     await page.goto("/en/profile/cvs");
     const resumeContents = Buffer.from("%PDF-1.4\nSynthetic CV fixture\n%%EOF\n", "ascii");
     await page.locator('input[name="resumeFile"]').setInputFiles({
