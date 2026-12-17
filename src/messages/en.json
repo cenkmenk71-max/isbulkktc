@@ -2318,7 +2318,8 @@
         "invalid": "Enter a valid employer e-mail address.",
         "failed": "The delivery recipient could not be saved. Refresh and try again."
       },
-      "deliveryEyebrow": "APPLICATION DELIVERY"
+      "deliveryEyebrow": "APPLICATION DELIVERY",
+      "deliveryMustBeConfiguredFirst": "First save the real employer e-mail address for this listing in the Application and CV Delivery section below."
     }
   },
   "TalentPool": {
