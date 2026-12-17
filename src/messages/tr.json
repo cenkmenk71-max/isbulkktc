@@ -1164,7 +1164,7 @@
       "invalid": "Başvuru bilgileri geçerli değil. Lütfen kontrol edip tekrar deneyin.",
       "unauthorized": "Başvuru için giriş yapmanız ve aday profilinizi oluşturmanız gerekir.",
       "applyFailed": "Başvurunuz gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
-      "applied": "Başvurunuz başarıyla iletildi.",
+      "applied": "Başvurunuz kaydedildi. İşverene e-posta teslimatını Başvurularım bölümünden takip edebilirsiniz.",
       "contactEmailUnverified": "Bu e-posta adresi doğrulanmadığı için paylaşılamadı. Gelen kutunuzdaki doğrulama bağlantısını açıp tekrar deneyin.",
       "duplicate": "Bu ilana daha önce başvurdunuz.",
       "transitionFailed": "Başvuru durumu güncellenemedi.",
@@ -1172,7 +1172,7 @@
       "confirmationTitle": "Başvurunuz alındı",
       "confirmationJob": "{companyName}’deki “{jobTitle}” pozisyonuna başvurunuz alındı.",
       "confirmationId": "Başvuru: {applicationId}",
-      "confirmationNext": "İşveren başvurunuzu inceleyecek. Durum güncellemelerini e-posta ve push bildirimle alacaksınız.",
+      "confirmationNext": "Başvurunuz sisteme kaydedildi. İşverene gönderim ve e-posta teslimat durumunu Başvurularım bölümünden takip edebilirsiniz.",
       "confirmationDashboard": "Başvurularınızı takip edin",
       "dashboardLink": "Başvurularıma git",
       "resumeRequired": "Başvurunun işverene iletilebilmesi için bir CV seçmeniz gerekir."
