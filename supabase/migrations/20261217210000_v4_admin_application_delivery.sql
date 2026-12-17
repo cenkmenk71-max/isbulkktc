@@ -116,6 +116,7 @@ begin
     where j.publication_source = 'platform'
       and (
         j.admin_published
+        or j.admin_application_delivery
         or (
           exists (
             select 1 from public.applications recent
@@ -213,7 +214,9 @@ begin
       using errcode = '22023';
   end if;
 
-  if not v_job.admin_published and exists (
+  if not v_job.admin_published
+     and not v_job.admin_application_delivery
+     and exists (
     select 1
     from public.company_members member
     where member.company_id = v_job.company_id
