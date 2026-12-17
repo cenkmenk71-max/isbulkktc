@@ -2270,7 +2270,28 @@
       "bulkCreated": "İlanlar inceleme kuyruğuna eklendi. Eklenen ilan sayısı:",
       "bulkCreateFailed": "Toplu ilan oluşturulamadı. Şirketi ve zorunlu alanları kontrol edin; aynı şirkette yinelenen ilan bağlantısı bulunmamalıdır.",
       "pendingStatus": "İnceleme bekliyor",
-      "selectJob": "İlanı seç"
+      "selectJob": "İlanı seç",
+      "applicationEmailField": "Başvuru teslimat e-posta adresi",
+      "applicationEmailPlaceholder": "ik@sirket.com",
+      "applicationEmailHint": "Başvuranın seçtiği CV PDF eki olarak bu adrese gönderilir. Yalnızca işverene ait ve başvuru kabulü için doğruladığınız adresi girin.",
+      "deliveryTitle": "Başvuru ve CV teslimatı",
+      "deliveryDesc": "Adminin eklediği veya yönettiği ilanlarda şirket doğrulaması ve işveren paneli gerekmez. Her ilan için gerçek işveren alıcısını burada belirleyin. Yeni başvuruların CV'si bu adrese PDF eki olarak gönderilir. Normal işveren hesaplarının doğrulama ve paket akışı değişmez.",
+      "deliveryEmpty": "Başvuru teslimatı için listelenecek platform ilanı bulunmuyor.",
+      "deliveryJobStatus": "İlan durumu: {status}",
+      "deliveryWithCv": "CV bulunan başvuru",
+      "deliveryWithoutCv": "CV eksik başvuru",
+      "deliveryProviderAccepted": "E-posta sağlayıcısının kabul ettiği",
+      "deliveryConfirmed": "Teslim edildiği doğrulanan",
+      "deliveryRecipientLabel": "İşverenin başvuru e-posta adresi",
+      "deliveryRecipientPlaceholder": "ik@sirket.com",
+      "deliverySave": "Adresi kaydet ve mevcut başvuruları gönder",
+      "deliverySaving": "Kaydediliyor ve kuyruğa alınıyor…",
+      "deliverySaved": "Kaydedildi. {queued} CV'li başvuru kuyruğa alındı; {withoutResume} başvuruda CV eksik. Sağlayıcı kabulü: {providerAccepted}; başarısız: {providerFailed}.",
+      "deliveryMessages": {
+        "unauthorized": "Bu işlem için MFA doğrulamalı admin yetkisi gerekir.",
+        "invalid": "Geçerli bir işveren e-posta adresi girin.",
+        "failed": "Teslimat adresi kaydedilemedi. Sayfayı yenileyip tekrar deneyin."
+      }
     }
   },
   "TalentPool": {
