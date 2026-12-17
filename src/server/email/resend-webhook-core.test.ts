@@ -6,6 +6,7 @@ import { Webhook } from "standardwebhooks";
 import {
   classifyResendEvent,
   eventRecipients,
+  isApplicationDeliveryEvent,
   readResendWebhookPayload,
   verifyResendWebhook,
 } from "./resend-webhook-core";
@@ -156,4 +157,20 @@ test("the webhook reader accepts exactly the byte limit and preserves UTF-8", as
     body: "éé",
   });
   assert.equal(await readResendWebhookPayload(request, 4), "éé");
+});
+
+
+test("application delivery events are explicitly recognized for tracking", () => {
+  for (const type of [
+    "email.delivered",
+    "email.delivery_delayed",
+    "email.bounced",
+    "email.complained",
+    "email.failed",
+  ]) {
+    assert.equal(isApplicationDeliveryEvent(type), true, type);
+  }
+  for (const type of ["email.sent", "email.opened", "email.clicked", undefined]) {
+    assert.equal(isApplicationDeliveryEvent(type), false, String(type));
+  }
 });
