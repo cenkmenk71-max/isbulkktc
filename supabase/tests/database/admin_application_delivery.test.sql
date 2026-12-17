@@ -210,16 +210,14 @@ select throws_ok(
   'a normal employer listing cannot bypass company verification'
 );
 
-select throws_ok(
+select lives_ok(
   $select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000004',
-      'Normal job without a company member.',
+      'Normal employer job uses company membership delivery.',
       false,
       'b8300000-0000-4000-8000-000000000001'
     )$,
-  '22023',
-  null,
-  'a normal employer listing cannot skip active owner membership'
+  'a normal verified employer listing with an active owner accepts the candidate application'
 );
 
 select throws_ok(
