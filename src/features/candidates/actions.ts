@@ -276,6 +276,16 @@ export async function deleteCandidateResume(
     return { status: "error", message: "unauthorized" };
   }
 
+  const { data: linkedApplication, error: linkError } = await supabase
+    .from("applications")
+    .select("id")
+    .eq("resume_id", resumeId)
+    .limit(1)
+    .maybeSingle();
+
+  if (linkError) return { status: "error", message: "deleteFailed" };
+  if (linkedApplication) return { status: "error", message: "inUse" };
+
   // Delete the database row first. The applications.resume_id foreign key
   // uses ON DELETE RESTRICT, so a CV already sent with an application cannot
   // be detached or removed while an employer may still need to review it.
