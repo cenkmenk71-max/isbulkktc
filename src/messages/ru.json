@@ -1174,7 +1174,8 @@
       "confirmationId": "Application: {applicationId}",
       "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
       "confirmationDashboard": "Track your applications",
-      "dashboardLink": "Go to my applications"
+      "dashboardLink": "Go to my applications",
+      "resumeRequired": "Выберите резюме, чтобы работодатель получил и рассмотрел вашу заявку."
     }
   },
   "CVManagement": {
@@ -1215,7 +1216,8 @@
       "updated": "Резюме переименовано.",
       "reordered": "Порядок резюме обновлён.",
       "uploadFailed": "Не удалось загрузить резюме. Повторите попытку.",
-      "registerFailed": "Не удалось зарегистрировать резюме. Повторите попытку."
+      "registerFailed": "Не удалось зарегистрировать резюме. Повторите попытку.",
+      "inUse": "Это резюме прикреплено к отклику. Его нельзя удалить, пока работодатель может рассматривать заявку."
     }
   },
   "CompanyDirectory": {
