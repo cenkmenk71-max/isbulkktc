@@ -65,7 +65,11 @@ export function ApplicationResumeAttachmentForm({
       )}
       {state.status === "error" ? (
         <p className="candidate-application-resume-feedback" role="alert">
-          {copy(`applicationResumeMessages.${state.message}`)}
+          {state.message === "invalid"
+            ? copy("applicationResumeMessages.invalid")
+            : state.message === "unauthorized"
+              ? copy("applicationResumeMessages.unauthorized")
+              : copy("applicationResumeMessages.attachFailed")}
         </p>
       ) : null}
     </form>
