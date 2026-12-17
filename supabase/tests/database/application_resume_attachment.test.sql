@@ -175,34 +175,34 @@ select throws_ok(
 );
 
 select throws_ok(
-  $select public.apply_to_job(
+  $cv$select public.apply_to_job(
       'a8200000-0000-4000-8000-000000000004',
       'No CV attached.',
       false,
       null
-    )$,
+    )$cv$,
   '22023',
   null,
   'apply_to_job requires a CV for every submitted application'
 );
 
 select lives_ok(
-  $select public.apply_to_job(
+  $cv$select public.apply_to_job(
       'a8200000-0000-4000-8000-000000000005',
       'First application to this role.',
       false,
       'a9000000-0000-4000-8000-000000000001'
-    )$,
+    )$cv$,
   'the first application with an attached CV is accepted'
 );
 
 select throws_ok(
-  $select public.apply_to_job(
+  $cv$select public.apply_to_job(
       'a8200000-0000-4000-8000-000000000005',
       'A second application to the same role.',
       false,
       'a9000000-0000-4000-8000-000000000001'
-    )$,
+    )$cv$,
   '23505',
   null,
   'a duplicate application to the same role is rejected'
@@ -210,8 +210,8 @@ select throws_ok(
 
 reset role;
 select throws_ok(
-  $delete from public.resumes
-    where id = 'a9000000-0000-4000-8000-000000000001'$,
+  $cv$delete from public.resumes
+    where id = 'a9000000-0000-4000-8000-000000000001'$cv$,
   '23503',
   null,
   'a CV attached to a submitted application cannot be deleted'
