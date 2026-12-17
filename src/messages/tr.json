@@ -1174,7 +1174,8 @@
       "confirmationId": "Başvuru: {applicationId}",
       "confirmationNext": "İşveren başvurunuzu inceleyecek. Durum güncellemelerini e-posta ve push bildirimle alacaksınız.",
       "confirmationDashboard": "Başvurularınızı takip edin",
-      "dashboardLink": "Başvurularıma git"
+      "dashboardLink": "Başvurularıma git",
+      "resumeRequired": "Başvurunun işverene iletilebilmesi için bir CV seçmeniz gerekir."
     }
   },
   "CVManagement": {
@@ -1215,7 +1216,8 @@
       "updated": "CV yeniden adlandırıldı.",
       "reordered": "CV sırası güncellendi.",
       "uploadFailed": "CV yüklenemedi. Lütfen tekrar deneyin.",
-      "registerFailed": "CV kaydedilemedi. Lütfen tekrar deneyin."
+      "registerFailed": "CV kaydedilemedi. Lütfen tekrar deneyin.",
+      "inUse": "Bu CV bir iş başvurusuna eklenmiş. İşverenin başvuruyu inceleyebilmesi için CV silinemez."
     }
   },
   "CompanyDirectory": {
