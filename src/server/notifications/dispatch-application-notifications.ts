@@ -51,7 +51,7 @@ export async function dispatchApplicationNotifications(
     appUrl.protocol !== "https:" ||
     !emailFrom.includes("@")
   ) {
-    return { ok: false, claimed: 0, sent: 0, failed: 0 };
+    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerDeliveredApplicationIds: [], directDeliveredApplicationIds: [] };
   }
 
   const controller = new AbortController();
