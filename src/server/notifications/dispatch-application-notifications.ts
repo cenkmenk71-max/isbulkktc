@@ -9,8 +9,8 @@ export type ApplicationNotificationDispatchResult = {
   directClaimed: number;
   directSent: number;
   directFailed: number;
-  employerDeliveredApplicationIds: string[];
-  directDeliveredApplicationIds: string[];
+  employerAcceptedApplicationIds: string[];
+  directAcceptedApplicationIds: string[];
   status?: number;
 };
 
@@ -34,7 +34,7 @@ export async function dispatchApplicationNotifications(
   const appUrlValue = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL;
 
   if (!supabaseUrlValue || !serviceKey || !resendApiKey || !emailFrom || !appUrlValue) {
-    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerDeliveredApplicationIds: [], directDeliveredApplicationIds: [] };
+    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerAcceptedApplicationIds: [], directAcceptedApplicationIds: [] };
   }
 
   let supabaseUrl: URL;
@@ -43,7 +43,7 @@ export async function dispatchApplicationNotifications(
     supabaseUrl = new URL(supabaseUrlValue);
     appUrl = new URL(appUrlValue);
   } catch {
-    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerDeliveredApplicationIds: [], directDeliveredApplicationIds: [] };
+    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerAcceptedApplicationIds: [], directAcceptedApplicationIds: [] };
   }
 
   if (
@@ -51,7 +51,7 @@ export async function dispatchApplicationNotifications(
     appUrl.protocol !== "https:" ||
     !emailFrom.includes("@")
   ) {
-    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerDeliveredApplicationIds: [], directDeliveredApplicationIds: [] };
+    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerAcceptedApplicationIds: [], directAcceptedApplicationIds: [] };
   }
 
   const controller = new AbortController();
@@ -99,8 +99,8 @@ export async function dispatchApplicationNotifications(
         directClaimed: 0,
         directSent: 0,
         directFailed: 0,
-        employerDeliveredApplicationIds: [],
-        directDeliveredApplicationIds: [],
+        employerAcceptedApplicationIds: [],
+        directAcceptedApplicationIds: [],
         status: response.status,
       };
     }
@@ -131,7 +131,7 @@ export async function dispatchApplicationNotifications(
       !value.direct_delivered_application_ids.every((id) => typeof id === "string")
     ) {
       console.error("Application notification worker returned an invalid response.");
-      return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerDeliveredApplicationIds: [], directDeliveredApplicationIds: [] };
+      return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerAcceptedApplicationIds: [], directAcceptedApplicationIds: [] };
     }
 
     return {
@@ -143,8 +143,8 @@ export async function dispatchApplicationNotifications(
       directClaimed: value.direct_claimed,
       directSent: value.direct_sent,
       directFailed: value.direct_failed,
-      employerDeliveredApplicationIds: value.employer_delivered_application_ids,
-      directDeliveredApplicationIds: value.direct_delivered_application_ids,
+      employerAcceptedApplicationIds: value.employer_delivered_application_ids,
+      directAcceptedApplicationIds: value.direct_delivered_application_ids,
       status: response.status,
     };
   } catch (error) {
@@ -154,7 +154,7 @@ export async function dispatchApplicationNotifications(
       // interpolated into this catch branch.
       detail: error instanceof Error ? error.message : "unknown_error",
     });
-    return { ok: false, claimed: 0, sent: 0, failed: 0 };
+    return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, employerAcceptedApplicationIds: [], directAcceptedApplicationIds: [] };
   } finally {
     clearTimeout(timeout);
   }
