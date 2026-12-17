@@ -128,6 +128,9 @@ export const adminManualJobSchema = z.object({
   jobType: z.enum(["full_time", "part_time", "contract", "temporary", "internship", "freelance"]),
   workplaceMode: z.enum(["on_site", "hybrid", "remote"]),
   district: z.enum(northernCyprusDistrictValues).nullable().default(null),
+  // Manual listings use an explicit administrator-selected recipient so that
+  // applicants' CV files reach the actual employer without requiring a company account.
+  applicationContactEmail: z.string().trim().toLowerCase().email().max(254),
 });
 
 export const adminManualJobsSchema = z.array(adminManualJobSchema).min(1).max(25);
