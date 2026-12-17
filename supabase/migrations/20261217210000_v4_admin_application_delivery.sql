@@ -447,6 +447,7 @@ begin
     when 'email.bounced' then 'bounced'
     when 'email.complained' then 'complained'
     when 'email.failed' then 'failed'
+    when 'email.suppressed' then 'failed'
     else null
   end;
   if v_status is null then
