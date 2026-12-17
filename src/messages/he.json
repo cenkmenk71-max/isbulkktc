@@ -2312,7 +2312,7 @@
       "deliveryRecipientPlaceholder": "hr@company.com",
       "deliverySave": "Save recipient and send existing applications",
       "deliverySaving": "Saving and queueing…",
-      "deliverySaved": "Saved. {queued} applications with a CV were queued; {withoutResume} have no CV. Provider accepted: {providerAccepted}; failed: {providerFailed}.",
+      "deliverySaved": "Saved. {queued} applications with a CV were added to the delivery queue; {withoutResume} applications are missing a CV. Delivery counters on this list will update as the provider processes them.",
       "deliveryMessages": {
         "unauthorized": "An administrator with current MFA verification is required.",
         "invalid": "Enter a valid employer e-mail address.",
