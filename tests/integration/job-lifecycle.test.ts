@@ -665,6 +665,7 @@ test("adminBulkCreateJobs creates manual platform listings only after AAL2", asy
       jobType: "full_time",
       workplaceMode: "hybrid",
       district: "Girne",
+      applicationContactEmail: "ik@example.com",
     }]),
   );
   assert.deepEqual(state, { status: "success", message: "bulkCreated", count: 1 });
@@ -672,6 +673,7 @@ test("adminBulkCreateJobs creates manual platform listings only after AAL2", asy
   const submittedJobs = call.args._jobs as Array<Record<string, unknown>>;
   assert.equal(submittedJobs[0].slug, "kidemli-urun-tasarimcisi");
   assert.equal(submittedJobs[0].companyId, COMPANY);
+  assert.equal(submittedJobs[0].applicationContactEmail, "ik@example.com");
 });
 
 test("adminBulkCreateJobs rejects malformed or oversized imports before authentication", async () => {
