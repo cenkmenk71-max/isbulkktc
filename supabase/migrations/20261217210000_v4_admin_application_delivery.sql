@@ -42,7 +42,7 @@ create index if not exists direct_application_email_outbox_pending_idx
 
 alter table public.direct_application_email_outbox enable row level security;
 alter table public.direct_application_email_outbox force row level security;
-revoke all on public.direct_application_email_outbox from public, anon, authenticated;
+revoke all on table public.direct_application_email_outbox from public, anon, authenticated;
 grant select, insert, update on public.direct_application_email_outbox to service_role;
 
 alter table public.notification_email_outbox
