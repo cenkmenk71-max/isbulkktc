@@ -4,6 +4,10 @@ import { ShieldCheck, Search } from "lucide-react";
 import { AdminMfaGate } from "@/features/identity/admin-mfa-gate";
 import { adminPublishApprovedJob } from "@/features/jobs/actions";
 import { AdminJobModerationClient } from "@/features/jobs/admin-job-moderation-client";
+import {
+  AdminApplicationDeliveryForm,
+  type AdminApplicationDeliveryJob,
+} from "@/features/jobs/admin-application-delivery-form";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getPendingJobsForReview } from "@/server/dal/jobs";
 import { getPlatformAdminMfaStatus } from "@/server/dal/user";
@@ -57,6 +61,7 @@ export default async function AdminJobsPage({ params, searchParams }: AdminJobsP
   const [
     { data: approvedJobs, error: approvedJobsError, count: approvedJobsCount },
     { data: adminCompanies, error: adminCompaniesError },
+    { data: deliveryQueueData, error: deliveryQueueError },
   ] = await Promise.all([
     supabase.from("jobs")
       .select("id, title, slug, company_id, created_at", { count: "exact" })
@@ -68,9 +73,30 @@ export default async function AdminJobsPage({ params, searchParams }: AdminJobsP
       .select("id, name")
       .order("name", { ascending: true })
       .limit(500),
+    supabase.rpc("admin_list_application_delivery_jobs", { _limit: 100 }),
   ]);
   if (approvedJobsError) throw new Error("Approved jobs could not be loaded.", { cause: approvedJobsError });
   if (adminCompaniesError) throw new Error("Admin company options could not be loaded.", { cause: adminCompaniesError });
+  if (deliveryQueueError) throw new Error("Application delivery settings could not be loaded.", { cause: deliveryQueueError });
+  const deliveryQueue = deliveryQueueData as unknown as {
+    totalCount: number;
+    items: AdminApplicationDeliveryJob[];
+  } | null;
+  if (
+    !deliveryQueue ||
+    !Number.isSafeInteger(deliveryQueue.totalCount) ||
+    !Array.isArray(deliveryQueue.items) ||
+    !deliveryQueue.items.every((item) =>
+      typeof item.job_id === "string" &&
+      typeof item.job_title === "string" &&
+      typeof item.company_name === "string" &&
+      Number.isSafeInteger(item.application_count) &&
+      Number.isSafeInteger(item.with_resume_count) &&
+      Number.isSafeInteger(item.without_resume_count)
+    )
+  ) {
+    throw new Error("Application delivery settings returned an invalid result.");
+  }
 
   const approvedCompanyIds = [...new Set((approvedJobs ?? []).map((job) => job.company_id))];
   const { data: approvedCompanies, error: approvedCompaniesError } = approvedCompanyIds.length
@@ -134,6 +160,31 @@ export default async function AdminJobsPage({ params, searchParams }: AdminJobsP
             ))}
           </ol>
         ) : <p className="admin-job-review-empty" role="status">{copy("noApprovedWaiting")}</p>}
+      </section>
+
+      <section
+        aria-labelledby="admin-application-delivery-title"
+        className="admin-application-delivery-queue"
+      >
+        <header className="admin-job-review-section-heading">
+          <div>
+            <p className="eyebrow">{copy("deliveryEyebrow")}</p>
+            <h2 id="admin-application-delivery-title">{copy("deliveryTitle")}</h2>
+            <p>{copy("deliveryDesc")}</p>
+          </div>
+          <span className="admin-job-review-count">{deliveryQueue.totalCount}</span>
+        </header>
+        {deliveryQueue.items.length > 0 ? (
+          <div className="admin-application-delivery-list">
+            {deliveryQueue.items.map((job) => (
+              <AdminApplicationDeliveryForm job={job} key={job.job_id} />
+            ))}
+          </div>
+        ) : (
+          <p className="admin-job-review-empty" role="status">
+            {copy("deliveryEmpty")}
+          </p>
+        )}
       </section>
 
       <section className="admin-job-review-queue" aria-labelledby="admin-pending-jobs-title">
