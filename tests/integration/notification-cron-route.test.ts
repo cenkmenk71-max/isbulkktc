@@ -4,10 +4,13 @@ import test from "node:test";
 const route = () => import("@/app/api/cron/send-application-notifications/route");
 const CRON_SECRET = "integration-notification-cron-secret";
 const SERVICE_KEY = "integration-service-role-key";
+const RESEND_API_KEY = "integration-resend-api-key";
+const FROM_EMAIL = "İşBul KKTC <info@isbulkktc.com>";
+const APP_URL = "https://isbulkktc.com";
 
-function request(authorization?: string): Request {
+function request(method: "GET" | "POST", authorization?: string): Request {
   return new Request("https://isbulkktc.test/api/cron/send-application-notifications", {
-    method: "POST",
+    method,
     headers: authorization ? { authorization } : {},
   });
 }
@@ -29,13 +32,14 @@ function withEnv(vars: Record<string, string | undefined>): () => void {
 
 async function runWithSecret(
   envName: "CRON_SECRET" | "NOTIFICATION_CRON_SECRET",
+  method: "GET" | "POST",
 ) {
   const originalFetch = globalThis.fetch;
   let requestedUrl = "";
-  let requestAuthorization = "";
+  let requestHeaders = new Headers();
   globalThis.fetch = (async (input, init) => {
     requestedUrl = String(input);
-    requestAuthorization = new Headers(init?.headers).get("authorization") ?? "";
+    requestHeaders = new Headers(init?.headers);
     return Response.json({ claimed: 2, sent: 2, failed: 0 });
   }) as typeof fetch;
 
@@ -45,11 +49,15 @@ async function runWithSecret(
       envName === "NOTIFICATION_CRON_SECRET" ? CRON_SECRET : undefined,
     NEXT_PUBLIC_SUPABASE_URL: "https://uwmhquvzbilbfzdrlxmb.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY,
+    RESEND_API_KEY,
+    RESEND_FROM_EMAIL: FROM_EMAIL,
+    APP_URL,
   });
 
   try {
-    const { POST } = await route();
-    const response = await POST(request(`Bearer ${CRON_SECRET}`));
+    const { GET, POST } = await route();
+    const handler = method === "GET" ? GET : POST;
+    const response = await handler(request(method, `Bearer ${CRON_SECRET}`));
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("cache-control"), "no-store");
     assert.deepEqual(await response.json(), {
@@ -62,19 +70,27 @@ async function runWithSecret(
       requestedUrl,
       "https://uwmhquvzbilbfzdrlxmb.supabase.co/functions/v1/send-application-notifications",
     );
-    assert.equal(requestAuthorization, `Bearer ${SERVICE_KEY}`);
+    assert.equal(requestHeaders.get("authorization"), `Bearer ${SERVICE_KEY}`);
+    assert.equal(requestHeaders.get("apikey"), SERVICE_KEY);
+    assert.equal(requestHeaders.get("x-resend-api-key"), RESEND_API_KEY);
+    assert.equal(requestHeaders.get("x-resend-from-email"), FROM_EMAIL);
+    assert.equal(requestHeaders.get("x-app-url"), APP_URL);
   } finally {
     globalThis.fetch = originalFetch;
     restore();
   }
 }
 
-test("Vercel CRON_SECRET authorizes notification email dispatch", async () => {
-  await runWithSecret("CRON_SECRET");
+test("Vercel Cron GET authorizes and forwards production email configuration", async () => {
+  await runWithSecret("CRON_SECRET", "GET");
+});
+
+test("authenticated manual POST dispatch remains supported", async () => {
+  await runWithSecret("CRON_SECRET", "POST");
 });
 
 test("the legacy notification secret remains a fallback", async () => {
-  await runWithSecret("NOTIFICATION_CRON_SECRET");
+  await runWithSecret("NOTIFICATION_CRON_SECRET", "POST");
 });
 
 test("an unauthenticated request is rejected before the Edge Function is called", async () => {
@@ -89,11 +105,14 @@ test("an unauthenticated request is rejected before the Edge Function is called"
     NOTIFICATION_CRON_SECRET: undefined,
     NEXT_PUBLIC_SUPABASE_URL: undefined,
     SUPABASE_SERVICE_ROLE_KEY: undefined,
+    RESEND_API_KEY: undefined,
+    RESEND_FROM_EMAIL: undefined,
+    APP_URL: undefined,
   });
 
   try {
-    const { POST } = await route();
-    const response = await POST(request());
+    const { GET } = await route();
+    const response = await GET(request("GET"));
     assert.equal(response.status, 401);
     assert.equal(response.headers.get("cache-control"), "no-store");
     assert.equal(fetchCalled, false);
