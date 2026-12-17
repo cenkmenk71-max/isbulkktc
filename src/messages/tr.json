@@ -1143,7 +1143,7 @@
     "coverLetterLabel": "Ön yazı (isteğe bağlı)",
     "coverLetterPlaceholder": "Bu pozisyon için uygunluğunuzu kısaca paylaşın.",
     "coverLetterHint": "En fazla 5.000 karakter. Göndermeden önce bilgilerinizi kontrol edin.",
-    "resumeLabel": "CV / özgeçmiş (isteğe bağlı)",
+    "resumeLabel": "CV / özgeçmiş (zorunlu)",
     "resumePlaceholder": "Bir CV seçin",
     "resumeNoResumes": "Henüz kayıtlı CV'niz yok. Başvuru yaparken eklemek için profilinize bir CV ekleyin.",
     "resumeRegisterLink": "Profilye git",
@@ -1158,7 +1158,7 @@
     "transparencyTitle": "Başvuru Süreci Şeffaflığı",
     "transparencyBody": "Başvurunuz doğrudan işverenin İşBul KKTC paneline iletilir ve işverene anlık bildirim gönderilir; durumunu Aday Panelinizden takip edebilirsiniz.",
     "noResumeCardTitle": "Kayıtlı PDF CV'niz bulunmuyor",
-    "noResumeCardBody": "Daha hızlı değerlendirilmek için önce CV'nizi yükleyin.",
+    "noResumeCardBody": "Başvuru gönderebilmek için önce PDF CV'nizi yükleyin.",
     "messages": {
       "idle": "",
       "invalid": "Başvuru bilgileri geçerli değil. Lütfen kontrol edip tekrar deneyin.",
