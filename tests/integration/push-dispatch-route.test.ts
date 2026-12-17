@@ -129,9 +129,12 @@ function withEnv(vars: Record<string, string | undefined>): () => void {
   };
 }
 
-function request(authorization?: string): Request {
+function request(
+  authorization?: string,
+  method: "GET" | "POST" = "POST",
+): Request {
   return new Request("https://isbulkktc.test/api/push/dispatch", {
-    method: "POST",
+    method,
     headers: authorization ? { authorization } : {},
   });
 }
@@ -179,6 +182,32 @@ test("Vercel CRON_SECRET authorizes the scheduled push route", async () => {
   try {
     const { POST } = await dispatchRoute();
     const response = await POST(request(`Bearer ${CRON_SECRET}`));
+
+    assert.equal(response.status, 200);
+    assertNoStore(response);
+    assert.deepEqual(await response.json(), {
+      message: "Push dispatch complete",
+      claimed: 0,
+      delivered: 0,
+      failed: 0,
+      skipped: 0,
+    });
+    assert.equal(rpcCalls("claim_application_push_notifications").length, 1);
+  } finally {
+    restore();
+  }
+});
+
+test("Vercel Cron GET authorizes the scheduled push dispatcher", async () => {
+  resetBoundary({}, serviceScript([]));
+  resetSendState();
+  const restore = withEnv({
+    CRON_SECRET,
+    PUSH_CRON_SECRET: undefined,
+  });
+  try {
+    const { GET } = await dispatchRoute();
+    const response = await GET(request(`Bearer ${CRON_SECRET}`, "GET"));
 
     assert.equal(response.status, 200);
     assertNoStore(response);
