@@ -2317,7 +2317,8 @@
         "unauthorized": "Bu işlem için MFA doğrulamalı admin yetkisi gerekir.",
         "invalid": "Geçerli bir işveren e-posta adresi girin.",
         "failed": "Teslimat adresi kaydedilemedi. Sayfayı yenileyip tekrar deneyin."
-      }
+      },
+      "deliveryEyebrow": "BAŞVURU TESLİMATI"
     }
   },
   "TalentPool": {
