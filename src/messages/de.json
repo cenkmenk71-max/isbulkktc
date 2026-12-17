@@ -2317,7 +2317,8 @@
         "unauthorized": "Für diese Aktion sind Administratorrechte und eine aktuelle MFA-Prüfung erforderlich.",
         "invalid": "Geben Sie eine gültige Arbeitgeber-E-Mail-Adresse ein.",
         "failed": "Der Zustellungsempfänger konnte nicht gespeichert werden. Aktualisieren Sie die Seite und versuchen Sie es erneut."
-      }
+      },
+      "deliveryEyebrow": "BEWERBUNGSZUSTELLUNG"
     }
   },
   "TalentPool": {
