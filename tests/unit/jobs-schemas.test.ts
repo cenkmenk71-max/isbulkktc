@@ -120,8 +120,14 @@ test("admin manual batch schema caps records and enforces complete platform list
     jobType: "full_time",
     workplaceMode: "hybrid",
     district: "Girne",
+    applicationContactEmail: "hr@example.com",
   };
   assert.equal(adminManualJobsSchema.safeParse([valid]).success, true);
+  assert.equal(
+    adminManualJobsSchema.safeParse([{ ...valid, applicationContactEmail: undefined }]).success,
+    false,
+    "manual platform listings require an explicit employer application recipient",
+  );
   assert.equal(adminManualJobsSchema.safeParse([{ ...valid, companyId: "bad-id" }]).success, false);
   assert.equal(adminManualJobsSchema.safeParse(Array.from({ length: 26 }, () => valid)).success, false);
 });
