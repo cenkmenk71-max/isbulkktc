@@ -425,7 +425,7 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-main")).toContainText("member@example.test");
     await expect(page.locator(".job-detail-main")).toContainText("12 Example Sokak, Girne");
     await expect(page.locator(".job-detail-section--bullets")).toHaveCount(2);
-    await page.getByLabel("Cover letter (ön yazı)").fill("I am applying with my selected CV.");
+    await page.getByLabel("Cover letter (optional)").fill("I am applying with my selected CV.");
     await page.getByLabel("CV / résumé (required)").selectOption({ label: resumeFilename });
     await page.getByRole("button", { name: "Submit application" }).click();
     await expect(page.getByRole("heading", { name: "Application received" })).toBeVisible();
