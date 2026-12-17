@@ -1519,7 +1519,33 @@
     "jobEmailEnabled": "E-Mail-Hinweise zu neuen Stellen sind aktiviert.",
     "jobEmailDisabled": "E-Mail-Hinweise zu neuen Stellen sind deaktiviert.",
     "jobEmailLoadFailed": "Ihre E-Mail-Einstellung konnte nicht sicher geladen werden. Es wurde nichts geändert.",
-    "jobEmailSaveFailed": "Ihre E-Mail-Einstellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+    "jobEmailSaveFailed": "Ihre E-Mail-Einstellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "applicationResumeLabel": "Lebenslauf zur Bewerbung",
+    "applicationResumeAttached": "Ein Lebenslauf ist dieser Bewerbung beigefügt.",
+    "applicationResumeAttachedAndQueued": "Der Lebenslauf wurde beigefügt und zur Zustellung an den Arbeitgeber eingereiht.",
+    "applicationResumeUntitled": "Lebenslauf ohne Titel",
+    "applicationResumePlaceholder": "Lebenslauf für diese Bewerbung auswählen",
+    "applicationResumeAttach": "Lebenslauf an Bewerbung anhängen",
+    "applicationResumeAttaching": "Wird angehängt…",
+    "applicationResumeNoCv": "Diese Bewerbung enthält noch keinen Lebenslauf.",
+    "applicationResumeUpload": "Lebenslauf hochladen",
+    "applicationDeliveryStatus": "E-Mail-Status beim Arbeitgeber",
+    "applicationDeliveryStates": {
+      "resume_missing": "Lebenslauf fehlt",
+      "not_configured": "Arbeitgeber-Empfänger ist noch nicht eingerichtet",
+      "queued": "Für den Arbeitgeber eingereiht",
+      "provider_accepted": "E-Mail an Anbieter übergeben; Zustellbestätigung steht aus",
+      "delivered": "E-Mail an den Mailserver des Arbeitgebers zugestellt",
+      "delayed": "E-Mail-Zustellung verzögert; das System versucht es erneut",
+      "bounced": "E-Mail konnte nicht zugestellt werden; Empfängeradresse prüfen",
+      "complained": "Der Empfänger hat die E-Mail beanstandet",
+      "failed": "E-Mail-Zustellung fehlgeschlagen; Admin-Prüfung erforderlich"
+    },
+    "applicationResumeMessages": {
+      "invalid": "Wählen Sie einen gültigen Lebenslauf. Möglicherweise müssen Sie zuerst einen hochladen.",
+      "unauthorized": "Sie dürfen dieser Bewerbung keinen Lebenslauf hinzufügen.",
+      "attachFailed": "Der Lebenslauf konnte nicht angehängt werden. Aktualisieren Sie die Seite und versuchen Sie es erneut."
+    }
   },
   "resumeRegister": {
     "label": "Diesen Lebenslauf für Bewerbungen registrieren",
