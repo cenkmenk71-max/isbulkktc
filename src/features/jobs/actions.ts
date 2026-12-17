@@ -470,11 +470,21 @@ export async function applyToJob(
     batchSize: 50,
     timeoutMs: 8_000,
   });
-  if (!delivery.ok && (delivery.status !== undefined || delivery.claimed > 0 || delivery.failed > 0)) {
+  if (!delivery.ok && (
+    delivery.status !== undefined ||
+    delivery.claimed > 0 ||
+    delivery.failed > 0 ||
+    delivery.directClaimed > 0 ||
+    delivery.directFailed > 0
+  )) {
     console.warn("Application was saved; e-mail notification remains queued.", {
       claimed: delivery.claimed,
       sent: delivery.sent,
       failed: delivery.failed,
+      directClaimed: delivery.directClaimed,
+      directSent: delivery.directSent,
+      directFailed: delivery.directFailed,
+      employerSent: delivery.employerSent,
       status: delivery.status,
     });
   }
