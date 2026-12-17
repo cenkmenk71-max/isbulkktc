@@ -111,7 +111,21 @@ Deno.serve(async (request) => {
   const resendApiKey =
     request.headers.get("x-resend-api-key")?.trim() ||
     Deno.env.get("RESEND_API_KEY");
+  const encodedEmailFrom = request.headers.get("x-resend-from-email-base64")?.trim();
+  let forwardedEmailFrom: string | null = null;
+  if (encodedEmailFrom) {
+    try {
+      const binary = atob(encodedEmailFrom);
+      const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      forwardedEmailFrom = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+      return response(400, "Invalid sender configuration");
+    }
+  }
+  // Keep the legacy plain-ASCII header as a compatibility fallback for
+  // existing trusted server-side callers; Vercel sends the UTF-8-safe form.
   const emailFrom =
+    forwardedEmailFrom ||
     request.headers.get("x-resend-from-email")?.trim() ||
     Deno.env.get("RESEND_FROM_EMAIL");
   const appUrlValue =
