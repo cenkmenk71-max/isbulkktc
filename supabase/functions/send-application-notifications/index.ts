@@ -81,26 +81,56 @@ Deno.serve(async (request) => {
   }
 
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  // The inbound bearer is a dedicated token, not the auto-injected service key:
-  // Supabase's injected SUPABASE_SERVICE_ROLE_KEY value is not readable through
-  // the Management API, so it cannot be stored in Vault for the cron to send.
-  // Fall back to it when no dedicated token is configured.
+  // A dedicated worker token remains supported for existing schedules.
+  // Vercel's server-side dispatcher also authenticates with the Supabase
+  // service-role bearer, so accept that credential even when a dedicated
+  // NOTIFICATION_WORKER_TOKEN is configured. Both are server-only secrets.
   const workerToken =
     Deno.env.get("NOTIFICATION_WORKER_TOKEN") ?? serviceKey;
+
   // Authenticate before any configuration check: an unauthenticated caller must
-  // never learn whether delivery is configured, and the guard must not be
-  // skipped when a secret is absent.
+  // never learn whether delivery is configured, and the guard must fail closed
+  // when neither server-only credential is available.
   if (
     !workerToken ||
     request.headers.get("authorization") !== `Bearer ${workerToken}`
   ) {
-    return response(401, "Unauthorized");
+    if (
+      !serviceKey ||
+      request.headers.get("authorization") !== `Bearer ${serviceKey}`
+    ) {
+      return response(401, "Unauthorized");
+    }
   }
 
   const supabaseUrlValue = Deno.env.get("SUPABASE_URL");
-  const resendApiKey = Deno.env.get("RESEND_API_KEY");
-  const emailFrom = Deno.env.get("RESEND_FROM_EMAIL");
-  const appUrlValue = Deno.env.get("APP_URL");
+  // Prefer server-injected production credentials from the authenticated
+  // Vercel dispatcher. This keeps the live Resend credential in Vercel's
+  // secret store and avoids a stale duplicate in Supabase Function secrets.
+  // Never log these values; the request is accepted only after worker auth.
+  const resendApiKey =
+    request.headers.get("x-resend-api-key")?.trim() ||
+    Deno.env.get("RESEND_API_KEY");
+  const encodedEmailFrom = request.headers.get("x-resend-from-email-base64")?.trim();
+  let forwardedEmailFrom: string | null = null;
+  if (encodedEmailFrom) {
+    try {
+      const binary = atob(encodedEmailFrom);
+      const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      forwardedEmailFrom = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+      return response(400, "Invalid sender configuration");
+    }
+  }
+  // Keep the legacy plain-ASCII header as a compatibility fallback for
+  // existing trusted server-side callers; Vercel sends the UTF-8-safe form.
+  const emailFrom =
+    forwardedEmailFrom ||
+    request.headers.get("x-resend-from-email")?.trim() ||
+    Deno.env.get("RESEND_FROM_EMAIL");
+  const appUrlValue =
+    request.headers.get("x-app-url")?.trim() ||
+    Deno.env.get("APP_URL");
   if (!supabaseUrlValue || !resendApiKey || !emailFrom || !appUrlValue) {
     return response(503, "Notification delivery is not configured");
   }

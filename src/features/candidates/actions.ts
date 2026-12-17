@@ -276,19 +276,43 @@ export async function deleteCandidateResume(
     return { status: "error", message: "unauthorized" };
   }
 
-  const { error: removeError } = await supabase.storage
-    .from("private-resumes")
-    .remove([existingResume.storage_path]);
+  const { data: linkedApplication, error: linkError } = await supabase
+    .from("applications")
+    .select("id")
+    .eq("resume_id", resumeId)
+    .limit(1)
+    .maybeSingle();
 
-  if (removeError) return { status: "error", message: "deleteFailed" };
+  if (linkError) return { status: "error", message: "deleteFailed" };
+  if (linkedApplication) return { status: "error", message: "inUse" };
 
+  // Delete the database row first. The applications.resume_id foreign key
+  // uses ON DELETE RESTRICT, so a CV already sent with an application cannot
+  // be detached or removed while an employer may still need to review it.
   const { error } = await supabase
     .from("resumes")
     .delete()
     .eq("id", resumeId)
     .eq("candidate_id", user.id);
 
+  if (error?.code === "23503") {
+    return { status: "error", message: "inUse" };
+  }
   if (error) return { status: "error", message: "deleteFailed" };
+
+  // Once the row is safely removed, the private object can be cleaned up.
+  // A Storage cleanup failure leaves only an inaccessible orphan; it cannot
+  // break an existing application because the FK check happened first.
+  const { error: removeError } = await supabase.storage
+    .from("private-resumes")
+    .remove([existingResume.storage_path]);
+
+  if (removeError) {
+    console.error("Unreferenced private CV cleanup failed.", {
+      code: removeError.name || "storage_delete_failed",
+    });
+  }
+
   return { status: "success", message: "deleted" };
 }
 export async function updateCandidateResumeTitle(

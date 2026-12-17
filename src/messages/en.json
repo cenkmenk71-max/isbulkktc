@@ -1140,10 +1140,10 @@
   "JobApplication": {
     "title": "Apply for this role",
     "description": "Your application is saved on the site and delivered to the employer's account.",
-    "coverLetterLabel": "Cover letter (ön yazı)",
+    "coverLetterLabel": "Cover letter (optional)",
     "coverLetterPlaceholder": "Briefly tell the employer why you are a good fit.",
     "coverLetterHint": "Up to 5,000 characters. Review your details before sending.",
-    "resumeLabel": "CV / résumé (optional)",
+    "resumeLabel": "CV / résumé (required)",
     "resumePlaceholder": "Choose a CV",
     "resumeNoResumes": "You have no registered CV yet. Add one in your profile to attach it when applying.",
     "resumeRegisterLink": "Go to profile",
@@ -1158,7 +1158,7 @@
     "transparencyTitle": "Application Process Transparency",
     "transparencyBody": "Your application is sent directly to the employer's İşBul KKTC panel and the employer is notified instantly; you can track its status from your Candidate Panel.",
     "noResumeCardTitle": "No registered CV",
-    "noResumeCardBody": "Upload your CV first for faster evaluation.",
+    "noResumeCardBody": "Upload a PDF CV before you can submit an application.",
     "messages": {
       "idle": "",
       "invalid": "The application details are invalid. Review them and try again.",
@@ -1174,7 +1174,8 @@
       "confirmationId": "Application: {applicationId}",
       "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
       "confirmationDashboard": "Track your applications",
-      "dashboardLink": "Go to my applications"
+      "dashboardLink": "Go to my applications",
+      "resumeRequired": "Select a CV so the employer can receive and review your application."
     }
   },
   "CVManagement": {
@@ -1215,7 +1216,8 @@
       "updated": "CV renamed.",
       "reordered": "CV order updated.",
       "uploadFailed": "Could not upload the CV. Try again.",
-      "registerFailed": "Could not register the CV. Try again."
+      "registerFailed": "Could not register the CV. Try again.",
+      "inUse": "This CV is attached to an application and cannot be deleted while the employer may need to review it."
     }
   },
   "CompanyDirectory": {

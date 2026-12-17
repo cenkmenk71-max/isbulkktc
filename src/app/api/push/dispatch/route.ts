@@ -162,3 +162,8 @@ export async function POST(request: Request) {
     skipped,
   });
 }
+
+/** Vercel Cron invokes GET; keep POST for authenticated manual dispatch. */
+export async function GET(request: Request) {
+  return POST(request);
+}

@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getCurrentUser, getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
+import { dispatchApplicationNotifications } from "@/server/notifications/dispatch-application-notifications";
 import {
   getApplicationForActor,
   getJobCompanyId,
@@ -408,10 +409,15 @@ export async function applyToJob(
   const accountError = activeUserError(user.status);
   if (accountError) return { ...initialApplicationFormState, ...accountError };
 
+  const selectedResumeId = formData.get("resumeId");
+  if (typeof selectedResumeId !== "string" || !selectedResumeId.trim()) {
+    return { ...initialApplicationFormState, status: "error", message: "resumeRequired" };
+  }
+
   const result = applyToJobSchema.safeParse({
     jobId: formData.get("jobId"),
     coverLetter: formData.get("coverLetter") ?? "",
-    resumeId: formData.get("resumeId") || null,
+    resumeId: selectedResumeId,
   });
   if (!result.success) {
     return { ...initialApplicationFormState, status: "error", message: "invalid" };
@@ -432,19 +438,12 @@ export async function applyToJob(
     return { ...initialApplicationFormState, status: "error", message: "unauthorized" };
   }
 
-  const rpcArgs: {
-    _job_id: string;
-    _cover_letter: string;
-    _share_contact_email: boolean;
-    _resume_id?: string;
-  } = {
+  const rpcArgs = {
     _job_id: result.data.jobId,
     _cover_letter: result.data.coverLetter,
     _share_contact_email: false,
+    _resume_id: result.data.resumeId,
   };
-  if (result.data.resumeId) {
-    rpcArgs._resume_id = result.data.resumeId;
-  }
   const { data: applicationId, error } = await supabase.rpc("apply_to_job", rpcArgs);
   if (error) {
     if (error.code === "42501") {
@@ -462,6 +461,24 @@ export async function applyToJob(
 
   revalidatePath(`${getLocalePrefix(user.locale)}/profile/dashboard`);
   revalidatePath(`${getLocalePrefix(user.locale)}/company/dashboard`);
+
+  // The application, CV reference, in-app notifications and e-mail outbox were
+  // committed atomically by apply_to_job. Try to deliver e-mail immediately;
+  // provider downtime must never turn a committed application into a false
+  // failure. The five-minute cron continues retrying the durable outbox.
+  const delivery = await dispatchApplicationNotifications({
+    batchSize: 50,
+    timeoutMs: 8_000,
+  });
+  if (!delivery.ok && (delivery.status !== undefined || delivery.claimed > 0 || delivery.failed > 0)) {
+    console.warn("Application was saved; e-mail notification remains queued.", {
+      claimed: delivery.claimed,
+      sent: delivery.sent,
+      failed: delivery.failed,
+      status: delivery.status,
+    });
+  }
+
   const outcome: ApplicationFormState = { status: "success", message: "applied" };
   if (typeof applicationId === "string") {
     outcome.applicationId = applicationId;

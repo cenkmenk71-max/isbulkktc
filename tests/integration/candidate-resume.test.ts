@@ -221,7 +221,7 @@ test("registerCandidateResume removes the uploaded object if registration fails"
   assert.ok(storageCalls.some((call) => call.ops.some((op) => op.startsWith("remove:"))));
 });
 
-test("deleteCandidateResume preserves the row when Storage removal fails", async () => {
+test("deleteCandidateResume refuses a CV attached to a submitted application", async () => {
   resetBoundary(
     {
       user: fakeAuthUser({ id: USER }),
@@ -230,10 +230,14 @@ test("deleteCandidateResume preserves the row when Storage removal fails", async
     {
       tables: {
         resumes: {
-          data: { candidate_id: USER, storage_path: `${USER}/resume.pdf` },
+          data: { id: RESUME_ID, candidate_id: USER, storage_path: `${USER}/resume.pdf` },
           error: null,
         },
-        "private-resumes": { data: null, error: { statusCode: 500 } },
+        applications: {
+          data: { id: "00000000-0000-4000-8000-0000000000e2" },
+          error: null,
+        },
+        "private-resumes": { data: null, error: null },
       },
     },
   );
@@ -246,13 +250,57 @@ test("deleteCandidateResume preserves the row when Storage removal fails", async
     formData,
   );
 
-  assert.equal(state.message, "deleteFailed");
+  assert.deepEqual(state, { status: "error", message: "inUse" });
   assert.equal(
     recorded.supabase.some(
       (call) => call.kind === "from" && call.table === "resumes" && call.ops.includes("delete"),
     ),
     false,
   );
+  assert.equal(
+    recorded.supabase.some(
+      (call) => call.kind === "from" && call.table === "private-resumes" && call.ops.some((op) => op.startsWith("remove:")),
+    ),
+    false,
+  );
+});
+
+test("deleteCandidateResume removes an unreferenced row before its private object", async () => {
+  resetBoundary(
+    {
+      user: fakeAuthUser({ id: USER }),
+      tables: { profiles: { data: fakeProfileRow({ id: USER }), error: null } },
+    },
+    {
+      tables: {
+        resumes: {
+          data: { id: RESUME_ID, candidate_id: USER, storage_path: `${USER}/resume.pdf` },
+          error: null,
+        },
+        applications: { data: null, error: null },
+        "private-resumes": { data: null, error: null },
+      },
+    },
+  );
+
+  const { deleteCandidateResume } = await actions();
+  const formData = new FormData();
+  formData.set("resumeId", RESUME_ID);
+  const state = await deleteCandidateResume(
+    { status: "idle", message: "idle" },
+    formData,
+  );
+
+  assert.deepEqual(state, { status: "success", message: "deleted" });
+  const calls = recorded.supabase;
+  const deleteIndex = calls.findIndex(
+    (call) => call.kind === "from" && call.table === "resumes" && call.ops.includes("delete"),
+  );
+  const storageRemoveIndex = calls.findIndex(
+    (call) => call.kind === "from" && call.table === "private-resumes" && call.ops.some((op) => op.startsWith("remove:")),
+  );
+  assert.ok(deleteIndex >= 0);
+  assert.ok(storageRemoveIndex > deleteIndex);
 });
 
 

@@ -1143,7 +1143,7 @@
     "coverLetterLabel": "Συνοδευτική επιστολή (προαιρετική)",
     "coverLetterPlaceholder": "Περιγράψτε σύντομα γιατί είστε κατάλληλοι για τη θέση.",
     "coverLetterHint": "Έως 5.000 χαρακτήρες. Ελέγξτε τα στοιχεία σας πριν από την αποστολή.",
-    "resumeLabel": "CV / résumé (προαιρετικά)",
+    "resumeLabel": "CV / βιογραφικό (απαραίτητο)",
     "resumePlaceholder": "Επιλέξτε ένα CV",
     "resumeNoResumes": "Δεν έχετε εγγεγραμμένο CV. Προσθέστε ένα στο προφίλ σας για να το συνδέσετε κατά την υποβολή αίτησης.",
     "resumeRegisterLink": "Μετάβαση στο προφίλ",
@@ -1158,7 +1158,7 @@
     "transparencyTitle": "Διαφάνεια διαδικασίας αίτησης",
     "transparencyBody": "Η αίτησή σας αποστέλλεται απευθείας στο πανελ του εργοδότη İşBul KKTC και ο εργοδότης ενημερώνεται αμέσως; μπορείτε να παρακολουθείτε την κατάσταση από το πανελ υποψηφίου σας.",
     "noResumeCardTitle": "Δεν υπάρχει εγγεγραμμένο CV",
-    "noResumeCardBody": "Ανεβάστε το CV σας πρώτα για γρηγορότερη αξιολόγηση.",
+    "noResumeCardBody": "Για να υποβάλετε αίτηση, ανεβάστε πρώτα το βιογραφικό σας σε PDF.",
     "messages": {
       "idle": "",
       "invalid": "Τα στοιχεία της αίτησης δεν είναι έγκυρα. Ελέγξτε τα και δοκιμάστε ξανά.",
@@ -1174,7 +1174,8 @@
       "confirmationId": "Application: {applicationId}",
       "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
       "confirmationDashboard": "Track your applications",
-      "dashboardLink": "Go to my applications"
+      "dashboardLink": "Go to my applications",
+      "resumeRequired": "Επιλέξτε ένα βιογραφικό ώστε ο εργοδότης να λάβει και να εξετάσει την αίτησή σας."
     }
   },
   "CVManagement": {
@@ -1215,7 +1216,8 @@
       "updated": "Το CV μετονομάστηκε.",
       "reordered": "Η σειρά των CV ενημερώθηκε.",
       "uploadFailed": "Δεν ήταν δυνατή η ανέβασμα του CV. Προσπαθήστε ξανά.",
-      "registerFailed": "Δεν ήταν δυνατή η εγγραφή του CV. Προσπαθήστε ξανά."
+      "registerFailed": "Δεν ήταν δυνατή η εγγραφή του CV. Προσπαθήστε ξανά.",
+      "inUse": "Αυτό το βιογραφικό είναι συνημμένο σε αίτηση και δεν μπορεί να διαγραφεί όσο ο εργοδότης μπορεί να την εξετάζει."
     }
   },
   "CompanyDirectory": {

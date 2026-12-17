@@ -380,6 +380,11 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".company-directory-page")).toContainText("member@example.test");
     await expect(page.locator(".company-directory-page")).toContainText("12 Example Sokak");
 
+    // A candidate cannot submit an application until a CV is available.
+    await page.goto(`/en/jobs/${jobSlug}`);
+    await expect(page.locator(".job-application-resume-card--empty")).toBeVisible();
+    await expect(page.locator(".job-application-submit")).toHaveCount(0);
+
     await page.goto("/en/profile/cvs");
     const resumeContents = Buffer.from("%PDF-1.4\nSynthetic CV fixture\n%%EOF\n", "ascii");
     await page.locator('input[name="resumeFile"]').setInputFiles({
@@ -420,8 +425,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(page.locator(".job-detail-main")).toContainText("member@example.test");
     await expect(page.locator(".job-detail-main")).toContainText("12 Example Sokak, Girne");
     await expect(page.locator(".job-detail-section--bullets")).toHaveCount(2);
-    await page.getByLabel("Cover letter (ön yazı)").fill("I am applying with my selected CV.");
-    await page.getByLabel("CV / résumé (optional)").selectOption({ label: resumeFilename });
+    await page.getByLabel("Cover letter (optional)").fill("I am applying with my selected CV.");
+    await page.getByLabel("CV / résumé (required)").selectOption({ label: resumeFilename });
     await page.getByRole("button", { name: "Submit application" }).click();
     await expect(page.getByRole("heading", { name: "Application received" })).toBeVisible();
     await expect(page.locator(".job-application-form")).toHaveCount(0);

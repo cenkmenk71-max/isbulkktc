@@ -85,6 +85,16 @@ where id = '80000000-0000-4000-8000-000000000002';
 insert into public.candidate_profiles (user_id)
 values ('80000000-0000-4000-8000-000000000001');
 
+insert into public.resumes (
+  id, candidate_id, storage_path, original_filename, file_size_bytes, mime_type, status
+)
+values (
+  '83000000-0000-4000-8000-000000000001',
+  '80000000-0000-4000-8000-000000000001',
+  '80000000-0000-4000-8000-000000000001/notification-test.pdf',
+  'notification-test.pdf', 1024, 'application/pdf', 'uploaded'
+);
+
 insert into public.companies (id, name, slug, verification_status)
 values (
   '81000000-0000-4000-8000-000000000001',
@@ -130,7 +140,8 @@ select set_config(
   public.apply_to_job(
     '82000000-0000-4000-8000-000000000001',
     'I would like to apply.',
-    true
+    true,
+    '83000000-0000-4000-8000-000000000001'
   )::text,
   true
 );

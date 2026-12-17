@@ -25,6 +25,16 @@ values
   ('d1000000-0000-4000-8000-000000000001'),
   ('d1000000-0000-4000-8000-000000000004');
 
+insert into public.resumes (
+  id, candidate_id, storage_path, original_filename, file_size_bytes, mime_type, status
+)
+values (
+  'd4000000-0000-4000-8000-000000000001',
+  'd1000000-0000-4000-8000-000000000001',
+  'd1000000-0000-4000-8000-000000000001/dual-workspace-test.pdf',
+  'dual-workspace-test.pdf', 1024, 'application/pdf', 'uploaded'
+);
+
 insert into public.companies (id, name, slug, verification_status)
 values
   ('d2000000-0000-4000-8000-000000000001','Dual Workspace Member Company','dual-workspace-member-company','verified'),
@@ -69,7 +79,12 @@ set local "request.jwt.claims" = '{"sub":"d1000000-0000-4000-8000-000000000001",
 
 select set_config(
   'test.dual_workspace_application_id',
-  public.apply_to_job('d3000000-0000-4000-8000-000000000001','I am applying while using my candidate workspace.',false)::text,
+  public.apply_to_job(
+    'd3000000-0000-4000-8000-000000000001',
+    'I am applying while using my candidate workspace.',
+    false,
+    'd4000000-0000-4000-8000-000000000001'
+  )::text,
   true
 );
 
