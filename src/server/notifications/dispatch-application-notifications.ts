@@ -116,6 +116,9 @@ export async function dispatchApplicationNotifications(
   } catch (error) {
     console.error("Application notification dispatch could not reach the worker.", {
       error: error instanceof Error ? error.name : "unknown_error",
+      // The message is safe to log: request credentials and bodies are never
+      // interpolated into this catch branch.
+      detail: error instanceof Error ? error.message : "unknown_error",
     });
     return { ok: false, claimed: 0, sent: 0, failed: 0 };
   } finally {
