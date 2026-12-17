@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     );
   }
   const payload = body.text;
-  let event: { type?: string; data?: { to?: unknown } };
+  let event: { type?: string; data?: { to?: unknown; email_id?: unknown } };
   try {
     event = verifyResendWebhook(
       payload,
