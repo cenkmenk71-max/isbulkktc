@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import "../unit/support/server-only-hook";
+import { installBoundaryMocks } from "./support/harness";
+
+installBoundaryMocks();
 
 const route = () => import("@/app/api/cron/send-application-notifications/route");
 const CRON_SECRET = "integration-notification-cron-secret";
