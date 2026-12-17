@@ -232,7 +232,7 @@ test("a submitted CV is committed before the immediate secure email dispatch", a
     );
     assert.equal(dispatchRequests[0].headers.get("authorization"), "Bearer integration-service-role-key");
     assert.equal(dispatchRequests[0].headers.get("x-resend-api-key"), "integration-resend-api-key");
-    assert.equal(dispatchRequests[0].headers.get("x-resend-from-email"), "İşBul KKTC <info@isbulkktc.com>");
+    assert.equal(dispatchRequests[0].headers.get("x-resend-from-email-base64"), Buffer.from("İşBul KKTC <info@isbulkktc.com>", "utf8").toString("base64"));
     assert.equal(dispatchRequests[0].headers.get("x-app-url"), "https://isbulkktc.com/");
     assert.equal(dispatchRequests[0].body._batch_size, 50);
   } finally {
