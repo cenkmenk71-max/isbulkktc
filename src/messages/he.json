@@ -2270,7 +2270,28 @@
       "bulkCreated": "Listings were added to the review queue. Listings created:",
       "bulkCreateFailed": "Bulk listing creation failed. Check the selected company and required fields; a duplicate company listing may already exist.",
       "pendingStatus": "Awaiting review",
-      "selectJob": "Select listing"
+      "selectJob": "Select listing",
+      "applicationEmailField": "Application delivery e-mail",
+      "applicationEmailPlaceholder": "hr@company.com",
+      "applicationEmailHint": "The candidate's selected CV is sent to this address as a PDF attachment. Enter only an employer-owned address verified for receiving applications.",
+      "deliveryTitle": "Application and CV delivery",
+      "deliveryDesc": "Admin-managed listings do not need company verification or an employer dashboard. Set the real employer recipient for each listing here. New applications send the candidate's CV to this address as a PDF attachment. The normal employer verification and package workflow remains unchanged.",
+      "deliveryEmpty": "There are no platform listings in the application-delivery queue.",
+      "deliveryJobStatus": "Listing status: {status}",
+      "deliveryWithCv": "Applications with a CV",
+      "deliveryWithoutCv": "Applications missing a CV",
+      "deliveryProviderAccepted": "Accepted by e-mail provider",
+      "deliveryConfirmed": "Confirmed as delivered",
+      "deliveryRecipientLabel": "Employer application e-mail",
+      "deliveryRecipientPlaceholder": "hr@company.com",
+      "deliverySave": "Save recipient and send existing applications",
+      "deliverySaving": "Saving and queueing…",
+      "deliverySaved": "Saved. {queued} applications with a CV were queued; {withoutResume} have no CV. Provider accepted: {providerAccepted}; failed: {providerFailed}.",
+      "deliveryMessages": {
+        "unauthorized": "An administrator with current MFA verification is required.",
+        "invalid": "Enter a valid employer e-mail address.",
+        "failed": "The delivery recipient could not be saved. Refresh and try again."
+      }
     }
   },
   "TalentPool": {
