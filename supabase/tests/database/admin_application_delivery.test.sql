@@ -211,12 +211,12 @@ select throws_ok(
 );
 
 select lives_ok(
-  $select public.apply_to_job(
+  $$select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000004',
       'Normal employer job uses company membership delivery.',
       false,
       'b8300000-0000-4000-8000-000000000001'
-    )$,
+    )$$,
   'a normal verified employer listing with an active owner accepts the candidate application'
 );
 
@@ -284,14 +284,14 @@ select lives_ok(
   $select public.admin_update_job_application_contact(
       'b8200000-0000-4000-8000-000000000005',
       'hr-approved@example.test'
-    )$,
+    )$$,
   'an approved platform listing can receive an admin-selected recipient before publication'
 );
 
 select throws_ok(
   $select public.admin_bulk_create_jobs(
     '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job Missing Delivery","slug":"manual-test-job-missing-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test."}]'::jsonb
-  )$,
+    )$$,
   '22023',
   null,
   'admin bulk-created listings cannot be created without an application delivery email'
@@ -300,7 +300,7 @@ select throws_ok(
 select lives_ok(
   $select public.admin_bulk_create_jobs(
     '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job With Delivery","slug":"manual-test-job-with-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test.","jobType":"full_time","workplaceMode":"on_site","district":"Girne","applicationContactEmail":"jobs-admin@example.test"}]'::jsonb
-  )$,
+    )$$,
   'admin bulk job creation accepts a valid recipient address'
 );
 
