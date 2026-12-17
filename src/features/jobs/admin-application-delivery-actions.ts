@@ -1,0 +1,81 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import { getCurrentUser, getPlatformAdminMfaStatus, hasPlatformRole } from "@/server/dal/user";
+import { dispatchApplicationNotifications } from "@/server/notifications/dispatch-application-notifications";
+
+export type AdminApplicationDeliveryState = {
+  status: "idle" | "error" | "success";
+  message: "idle" | "unauthorized" | "invalid" | "failed" | "saved";
+  queued?: number;
+  withoutResume?: number;
+  providerAccepted?: number;
+  providerFailed?: number;
+};
+
+const inputSchema = z.object({
+  jobId: z.string().uuid(),
+  recipientEmail: z.string().trim().toLowerCase().email().max(254),
+});
+
+export async function updateAdminJobApplicationContact(
+  _previousState: AdminApplicationDeliveryState,
+  formData: FormData,
+): Promise<AdminApplicationDeliveryState> {
+  const user = await getCurrentUser();
+  if (
+    !user ||
+    user.status !== "active" ||
+    !(await hasPlatformRole("platform_admin")) ||
+    !(await getPlatformAdminMfaStatus()).aal2
+  ) {
+    return { status: "error", message: "unauthorized" };
+  }
+
+  const parsed = inputSchema.safeParse({
+    jobId: formData.get("jobId"),
+    recipientEmail: formData.get("recipientEmail"),
+  });
+  if (!parsed.success) return { status: "error", message: "invalid" };
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_update_job_application_contact", {
+    _job_id: parsed.data.jobId,
+    _recipient_email: parsed.data.recipientEmail,
+  });
+
+  if (error) {
+    if (error.code === "42501") return { status: "error", message: "unauthorized" };
+    if (error.code === "22023") return { status: "error", message: "invalid" };
+    console.error("Admin application delivery recipient update failed.", { code: error.code });
+    return { status: "error", message: "failed" };
+  }
+
+  const result = data as { queued?: unknown; withoutResume?: unknown } | null;
+  if (
+    !result ||
+    typeof result.queued !== "number" ||
+    typeof result.withoutResume !== "number" ||
+    !Number.isSafeInteger(result.queued) ||
+    !Number.isSafeInteger(result.withoutResume)
+  ) {
+    return { status: "error", message: "failed" };
+  }
+
+  // Existing CV-bearing applications enter the same durable queue as new
+  // applications. Provider downtime does not roll back the admin recipient.
+  const delivery = await dispatchApplicationNotifications({ batchSize: 50, timeoutMs: 12_000 });
+  revalidatePath("/admin/jobs");
+  revalidatePath("/admin/application-delivery");
+
+  return {
+    status: "success",
+    message: "saved",
+    queued: result.queued,
+    withoutResume: result.withoutResume,
+    providerAccepted: delivery.directSent,
+    providerFailed: delivery.directFailed,
+  };
+}
