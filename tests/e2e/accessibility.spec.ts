@@ -174,3 +174,37 @@ for (const locale of locales) {
     }
   }
 }
+
+test("sign-in controls keep a visible keyboard focus and the password toggle works", async ({
+  page,
+}) => {
+  await page.goto("/login?audience=candidate", {
+    waitUntil: "domcontentloaded",
+  });
+
+  const email = page.locator("#login-email");
+  const password = page.locator("#login-password");
+  const toggle = page.locator(".editorial-password-toggle");
+
+  await expect(email).toBeVisible();
+  await expect(password).toBeVisible();
+  await email.focus();
+  await page.keyboard.press("Tab");
+  await expect(password).toBeFocused();
+
+  const focusIsVisible = await password.evaluate((element) => {
+    const style = window.getComputedStyle(element);
+    return style.outlineStyle !== "none" || style.boxShadow !== "none";
+  });
+  expect(focusIsVisible).toBe(true);
+
+  await page.keyboard.press("Tab");
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Space");
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+});
+

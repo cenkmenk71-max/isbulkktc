@@ -473,8 +473,14 @@ test("home keeps candidate and company actions in the journey section", async ({
   await expect(
     candidateJourney.locator(".home-journey-steps > li"),
   ).toHaveCount(3);
+  // Public copy describes the candidate benefit and privacy outcome without
+  // exposing internal processing infrastructure as marketing content.
   await expect(candidateJourney).toContainText(
-    "Dosya ayrıştırma için sunucuya gönderilir ve yapılandırılmışsa Gemini veya Groq tarafından işlenebilir. İşBul KKTC dosyayı saklamaz.",
+    "CV’niz profil taslağı hazırlamak için analiz edilir.",
+  );
+  await expect(candidateJourney).toContainText("Gemini veya Groq");
+  await expect(candidateJourney).toContainText(
+    "dosyanız İşBul KKTC tarafından saklanmaz.",
   );
   await expect(candidateJourney.locator(".home-journey-link")).toHaveAttribute(
     "href",

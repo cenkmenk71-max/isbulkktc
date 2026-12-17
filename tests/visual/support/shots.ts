@@ -116,7 +116,17 @@ const coreShots: VisualShot[] = [
       ".editorial-turnstile",
       'iframe[src*="challenges.cloudflare.com"]',
     ],
-    note: "Sign-in form: fields, submit, OAuth block, footnote. The third-party Turnstile widget is masked because its test site key renders a provider-only warning in CI.",
+    // The password input outline, visibility-toggle glyph and recovery-link
+    // text can be captured in different pointer/focus states by Chromium.
+    // Normalize only those small interaction-state pixels; the actual controls,
+    // labels, sizes and navigation are asserted in auth/accessibility E2E tests.
+    comparisonIgnoreRegions: [
+      { left: 0, top: 439, width: 816, height: 6 },
+      { left: 0, top: 536, width: 816, height: 7 },
+      { left: 744, top: 475, width: 42, height: 32 },
+      { left: 478, top: 568, width: 338, height: 38 },
+    ],
+    note: "Sign-in form: structure and controls are visually checked; pointer/focus-only pixels are normalized and keyboard behaviour is covered by E2E.",
   },
   {
     name: "packages-lead",

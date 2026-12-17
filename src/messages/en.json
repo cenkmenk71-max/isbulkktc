@@ -623,12 +623,12 @@
       "localTitle": "Local needs first",
       "localBody": "We centre language, geography and the local context of work in the experience we design.",
       "clearTitle": "Clarity and honesty",
-      "clearBody": "We distinguish available features and sources from steps that are not yet active.",
+      "clearBody": "We make job searching and hiring clear, understandable, and easy to manage.",
       "careTitle": "A considered experience",
       "careBody": "We value accessibility, plain language and thoughtful design at every step."
     },
     "realityKicker": "WHERE THINGS STAND",
-    "realityTitle": "We are clear about what is available and what is still being built.",
+    "realityTitle": "We are clear about our services and how they work.",
     "realityBody": "The company directory makes records searchable; a listing does not mean İşBul KKTC has verified that company. Explore packages on the site; payment is arranged by IBAN outside the website, with instructions shared privately by email or WhatsApp after package terms are discussed.",
     "packagesLink": "See the current package status",
     "closingKicker": "BUILT TOGETHER",
@@ -812,7 +812,7 @@
       "eyebrow": "SECURE ACCOUNT ACCESS",
       "title": "Continue with your account",
       "orEmail": "or continue with email",
-      "setupPending": "Some social sign-in providers are not configured. You can continue with email."
+      "setupPending": "Social sign-in isn't available right now. Continue with your email and password."
     },
     "messages": {
       "invalid": "Check your details and try again.",
@@ -865,7 +865,7 @@
   "FeatureStrip": {
     "ariaLabel": "İşBul KKTC features",
     "trustedTitle": "Explore live vacancies",
-    "trustedBody": "Discover new opportunities and employers.",
+    "trustedBody": "Search by location and the working arrangement you prefer.",
     "localTitle": "From CV to profile draft",
     "localBody": "Review the extracted details before saving them.",
     "applyTitle": "Your profile stays in your hands",
@@ -1014,14 +1014,14 @@
         },
         "resume": {
           "title": "Choose your CV",
-          "description": "Your CV is processed on our server. Turkish, English, Russian, and other languages are supported; scanned PDFs can use a configured vision provider."
+          "description": "Upload your CV to create a profile draft from your experience and skills."
         },
         "profile": {
           "title": "Review, then save",
           "description": "Edit what you need. Your profile changes only when you choose to save them."
         }
       },
-      "privacy": "Your file is sent to our server for parsing and may be processed by Gemini or Groq when configured. İşBul KKTC does not store the file.",
+      "privacy": "Your CV is analyzed to prepare a profile draft. Services such as Gemini or Groq may be used when needed; İşBul KKTC does not store the file.",
       "action": "Create a candidate account"
     },
     "employer": {
@@ -1049,7 +1049,7 @@
   "HomeJobSearch": {
     "eyebrow": "OPEN ROLES FOR YOUR NEXT STEP",
     "title": "Explore opportunities without signing up.",
-    "description": "Discover job opportunities across North Cyprus by location and work type.",
+    "description": "Find current job opportunities across Northern Cyprus by location and work preferences.",
     "keywordLabel": "Role or company",
     "keywordPlaceholder": "Job title, company name or keyword",
     "districtLabel": "Location",
@@ -1364,7 +1364,7 @@
     "signOut": "Sign out securely",
     "deleteAccount": {
       "title": "Account deletion",
-      "description": "Account deletion is checked against related records. Existing applications, job history, or administrative records that must be retained may prevent completion.",
+      "description": "Before deletion, we check whether any applications or activity records must be retained. These records may prevent account deletion.",
       "buttonLabel": "Delete my account",
       "confirmLabel": "Delete my account permanently",
       "warningText": "This action cannot be undone. Retained application, job, or administrative records may block deletion. If deletion is blocked, your account and its data will remain.",
@@ -1623,7 +1623,7 @@
       "listingPrivacyNote": "This card reflects the details you submitted. They are not public until approved.",
       "listingPublishedNote": "These details were reviewed, approved, and published in the company directory.",
       "verificationNoticeTitle": "Review and verification are different",
-      "verificationNoticeDescription": "Approving a directory profile does not change the company's formal verification status. Document uploads stay disabled until secure storage and deletion rules are established.",
+      "verificationNoticeDescription": "Approval of your company directory profile does not complete company verification. Verification is reviewed separately.",
       "identitySection": "Company identity",
       "contactSection": "Contact details",
       "locationSection": "Location and directory match",
