@@ -8,6 +8,7 @@ import {
   type CandidateProfileFormState,
   type RegisterCandidateResumeState,
   type ResumeActionState,
+  type AttachApplicationResumeState,
   candidateProfileUpdateSchema,
 } from "./schemas";
 
@@ -421,3 +422,63 @@ export async function reorderCandidateResumes(resumeIds: string[]) {
 }
 
 export type { RegisterCandidateResumeState, ResumeActionState } from "./schemas";
+
+
+export async function attachResumeToExistingApplication(
+  _previousState: AttachApplicationResumeState,
+  formData: FormData,
+): Promise<AttachApplicationResumeState> {
+  const user = await getCurrentUser();
+  if (!user || user.status !== "active") {
+    return { status: "error", message: "unauthorized", deliveryQueued: false };
+  }
+
+  const parsed = z.object({
+    applicationId: z.string().uuid(),
+    resumeId: z.string().uuid(),
+  }).safeParse({
+    applicationId: formData.get("applicationId"),
+    resumeId: formData.get("resumeId"),
+  });
+  if (!parsed.success) {
+    return { status: "error", message: "invalid", deliveryQueued: false };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("attach_resume_to_application", {
+    _application_id: parsed.data.applicationId,
+    _resume_id: parsed.data.resumeId,
+  });
+  if (error) {
+    if (error.code === "42501") {
+      return { status: "error", message: "unauthorized", deliveryQueued: false };
+    }
+    if (error.code === "22023") {
+      return { status: "error", message: "invalid", deliveryQueued: false };
+    }
+    console.error("Candidate application CV attachment failed.", { code: error.code });
+    return { status: "error", message: "attachFailed", deliveryQueued: false };
+  }
+
+  const deliveryQueued = data === true;
+  if (deliveryQueued) {
+    const delivery = await dispatchApplicationNotifications({
+      batchSize: 50,
+      timeoutMs: 12_000,
+    });
+    if (!delivery.ok) {
+      console.warn("CV attached; employer delivery remains in the retry queue.", {
+        directClaimed: delivery.directClaimed,
+        directFailed: delivery.directFailed,
+      });
+    }
+  }
+
+  revalidatePath(`${getLocalePrefix(user.locale)}/profile/dashboard`);
+  revalidatePath(`${getLocalePrefix(user.locale)}/profile/cvs`);
+  return {
+    status: "success",
+    message: "attached",
+    deliveryQueued,
+  };
+}
