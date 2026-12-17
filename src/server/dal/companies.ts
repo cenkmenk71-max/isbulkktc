@@ -237,6 +237,7 @@ export async function getAdminCompanyProfileReviewQueues(input: {
   verificationPage: number;
   verificationPageCount: number;
   unassignedApplicationCompanies: AdminUnassignedApplicationCompany[];
+  unassignedApplicationCompanyCount: number;
 }> {
   await requirePlatformRole("platform_admin");
   const supabase = await createSupabaseServerClient();
@@ -388,6 +389,7 @@ export async function getAdminCompanyProfileReviewQueues(input: {
     verificationPage,
     verificationPageCount,
     unassignedApplicationCompanies: unassignedPayload.items,
+    unassignedApplicationCompanyCount: unassignedPayload.totalCount,
   };
 }
 
