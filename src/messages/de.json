@@ -1143,7 +1143,7 @@
     "coverLetterLabel": "Anschreiben (optional)",
     "coverLetterPlaceholder": "Erklären Sie kurz, warum Sie für diese Stelle geeignet sind.",
     "coverLetterHint": "Bis zu 5.000 Zeichen. Prüfen Sie Ihre Angaben vor dem Absenden.",
-    "resumeLabel": "CV / Lebenslauf (optional)",
+    "resumeLabel": "CV / Lebenslauf (erforderlich)",
     "resumePlaceholder": "Ein CV auswählen",
     "resumeNoResumes": "Sie haben noch keinen registrierten CV. Fügen Sie einen in Ihrem Profil hinzu, um ihn bei der Bewerbung anzuhängen.",
     "resumeRegisterLink": "Zum Profil gehen",
@@ -1158,7 +1158,7 @@
     "transparencyTitle": "Transparenz des Bewerbungsprozesses",
     "transparencyBody": "Ihre Bewerbung wird direkt an das İşBul KKTC-Panel des Arbeitgebers übermittelt und der Arbeitgeber wird sofort benachrichtigt; den Status können Sie in Ihrem Bewerberpanel verfolgen.",
     "noResumeCardTitle": "Kein registrierter CV",
-    "noResumeCardBody": "Laden Sie zuerst Ihren CV hoch, um schneller ausgewertet zu werden.",
+    "noResumeCardBody": "Laden Sie zuerst einen PDF-Lebenslauf hoch, bevor Sie Ihre Bewerbung absenden.",
     "messages": {
       "idle": "",
       "invalid": "Die Bewerbungsangaben sind ungültig. Bitte prüfen Sie sie und versuchen Sie es erneut.",
