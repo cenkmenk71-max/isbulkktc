@@ -2318,7 +2318,8 @@
         "invalid": "Geçerli bir işveren e-posta adresi girin.",
         "failed": "Teslimat adresi kaydedilemedi. Sayfayı yenileyip tekrar deneyin."
       },
-      "deliveryEyebrow": "BAŞVURU TESLİMATI"
+      "deliveryEyebrow": "BAŞVURU TESLİMATI",
+      "deliveryMustBeConfiguredFirst": "Önce bu ilanın gerçek işveren e-posta adresini aşağıdaki Başvuru ve CV Teslimatı bölümünde kaydedin."
     }
   },
   "TalentPool": {
