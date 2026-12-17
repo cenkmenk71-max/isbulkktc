@@ -228,7 +228,7 @@ Deno.serve(async (request) => {
   let sent = 0;
   let failed = 0;
   let employerSent = 0;
-  const employerDeliveredApplicationIds: string[] = [];
+  const employerAcceptedApplicationIds: string[] = [];
   for (const item of items) {
     try {
       const email = getEmailContent(item, appUrl);
@@ -272,7 +272,7 @@ Deno.serve(async (request) => {
       sent += 1;
       if (!item.recipient_is_candidate) {
         employerSent += 1;
-        employerDeliveredApplicationIds.push(item.application_id);
+        employerAcceptedApplicationIds.push(item.application_id);
       }
     } catch (error) {
       console.error("Application notification delivery failed.", {
@@ -302,7 +302,7 @@ Deno.serve(async (request) => {
   let directClaimed = 0;
   let directSent = 0;
   let directFailed = 0;
-  const directDeliveredApplicationIds: string[] = [];
+  const directAcceptedApplicationIds: string[] = [];
   try {
     const directItems = await rpc<DirectApplicationEmail[]>(
       supabaseUrl.toString(),
@@ -401,7 +401,7 @@ Deno.serve(async (request) => {
           _error_code: null,
         });
         directSent += 1;
-        directDeliveredApplicationIds.push(item.application_id);
+        directAcceptedApplicationIds.push(item.application_id);
       } catch (error) {
         console.error("Direct application CV delivery failed.", {
           outboxId: item.outbox_id,
@@ -438,10 +438,10 @@ Deno.serve(async (request) => {
     sent,
     failed,
     employer_sent: employerSent,
-    employer_delivered_application_ids: employerDeliveredApplicationIds,
+    employer_accepted_application_ids: employerAcceptedApplicationIds,
     direct_claimed: directClaimed,
     direct_sent: directSent,
     direct_failed: directFailed,
-    direct_delivered_application_ids: directDeliveredApplicationIds,
+    direct_accepted_application_ids: directAcceptedApplicationIds,
   });
 });
