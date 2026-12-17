@@ -61,6 +61,32 @@ values
   ('10000000-0000-4000-8000-000000000002', 'Candidate B'),
   ('10000000-0000-4000-8000-000000000003', 'Company A owner applicant');
 
+-- Every successful or otherwise-valid application scenario now supplies an
+-- owned PDF. CV-required validation is exercised separately by the dedicated
+-- application_resume_attachment suite.
+insert into public.resumes (
+  id, candidate_id, storage_path, original_filename, file_size_bytes, mime_type, status
+)
+values
+  (
+    '11000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000001/rls-test.pdf',
+    'rls-test.pdf', 1024, 'application/pdf', 'uploaded'
+  ),
+  (
+    '11000000-0000-4000-8000-000000000002',
+    '10000000-0000-4000-8000-000000000002',
+    '10000000-0000-4000-8000-000000000002/rls-test.pdf',
+    'rls-test.pdf', 1024, 'application/pdf', 'uploaded'
+  ),
+  (
+    '11000000-0000-4000-8000-000000000003',
+    '10000000-0000-4000-8000-000000000003',
+    '10000000-0000-4000-8000-000000000003/rls-test.pdf',
+    'rls-test.pdf', 1024, 'application/pdf', 'uploaded'
+  );
+
 update public.profiles
 set account_audience = 'candidate'
 where id in (
@@ -288,7 +314,9 @@ select set_config(
   'test.application_a_id',
   public.apply_to_job(
     '30000000-0000-4000-8000-000000000001',
-    'I am interested in this role.'
+    'I am interested in this role.',
+    false,
+    '11000000-0000-4000-8000-000000000001'
   )::text,
   true
 );
@@ -302,7 +330,9 @@ select is(
 select throws_ok(
   $$select public.apply_to_job(
       '30000000-0000-4000-8000-000000000001',
-      'Second application'
+      'Second application',
+      false,
+      '11000000-0000-4000-8000-000000000001'
     )$$,
   '23505',
   null,
@@ -312,7 +342,9 @@ select throws_ok(
 select throws_ok(
   $$select public.apply_to_job(
       '30000000-0000-4000-8000-000000000003',
-      ''
+      '',
+      false,
+      '11000000-0000-4000-8000-000000000001'
     )$$,
   '22023',
   null,
@@ -322,7 +354,9 @@ select throws_ok(
 select throws_ok(
   $$select public.apply_to_job(
       '30000000-0000-4000-8000-000000000004',
-      ''
+      '',
+      false,
+      '11000000-0000-4000-8000-000000000001'
     )$$,
   '22023',
   null,
@@ -376,7 +410,9 @@ select set_config(
   'test.application_b_id',
   public.apply_to_job(
     '30000000-0000-4000-8000-000000000001',
-    ''
+    '',
+    false,
+    '11000000-0000-4000-8000-000000000002'
   )::text,
   true
 );
@@ -512,7 +548,9 @@ select set_config(
   'test.application_owner_id',
   public.apply_to_job(
     '30000000-0000-4000-8000-000000000001',
-    'I am applying as a candidate.'
+    'I am applying as a candidate.',
+    false,
+    '11000000-0000-4000-8000-000000000003'
   )::text,
   true
 );
@@ -1018,7 +1056,9 @@ set local role authenticated;
 select throws_ok(
   $$select public.apply_to_job(
       '30000000-0000-4000-8000-000000000005',
-      'I am interested in this source role.'
+      'I am interested in this source role.',
+      false,
+      '11000000-0000-4000-8000-000000000001'
     )$$,
   '22023',
   null,
