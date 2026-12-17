@@ -1143,7 +1143,7 @@
     "coverLetterLabel": "Cover letter (ön yazı)",
     "coverLetterPlaceholder": "Briefly tell the employer why you are a good fit.",
     "coverLetterHint": "Up to 5,000 characters. Review your details before sending.",
-    "resumeLabel": "CV / résumé (optional)",
+    "resumeLabel": "CV / résumé (required)",
     "resumePlaceholder": "Choose a CV",
     "resumeNoResumes": "You have no registered CV yet. Add one in your profile to attach it when applying.",
     "resumeRegisterLink": "Go to profile",
@@ -1158,7 +1158,7 @@
     "transparencyTitle": "Application Process Transparency",
     "transparencyBody": "Your application is sent directly to the employer's İşBul KKTC panel and the employer is notified instantly; you can track its status from your Candidate Panel.",
     "noResumeCardTitle": "No registered CV",
-    "noResumeCardBody": "Upload your CV first for faster evaluation.",
+    "noResumeCardBody": "Upload a PDF CV before you can submit an application.",
     "messages": {
       "idle": "",
       "invalid": "The application details are invalid. Review them and try again.",
