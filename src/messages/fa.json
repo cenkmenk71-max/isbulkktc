@@ -1519,7 +1519,33 @@
     "jobEmailEnabled": "اعلان ایمیلی آگهی‌های جدید فعال شد.",
     "jobEmailDisabled": "اعلان ایمیلی آگهی‌های جدید غیرفعال شد.",
     "jobEmailLoadFailed": "تنظیم ایمیل شما به‌صورت امن بارگیری نشد. هیچ تغییری اعمال نشد.",
-    "jobEmailSaveFailed": "تنظیم ایمیل شما ذخیره نشد. دوباره تلاش کنید."
+    "jobEmailSaveFailed": "تنظیم ایمیل شما ذخیره نشد. دوباره تلاش کنید.",
+    "applicationResumeLabel": "رزومه پیوست‌شده به درخواست",
+    "applicationResumeAttached": "رزومه به این درخواست پیوست شد.",
+    "applicationResumeAttachedAndQueued": "رزومه پیوست و برای ارسال به کارفرما در صف قرار گرفت.",
+    "applicationResumeUntitled": "رزومه بدون عنوان",
+    "applicationResumePlaceholder": "رزومه موردنظر برای این درخواست را انتخاب کنید",
+    "applicationResumeAttach": "پیوست رزومه به درخواست",
+    "applicationResumeAttaching": "در حال پیوست…",
+    "applicationResumeNoCv": "این درخواست هنوز رزومه ندارد.",
+    "applicationResumeUpload": "بارگذاری رزومه",
+    "applicationDeliveryStatus": "وضعیت ایمیل کارفرما",
+    "applicationDeliveryStates": {
+      "resume_missing": "رزومه موجود نیست",
+      "not_configured": "گیرنده کارفرما هنوز تنظیم نشده است",
+      "queued": "در صف ارسال به کارفرما",
+      "provider_accepted": "ایمیل به سرویس ارسال شد؛ تأیید تحویل در انتظار است",
+      "delivered": "ایمیل به سرور ایمیل کارفرما تحویل شد",
+      "delayed": "تحویل ایمیل با تأخیر مواجه شده؛ سیستم دوباره تلاش می‌کند",
+      "bounced": "ایمیل تحویل نشد؛ نشانی گیرنده باید بررسی شود",
+      "complained": "گیرنده درباره ایمیل شکایت ثبت کرد",
+      "failed": "ارسال ایمیل ناموفق بود؛ بررسی مدیر لازم است"
+    },
+    "applicationResumeMessages": {
+      "invalid": "یک رزومه معتبر انتخاب کنید. ممکن است ابتدا نیاز به بارگذاری داشته باشید.",
+      "unauthorized": "اجازه پیوست رزومه به این درخواست را ندارید.",
+      "attachFailed": "پیوست رزومه انجام نشد. صفحه را تازه‌سازی و دوباره تلاش کنید."
+    }
   },
   "resumeRegister": {
     "label": "ثبت این رزومه برای درخواست‌ها",
