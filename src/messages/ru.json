@@ -1164,7 +1164,7 @@
       "invalid": "Данные отклика некорректны. Проверьте их и повторите попытку.",
       "unauthorized": "Для отклика войдите в аккаунт и создайте профиль кандидата.",
       "applyFailed": "Не удалось отправить отклик. Повторите попытку позже.",
-      "applied": "Отклик успешно отправлен.",
+      "applied": "Ваша заявка сохранена. Отслеживайте доставку письма работодателю в разделе «Мои заявки».",
       "contactEmailUnverified": "Этот адрес эл. почты не подтверждён, поэтому им нельзя поделиться. Откройте ссылку подтверждения в почте и повторите попытку.",
       "duplicate": "Вы уже откликнулись на эту вакансию.",
       "transitionFailed": "Не удалось изменить статус отклика.",
@@ -1172,7 +1172,7 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
+      "confirmationNext": "Ваша заявка сохранена. Отслеживайте отправку работодателю и статус доставки письма в разделе «Мои заявки».",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Выберите резюме, чтобы работодатель получил и рассмотрел вашу заявку."
