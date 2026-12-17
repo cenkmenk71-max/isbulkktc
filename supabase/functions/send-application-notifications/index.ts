@@ -98,9 +98,19 @@ Deno.serve(async (request) => {
   }
 
   const supabaseUrlValue = Deno.env.get("SUPABASE_URL");
-  const resendApiKey = Deno.env.get("RESEND_API_KEY");
-  const emailFrom = Deno.env.get("RESEND_FROM_EMAIL");
-  const appUrlValue = Deno.env.get("APP_URL");
+  // Prefer server-injected production credentials from the authenticated
+  // Vercel dispatcher. This keeps the live Resend credential in Vercel's
+  // secret store and avoids a stale duplicate in Supabase Function secrets.
+  // Never log these values; the request is accepted only after worker auth.
+  const resendApiKey =
+    request.headers.get("x-resend-api-key")?.trim() ||
+    Deno.env.get("RESEND_API_KEY");
+  const emailFrom =
+    request.headers.get("x-resend-from-email")?.trim() ||
+    Deno.env.get("RESEND_FROM_EMAIL");
+  const appUrlValue =
+    request.headers.get("x-app-url")?.trim() ||
+    Deno.env.get("APP_URL");
   if (!supabaseUrlValue || !resendApiKey || !emailFrom || !appUrlValue) {
     return response(503, "Notification delivery is not configured");
   }
