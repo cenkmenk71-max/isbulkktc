@@ -59,6 +59,11 @@ export const companyVerificationReviewSchema = z.object({
   decision: z.enum(["verified", "rejected"]),
 });
 
+export const companyOwnerAssignmentSchema = z.object({
+  companyId: z.string().uuid(),
+  employerEmail: z.string().trim().toLowerCase().email().max(254),
+});
+
 export const companyProfileSubmissionReviewSchema = z.object({
   submissionId: z.string().uuid(),
   decision: z.enum(["approved", "rejected"]),
@@ -90,6 +95,12 @@ export type CompanyProfileSubmissionReviewState = {
 export type CompanyVerificationReviewState = {
   status: "idle" | "error" | "success";
   message: "idle" | "unauthorized" | "failed" | "verified" | "rejected";
+};
+
+export type CompanyOwnerAssignmentState = {
+  status: "idle" | "error" | "success";
+  message: "idle" | "unauthorized" | "invalid" | "accountNotEligible" | "failed" | "assigned";
+  queuedCount: number;
 };
 
 export type CreatePaymentConfirmationFormState = {
