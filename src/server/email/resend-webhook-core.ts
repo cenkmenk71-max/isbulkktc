@@ -99,7 +99,8 @@ export type ApplicationDeliveryEventType =
   | "email.delivery_delayed"
   | "email.bounced"
   | "email.complained"
-  | "email.failed";
+  | "email.failed"
+  | "email.suppressed";
 
 export function isApplicationDeliveryEvent(
   type: string | undefined,
@@ -109,7 +110,8 @@ export function isApplicationDeliveryEvent(
     type === "email.delivery_delayed" ||
     type === "email.bounced" ||
     type === "email.complained" ||
-    type === "email.failed"
+    type === "email.failed" ||
+    type === "email.suppressed"
   );
 }
 
