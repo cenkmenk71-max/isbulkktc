@@ -1464,36 +1464,53 @@ declare
   v_old text;
   v_new text;
 begin
-  v_definition:=pg_get_functiondef('public.get_public_job_details(text)'::regprocedure);
-  v_old := '''application_contact_email',
-      case when v_can_view_employer_contacts then j.application_contact_email else null end,';
-  v_new := '''application_contact_email',
+  v_definition := pg_catalog.pg_get_functiondef(
+    'public.get_public_job_details(text)'::pg_catalog.regprocedure
+  );
+  v_old := $old_detail$'application_contact_email',
+      case when v_can_view_employer_contacts then j.application_contact_email else null end,$old_detail$;
+  v_new := $new_detail$'application_contact_email',
       case when v_can_view_employer_contacts
                  and not (j.admin_published or j.admin_application_delivery)
-           then j.application_contact_email else null end,';
-  if position(v_old in v_definition)>0 then
-    execute replace(v_definition,v_old,v_new);
+           then j.application_contact_email else null end,$new_detail$;
+  if pg_catalog.strpos(v_definition, v_new) = 0 then
+    if pg_catalog.strpos(v_definition, v_old) = 0 then
+      raise exception 'Expected application contact projection was not found in get_public_job_details.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old, v_new);
+    execute v_definition;
   end if;
 
-  v_definition:=pg_get_functiondef('public.search_public_jobs(text,text,text,text,integer)'::regprocedure);
-  v_old := '      j.application_contact_email,
-      j.application_url,';
-  v_new := '      j.application_contact_email,
+  v_definition := pg_catalog.pg_get_functiondef(
+    'public.search_public_jobs(text,text,text,text,integer)'::pg_catalog.regprocedure
+  );
+  v_old := $old_search_columns$      j.application_contact_email,
+      j.application_url,$old_search_columns$;
+  v_new := $new_search_columns$      j.application_contact_email,
       j.admin_published,
       j.admin_application_delivery,
-      j.application_url,';
-  if position(v_old in v_definition)>0 then
-    v_definition:=replace(v_definition,v_old,v_new);
+      j.application_url,$new_search_columns$;
+  if pg_catalog.strpos(v_definition, v_new) = 0 then
+    if pg_catalog.strpos(v_definition, v_old) = 0 then
+      raise exception 'Expected application contact columns were not found in search_public_jobs.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old, v_new);
   end if;
-  v_old := '''application_contact_email',
-              case when v_can_view_employer_contacts then p.application_contact_email else null end,';
-  v_new := '''application_contact_email',
+
+  v_old := $old_search_json$'application_contact_email',
+              case when v_can_view_employer_contacts then p.application_contact_email else null end,$old_search_json$;
+  v_new := $new_search_json$'application_contact_email',
               case when v_can_view_employer_contacts
                          and not (p.admin_published or p.admin_application_delivery)
-                   then p.application_contact_email else null end,';
-  if position(v_old in v_definition)>0 then
-    execute replace(v_definition,v_old,v_new);
+                   then p.application_contact_email else null end,$new_search_json$;
+  if pg_catalog.strpos(v_definition, v_new) = 0 then
+    if pg_catalog.strpos(v_definition, v_old) = 0 then
+      raise exception 'Expected application contact projection was not found in search_public_jobs.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old, v_new);
   end if;
+
+  execute v_definition;
 end;
 $migration$;
 
