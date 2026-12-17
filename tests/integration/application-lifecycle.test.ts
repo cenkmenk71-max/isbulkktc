@@ -202,7 +202,13 @@ test("a submitted CV is committed before the immediate secure email dispatch", a
       headers: new Headers(init?.headers),
       body: JSON.parse(String(init?.body)) as Record<string, unknown>,
     });
-    return Response.json({ claimed: 2, sent: 2, failed: 0 });
+    return Response.json({
+      claimed: 2, sent: 2, failed: 0,
+      employer_sent: 1,
+      employer_delivered_application_ids: [APPLICATION],
+      direct_claimed: 1, direct_sent: 1, direct_failed: 0,
+      direct_delivered_application_ids: [APPLICATION],
+    });
   }) as typeof fetch;
   const restore = withEnv({
     NEXT_PUBLIC_SUPABASE_URL: "https://uwmhquvzbilbfzdrlxmb.supabase.co",
