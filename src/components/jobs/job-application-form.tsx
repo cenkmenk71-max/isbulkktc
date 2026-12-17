@@ -174,6 +174,7 @@ export function JobApplicationForm({
               id="job-resume"
               name="resumeId"
               className="job-application-resume-select"
+              required
             >
               <option value="">{t("resumePlaceholder")}</option>
               {attachableResumes.map((resume) => (
@@ -193,21 +194,23 @@ export function JobApplicationForm({
             </p>
             <Link
               className="button button-outline job-application-resume-card-link"
-              href={`${prefix}/profile/dashboard`}
+              href={`${prefix}/profile/cvs`}
             >
               {t("resumeRegisterLink")}
             </Link>
           </div>
         )}
 
-        <button
-          className="button button-primary job-application-submit"
-          type="submit"
-          disabled={pending}
-        >
-          <ArrowRight size={16} aria-hidden="true" />
-          {pending ? t("submitting") : t("submit")}
-        </button>
+        {attachableResumes.length > 0 ? (
+          <button
+            className="button button-primary job-application-submit"
+            type="submit"
+            disabled={pending}
+          >
+            <ArrowRight size={16} aria-hidden="true" />
+            {pending ? t("submitting") : t("submit")}
+          </button>
+        ) : null}
       </form>
 
       {state.status === "error" ? (
