@@ -1140,7 +1140,7 @@
   "JobApplication": {
     "title": "Apply for this role",
     "description": "Your application is saved on the site and delivered to the employer's account.",
-    "coverLetterLabel": "Cover letter (ön yazı)",
+    "coverLetterLabel": "Cover letter (optional)",
     "coverLetterPlaceholder": "Briefly tell the employer why you are a good fit.",
     "coverLetterHint": "Up to 5,000 characters. Review your details before sending.",
     "resumeLabel": "CV / résumé (required)",
