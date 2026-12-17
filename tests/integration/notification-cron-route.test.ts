@@ -79,7 +79,7 @@ async function runWithSecret(
     assert.equal(requestHeaders.get("x-resend-api-key"), RESEND_API_KEY);
     assert.equal(requestHeaders.get("x-resend-from-email-base64"), Buffer.from(FROM_EMAIL, "utf8").toString("base64"));
     assert.equal(requestHeaders.has("x-resend-from-email"), false);
-    assert.equal(requestHeaders.get("x-app-url"), APP_URL);
+    assert.equal(requestHeaders.get("x-app-url"), new URL(APP_URL).toString());
   } finally {
     globalThis.fetch = originalFetch;
     restore();
