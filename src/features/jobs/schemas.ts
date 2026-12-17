@@ -321,6 +321,7 @@ export type ApplicationFormState = {
     | "idle"
     | "invalid"
     | "unauthorized"
+    | "resumeRequired"
     | "applyFailed"
     | "applied"
     | "duplicate"
