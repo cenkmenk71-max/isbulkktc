@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { getLocalePrefix } from "@/i18n/routing";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getCurrentUser, getPlatformAdminMfaStatus, hasPlatformRole } from "@/server/dal/user";
 import { dispatchApplicationNotifications } from "@/server/notifications/dispatch-application-notifications";
@@ -11,8 +12,6 @@ export type AdminApplicationDeliveryState = {
   message: "idle" | "unauthorized" | "invalid" | "failed" | "saved";
   queued?: number;
   withoutResume?: number;
-  providerAccepted?: number;
-  providerFailed?: number;
 };
 
 const inputSchema = z.object({
@@ -67,15 +66,21 @@ export async function updateAdminJobApplicationContact(
   // Existing CV-bearing applications enter the same durable queue as new
   // applications. Provider downtime does not roll back the admin recipient.
   const delivery = await dispatchApplicationNotifications({ batchSize: 50, timeoutMs: 12_000 });
-  revalidatePath("/admin/jobs");
-  revalidatePath("/admin/application-delivery");
+  if (!delivery.ok) {
+    console.warn("Admin-configured application CVs remain in the durable delivery retry queue.", {
+      directClaimed: delivery.directClaimed,
+      directFailed: delivery.directFailed,
+      status: delivery.status,
+    });
+  }
+  const prefix = getLocalePrefix(user.locale);
+  revalidatePath(`${prefix}/admin/jobs`);
+  revalidatePath(`${prefix}/jobs`);
 
   return {
     status: "success",
     message: "saved",
     queued: result.queued,
     withoutResume: result.withoutResume,
-    providerAccepted: delivery.directSent,
-    providerFailed: delivery.directFailed,
   };
 }
