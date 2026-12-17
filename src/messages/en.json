@@ -1519,7 +1519,33 @@
     "jobEmailEnabled": "Email announcements for new jobs are now enabled.",
     "jobEmailDisabled": "Email announcements for new jobs are now disabled.",
     "jobEmailLoadFailed": "Your email preference could not be loaded securely. No setting was changed.",
-    "jobEmailSaveFailed": "Your email preference could not be saved. Please try again."
+    "jobEmailSaveFailed": "Your email preference could not be saved. Please try again.",
+    "applicationResumeLabel": "CV attached to application",
+    "applicationResumeAttached": "A CV is attached to this application.",
+    "applicationResumeAttachedAndQueued": "The CV is attached and queued for delivery to the employer.",
+    "applicationResumeUntitled": "Untitled CV",
+    "applicationResumePlaceholder": "Choose the CV for this application",
+    "applicationResumeAttach": "Attach CV to application",
+    "applicationResumeAttaching": "Attaching…",
+    "applicationResumeNoCv": "This application does not have a CV yet.",
+    "applicationResumeUpload": "Upload a CV",
+    "applicationDeliveryStatus": "Employer e-mail status",
+    "applicationDeliveryStates": {
+      "resume_missing": "CV missing",
+      "not_configured": "Employer recipient is not configured",
+      "queued": "Queued for the employer",
+      "provider_accepted": "E-mail sent to provider; delivery confirmation pending",
+      "delivered": "E-mail delivered to the employer's mail server",
+      "delayed": "E-mail delivery is delayed; the system will retry",
+      "bounced": "E-mail could not be delivered; recipient address needs review",
+      "complained": "The recipient complained about the e-mail",
+      "failed": "E-mail delivery failed; admin review is required"
+    },
+    "applicationResumeMessages": {
+      "invalid": "Choose a valid CV. You may need to upload one first.",
+      "unauthorized": "You are not allowed to attach a CV to this application.",
+      "attachFailed": "The CV could not be attached. Refresh the page and try again."
+    }
   },
   "resumeImport": {
     "title": "Import from your CV",
