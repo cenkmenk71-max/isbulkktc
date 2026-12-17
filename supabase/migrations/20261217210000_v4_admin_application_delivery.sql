@@ -118,6 +118,16 @@ begin
         j.admin_published
         or j.admin_application_delivery
         or (
+          j.status = 'approved'
+          and not exists (
+            select 1
+            from public.company_members member
+            where member.company_id = j.company_id
+              and member.status = 'active'
+              and member.membership_role in ('owner','recruiter')
+          )
+        )
+        or (
           exists (
             select 1 from public.applications recent
             where recent.job_id = j.id
