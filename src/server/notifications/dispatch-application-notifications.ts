@@ -1,0 +1,124 @@
+import "server-only";
+
+export type ApplicationNotificationDispatchResult = {
+  ok: boolean;
+  claimed: number;
+  sent: number;
+  failed: number;
+  status?: number;
+};
+
+type DispatchOptions = {
+  batchSize?: number;
+  timeoutMs?: number;
+};
+
+/**
+ * Drain the transactional application-email outbox after an application has
+ * committed. Failure never rolls back or misreports the application itself:
+ * the durable outbox remains available for the scheduled retry worker.
+ */
+export async function dispatchApplicationNotifications(
+  options: DispatchOptions = {},
+): Promise<ApplicationNotificationDispatchResult> {
+  const supabaseUrlValue = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const resendApiKey = process.env.RESEND_API_KEY;
+  const emailFrom = process.env.RESEND_FROM_EMAIL;
+  const appUrlValue = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL;
+
+  if (!supabaseUrlValue || !serviceKey || !resendApiKey || !emailFrom || !appUrlValue) {
+    return { ok: false, claimed: 0, sent: 0, failed: 0 };
+  }
+
+  let supabaseUrl: URL;
+  let appUrl: URL;
+  try {
+    supabaseUrl = new URL(supabaseUrlValue);
+    appUrl = new URL(appUrlValue);
+  } catch {
+    return { ok: false, claimed: 0, sent: 0, failed: 0 };
+  }
+
+  if (
+    supabaseUrl.protocol !== "https:" ||
+    appUrl.protocol !== "https:" ||
+    !emailFrom.includes("@")
+  ) {
+    return { ok: false, claimed: 0, sent: 0, failed: 0 };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(),
+    options.timeoutMs ?? 12_000,
+  );
+
+  try {
+    const response = await fetch(
+      new URL("/functions/v1/send-application-notifications", supabaseUrl),
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${serviceKey}`,
+          apikey: serviceKey,
+          "Content-Type": "application/json",
+          // Credentials are forwarded only server-to-server over TLS. The
+          // Edge Function authenticates the service-role bearer first and
+          // never logs these headers.
+          "x-resend-api-key": resendApiKey,
+          "x-resend-from-email": emailFrom,
+          "x-app-url": appUrl.toString(),
+        },
+        body: JSON.stringify({
+          _batch_size: Math.max(1, Math.min(options.batchSize ?? 50, 100)),
+        }),
+        cache: "no-store",
+        signal: controller.signal,
+      },
+    );
+
+    if (!response.ok) {
+      console.error("Application notification dispatch was not accepted.", {
+        status: response.status,
+      });
+      return {
+        ok: false,
+        claimed: 0,
+        sent: 0,
+        failed: 0,
+        status: response.status,
+      };
+    }
+
+    const value: unknown = await response.json();
+    if (
+      typeof value !== "object" ||
+      value === null ||
+      !("claimed" in value) ||
+      !("sent" in value) ||
+      !("failed" in value) ||
+      typeof value.claimed !== "number" ||
+      typeof value.sent !== "number" ||
+      typeof value.failed !== "number"
+    ) {
+      console.error("Application notification worker returned an invalid response.");
+      return { ok: false, claimed: 0, sent: 0, failed: 0 };
+    }
+
+    return {
+      ok: value.failed === 0,
+      claimed: value.claimed,
+      sent: value.sent,
+      failed: value.failed,
+      status: response.status,
+    };
+  } catch (error) {
+    console.error("Application notification dispatch could not reach the worker.", {
+      error: error instanceof Error ? error.name : "unknown_error",
+    });
+    return { ok: false, claimed: 0, sent: 0, failed: 0 };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
