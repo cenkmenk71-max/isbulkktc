@@ -1164,7 +1164,7 @@
       "invalid": "Die Bewerbungsangaben sind ungültig. Bitte prüfen Sie sie und versuchen Sie es erneut.",
       "unauthorized": "Melden Sie sich an und erstellen Sie ein Bewerberprofil, bevor Sie sich bewerben.",
       "applyFailed": "Ihre Bewerbung konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
-      "applied": "Ihre Bewerbung wurde erfolgreich gesendet.",
+      "applied": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie die E-Mail-Zustellung an den Arbeitgeber unter „Meine Bewerbungen“.",
       "contactEmailUnverified": "Diese E-Mail-Adresse ist nicht bestätigt und kann daher nicht geteilt werden. Öffnen Sie den Bestätigungslink in Ihrem Postfach und versuchen Sie es erneut.",
       "duplicate": "Sie haben sich bereits auf diese Stelle beworben.",
       "transitionFailed": "Der Bewerbungsstatus konnte nicht geändert werden.",
@@ -1172,7 +1172,7 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
+      "confirmationNext": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie den Versand an den Arbeitgeber und den E-Mail-Zustellstatus unter „Meine Bewerbungen“.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Wählen Sie einen Lebenslauf aus, damit der Arbeitgeber Ihre Bewerbung erhalten und prüfen kann."
