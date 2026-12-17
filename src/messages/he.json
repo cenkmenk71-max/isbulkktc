@@ -1784,6 +1784,23 @@
       "invalid": "רשומת החברה אינה תקינה. יש לרענן את הדף ולנסות שוב.",
       "notFound": "רשומת החברה לא נמצאה או שכבר נמחקה.",
       "failed": "לא ניתן למחוק את החברה. יש לבדוק רשומות קשורות ויומן ביקורת."
+    },
+    "ownerAssignmentEyebrow": "EMPLOYER ACCOUNT LINKING",
+    "ownerAssignmentTitle": "Verified companies with open applications but no active owner",
+    "ownerAssignmentDescription": "Enter only an active employer account whose e-mail is verified and whose relationship to this company has been checked. Linking queues notifications for open applications from the last 90 days. Public company e-mail addresses and phone numbers are never used as recipient identities.",
+    "ownerAssignmentResultCount": "Companies awaiting an employer account: {count}",
+    "ownerAssignmentEmptyTitle": "No open applications are awaiting an employer account",
+    "ownerAssignmentEmptyDescription": "Verified companies with recent open applications and no active owner will appear here.",
+    "openApplicationCount": "Open applications in the last 90 days: {count}",
+    "ownerEmailLabel": "Verified e-mail address of the employer account",
+    "ownerEmailPlaceholder": "employer@example.com",
+    "assignOwner": "Link account and queue notifications",
+    "ownerAssignmentMessages": {
+      "unauthorized": "An administrator with a current MFA verification is required.",
+      "invalid": "The company or e-mail address is invalid.",
+      "accountNotEligible": "This address does not match an active employer account with a verified e-mail. The employer must register and verify the e-mail first.",
+      "failed": "The employer account could not be linked. Refresh and try again.",
+      "assigned": "The employer account is linked. {count} application notifications were added to the e-mail queue."
     }
   },
   "Freelance": {
