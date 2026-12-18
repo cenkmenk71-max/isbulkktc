@@ -1,6 +1,6 @@
 begin;
 
-select plan(71);
+select plan(65);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -808,86 +808,8 @@ select is(
 
 select is(
   (select count(*)::integer from public.claim_direct_application_whatsapp_outbox(20)),
-  2,
-  'the service worker claims only candidate-consented WhatsApp applications'
-);
-
-select set_config(
-  'test.direct_whatsapp_outbox_id',
-  (
-    select outbox.id::text
-    from public.direct_application_whatsapp_outbox outbox
-    join public.applications application on application.id = outbox.application_id
-    where application.job_id = 'b8200000-0000-4000-8000-000000000001'
-    limit 1
-  ),
-  true
-);
-
-select set_config(
-  'test.direct_whatsapp_application_id',
-  (
-    select outbox.application_id::text
-    from public.direct_application_whatsapp_outbox outbox
-    join public.applications application on application.id = outbox.application_id
-    where application.job_id = 'b8200000-0000-4000-8000-000000000001'
-    limit 1
-  ),
-  true
-);
-
-select is(
-  public.record_application_whatsapp_delivery_event(
-    null,
-    'sent',
-    current_setting('test.direct_whatsapp_outbox_id')::uuid
-  ),
-  1,
-  'Meta can reconcile a sent callback by the durable outbox reference when the send response was lost'
-);
-
-select public.finish_direct_application_whatsapp(
-  current_setting('test.direct_whatsapp_outbox_id')::uuid,
-  'wamid.admin-delivery-0001',
-  null
-);
-
-select is(
-  (
-    select delivery_status
-    from public.direct_application_whatsapp_outbox
-    where id = current_setting('test.direct_whatsapp_outbox_id')::uuid
-  ),
-  'sent',
-  'a late API response cannot regress a webhook-confirmed sent status'
-);
-
-select is(
-  public.record_application_whatsapp_delivery_event('wamid.admin-delivery-0001', 'delivered'),
-  1,
-  'the Meta delivered webhook updates WhatsApp delivery status'
-);
-
-select is(
-  public.record_application_whatsapp_delivery_event('wamid.admin-delivery-0001', 'read'),
-  1,
-  'the Meta read webhook updates WhatsApp delivery status'
-);
-
-select is(
-  public.record_application_whatsapp_delivery_event('wamid.admin-delivery-0001', 'sent'),
-  1,
-  'an out-of-order sent event is handled safely'
-);
-
-select is(
-  (
-    select delivery_status
-    from public.direct_application_whatsapp_outbox
-    where id = current_setting('test.direct_whatsapp_outbox_id')::uuid
-  ),
-  'read',
-  'a read WhatsApp status never regresses to sent'
+  0,
+  'the service worker cannot claim paid WhatsApp Business API messages'
 );
 
 select set_config(
@@ -933,11 +855,11 @@ select is(
 select is(
   (
     select whatsapp_delivery_status
-    from public.list_my_applications()
-    where application_id = current_setting('test.direct_whatsapp_application_id')::uuid
+    from public.list_my_applications_with_whatsapp_handoff()
+    where job_id = 'b8200000-0000-4000-8000-000000000007'
   ),
-  'read',
-  'the candidate dashboard reports WhatsApp read separately from email delivered'
+  'candidate_action_required',
+  'the candidate dashboard preserves the manual WhatsApp action and never claims delivery'
 );
 
 select is(
@@ -951,8 +873,8 @@ select is(
 
 select is(
   public.get_public_job_details('manual-admin-delivery-role')->>'whatsapp_application_available',
-  'true',
-  'public job detail exposes WhatsApp availability as a boolean'
+  'false',
+  'public job detail prioritizes the available e-mail over WhatsApp sharing'
 );
 
 select is(
@@ -981,8 +903,8 @@ select is(
     ) as item(value)
     where item.value ->> 'slug' = 'manual-admin-delivery-role'
   ),
-  'true',
-  'public job search exposes WhatsApp availability as a boolean only'
+  'false',
+  'public job search prioritizes the available e-mail over WhatsApp sharing'
 );
 
 select is(
