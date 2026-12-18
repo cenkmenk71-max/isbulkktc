@@ -100,6 +100,10 @@ export function JobApplicationForm({
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
             </div>
+          ) : state.whatsappHandoffUnavailable ? (
+            <p className="job-application-message job-application-message--error" role="alert">
+              {t("messages.whatsappHandoffUnavailable")}
+            </p>
           ) : null}
 
           {state.applicationId ? (
