@@ -678,6 +678,93 @@ begin
 end;
 $function$;
 
+create or replace function public.claim_direct_application_email_outbox(_batch_size integer default 10)
+returns table(
+  outbox_id uuid,
+  application_id uuid,
+  recipient_email text,
+  candidate_name text,
+  job_title text,
+  company_name text,
+  cover_letter text,
+  resume_storage_path text,
+  resume_filename text,
+  resume_mime_type text,
+  resume_file_size_bytes bigint
+)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if coalesce((select auth.jwt() ->> 'role'), '') <> 'service_role' then
+    raise exception 'The notification worker role is required.'
+      using errcode = '42501';
+  end if;
+
+  if _batch_size not between 1 and 50 then
+    raise exception 'The direct application batch size is invalid.'
+      using errcode = '22023';
+  end if;
+
+  return query
+  with selected as (
+    select o.id
+    from public.direct_application_email_outbox o
+    join public.applications a on a.id = o.application_id
+    join public.jobs job on job.id = a.job_id
+    join public.admin_job_application_recipients recipient
+      on recipient.job_id = job.id
+     and recipient.recipient_email = o.recipient_email
+    join public.resumes r on r.id = a.resume_id
+    where o.sent_at is null
+      and o.next_attempt_at <= now()
+      and o.attempt_count < 10
+      and (o.claimed_at is null or o.claimed_at < now() - interval '5 minutes')
+      and r.status in ('uploaded','parsed')
+      and r.mime_type = 'application/pdf'
+      and r.file_size_bytes between 1 and 26214400
+      and (job.admin_published or job.admin_application_delivery)
+      and not exists (
+        select 1
+        from public.company_members member
+        where member.company_id = job.company_id
+          and member.status = 'active'
+          and member.membership_role in ('owner','recruiter')
+      )
+    order by o.created_at, o.id
+    limit _batch_size
+    for update of o skip locked
+  ),
+  claimed as (
+    update public.direct_application_email_outbox o
+    set claimed_at = now(),
+        attempt_count = o.attempt_count + 1
+    from selected
+    where o.id = selected.id
+    returning o.id, o.application_id, o.recipient_email
+  )
+  select
+    claimed.id,
+    claimed.application_id,
+    claimed.recipient_email,
+    coalesce(nullif(btrim(profile.display_name), ''), 'Aday')::text,
+    j.title::text,
+    c.name::text,
+    a.cover_letter::text,
+    r.storage_path::text,
+    r.original_filename::text,
+    r.mime_type::text,
+    r.file_size_bytes::bigint
+  from claimed
+  join public.applications a on a.id = claimed.application_id
+  join public.jobs j on j.id = a.job_id
+  join public.companies c on c.id = j.company_id
+  join public.profiles profile on profile.id = a.candidate_id
+  join public.resumes r on r.id = a.resume_id;
+end;
+$function$;
+
 create or replace function public.claim_direct_application_whatsapp_outbox(_batch_size integer default 10)
 returns table(
   outbox_id uuid,
@@ -712,6 +799,12 @@ begin
     select o.id
     from public.direct_application_whatsapp_outbox o
     join public.applications a on a.id = o.application_id
+    join public.jobs job on job.id = a.job_id
+    join public.admin_job_application_recipients recipient
+      on recipient.job_id = job.id
+     and recipient.recipient_whatsapp_phone = o.recipient_phone
+     and recipient.whatsapp_opt_in_confirmed_at is not null
+     and recipient.whatsapp_opt_in_confirmed_by is not null
     join public.resumes r on r.id = a.resume_id
     where o.sent_at is null
       and o.next_attempt_at <= now()
@@ -721,6 +814,14 @@ begin
       and r.status in ('uploaded','parsed')
       and r.mime_type = 'application/pdf'
       and r.file_size_bytes between 1 and 26214400
+      and (job.admin_published or job.admin_application_delivery)
+      and not exists (
+        select 1
+        from public.company_members member
+        where member.company_id = job.company_id
+          and member.status = 'active'
+          and member.membership_role in ('owner','recruiter')
+      )
     order by o.created_at, o.id
     limit _batch_size
     for update of o skip locked
@@ -833,7 +934,11 @@ begin
   end;
 
   update public.direct_application_whatsapp_outbox
-  set delivery_status = v_status,
+  set delivery_status = case
+        when delivery_status = 'read' then 'read'
+        when delivery_status = 'delivered' and v_status in ('sent','failed') then 'delivered'
+        else v_status
+      end,
       delivered_at = case when v_status in ('delivered','read') then coalesce(delivered_at, now()) else delivered_at end,
       read_at = case when v_status = 'read' then coalesce(read_at, now()) else read_at end,
       last_provider_event = _event_type,
@@ -847,6 +952,8 @@ end;
 $function$;
 
 -- Replace the legacy apply function with a consent-aware five-argument form.
+drop function if exists public.list_my_applications();
+
 create or replace function public.list_my_applications()
 returns table(
   application_id uuid,
@@ -935,6 +1042,12 @@ begin
     'published_at', j.published_at,$old_detail$;
   v_new := $new_detail$'application_instructions',
       case when v_can_view_employer_contacts then j.application_instructions else null end,
+    'email_application_available', exists (
+      select 1
+      from public.admin_job_application_recipients recipient
+      where recipient.job_id = j.id
+        and recipient.recipient_email is not null
+    ),
     'whatsapp_application_available', exists (
       select 1
       from public.admin_job_application_recipients recipient
@@ -959,6 +1072,12 @@ begin
             'published_at', p.published_at,$old_search$;
   v_new := $new_search$'application_instructions',
               case when v_can_view_employer_contacts then p.application_instructions else null end,
+            'email_application_available', exists (
+              select 1
+              from public.admin_job_application_recipients recipient
+              where recipient.job_id = p.id
+                and recipient.recipient_email is not null
+            ),
             'whatsapp_application_available', exists (
               select 1
               from public.admin_job_application_recipients recipient
