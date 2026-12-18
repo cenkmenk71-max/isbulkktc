@@ -45,8 +45,11 @@ export function resolveProductionCanonicalRedirect(
 
   // Preserve the requested path/query (including OAuth callback parameters),
   // while never reflecting the untrusted incoming host into the redirect.
-  return new URL(
-    `${requestUrl.pathname}${requestUrl.search}`,
-    canonicalOrigin.origin,
-  );
+  // Assign path/query onto a URL already pinned to the trusted origin.
+  // Passing a request path beginning with "//" as a relative URL would make
+  // the URL constructor treat it as a new hostname (network-path reference).
+  const redirect = new URL(canonicalOrigin.origin);
+  redirect.pathname = requestUrl.pathname;
+  redirect.search = requestUrl.search;
+  return redirect;
 }
