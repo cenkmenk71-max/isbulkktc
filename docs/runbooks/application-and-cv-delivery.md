@@ -12,7 +12,7 @@ The admin page includes existing approved jobs and admin-published jobs that hav
 
 New applications to admin-managed listings must have a CV. The Edge Function retrieves the private PDF, checks the PDF signature/size, and sends it as a Resend attachment with the optional cover letter. The application is also visible in the candidate dashboard. The candidate can attach one of their own existing CVs to a legacy application that has no CV; this queues the direct email when the listing recipient is configured.
 
-The admin recipient e-mail is not returned by the public job-detail/search RPCs and is not shown to candidates.
+The admin recipient e-mail is stored in the dedicated `admin_job_application_recipients` table, whose row-level security is enabled and whose table privileges are revoked from public, anonymous, authenticated and service roles. Only MFA/AAL2-gated admin RPCs can configure/read it; the delivery worker uses the same restricted server-side functions. It is not stored in `jobs.application_contact_email` and is never returned by public job-detail/search RPCs.
 
 ### Normal employer-created listings
 
