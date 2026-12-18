@@ -375,9 +375,9 @@ select lives_ok(
 );
 
 select lives_ok(
-  $select public.admin_bulk_create_jobs(
+  $select$select public.admin_bulk_create_jobs(
     '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job Without Delivery","slug":"manual-test-job-without-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test.","jobType":"full_time","workplaceMode":"on_site"}]'::jsonb
-    )$,
+    )$select$,
   'admin can create a listing without email so a private channel can be configured before publication'
 );
 
