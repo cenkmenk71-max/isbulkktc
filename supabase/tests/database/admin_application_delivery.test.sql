@@ -1,6 +1,6 @@
 begin;
 
-select plan(42);
+select plan(65);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -161,13 +161,39 @@ insert into public.jobs (
     'must-not-send-direct@example.test',
     'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
     pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
+  ),
+  (
+    'b8200000-0000-4000-8000-000000000007',
+    'b8100000-0000-4000-8000-000000000001',
+    'b8000000-0000-4000-8000-000000000001',
+    'WhatsApp Only Admin Role',
+    'whatsapp-only-admin-role',
+    'A sufficiently detailed summary for a WhatsApp-only admin listing.',
+    'A sufficiently detailed description for a WhatsApp-only admin listing.',
+    'full_time', 'remote', 'published', true, true,
+    null,
+    'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
+    pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
   );
 
 insert into public.admin_job_application_recipients (
-  job_id, recipient_email, configured_by
-) values (
+  job_id, recipient_email, recipient_whatsapp_phone,
+  whatsapp_opt_in_confirmed_at, whatsapp_opt_in_confirmed_by, configured_by
+) values
+(
   'b8200000-0000-4000-8000-000000000001',
   'hr-admin@example.test',
+  '+905331112233',
+  pg_catalog.now(),
+  'b8000000-0000-4000-8000-000000000001',
+  'b8000000-0000-4000-8000-000000000001'
+),
+(
+  'b8200000-0000-4000-8000-000000000007',
+  null,
+  '+905339998877',
+  pg_catalog.now(),
+  'b8000000-0000-4000-8000-000000000001',
   'b8000000-0000-4000-8000-000000000001'
 );
 
@@ -396,6 +422,39 @@ select lives_ok(
   'an MFA administrator can publish an approved listing once a direct recipient is configured'
 );
 
+select throws_ok(
+  $$select public.admin_update_job_application_contact(
+      'b8200000-0000-4000-8000-000000000005',
+      null,
+      '+905551234567',
+      false
+    )$$,
+  '22023',
+  null,
+  'the admin cannot register a WhatsApp number without employer opt-in'
+);
+
+select is(
+  public.admin_update_job_application_contact(
+    'b8200000-0000-4000-8000-000000000005',
+    null,
+    '+905551234567',
+    true
+  ) ->> 'whatsappConfigured',
+  'true',
+  'the admin can configure a phone-only destination after confirming employer opt-in'
+);
+
+select is(
+  (
+    select application_contact_email
+    from public.jobs
+    where id = 'b8200000-0000-4000-8000-000000000005'
+  ),
+  null,
+  'phone-only delivery does not populate the public jobs e-mail field'
+);
+
 set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
@@ -458,7 +517,8 @@ select lives_ok(
       'b8200000-0000-4000-8000-000000000001',
       'I would like to apply to the admin-managed position.',
       false,
-      'b8300000-0000-4000-8000-000000000001'
+      'b8300000-0000-4000-8000-000000000001',
+      true
     )$$,
   'a candidate can apply to an admin-published listing for an unverified company when a recipient is configured'
 );
@@ -471,6 +531,16 @@ select is(
   ),
   1,
   'a new application to an admin listing is routed directly to the configured employer email'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_whatsapp_outbox
+    where recipient_phone = '+905331112233'
+  ),
+  1,
+  'a dual-channel application also queues the CV through WhatsApp after candidate opt-in'
 );
 
 select lives_ok(
@@ -494,6 +564,55 @@ select is(
   0,
   'admin-published listings with an active owner never enter the direct CV email queue'
 );
+
+
+select throws_ok(
+  $$select public.apply_to_job(
+      'b8200000-0000-4000-8000-000000000007',
+      'WhatsApp-only application without candidate consent.',
+      false,
+      'b8300000-0000-4000-8000-000000000001',
+      false
+    )$$,
+  '22023',
+  null,
+  'WhatsApp-only applications are rejected until the candidate consents'
+);
+
+select lives_ok(
+  $$select public.apply_to_job(
+      'b8200000-0000-4000-8000-000000000007',
+      'WhatsApp-only application with candidate consent.',
+      false,
+      'b8300000-0000-4000-8000-000000000001',
+      true
+    )$$,
+  'WhatsApp-only applications accept a CV after candidate consent'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_email_outbox outbox
+    join public.applications application on application.id = outbox.application_id
+    where application.job_id = 'b8200000-0000-4000-8000-000000000007'
+  ),
+  0,
+  'a WhatsApp-only job creates no e-mail delivery record'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_whatsapp_outbox outbox
+    join public.applications application on application.id = outbox.application_id
+    where application.job_id = 'b8200000-0000-4000-8000-000000000007'
+      and outbox.recipient_phone = '+905339998877'
+  ),
+  1,
+  'a WhatsApp-only job queues the CV to the employer-approved number'
+);
+
 
 select ok(
   exists (
@@ -522,10 +641,29 @@ select ok(
 );
 
 select throws_ok(
+  $$select recipient_whatsapp_phone from public.admin_job_application_recipients$$,
+  '42501',
+  null,
+  'authenticated users cannot read private employer WhatsApp numbers'
+);
+
+select throws_ok(
   $$select recipient_email from public.admin_job_application_recipients$$,
   '42501',
   null,
   'authenticated users cannot query private admin CV recipient records directly'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.direct_application_whatsapp_outbox', 'SELECT'),
+  'authenticated users cannot read private WhatsApp delivery records'
+);
+
+select throws_ok(
+  $$select count(*) from public.direct_application_whatsapp_outbox$$,
+  '42501',
+  null,
+  'authenticated users cannot query private WhatsApp delivery records'
 );
 
 select ok(
@@ -534,7 +672,7 @@ select ok(
 );
 
 select throws_ok(
-  $$select count(*) from public.direct_application_email_outbox$,
+  $$select count(*) from public.direct_application_email_outbox$$,
   '42501',
   null,
   'authenticated users cannot query private direct employer CV delivery records'
@@ -566,6 +704,74 @@ select is(
   (select count(*)::integer from public.claim_direct_application_email_outbox(20)),
   2,
   'the service worker claims only the two CV-bearing direct employer messages'
+);
+
+select is(
+  (select count(*)::integer from public.claim_direct_application_whatsapp_outbox(20)),
+  2,
+  'the service worker claims only candidate-consented WhatsApp applications'
+);
+
+select set_config(
+  'test.direct_whatsapp_outbox_id',
+  (
+    select id::text
+    from public.direct_application_whatsapp_outbox outbox
+    join public.applications application on application.id = outbox.application_id
+    where application.job_id = 'b8200000-0000-4000-8000-000000000001'
+    limit 1
+  ),
+  true
+);
+
+select public.finish_direct_application_whatsapp(
+  current_setting('test.direct_whatsapp_outbox_id')::uuid,
+  'wamid.admin-delivery-0001',
+  null
+);
+
+select is(
+  (
+    select delivery_status
+    from public.direct_application_whatsapp_outbox
+    where id = current_setting('test.direct_whatsapp_outbox_id')::uuid
+  ),
+  'provider_accepted',
+  'Meta provider acceptance is separate from delivered status'
+);
+
+select is(
+  public.record_application_whatsapp_delivery_event('wamid.admin-delivery-0001', 'sent'),
+  1,
+  'the Meta sent webhook updates WhatsApp delivery status'
+);
+
+select is(
+  public.record_application_whatsapp_delivery_event('wamid.admin-delivery-0001', 'delivered'),
+  1,
+  'the Meta delivered webhook updates WhatsApp delivery status'
+);
+
+select is(
+  public.record_application_whatsapp_delivery_event('wamid.admin-delivery-0001', 'read'),
+  1,
+  'the Meta read webhook updates WhatsApp delivery status'
+);
+
+select is(
+  public.record_application_whatsapp_delivery_event('wamid.admin-delivery-0001', 'sent'),
+  1,
+  'an out-of-order sent event is handled safely'
+);
+
+select is(
+  (
+    select delivery_status
+    from public.direct_application_whatsapp_outbox
+    where id = current_setting('test.direct_whatsapp_outbox_id')::uuid
+  ),
+  'read',
+  'a read WhatsApp status never regresses to sent'
 );
 
 select set_config(
@@ -610,11 +816,37 @@ select is(
 
 select is(
   (
+    select whatsapp_delivery_status
+    from public.list_my_applications()
+    where application_id = (
+      select application_id
+      from public.direct_application_whatsapp_outbox
+      where id = current_setting('test.direct_whatsapp_outbox_id')::uuid
+    )
+  ),
+  'read',
+  'the candidate dashboard reports WhatsApp read separately from email delivered'
+);
+
+select is(
+  (
     public.get_public_job_details('manual-admin-delivery-role')
       ->> 'application_contact_email'
   ),
   null,
   'the candidate-facing job detail never exposes the admin-only recipient address'
+);
+
+select is(
+  public.get_public_job_details('manual-admin-delivery-role')->>'whatsapp_application_available',
+  'true',
+  'public job detail exposes WhatsApp availability as a boolean'
+);
+
+select is(
+  public.get_public_job_details('manual-admin-delivery-role')->>'application_whatsapp_phone',
+  null,
+  'public job detail never exposes the private employer WhatsApp number'
 );
 
 select is(
@@ -627,6 +859,30 @@ select is(
   ),
   null,
   'the candidate-facing job search never exposes the admin-only recipient address'
+);
+
+select is(
+  (
+    select item.value ->> 'whatsapp_application_available'
+    from pg_catalog.jsonb_array_elements(
+      public.search_public_jobs('', null, null, null, 1) -> 'jobs'
+    ) as item(value)
+    where item.value ->> 'slug' = 'manual-admin-delivery-role'
+  ),
+  'true',
+  'public job search exposes WhatsApp availability as a boolean only'
+);
+
+select is(
+  (
+    select item.value ->> 'application_whatsapp_phone'
+    from pg_catalog.jsonb_array_elements(
+      public.search_public_jobs('', null, null, null, 1) -> 'jobs'
+    ) as item(value)
+    where item.value ->> 'slug' = 'manual-admin-delivery-role'
+  ),
+  null,
+  'public job search never returns the private WhatsApp number'
 );
 
 reset role;
