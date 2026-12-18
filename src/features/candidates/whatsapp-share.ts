@@ -5,6 +5,7 @@ export function toWhatsAppPhoneDigits(value: string): string | null {
   let digits = trimmed.replace(/\D/g, "");
   if (!digits) return null;
 
+  const explicitInternational = trimmed.startsWith("+") || digits.startsWith("00");
   if (digits.startsWith("00")) {
     digits = digits.slice(2);
   } else if (trimmed.startsWith("+")) {
@@ -15,6 +16,9 @@ export function toWhatsAppPhoneDigits(value: string): string | null {
   } else if (digits.length === 10 && digits.startsWith("5")) {
     // Turkish mobile number without its national trunk prefix.
     digits = `90${digits}`;
+  } else if (!explicitInternational && digits.length < 11) {
+    // Ambiguous short local numbers must not be sent to a guessed country.
+    return null;
   }
 
   return /^[1-9][0-9]{7,14}$/.test(digits) ? digits : null;
