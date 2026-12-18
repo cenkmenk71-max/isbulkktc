@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Create free account",
     "ctaNote": "כבר יש לכם חשבון? התחברו כדי לראות את פרטי הקשר ואת טופס המועמדות.",
     "transparencyTitle": "Application Process Transparency",
-    "transparencyBody": "הבקשה נשמרת בפלטפורמה. קורות החיים נכנסים לתור שליחת דוא״ל לכתובת החברה הזמינה. אם בוחרים גם ב-WhatsApp נפתחת הודעה מוכנה; יש ללחוץ על שליחה בתוך WhatsApp.",
+    "transparencyBody": "הבקשה נשמרת בפלטפורמה. קורות החיים נכנסים לתור שליחת הדוא״ל שהוגדר למעסיק. עקבו אחר WhatsApp באזור הבקשות שלי; אם מוצג קישור WhatsApp ידני, פתחו את ההודעה ולחצו על שליחה.",
     "noResumeCardTitle": "No registered CV",
     "noResumeCardBody": "Upload a PDF CV before you can submit an application.",
     "messages": {
@@ -1172,7 +1172,7 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "הבקשה נשמרה. משלוח הדוא״ל הוכנס לתור. הודעת WhatsApp תישלח למעסיק רק לאחר לחיצה על שליחה מצדך.",
+      "confirmationNext": "הבקשה נשמרה. עקבו אחר סטטוס השליחה והמסירה של הדוא״ל ו-WhatsApp באזור הבקשות שלי. אם מוצג קישור WhatsApp ידני, פתחו את ההודעה ולחצו על שליחה.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Select a CV so the employer can receive and review your application.",
