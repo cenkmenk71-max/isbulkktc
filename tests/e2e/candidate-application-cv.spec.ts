@@ -101,6 +101,12 @@ async function cleanupApplication(
   request: APIRequestContext,
   applicationId: string,
 ): Promise<void> {
+  await deleteRows(request, "direct_application_whatsapp_outbox", {
+    application_id: `eq.${applicationId}`,
+  });
+  await deleteRows(request, "direct_application_email_outbox", {
+    application_id: `eq.${applicationId}`,
+  });
   const events = await readRows<IdRow>(request, "application_events", {
     application_id: `eq.${applicationId}`,
     select: "id",
@@ -191,6 +197,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
   const companySlug = `e2e-resume-company-${stamp}`;
   const jobSlug = `e2e-resume-role-${stamp}`;
   const sourceJobSlug = `e2e-source-role-${stamp}`;
+  const phoneOnlyCompanySlug = `e2e-admin-phone-company-${stamp}`;
+  const phoneOnlyJobSlug = `e2e-admin-phone-role-${stamp}`;
   const resumeFilename = `e2e-candidate-cv-${stamp}.pdf`;
   let candidateId: string | null = null;
   let employerId: string | null = null;
@@ -198,6 +206,8 @@ test("candidate uploads and attaches a CV; only the employer can download that a
   let companyId: string | null = null;
   let jobId: string | null = null;
   let sourceJobId: string | null = null;
+  let phoneOnlyCompanyId: string | null = null;
+  let phoneOnlyJobId: string | null = null;
   let candidateDataCleaned = true;
 
   try {
@@ -307,6 +317,40 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       source_published_at: publishedAt,
       source_expires_at: sourceJobExpiresAt,
     });
+
+    // An administrator-managed, unverified-company listing with only a public
+    // phone must accept the application and expose a candidate-led WhatsApp
+    // handoff. This must not enqueue a paid WhatsApp Business API message.
+    const phoneOnlyCompany = await insertRow<IdRow>(request, "companies", {
+      name: `E2E Admin Phone Company ${stamp}`,
+      slug: phoneOnlyCompanySlug,
+      verification_status: "pending",
+      profile_description: "Synthetic admin-managed company for the free WhatsApp CV handoff test.",
+      categories: ["Retail"],
+      phone: "+90 533 999 88 77",
+      public_email: null,
+    });
+    phoneOnlyCompanyId = phoneOnlyCompany.id;
+    const phoneOnlyJob = await insertRow<IdRow>(request, "jobs", {
+      company_id: phoneOnlyCompanyId,
+      created_by: employerId,
+      title: `E2E Admin WhatsApp Handoff ${stamp}`,
+      slug: phoneOnlyJobSlug,
+      summary: "A synthetic admin-managed listing with a public telephone number and no e-mail destination.",
+      description: "A synthetic listing to verify that candidates can finish CV delivery through their own WhatsApp app.",
+      job_type: "full_time",
+      workplace_mode: "on_site",
+      district: "Girne",
+      status: "published",
+      admin_published: true,
+      admin_application_delivery: false,
+      reviewed_by: employerId,
+      reviewed_at: publishedAt,
+      published_at: publishedAt,
+      expires_at: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      publication_source: "platform",
+    });
+    phoneOnlyJobId = phoneOnlyJob.id;
 
     await page.context().addCookies([
       { name: "ib_consent", value: "0:0", url: appUrl },
@@ -491,6 +535,58 @@ test("candidate uploads and attaches a CV; only the employer can download that a
       queuedNotifications.map((row) => row.id).sort(),
     );
 
+    // Phone-only admin listing: application commits, the private CV remains
+    // owner-authorized, and the candidate gets an unverified manual handoff.
+    await page.goto(`/en/jobs/${phoneOnlyJobSlug}`);
+    await expect(page.getByRole("heading", { name: `E2E Admin WhatsApp Handoff ${stamp}` })).toBeVisible();
+    await expect(page.locator(".job-detail-company-card")).toContainText("+90 533 999 88 77");
+    await page.getByLabel("Cover letter (optional)").fill("I will send my CV through WhatsApp.");
+    await page.getByLabel("CV / résumé (required)").selectOption({ label: resumeFilename });
+    await page.getByRole("button", { name: "Submit application" }).click();
+    await expect(page.getByRole("heading", { name: "Application received" })).toBeVisible();
+    await expect(page.locator(".job-application-confirmation-next")).toContainText(
+      "There is no application email for this listing",
+    );
+    const phoneHandoffLink = page.locator('.job-application-confirmation-actions a[href^="https://wa.me/"]');
+    await expect(phoneHandoffLink).toBeVisible();
+    const phoneHandoffUrl = new URL((await phoneHandoffLink.getAttribute("href"))!);
+    expect(phoneHandoffUrl.hostname).toBe("wa.me");
+    expect(phoneHandoffUrl.pathname).toBe("/905339998877");
+    expect(phoneHandoffUrl.searchParams.get("text")).toContain("E2E Admin WhatsApp Handoff");
+    const ownCvDownload = page.locator('.job-application-confirmation-actions a[href^="/api/resumes/"]');
+    await expect(ownCvDownload).toBeVisible();
+
+    const phoneConfirmation = await page.locator(".job-application-confirmation").innerText();
+    const phoneApplicationId = phoneConfirmation.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0];
+    expect(phoneApplicationId).toBeTruthy();
+    const phoneApplications = await readRows<{
+      candidate_id: string;
+      resume_id: string | null;
+    }>(request, "applications", {
+      id: `eq.${phoneApplicationId}`,
+      select: "candidate_id,resume_id",
+    });
+    expect(phoneApplications).toHaveLength(1);
+    expect(phoneApplications[0].candidate_id).toBe(candidateId);
+    expect(phoneApplications[0].resume_id).toBe(savedResumes[0].id);
+    expect(await readRows<IdRow>(request, "direct_application_email_outbox", {
+      application_id: `eq.${phoneApplicationId}`,
+      select: "id",
+    })).toHaveLength(0);
+    expect(await readRows<IdRow>(request, "direct_application_whatsapp_outbox", {
+      application_id: `eq.${phoneApplicationId}`,
+      select: "id",
+    })).toHaveLength(0);
+
+    await page.goto("/en/profile/dashboard");
+    const phoneApplicationCard = page.locator(".candidate-application-card").filter({
+      hasText: `E2E Admin WhatsApp Handoff ${stamp}`,
+    });
+    await expect(phoneApplicationCard.locator('[data-delivery-state="candidate_action_required"]')).toBeVisible();
+    await expect(phoneApplicationCard.locator('a[href^="https://wa.me/905339998877"]')).toBeVisible();
+    await expect(phoneApplicationCard.locator('a[href^="/api/resumes/"]')).toBeVisible();
+    await expect(phoneApplicationCard).toContainText("Opening WhatsApp does not mean your CV was sent");
+
     // An employer account without a company membership cannot view contacts
     // on another employer's job listing.
     await page.context().clearCookies();
@@ -563,11 +659,14 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     const denied = await page.goto(new URL(resumeHref as string, appUrl).toString());
     expect(denied?.status()).toBe(403);
   } finally {
-    if (candidateId && jobId) {
+    if (candidateId && (jobId || phoneOnlyJobId)) {
       try {
+        const allApplicationJobIds = [jobId, phoneOnlyJobId].filter(
+          (value): value is string => value !== null,
+        );
         const applications = await readRows<IdRow>(request, "applications", {
           candidate_id: `eq.${candidateId}`,
-          job_id: `eq.${jobId}`,
+          job_id: inFilter(allApplicationJobIds),
           select: "id",
         });
         for (const application of applications) {
@@ -594,11 +693,25 @@ test("candidate uploads and attaches a CV; only the employer can download that a
         console.error("Synthetic source job cleanup failed.");
       }
     }
+    if (phoneOnlyJobId) {
+      try {
+        await deleteRows(request, "jobs", { id: `eq.${phoneOnlyJobId}` });
+      } catch {
+        console.error("Synthetic admin phone-only job cleanup failed.");
+      }
+    }
     if (jobId) {
       try {
         await deleteRows(request, "jobs", { id: `eq.${jobId}` });
       } catch {
         console.error("Synthetic job cleanup failed.");
+      }
+    }
+    if (phoneOnlyCompanyId) {
+      try {
+        await deleteRows(request, "companies", { id: `eq.${phoneOnlyCompanyId}` });
+      } catch {
+        console.error("Synthetic admin phone company cleanup failed.");
       }
     }
     if (companyId) {
