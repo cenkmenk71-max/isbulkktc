@@ -4,6 +4,7 @@ import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import type { Database } from "@/types/database";
 import { isCorruptedSupabaseAuthError } from "@/server/auth/supabase-guards";
+import { resolveProductionCanonicalRedirect } from "@/server/config/canonical-app-origin";
 import {
   isAllowedMailIngressRequest,
   isMailIngressHost,
@@ -31,6 +32,18 @@ export async function proxy(request: NextRequest) {
     }
 
     return NextResponse.next();
+  }
+
+  // The mail-ingress hostname above is intentionally separate. Every other
+  // production hostname must converge on the configured origin before a page
+  // or auth action can mint host-only Supabase PKCE cookies.
+  const canonicalRedirect = resolveProductionCanonicalRedirect(
+    request.nextUrl,
+    process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL,
+    process.env.VERCEL_ENV,
+  );
+  if (canonicalRedirect) {
+    return NextResponse.redirect(canonicalRedirect, 308);
   }
 
   // Next's route resolver can throw before a handler gets control when an API
