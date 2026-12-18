@@ -291,6 +291,7 @@ export type JobFormState = {
     | "idle"
     | "invalid"
     | "unauthorized"
+    | "emailUnverified"
     | "saveFailed"
     | "saved"
     | "submitted"
