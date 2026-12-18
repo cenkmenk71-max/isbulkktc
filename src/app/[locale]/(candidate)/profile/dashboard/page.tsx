@@ -33,6 +33,7 @@ type MyApplication = {
   first_viewed_at: string | null;
   resume_id: string | null;
   employer_delivery_status: string;
+  whatsapp_delivery_status: string;
 };
 
 export default async function CandidateDashboardPage() {
@@ -55,6 +56,18 @@ export default async function CandidateDashboardPage() {
     bounced: "applicationDeliveryStates.bounced",
     complained: "applicationDeliveryStates.complained",
     failed: "applicationDeliveryStates.failed",
+  } as const;
+
+  const whatsappDeliveryStateKeys = {
+    not_requested: "applicationWhatsappDeliveryStates.not_requested",
+    not_configured: "applicationWhatsappDeliveryStates.not_configured",
+    resume_missing: "applicationWhatsappDeliveryStates.resume_missing",
+    queued: "applicationWhatsappDeliveryStates.queued",
+    provider_accepted: "applicationWhatsappDeliveryStates.provider_accepted",
+    sent: "applicationWhatsappDeliveryStates.sent",
+    delivered: "applicationWhatsappDeliveryStates.delivered",
+    read: "applicationWhatsappDeliveryStates.read",
+    failed: "applicationWhatsappDeliveryStates.failed",
   } as const;
 
   const dateTime = (value: string) =>
@@ -185,6 +198,22 @@ export default async function CandidateDashboardPage() {
                           application.employer_delivery_status in deliveryStateKeys
                             ? deliveryStateKeys[application.employer_delivery_status as keyof typeof deliveryStateKeys]
                             : "applicationDeliveryStates.queued",
+                        )}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <MessageCircle size={14} aria-hidden="true" />
+                        {copy("applicationWhatsappDeliveryStatus")}
+                      </dt>
+                      <dd
+                        className="candidate-application-view-state"
+                        data-delivery-state={application.whatsapp_delivery_status}
+                      >
+                        {copy(
+                          application.whatsapp_delivery_status in whatsappDeliveryStateKeys
+                            ? whatsappDeliveryStateKeys[application.whatsapp_delivery_status as keyof typeof whatsappDeliveryStateKeys]
+                            : "applicationWhatsappDeliveryStates.not_configured",
                         )}
                       </dd>
                     </div>
