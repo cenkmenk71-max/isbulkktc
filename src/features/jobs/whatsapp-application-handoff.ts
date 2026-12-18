@@ -2,7 +2,7 @@ export function normalizeWhatsAppApplicationPhone(value: string | null | undefin
   const trimmed = value?.trim() ?? "";
   if (!trimmed) return null;
 
-  const digits = trimmed.replace(/\\D/g, "");
+  const digits = trimmed.replace(/\D/g, "");
   let normalized: string;
 
   if (trimmed.startsWith("+")) {
