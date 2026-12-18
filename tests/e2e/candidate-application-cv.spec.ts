@@ -585,7 +585,7 @@ test("candidate uploads and attaches a CV; only the employer can download that a
     await expect(phoneApplicationCard.locator('[data-delivery-state="candidate_action_required"]')).toBeVisible();
     await expect(phoneApplicationCard.locator('a[href^="https://wa.me/905339998877"]')).toBeVisible();
     await expect(phoneApplicationCard.locator('a[href^="/api/resumes/"]')).toBeVisible();
-    await expect(phoneApplicationCard).toContainText("Opening WhatsApp does not mean your CV was sent");
+    await expect(phoneApplicationCard).toContainText("Opening the chat is not delivery");
 
     // An employer account without a company membership cannot view contacts
     // on another employer's job listing.
