@@ -2,6 +2,7 @@ export type MetaWhatsAppDeliveryStatus = "sent" | "delivered" | "read" | "failed
 
 export type MetaWhatsAppStatusEvent = {
   providerMessageId: string;
+  outboxId: string | null;
   status: MetaWhatsAppDeliveryStatus;
 };
 
@@ -76,6 +77,12 @@ export function extractMetaWhatsAppStatusEvents(
         if (!isRecord(status)) continue;
         const id = status.id;
         const state = status.status;
+        const callbackReference = status.biz_opaque_callback_data;
+        const outboxId =
+          typeof callbackReference === "string" &&
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(callbackReference)
+            ? callbackReference
+            : null;
         if (
           typeof id !== "string" ||
           id.length < 8 ||
@@ -87,6 +94,7 @@ export function extractMetaWhatsAppStatusEvents(
         }
         events.set(id, {
           providerMessageId: id,
+          outboxId,
           status: state as MetaWhatsAppDeliveryStatus,
         });
       }
