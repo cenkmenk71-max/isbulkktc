@@ -377,6 +377,7 @@ test("applyToJob accepts an empty optional cover letter when a CV is attached", 
     _cover_letter: "",
     _share_contact_email: false,
     _resume_id: RESUME,
+    _allow_whatsapp_delivery: false,
   });
 });
 
@@ -403,6 +404,7 @@ test("applyToJob attaches a registered parsed resume to the application", async 
     _cover_letter: "Bu role uygun bir fintech ekibinde ürün geliştirdim.",
     _share_contact_email: false,
     _resume_id: RESUME,
+    _allow_whatsapp_delivery: false,
   });
 });
 
