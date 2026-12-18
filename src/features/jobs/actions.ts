@@ -515,8 +515,10 @@ export async function applyToJob(
   if (typeof applicationId === "string") {
     outcome.applicationId = applicationId;
   }
-  outcome.resumeId = result.data.resumeId;
-  outcome.whatsappHandoffRequired = result.data.allowWhatsAppDelivery;
+  if (result.data.allowWhatsAppDelivery) {
+    outcome.resumeId = result.data.resumeId;
+    outcome.whatsappHandoffRequired = true;
+  }
   return outcome;
 }
 
