@@ -71,6 +71,7 @@ export const applyToJobSchema = z.object({
   // A cover letter is optional; the CV is required for a valid application.
   coverLetter: z.string().trim().max(5000).default(""),
   resumeId: z.string().uuid(),
+  allowWhatsAppDelivery: z.boolean().default(false),
 });
 
 export const applicationTransitionSchema = z.object({
@@ -128,9 +129,9 @@ export const adminManualJobSchema = z.object({
   jobType: z.enum(["full_time", "part_time", "contract", "temporary", "internship", "freelance"]),
   workplaceMode: z.enum(["on_site", "hybrid", "remote"]),
   district: z.enum(northernCyprusDistrictValues).nullable().default(null),
-  // Manual listings use an explicit administrator-selected recipient so that
-  // applicants' CV files reach the actual employer without requiring a company account.
-  applicationContactEmail: z.string().trim().toLowerCase().email().max(254),
+  // Email is optional: admin-managed listings can use an explicitly opted-in
+  // WhatsApp Business destination when the employer has no application mailbox.
+  applicationContactEmail: z.string().trim().toLowerCase().email().max(254).or(z.literal("")).default(""),
 });
 
 export const adminManualJobsSchema = z.array(adminManualJobSchema).min(1).max(25);
@@ -250,6 +251,8 @@ export const publicJobListingSchema = z.object({
   application_contact_email: z.string().email().max(254).nullable().optional(),
   application_url: z.string().url().max(2048).refine((value) => value.startsWith("https://")).nullable().optional(),
   application_instructions: z.string().max(500).nullable().optional(),
+  email_application_available: z.boolean(),
+  whatsapp_application_available: z.boolean(),
   published_at: z.string().min(1),
   expires_at: z.string().min(1),
   modified_at: z.string().min(1),
