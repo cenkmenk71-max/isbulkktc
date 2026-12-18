@@ -50,6 +50,11 @@ async function runWithSecret(
       employer_accepted_application_ids: ["application-1"],
       direct_claimed: 1, direct_sent: 1, direct_failed: 0,
       direct_accepted_application_ids: ["application-2"],
+      whatsapp_configured: false,
+      whatsapp_claimed: 0,
+      whatsapp_sent: 0,
+      whatsapp_failed: 0,
+      whatsapp_accepted_application_ids: [],
     });
   }) as typeof fetch;
 
