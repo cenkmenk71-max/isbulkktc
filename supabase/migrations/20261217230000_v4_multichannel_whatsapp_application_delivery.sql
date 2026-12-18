@@ -94,7 +94,10 @@ begin
       c.name as company_name,$old_columns$;
   v_new := $new_columns$recipient.recipient_email as application_contact_email,
       recipient.recipient_whatsapp_phone as application_whatsapp_phone,
-      j.application_contact_phone as listing_contact_phone,
+      coalesce(
+        nullif(pg_catalog.btrim(j.application_contact_phone), ''),
+        nullif(pg_catalog.btrim(c.phone), '')
+      ) as listing_contact_phone,
       j.created_at,
       c.name as company_name,$new_columns$;
   if pg_catalog.strpos(v_definition, v_new) = 0 then
@@ -138,7 +141,11 @@ begin
 
   v_old := $old_group$      j.admin_application_delivery, recipient.recipient_email, j.created_at, c.name$old_group$;
   v_new := $new_group$      j.admin_application_delivery, recipient.recipient_email,
-      recipient.recipient_whatsapp_phone, j.application_contact_phone,
+      recipient.recipient_whatsapp_phone,
+      coalesce(
+        nullif(pg_catalog.btrim(j.application_contact_phone), ''),
+        nullif(pg_catalog.btrim(c.phone), '')
+      ),
       j.created_at, c.name$new_group$;
   if pg_catalog.strpos(v_definition, v_new) = 0 then
     if pg_catalog.strpos(v_definition, v_old) = 0 then
