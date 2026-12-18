@@ -127,7 +127,9 @@ export function AdminApplicationDeliveryForm({
               ? copy("deliveryMessages.unauthorized")
               : state.message === "invalid"
                 ? copy("deliveryMessages.invalid")
-                : copy("deliveryMessages.failed")}
+                : state.message === "whatsappUnavailable"
+                  ? copy("deliveryMessages.whatsappUnavailable")
+                  : copy("deliveryMessages.failed")}
         </p>
       ) : null}
     </article>
