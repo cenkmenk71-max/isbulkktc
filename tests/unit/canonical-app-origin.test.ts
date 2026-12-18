@@ -84,6 +84,19 @@ test("production host routing fails closed when the canonical origin is missing 
   }
 });
 
+test("canonical redirects never reinterpret a double-slash path as a hostname", () => {
+  const redirect = resolveProductionCanonicalRedirect(
+    new URL("https://attacker.example//attacker.example/path?continue=%2Fadmin"),
+    canonicalOrigin,
+    "production",
+  );
+
+  assert.ok(redirect);
+  assert.equal(redirect.origin, canonicalOrigin);
+  assert.equal(redirect.pathname, "//attacker.example/path");
+  assert.equal(redirect.search, "?continue=%2Fadmin");
+});
+
 test("canonical redirects never reflect an attacker-controlled request hostname", () => {
   const redirect = resolveProductionCanonicalRedirect(
     new URL("https://attacker.example/login?continue=%2Fadmin"),
