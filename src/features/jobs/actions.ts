@@ -418,6 +418,7 @@ export async function applyToJob(
     jobId: formData.get("jobId"),
     coverLetter: formData.get("coverLetter") ?? "",
     resumeId: selectedResumeId,
+    allowWhatsAppDelivery: formData.get("allowWhatsAppDelivery") === "on",
   });
   if (!result.success) {
     return { ...initialApplicationFormState, status: "error", message: "invalid" };
@@ -443,6 +444,7 @@ export async function applyToJob(
     _cover_letter: result.data.coverLetter,
     _share_contact_email: false,
     _resume_id: result.data.resumeId,
+    _allow_whatsapp_delivery: result.data.allowWhatsAppDelivery,
   };
   const { data: applicationId, error } = await supabase.rpc("apply_to_job", rpcArgs);
   if (error) {
@@ -453,13 +455,19 @@ export async function applyToJob(
       return { ...initialApplicationFormState, status: "error", message: "duplicate" };
     }
     if (error.code === "22023") {
+      const detail = typeof error.message === "string" ? error.message.toLowerCase() : "";
+      const whatsappConsentRequired = detail.includes("whatsapp consent is required");
       const deliveryNotConfigured =
-        typeof error.message === "string" &&
-        error.message.toLowerCase().includes("delivery e-mail is configured");
+        detail.includes("destination must be configured") ||
+        detail.includes("delivery e-mail is configured");
       return {
         ...initialApplicationFormState,
         status: "error",
-        message: deliveryNotConfigured ? "deliveryNotConfigured" : "applyFailed",
+        message: whatsappConsentRequired
+          ? "whatsappConsentRequired"
+          : deliveryNotConfigured
+            ? "deliveryNotConfigured"
+            : "applyFailed",
       };
     }
     console.error("Job application failed.", { code: error.code });
@@ -491,6 +499,9 @@ export async function applyToJob(
       directClaimed: delivery.directClaimed,
       directSent: delivery.directSent,
       directFailed: delivery.directFailed,
+      whatsappClaimed: delivery.whatsappClaimed,
+      whatsappSent: delivery.whatsappSent,
+      whatsappFailed: delivery.whatsappFailed,
       employerSent: delivery.employerSent,
       status: delivery.status,
     });
