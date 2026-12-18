@@ -2341,7 +2341,8 @@
       "deliveryWhatsappOptInHint": "Eine Telefonnummer in der Anzeige ist allein keine WhatsApp-Einwilligung. Speichern Sie nur Nummern mit bestätigter Zustimmung des Arbeitgebers.",
       "deliveryWhatsappAccepted": "Von WhatsApp angenommen",
       "deliveryWhatsappPending": "WhatsApp-Zustellung ausstehend",
-      "deliveryWhatsappDelivered": "Über WhatsApp zugestellt"
+      "deliveryWhatsappDelivered": "Über WhatsApp zugestellt",
+      "deliveryWhatsappProviderDisabled": "Die WhatsApp-Zustellung ist noch nicht aktiviert. Sie wird verfügbar, sobald die Meta-Business-API und eine genehmigte Vorlage eingerichtet sind; die E-Mail-Zustellung läuft unabhängig weiter."
     }
   },
   "TalentPool": {
