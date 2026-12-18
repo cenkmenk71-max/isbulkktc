@@ -1,6 +1,6 @@
 begin;
 
-select plan(65);
+select plan(71);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -905,6 +905,95 @@ select is(
   ),
   null,
   'public job search never returns the private WhatsApp number'
+);
+
+-- Regression: the private recipient table is not the only source of delivery
+-- information. Admin listings may use their published company e-mail and
+-- recruitment phone even when the Meta Business API is disabled.
+update public.companies
+set public_email = 'recruitment@example.test'
+where id = 'b8100000-0000-4000-8000-000000000001';
+
+update public.jobs
+set application_contact_phone = '+905331234567'
+where id = 'b8200000-0000-4000-8000-000000000002';
+
+delete from public.admin_job_application_recipients
+where job_id = 'b8200000-0000-4000-8000-000000000002';
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"b8000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
+
+select public.admin_set_whatsapp_application_delivery_enabled(false, null, null);
+reset role;
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"b8000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+
+select is(
+  public.get_public_job_details('legacy-admin-application-delivery-role')->>'email_application_available',
+  'true',
+  'admin listing exposes e-mail availability from the company contact e-mail'
+);
+
+select is(
+  public.get_public_job_details('legacy-admin-application-delivery-role')->>'whatsapp_application_available',
+  'true',
+  'admin listing exposes candidate-initiated WhatsApp handoff from the listing phone even when Meta is disabled'
+);
+
+select lives_ok(
+  $select public.apply_to_job(
+      'b8200000-0000-4000-8000-000000000002',
+      'I agree to send my CV to the listed company contact channels.',
+      false,
+      'b8300000-0000-4000-8000-000000000002',
+      true
+    )$,
+  'candidate can apply through company e-mail plus candidate-initiated WhatsApp when Meta is disabled'
+);
+
+reset role;
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_email_outbox outbox
+    join public.applications application on application.id = outbox.application_id
+    where application.job_id = 'b8200000-0000-4000-8000-000000000002'
+      and application.candidate_id = 'b8000000-0000-4000-8000-000000000003'
+      and outbox.recipient_email = 'recruitment@example.test'
+  ),
+  1,
+  'company public e-mail receives the direct CV e-mail outbox item'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_whatsapp_outbox outbox
+    join public.applications application on application.id = outbox.application_id
+    where application.job_id = 'b8200000-0000-4000-8000-000000000002'
+      and application.candidate_id = 'b8000000-0000-4000-8000-000000000003'
+  ),
+  0,
+  'candidate-initiated handoff does not fake a Meta API message or provider delivery'
+);
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"b8000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+
+select is(
+  (
+    select whatsapp_delivery_status
+    from public.list_my_applications()
+    where job_id = 'b8200000-0000-4000-8000-000000000002'
+  ),
+  'handoff_required',
+  'candidate dashboard reports that the applicant must finish the WhatsApp send step'
 );
 
 reset role;
