@@ -907,9 +907,12 @@ begin
 end;
 $function$;
 
+drop function if exists public.record_application_whatsapp_delivery_event(text,text);
+
 create or replace function public.record_application_whatsapp_delivery_event(
   _provider_message_id text,
-  _event_type text
+  _event_type text,
+  _outbox_id uuid default null
 )
 returns integer
 language plpgsql
@@ -925,9 +928,9 @@ begin
       using errcode = '42501';
   end if;
 
-  if _provider_message_id is null
-     or char_length(_provider_message_id) > 128
-     or _event_type not in ('sent','delivered','read','failed') then
+  if (_provider_message_id is null and _outbox_id is null)
+     or (_provider_message_id is not null and char_length(_provider_message_id) > 128)
+     or (_event_type not in ('sent','delivered','read','failed')) then
     raise exception 'The WhatsApp provider event is invalid.'
       using errcode = '22023';
   end if;
@@ -940,9 +943,13 @@ begin
   end;
 
   update public.direct_application_whatsapp_outbox
-  set delivery_status = case
+  set provider_message_id = coalesce(_provider_message_id, provider_message_id),
+      sent_at = coalesce(sent_at, now()),
+      claimed_at = null,
+      delivery_status = case
         when delivery_status = 'read' then 'read'
         when delivery_status = 'delivered' and v_status in ('sent','failed') then 'delivered'
+        when delivery_status = 'sent' and v_status = 'failed' then 'sent'
         else v_status
       end,
       delivered_at = case when v_status in ('delivered','read') then coalesce(delivered_at, now()) else delivered_at end,
@@ -950,7 +957,8 @@ begin
       last_provider_event = _event_type,
       event_received_at = now(),
       last_error_code = case when v_status = 'failed' then 'provider_failed' else null end
-  where provider_message_id = _provider_message_id;
+  where (_provider_message_id is not null and provider_message_id = _provider_message_id)
+     or (_outbox_id is not null and id = _outbox_id);
 
   get diagnostics v_rows = row_count;
   return v_rows;
@@ -1112,8 +1120,8 @@ revoke all on function public.claim_direct_application_whatsapp_outbox(integer) 
 grant execute on function public.claim_direct_application_whatsapp_outbox(integer) to service_role;
 revoke all on function public.finish_direct_application_whatsapp(uuid,text,text) from public, anon, authenticated;
 grant execute on function public.finish_direct_application_whatsapp(uuid,text,text) to service_role;
-revoke all on function public.record_application_whatsapp_delivery_event(text,text) from public, anon, authenticated;
-grant execute on function public.record_application_whatsapp_delivery_event(text,text) to service_role;
+revoke all on function public.record_application_whatsapp_delivery_event(text,text,uuid) from public, anon, authenticated;
+grant execute on function public.record_application_whatsapp_delivery_event(text,text,uuid) to service_role;
 
 revoke all on function public.list_my_applications() from public, anon, authenticated;
 grant execute on function public.list_my_applications() to authenticated;
