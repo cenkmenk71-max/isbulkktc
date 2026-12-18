@@ -725,7 +725,7 @@ select is(
 select set_config(
   'test.direct_whatsapp_outbox_id',
   (
-    select id::text
+    select outbox.id::text
     from public.direct_application_whatsapp_outbox outbox
     join public.applications application on application.id = outbox.application_id
     where application.job_id = 'b8200000-0000-4000-8000-000000000001'
