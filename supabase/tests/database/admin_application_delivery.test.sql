@@ -283,6 +283,12 @@ set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"b8000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 
+select public.admin_set_whatsapp_application_delivery_enabled(
+  true,
+  'isbulkktc_application_cv',
+  'tr'
+);
+
 select ok(
   (public.admin_list_application_delivery_jobs(100) ->> 'totalCount')::integer >= 2,
   'an MFA administrator sees admin-published and legacy application delivery jobs'
