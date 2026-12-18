@@ -96,7 +96,6 @@ export async function dispatchApplicationNotifications(
                 "x-meta-whatsapp-template-name": metaWhatsAppTemplateName,
                 "x-meta-whatsapp-template-language": metaWhatsAppTemplateLanguage,
                 "x-meta-whatsapp-template-approved": "true",
-                "x-meta-whatsapp-template-approved": "true",
               }
             : {}),
         },
