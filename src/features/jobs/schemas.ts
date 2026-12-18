@@ -329,6 +329,7 @@ export type ApplicationFormState = {
     | "unauthorized"
     | "resumeRequired"
     | "deliveryNotConfigured"
+    | "whatsappConsentRequired"
     | "applyFailed"
     | "applied"
     | "duplicate"
