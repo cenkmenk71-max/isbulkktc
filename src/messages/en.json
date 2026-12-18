@@ -2227,7 +2227,8 @@
       "viewPackages": "View packages",
       "publishApproved": "Publish approved listing",
       "publishing": "Publishing…",
-      "unspecified": "Not specified"
+      "unspecified": "Not specified",
+      "emailUnverified": "Verify your employer account email address before submitting a listing for review."
     },
     "admin": {
       "title": "Job moderation queue",
