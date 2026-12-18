@@ -368,8 +368,23 @@ select ok(
 );
 
 select ok(
-  to_regprocedure('public.apply_to_job(uuid, text, boolean, uuid)') is null,
-  'the pre-CV-gate four-argument apply_to_job overload is absent'
+  to_regprocedure('public.apply_to_job(uuid, text, boolean, uuid)') is not null
+  and has_function_privilege(
+    'authenticated',
+    'public.apply_to_job(uuid, text, boolean, uuid)',
+    'EXECUTE'
+  )
+  and not has_function_privilege(
+    'anon',
+    'public.apply_to_job(uuid, text, boolean, uuid)',
+    'EXECUTE'
+  )
+  and not has_function_privilege(
+    'service_role',
+    'public.apply_to_job(uuid, text, boolean, uuid)',
+    'EXECUTE'
+  ),
+  'the four-argument compatibility wrapper preserves the deployed app without allowing clients to claim WhatsApp consent'
 );
 
 select ok(
@@ -497,6 +512,7 @@ select is(
     'admin_upsert_faq_entry(_id uuid, _locale text, _question text, _answer text, _sort_order integer, _is_published boolean)',
     'admin_upsert_listing_plan(_code text, _audience text, _name text, _blurb text, _features text[], _color text, _listing_count integer, _price_1 integer, _price_7 integer, _price_30 integer, _is_active boolean, _sort_order integer)',
     'admin_upsert_site_content(_content_key text, _locale text, _document jsonb)',
+    'apply_to_job(_job_id uuid, _cover_letter text, _share_contact_email boolean, _resume_id uuid)',
     'apply_to_job(_job_id uuid, _cover_letter text, _share_contact_email boolean, _resume_id uuid, _allow_whatsapp_delivery boolean)',
     'archive_conversation(_conversation_id uuid)',
     'attach_resume_to_application(_application_id uuid, _resume_id uuid)',
