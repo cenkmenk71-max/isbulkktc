@@ -199,54 +199,66 @@ operator process.
 
 ## 4. Configure application notification delivery
 
-Application notifications are written to the in-app feed regardless of email
-configuration. The email worker is inactive until these production steps are
-completed. Do not paste secrets into SQL, source control, chat, or Vercel
-environment variables.
+Application events are always written to the in-app feed. E-mail delivery and
+direct CV delivery are separate worker paths and must be deployed with the
+matching database schema.
 
-1. Verify a sending domain in Resend and choose an owner-approved sender address.
-2. In the hosted Supabase project's Edge Function secrets, configure:
+1. Verify the sending domain in Resend and choose an owner-approved sender
+   address. Configure these values in the **Vercel Production** environment:
    - `RESEND_API_KEY`
    - `RESEND_FROM_EMAIL`
-   - `APP_URL` (the canonical HTTPS app origin)
-   - `NOTIFICATION_WORKER_TOKEN`: a dedicated random value (e.g.
-     `openssl rand -hex 32`). The worker compares the inbound bearer against it.
-     Do **not** rely on `SUPABASE_SERVICE_ROLE_KEY` for this comparison: Supabase
-     injects that value and the Management API will not return it, so it cannot
-     be stored in Vault for the cron job to send. The worker falls back to it only
-     when `NOTIFICATION_WORKER_TOKEN` is unset.
-   Supabase injects `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` into the
-   Edge Function runtime. The Next.js server also uses the production
-   `SUPABASE_SERVICE_ROLE_KEY` from Vercel for server-only database operations
-   and authenticated Edge Function dispatch. It must remain a protected
-   server-side environment variable: never prefix it with `NEXT_PUBLIC_`, read
-   it in client components, serialize it into page props, or log it. The
-   application dispatcher forwards the Resend key, sender address and canonical
-   app URL to the Edge Function over the authenticated server-to-server request;
-   keep those values in Vercel's encrypted Production environment rather than
-   maintaining stale duplicate copies in Edge Function secrets.
-3. Deploy from the repository using the project-pinned CLI:
+   - `APP_URL=https://isbulkktc.com`
+   - `SUPABASE_SERVICE_ROLE_KEY` (server-only; required by the Next.js server
+     dispatcher and Supabase service client).
+
+   The current Next.js dispatcher forwards the Resend key, sender address and
+   canonical app URL to the Edge Function over an authenticated server-to-server
+   request. Do not duplicate those three values in Supabase Edge Function
+   secrets; stale copies there can hide missing or incorrect Vercel Production
+   configuration.
+
+2. Create a dedicated random `NOTIFICATION_WORKER_TOKEN` (for example,
+   `openssl rand -hex 32`). Configure it as a secret for the Supabase
+   `send-application-notifications` Edge Function and store the exact same
+   value in Supabase Vault as
+   `application_notification_worker_token`. Supabase injects
+   `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` into the Edge Function
+   runtime automatically. The Next.js Vercel `SUPABASE_SERVICE_ROLE_KEY`
+   must remain server-only: never prefix it with `NEXT_PUBLIC_`, use it in
+   client components, serialize it into page props, or log it.
+
+   `NOTIFICATION_WORKER_TOKEN` authenticates Supabase Cron to the Edge
+   Function. It is not the same as Vercel's `CRON_SECRET`, which authenticates
+   Vercel Cron routes. The worker accepts the dedicated token and the
+   server-to-server service-role bearer; do not remove either in-function
+   authorization check.
+
+3. Deploy the Edge Function from the same commit as the database and application
+   release, using the project-pinned CLI:
 
    ```powershell
    npm exec -- supabase functions deploy send-application-notifications --project-ref <production-project-ref>
    ```
 
-   `verify_jwt` is disabled at the gateway for this function because it checks
-   the exact service-role bearer value itself. Do not remove that in-function
-   check or expose the worker endpoint without it.
-4. In Supabase Database > Extensions, enable `pg_net` in the `extensions`
-   schema, plus `pg_cron` and Vault if they are not already enabled. `pg_net`
-   is non-relocatable: an existing installation in `public` cannot be moved
-   with `ALTER EXTENSION`. Re-creating it needs a planned maintenance window:
-   inspect pending requests, response data and scheduled callers before
-   disabling it. Do not drop/re-create it as an incidental deployment step.
-   Verify its extension schema before scheduling jobs. In Vault, store:
-   - `application_notification_function_url`: the project's Edge Function URL
-   - `application_notification_apikey`: the project's publishable key
-   - `application_notification_worker_token`: the same value as
-     `NOTIFICATION_WORKER_TOKEN`, used only as the function's bearer token
-5. In the SQL Editor, schedule the worker once per minute. This SQL contains
-   only Vault lookups, not secret values:
+   The gateway's `verify_jwt` setting is disabled because the function performs
+   its own exact bearer check. Do not expose the worker without that check.
+
+4. In Supabase Database > Extensions, verify `pg_net` is installed in the
+   `extensions` schema, with `pg_cron` and Vault enabled. `pg_net` is
+   non-relocatable: if installed in `public`, do not drop/re-create it as an
+   incidental deployment step. Inspect pending requests, response data and
+   scheduled callers first; schema relocation requires a planned maintenance
+   procedure.
+
+   Store these values in Vault (never literal secrets in SQL):
+   - `application_notification_function_url`: the production Edge Function URL
+   - `application_notification_apikey`: the project's publishable API key
+   - `application_notification_worker_token`: the same dedicated token as
+     the Edge Function's `NOTIFICATION_WORKER_TOKEN`
+
+5. Confirm there is exactly one active `send-application-notifications` Cron
+   job. If it is absent, create it in the SQL Editor. The schedule reads all
+   credentials from Vault:
 
    ```sql
    select cron.schedule(
@@ -278,20 +290,28 @@ environment variables.
    );
    ```
 
-6. Confirm scheduled executions in `cron.job_run_details` and monitor the
-   email outbox for pending/retried items. Claiming is limited to active
-   profiles with confirmed, non-empty email addresses. The in-app feed remains
-   the source of truth if email delivery is unavailable.
-7. Use synthetic accounts and a non-production project for a smoke test. Verify
-   one submission, first-view, and status-change notification in both the
-   in-app feed and intended test mailbox before enabling the production
-   schedule.
+   Do not create a duplicate schedule if the existing job is already active.
+   Inspect `cron.job` and `cron.job_run_details` after deployment.
 
-The worker retries transient failures with backoff. Resend idempotency keys
-reduce duplicate sends during retries but expire after 24 hours; email delivery
-is therefore best-effort and not an exactly-once guarantee. A successful Resend
-API response confirms provider acceptance, not inbox placement or that the
-recipient read the email.
+6. Verify the deployed worker's response contract includes the fields used by
+   the current Next.js dispatcher (`direct_*` and `whatsapp_*`). The Edge
+   Function must be on the same release as the database RPCs; an older worker
+   may return HTTP 200 for the old queue while never processing direct CV
+   outboxes.
+
+7. Run a synthetic application using a test candidate and a test employer
+   recipient. Require a matching outbox row, a successful worker claim, a
+   Resend message ID, and a signed Resend delivery webhook before reporting
+   `delivered`. A Cron HTTP 200 with `claimed: 0` means only that the worker
+   ran and found no eligible work; it does not prove a specific employer
+   received a message. The in-app feed remains available if e-mail delivery is
+   unavailable.
+
+The worker uses bounded retry/backoff and a stable outbox idempotency key.
+Resend API acceptance is not proof of inbox delivery; only the signed provider
+webhook can advance the application delivery state to `delivered`. Do not
+reset exhausted outbox records without first inspecting their provider response,
+destination, and retry history.
 
 To pause the schedule, find its job ID in `cron.job` and run
 `select cron.unschedule(<job-id>);`. Do not delete queued notification records.
