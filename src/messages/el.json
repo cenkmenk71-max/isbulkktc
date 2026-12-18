@@ -1539,7 +1539,7 @@
     "applicationDeliveryStatus": "Κατάσταση e-mail εργοδότη",
     "applicationDeliveryStates": {
       "resume_missing": "Λείπει βιογραφικό",
-      "not_configured": "Δεν υπάρχει email αιτήσεων εργοδότη· ολοκληρώστε το βήμα αποστολής WhatsApp.",
+      "not_configured": "Δεν έχει οριστεί παραλήπτης εργοδότη",
       "queued": "Σε αναμονή αποστολής στον εργοδότη",
       "provider_accepted": "Το e-mail στάλθηκε στον πάροχο· αναμένεται επιβεβαίωση παράδοσης",
       "delivered": "Το e-mail παραδόθηκε στον διακομιστή αλληλογραφίας του εργοδότη",
@@ -1556,7 +1556,7 @@
     "applicationWhatsappDeliveryStatus": "Αποστολή βιογραφικού μέσω WhatsApp",
     "applicationWhatsappDeliveryStates": {
       "not_requested": "Δεν ζητήσατε αποστολή μέσω WhatsApp",
-      "not_configured": "Δεν υπάρχει email αιτήσεων εργοδότη· ολοκληρώστε το βήμα αποστολής WhatsApp.",
+      "not_configured": "Η αποστολή μέσω WhatsApp δεν έχει ρυθμιστεί",
       "resume_missing": "Λείπει το βιογραφικό",
       "queued": "Σε ουρά WhatsApp",
       "provider_accepted": "Το WhatsApp αποδέχθηκε το μήνυμα",
