@@ -53,9 +53,7 @@ export async function updateAdminJobApplicationContact(
       const detail = typeof error.message === "string" ? error.message.toLowerCase() : "";
       return {
         status: "error",
-        message: detail.includes("whatsapp application delivery is not configured")
-          ? "whatsappUnavailable"
-          : "invalid",
+        message: "invalid",
       };
     }
     console.error("Admin application delivery recipient update failed.", { code: error.code });
