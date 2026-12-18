@@ -42,6 +42,7 @@ export async function dispatchApplicationNotifications(
   const metaWhatsAppApiVersion = process.env.META_WHATSAPP_API_VERSION ?? "v27.0";
   const metaWhatsAppTemplateName = process.env.META_WHATSAPP_APPLICATION_TEMPLATE_NAME;
   const metaWhatsAppTemplateLanguage = process.env.META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE ?? "tr";
+  const metaWhatsAppTemplateApproved = process.env.META_WHATSAPP_TEMPLATE_APPROVED;
 
   if (!supabaseUrlValue || !serviceKey || !resendApiKey || !emailFrom || !appUrlValue) {
     return { ok: false, claimed: 0, sent: 0, failed: 0, employerSent: 0, directClaimed: 0, directSent: 0, directFailed: 0, whatsappConfigured: false, whatsappClaimed: 0, whatsappSent: 0, whatsappFailed: 0, employerAcceptedApplicationIds: [], directAcceptedApplicationIds: [], whatsappAcceptedApplicationIds: [] };
@@ -87,13 +88,15 @@ export async function dispatchApplicationNotifications(
           "x-resend-api-key": resendApiKey,
           "x-resend-from-email-base64": Buffer.from(emailFrom, "utf8").toString("base64"),
           "x-app-url": appUrl.toString(),
-          ...(metaWhatsAppAccessToken && metaWhatsAppPhoneNumberId && metaWhatsAppTemplateName
+          ...(metaWhatsAppAccessToken && metaWhatsAppPhoneNumberId && metaWhatsAppTemplateName && metaWhatsAppTemplateApproved === "true"
             ? {
                 "x-meta-whatsapp-access-token": metaWhatsAppAccessToken,
                 "x-meta-whatsapp-phone-number-id": metaWhatsAppPhoneNumberId,
                 "x-meta-whatsapp-api-version": metaWhatsAppApiVersion,
                 "x-meta-whatsapp-template-name": metaWhatsAppTemplateName,
                 "x-meta-whatsapp-template-language": metaWhatsAppTemplateLanguage,
+                "x-meta-whatsapp-template-approved": "true",
+                "x-meta-whatsapp-template-approved": "true",
               }
             : {}),
         },
