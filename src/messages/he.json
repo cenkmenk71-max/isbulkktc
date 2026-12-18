@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Apply for this role",
-    "description": "Your application is saved on the site and delivered to the employer's account.",
+    "description": "הבקשה נשמרת בפלטפורמה. קורות החיים נשלחים למעסיק בדוא״ל ו/או ב-WhatsApp בהתאם לערוצים שהוגדרו ולהרשאות שנתתם.",
     "coverLetterLabel": "Cover letter (optional)",
     "coverLetterPlaceholder": "Briefly tell the employer why you are a good fit.",
     "coverLetterHint": "Up to 5,000 characters. Review your details before sending.",
@@ -1176,8 +1176,10 @@
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Select a CV so the employer can receive and review your application.",
-      "deliveryNotConfigured": "Online applications are currently unavailable for this listing because the employer's application destination has not been configured."
-    }
+      "deliveryNotConfigured": "עדיין לא הוגדרה למשרה כתובת דוא״ל תקינה או מספר WhatsApp שאושר על ידי המעסיק. נסו שוב מאוחר יותר.",
+      "whatsappConsentRequired": "המשרה מקבלת מועמדויות דרך WhatsApp בלבד. יש לאשר שליחה ב-WhatsApp כדי להגיש את הבקשה."
+    },
+    "whatsappDeliveryConsent": "אני מסכים/ה לשלוח גם את קורות החיים ופרטי הבקשה שלי למספר ה-WhatsApp המאומת של המעסיק לקבלת מועמדויות."
   },
   "CVManagement": {
     "title": "My CVs",
@@ -1546,6 +1548,18 @@
       "invalid": "Choose a valid CV. You may need to upload one first.",
       "unauthorized": "You are not allowed to attach a CV to this application.",
       "attachFailed": "The CV could not be attached. Refresh the page and try again."
+    },
+    "applicationWhatsappDeliveryStatus": "מסירת קורות חיים ב-WhatsApp",
+    "applicationWhatsappDeliveryStates": {
+      "not_requested": "לא ביקשת מסירה ב-WhatsApp",
+      "not_configured": "מסירת WhatsApp עדיין לא הוגדרה",
+      "resume_missing": "קורות החיים חסרים",
+      "queued": "בתור של WhatsApp",
+      "provider_accepted": "WhatsApp קיבל את ההודעה",
+      "sent": "נשלח דרך WhatsApp",
+      "delivered": "נמסר לחשבון WhatsApp של המעסיק",
+      "read": "נקרא על ידי הנמען",
+      "failed": "שליחת WhatsApp נכשלה"
     }
   },
   "resumeImport": {
@@ -2298,11 +2312,11 @@
       "bulkCreateFailed": "Bulk listing creation failed. Check the selected company and required fields; a duplicate company listing may already exist.",
       "pendingStatus": "Awaiting review",
       "selectJob": "Select listing",
-      "applicationEmailField": "Application delivery e-mail",
+      "applicationEmailField": "כתובת דוא״ל לקבלת מועמדויות (אופציונלי)",
       "applicationEmailPlaceholder": "hr@company.com",
-      "applicationEmailHint": "The candidate's selected CV is sent to this address as a PDF attachment. Enter only an employer-owned address verified for receiving applications.",
+      "applicationEmailHint": "כאשר מוגדרת כתובת דוא״ל, קורות החיים נשלחים כקובץ PDF מצורף. אין צורך בדוא״ל אם הוגדר מספר WhatsApp שאושר על ידי המעסיק.",
       "deliveryTitle": "Application and CV delivery",
-      "deliveryDesc": "Admin-managed listings do not need company verification or an employer dashboard. Set the real employer recipient for each listing here. New applications send the candidate's CV to this address as a PDF attachment. The normal employer verification and package workflow remains unchanged.",
+      "deliveryDesc": "הגדירו דוא״ל ו-WhatsApp כערוצים נפרדים. כאשר שניהם זמינים, הדוא״ל נשלח; WhatsApp נשלח רק לאחר הסכמה מפורשת של המעסיק ואישור המועמד. כתובות המסירה אינן מוצגות למועמדים.",
       "deliveryEmpty": "There are no platform listings in the application-delivery queue.",
       "deliveryJobStatus": "Listing status: {status}",
       "deliveryWithCv": "Applications with a CV",
@@ -2311,16 +2325,23 @@
       "deliveryConfirmed": "Confirmed as delivered",
       "deliveryRecipientLabel": "Employer application e-mail",
       "deliveryRecipientPlaceholder": "hr@company.com",
-      "deliverySave": "Save recipient and send existing applications",
+      "deliverySave": "שמירת הערוצים והכנסת בקשות קיימות לתור",
       "deliverySaving": "Saving and queueing…",
-      "deliverySaved": "Saved. {queued} applications with a CV were added to the delivery queue; {withoutResume} applications are missing a CV. Delivery counters on this list will update as the provider processes them.",
+      "deliverySaved": "נשמר. {queued} שליחות דוא״ל ו-{whatsappQueued} שליחות WhatsApp הוכנסו לתור; ב-{withoutResume} בקשות חסרים קורות חיים.",
       "deliveryMessages": {
         "unauthorized": "An administrator with current MFA verification is required.",
-        "invalid": "Enter a valid employer e-mail address.",
+        "invalid": "הזינו כתובת דוא״ל תקינה ו/או מספר WhatsApp. אם הוזן מספר WhatsApp, יש לאשר שהמעסיק נתן הסכמה מפורשת.",
         "failed": "The delivery recipient could not be saved. Refresh and try again."
       },
       "deliveryEyebrow": "APPLICATION DELIVERY",
-      "deliveryMustBeConfiguredFirst": "First save the real employer e-mail address for this listing in the Application and CV Delivery section below."
+      "deliveryMustBeConfiguredFirst": "תחילה הגדירו את הנמען האמיתי של המעסיק: דוא״ל ו/או מספר WhatsApp שאושר על ידו.",
+      "deliveryWhatsappRecipientLabel": "מספר WhatsApp של המעסיק לקבלת מועמדויות",
+      "deliveryWhatsappRecipientPlaceholder": "+90 5xx xxx xx xx",
+      "deliveryWhatsappOptInLabel": "אני מאשר/ת שהמספר שייך למעסיק ושהמעסיק הסכים במפורש לקבל קורות חיים של מועמדים דרך WhatsApp.",
+      "deliveryWhatsappOptInHint": "מספר טלפון שמופיע במודעה אינו מהווה כשלעצמו הסכמה ל-WhatsApp. יש לשמור רק מספר שהסכמת המעסיק לגביו אומתה.",
+      "deliveryWhatsappAccepted": "התקבל על ידי WhatsApp",
+      "deliveryWhatsappPending": "ממתין למסירה ב-WhatsApp",
+      "deliveryWhatsappDelivered": "נמסר דרך WhatsApp"
     }
   },
   "TalentPool": {
