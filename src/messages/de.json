@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Auf diese Stelle bewerben",
-    "description": "Ihre Bewerbung wird auf der Website gespeichert und dem Arbeitgeberkonto übermittelt.",
+    "description": "Ihre Bewerbung wird auf der Plattform gespeichert. Ihr Lebenslauf wird je nach eingerichteten Kanälen und Ihren Einwilligungen per E-Mail und/oder WhatsApp an den Arbeitgeber übermittelt.",
     "coverLetterLabel": "Anschreiben (optional)",
     "coverLetterPlaceholder": "Erklären Sie kurz, warum Sie für diese Stelle geeignet sind.",
     "coverLetterHint": "Bis zu 5.000 Zeichen. Prüfen Sie Ihre Angaben vor dem Absenden.",
@@ -1176,8 +1176,10 @@
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Wählen Sie einen Lebenslauf aus, damit der Arbeitgeber Ihre Bewerbung erhalten und prüfen kann.",
-      "deliveryNotConfigured": "Online-Bewerbungen sind für diese Anzeige derzeit nicht verfügbar, da der Bewerbungsweg des Arbeitgebers noch nicht eingerichtet wurde."
-    }
+      "deliveryNotConfigured": "Für diese Anzeige ist noch keine gültige E-Mail-Adresse oder vom Arbeitgeber freigegebene WhatsApp-Nummer hinterlegt. Bitte versuchen Sie es später erneut.",
+      "whatsappConsentRequired": "Diese Anzeige nimmt Bewerbungen ausschließlich über WhatsApp an. Erlauben Sie die WhatsApp-Übermittlung, um Ihre Bewerbung abzusenden."
+    },
+    "whatsappDeliveryConsent": "Ich stimme zu, dass mein Lebenslauf und meine Bewerbungsdaten zusätzlich an die bestätigte WhatsApp-Bewerbungsnummer des Arbeitgebers gesendet werden."
   },
   "CVManagement": {
     "title": "Meine CVs",
@@ -1546,6 +1548,18 @@
       "invalid": "Wählen Sie einen gültigen Lebenslauf. Möglicherweise müssen Sie zuerst einen hochladen.",
       "unauthorized": "Sie dürfen dieser Bewerbung keinen Lebenslauf hinzufügen.",
       "attachFailed": "Der Lebenslauf konnte nicht angehängt werden. Aktualisieren Sie die Seite und versuchen Sie es erneut."
+    },
+    "applicationWhatsappDeliveryStatus": "WhatsApp-Lebenslaufzustellung",
+    "applicationWhatsappDeliveryStates": {
+      "not_requested": "WhatsApp-Zustellung wurde nicht angefordert",
+      "not_configured": "WhatsApp-Zustellung ist noch nicht eingerichtet",
+      "resume_missing": "Lebenslauf fehlt",
+      "queued": "In der WhatsApp-Warteschlange",
+      "provider_accepted": "WhatsApp hat die Nachricht angenommen",
+      "sent": "Über WhatsApp gesendet",
+      "delivered": "Im WhatsApp-Konto des Arbeitgebers zugestellt",
+      "read": "Vom Empfänger gelesen",
+      "failed": "WhatsApp-Zustellung fehlgeschlagen"
     }
   },
   "resumeRegister": {
@@ -2298,11 +2312,11 @@
       "bulkCreateFailed": "Die Sammelerstellung ist fehlgeschlagen. Prüfen Sie Unternehmen und Pflichtfelder; möglicherweise existiert die Anzeige bereits.",
       "pendingStatus": "Prüfung ausstehend",
       "selectJob": "Anzeige auswählen",
-      "applicationEmailField": "E-Mail für den Bewerbungseingang",
+      "applicationEmailField": "E-Mail für Bewerbungen (optional)",
       "applicationEmailPlaceholder": "hr@company.com",
-      "applicationEmailHint": "Der vom Bewerber ausgewählte Lebenslauf wird als PDF-Anhang an diese Adresse gesendet. Geben Sie nur eine bestätigte, dem Arbeitgeber gehörende Adresse an.",
+      "applicationEmailHint": "Bei einer E-Mail-Adresse wird der Lebenslauf als PDF-Anhang gesendet. Eine E-Mail ist optional, wenn die vom Arbeitgeber freigegebene WhatsApp-Nummer eingerichtet ist.",
       "deliveryTitle": "Zustellung von Bewerbungen und Lebensläufen",
-      "deliveryDesc": "Vom Administrator verwaltete Stellen benötigen keine Unternehmensprüfung oder Arbeitgeber-Dashboard. Legen Sie hier den tatsächlichen Empfänger je Stelle fest. Neue Bewerbungen senden den Lebenslauf als PDF-Anhang an diese Adresse. Der Verifizierungs- und Paketablauf normaler Arbeitgeberkonten bleibt unverändert.",
+      "deliveryDesc": "Richten Sie E-Mail und WhatsApp unabhängig voneinander ein. Wenn beide verfügbar sind, wird eine E-Mail gesendet; WhatsApp nur mit ausdrücklicher Zustimmung des Arbeitgebers und Einwilligung des Bewerbers. CV-Zieladressen werden Bewerbern nicht angezeigt.",
       "deliveryEmpty": "Keine Plattform-Stellen in der Bewerbungszustellungswarteschlange.",
       "deliveryJobStatus": "Stellenstatus: {status}",
       "deliveryWithCv": "Bewerbungen mit Lebenslauf",
@@ -2311,16 +2325,23 @@
       "deliveryConfirmed": "Als zugestellt bestätigt",
       "deliveryRecipientLabel": "E-Mail-Adresse des Arbeitgebers für Bewerbungen",
       "deliveryRecipientPlaceholder": "hr@company.com",
-      "deliverySave": "Empfänger speichern und bestehende Bewerbungen senden",
+      "deliverySave": "Kanäle speichern und vorhandene Bewerbungen einreihen",
       "deliverySaving": "Wird gespeichert und eingereiht…",
-      "deliverySaved": "Gespeichert. {queued} Bewerbungen mit Lebenslauf wurden in die Zustellwarteschlange gestellt; {withoutResume} Bewerbungen haben keinen Lebenslauf. Die Zustellzähler werden nach der Verarbeitung durch den Anbieter aktualisiert.",
+      "deliverySaved": "Gespeichert. {queued} E-Mail- und {whatsappQueued} WhatsApp-CV-Zustellungen wurden eingereiht; bei {withoutResume} Bewerbungen fehlt der Lebenslauf.",
       "deliveryMessages": {
         "unauthorized": "Für diese Aktion sind Administratorrechte und eine aktuelle MFA-Prüfung erforderlich.",
-        "invalid": "Geben Sie eine gültige Arbeitgeber-E-Mail-Adresse ein.",
+        "invalid": "Geben Sie eine gültige E-Mail-Adresse und/oder WhatsApp-Nummer ein. Bei einer WhatsApp-Nummer muss die ausdrückliche Zustimmung des Arbeitgebers bestätigt werden.",
         "failed": "Der Zustellungsempfänger konnte nicht gespeichert werden. Aktualisieren Sie die Seite und versuchen Sie es erneut."
       },
       "deliveryEyebrow": "BEWERBUNGSZUSTELLUNG",
-      "deliveryMustBeConfiguredFirst": "Speichern Sie zuerst die tatsächliche Arbeitgeber-E-Mail-Adresse im Abschnitt „Bewerbungs- und Lebenslaufzustellung“ unten."
+      "deliveryMustBeConfiguredFirst": "Richten Sie zuerst den tatsächlichen Empfänger des Arbeitgebers ein: E-Mail und/oder eine freigegebene WhatsApp-Nummer.",
+      "deliveryWhatsappRecipientLabel": "WhatsApp-Bewerbungsnummer des Arbeitgebers",
+      "deliveryWhatsappRecipientPlaceholder": "+90 5xx xxx xx xx",
+      "deliveryWhatsappOptInLabel": "Ich bestätige, dass diese Nummer dem Arbeitgeber gehört und der Arbeitgeber ausdrücklich dem Empfang von Bewerber-Lebensläufen per WhatsApp zugestimmt hat.",
+      "deliveryWhatsappOptInHint": "Eine Telefonnummer in der Anzeige ist allein keine WhatsApp-Einwilligung. Speichern Sie nur Nummern mit bestätigter Zustimmung des Arbeitgebers.",
+      "deliveryWhatsappAccepted": "Von WhatsApp angenommen",
+      "deliveryWhatsappPending": "WhatsApp-Zustellung ausstehend",
+      "deliveryWhatsappDelivered": "Über WhatsApp zugestellt"
     }
   },
   "TalentPool": {
