@@ -165,6 +165,14 @@ test("application input requires a CV and keeps the cover letter optional", () =
   const parsedWithoutCoverLetter = applyToJobSchema.parse({ jobId, resumeId });
   assert.equal(parsedWithoutCoverLetter.resumeId, resumeId);
   assert.equal(parsedWithoutCoverLetter.coverLetter, "");
+  assert.equal(parsedWithoutCoverLetter.allowWhatsAppDelivery, false);
+
+  const withWhatsAppConsent = applyToJobSchema.parse({
+    jobId,
+    resumeId,
+    allowWhatsAppDelivery: true,
+  });
+  assert.equal(withWhatsAppConsent.allowWhatsAppDelivery, true);
 
   assert.equal(
     applyToJobSchema.safeParse({
