@@ -358,21 +358,31 @@ test("applyToJob attaches a registered parsed resume to the application", async 
 });
 
 
-test("applyToJob maps each RPC error code to its own message", async () => {
-  const cases: [string, string][] = [
-    ["42501", "unauthorized"],
-    ["23505", "duplicate"],
-    ["22023", "applyFailed"],
-    ["XX000", "applyFailed"],
+test("applyToJob maps application and admin-recipient errors without leaking database messages", async () => {
+  const cases: Array<{ code: string; expected: string; message?: string }> = [
+    { code: "42501", expected: "unauthorized" },
+    { code: "23505", expected: "duplicate" },
+    { code: "22023", expected: "applyFailed", message: "The job is not open for applications." },
+    {
+      code: "22023",
+      expected: "deliveryNotConfigured",
+      message: "This admin listing is not accepting applications until its delivery e-mail is configured.",
+    },
+    { code: "XX000", expected: "applyFailed" },
   ];
 
-  for (const [code, expected] of cases) {
+  for (const item of cases) {
     signedIn({
       tables: {
         profiles: { data: fakeProfileRow({ id: USER }), error: null },
         candidate_profiles: { data: { user_id: USER }, error: null },
       },
-      rpcs: { apply_to_job: { data: null, error: { code } } },
+      rpcs: {
+        apply_to_job: {
+          data: null,
+          error: { code: item.code, message: item.message ?? "Unexpected database failure." },
+        },
+      },
     });
 
     const { applyToJob } = await actions();
@@ -380,7 +390,7 @@ test("applyToJob maps each RPC error code to its own message", async () => {
       { status: "idle", message: "idle" },
       validApplicationForm({ resumeId: RESUME }),
     );
-    assert.equal(state.message, expected, `RPC code ${code}`);
+    assert.equal(state.message, item.expected, `RPC code ${item.code}: ${item.message ?? ""}`);
   }
 });
 
