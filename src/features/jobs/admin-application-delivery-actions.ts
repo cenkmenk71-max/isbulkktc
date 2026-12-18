@@ -11,13 +11,46 @@ export type AdminApplicationDeliveryState = {
   status: "idle" | "error" | "success";
   message: "idle" | "unauthorized" | "invalid" | "failed" | "saved";
   queued?: number;
+  whatsappQueued?: number;
   withoutResume?: number;
 };
 
 const inputSchema = z.object({
   jobId: z.string().uuid(),
-  recipientEmail: z.string().trim().toLowerCase().email().max(254),
+  recipientEmail: z.string().trim().toLowerCase().email().max(254).or(z.literal("")),
+  recipientWhatsappPhone: z.string().trim().max(32),
+  whatsappOptIn: z.boolean(),
 });
+
+/**
+ * Listing phones in North Cyprus frequently appear in local 05xx, 0 5xx or
+ * +90 formats. Normalize only those unambiguous forms; never guess a country
+ * code for an arbitrary ten-digit number.
+ */
+function normalizeWhatsAppPhone(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  const digits = trimmed.replace(/\D/g, "");
+  if (!digits) return null;
+
+  let normalized: string;
+  if (trimmed.startsWith("+")) {
+    normalized = `+${digits}`;
+  } else if (digits.startsWith("00") && digits.length > 9) {
+    normalized = `+${digits.slice(2)}`;
+  } else if (digits.length === 12 && digits.startsWith("90")) {
+    normalized = `+${digits}`;
+  } else if (digits.length === 11 && digits.startsWith("0")) {
+    normalized = `+90${digits.slice(1)}`;
+  } else if (digits.length === 10 && digits.startsWith("5")) {
+    normalized = `+90${digits}`;
+  } else {
+    return null;
+  }
+
+  return /^\+[1-9][0-9]{7,14}$/.test(normalized) ? normalized : null;
+}
 
 export async function updateAdminJobApplicationContact(
   _previousState: AdminApplicationDeliveryState,
@@ -35,14 +68,28 @@ export async function updateAdminJobApplicationContact(
 
   const parsed = inputSchema.safeParse({
     jobId: formData.get("jobId"),
-    recipientEmail: formData.get("recipientEmail"),
+    recipientEmail: formData.get("recipientEmail") ?? "",
+    recipientWhatsappPhone: formData.get("recipientWhatsappPhone") ?? "",
+    whatsappOptIn: formData.get("whatsappOptIn") === "on",
   });
   if (!parsed.success) return { status: "error", message: "invalid" };
+
+  const recipientEmail = parsed.data.recipientEmail || null;
+  const recipientWhatsappPhone = normalizeWhatsAppPhone(parsed.data.recipientWhatsappPhone);
+  const hasPhoneInput = parsed.data.recipientWhatsappPhone.length > 0;
+  if (
+    (!recipientEmail && !recipientWhatsappPhone) ||
+    (hasPhoneInput && (!recipientWhatsappPhone || !parsed.data.whatsappOptIn))
+  ) {
+    return { status: "error", message: "invalid" };
+  }
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("admin_update_job_application_contact", {
     _job_id: parsed.data.jobId,
-    _recipient_email: parsed.data.recipientEmail,
+    _recipient_email: recipientEmail,
+    _recipient_whatsapp_phone: recipientWhatsappPhone,
+    _whatsapp_opt_in: Boolean(recipientWhatsappPhone && parsed.data.whatsappOptIn),
   });
 
   if (error) {
@@ -52,27 +99,38 @@ export async function updateAdminJobApplicationContact(
     return { status: "error", message: "failed" };
   }
 
-  const result = data as { queued?: unknown; withoutResume?: unknown } | null;
+  const result = data as {
+    queued?: unknown;
+    whatsappQueued?: unknown;
+    withoutResume?: unknown;
+  } | null;
   if (
     !result ||
     typeof result.queued !== "number" ||
+    typeof result.whatsappQueued !== "number" ||
     typeof result.withoutResume !== "number" ||
     !Number.isSafeInteger(result.queued) ||
+    !Number.isSafeInteger(result.whatsappQueued) ||
     !Number.isSafeInteger(result.withoutResume)
   ) {
     return { status: "error", message: "failed" };
   }
 
-  // Existing CV-bearing applications enter the same durable queue as new
-  // applications. Provider downtime does not roll back the admin recipient.
+  // E-mail and WhatsApp workers are independent. If Meta is not configured or
+  // is temporarily unavailable, its durable queue remains pending while the
+  // e-mail queue is still drained normally.
   const delivery = await dispatchApplicationNotifications({ batchSize: 50, timeoutMs: 12_000 });
   if (!delivery.ok) {
-    console.warn("Admin-configured application CVs remain in the durable delivery retry queue.", {
+    console.warn("Admin-configured application CVs remain in a durable delivery retry queue.", {
       directClaimed: delivery.directClaimed,
       directFailed: delivery.directFailed,
+      whatsappConfigured: delivery.whatsappConfigured,
+      whatsappClaimed: delivery.whatsappClaimed,
+      whatsappFailed: delivery.whatsappFailed,
       status: delivery.status,
     });
   }
+
   const prefix = getLocalePrefix(user.locale);
   revalidatePath(`${prefix}/admin/jobs`);
   revalidatePath(`${prefix}/jobs`);
@@ -81,6 +139,7 @@ export async function updateAdminJobApplicationContact(
     status: "success",
     message: "saved",
     queued: result.queued,
+    whatsappQueued: result.whatsappQueued,
     withoutResume: result.withoutResume,
   };
 }
