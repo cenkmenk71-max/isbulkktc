@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Download, ExternalLink, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { buildWhatsAppChatUrl } from "./whatsapp-share";
@@ -19,6 +19,7 @@ export function WhatsAppCvShareButton({
   className,
 }: Props) {
   const copy = useTranslations("CandidateDashboard.whatsappShare");
+  const headingId = useId();
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [canShareFile, setCanShareFile] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -107,8 +108,8 @@ export function WhatsAppCvShareButton({
   }
 
   return (
-    <section className={`candidate-whatsapp-cv-share${className ? ` ${className}` : ""}`} aria-labelledby="candidate-whatsapp-cv-share-title">
-      <h3 id="candidate-whatsapp-cv-share-title">{copy("title")}</h3>
+    <section className={`candidate-whatsapp-cv-share${className ? ` ${className}` : ""}`} aria-labelledby={headingId}>
+      <h3 id={headingId}>{copy("title")}</h3>
       <p>{copy("description")}</p>
 
       {canShareFile ? (
