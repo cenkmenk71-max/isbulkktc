@@ -368,13 +368,11 @@ select lives_ok(
   'an approved platform listing can receive an admin-selected recipient before publication'
 );
 
-select throws_ok(
-  $$select public.admin_bulk_create_jobs(
-    '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job Missing Delivery","slug":"manual-test-job-missing-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test."}]'::jsonb
-    )$$,
-  '22023',
-  null,
-  'admin bulk-created listings cannot be created without an application delivery email'
+select lives_ok(
+  $select public.admin_bulk_create_jobs(
+    '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job Without Delivery","slug":"manual-test-job-without-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test.","jobType":"full_time","workplaceMode":"on_site"}]'::jsonb
+    )$,
+  'admin can create a listing without email so a private channel can be configured before publication'
 );
 
 select lives_ok(
@@ -523,6 +521,8 @@ select lives_ok(
   'a candidate can apply to an admin-published listing for an unverified company when a recipient is configured'
 );
 
+reset role;
+
 select is(
   (
     select count(*)::integer
@@ -542,6 +542,10 @@ select is(
   1,
   'a dual-channel application also queues the CV through WhatsApp after candidate opt-in'
 );
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 
 select lives_ok(
   $$select public.apply_to_job(
