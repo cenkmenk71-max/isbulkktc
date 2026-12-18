@@ -190,10 +190,13 @@ export async function submitJobForReview(
   });
   if (error) {
     if (error.code === "42501") {
+      const detail = typeof error.message === "string" ? error.message.toLowerCase() : "";
       return {
         ...initialJobFormState,
         status: "error",
-        message: "unauthorized",
+        message: detail.includes("verified employer email address is required")
+          ? "emailUnverified"
+          : "unauthorized",
         jobId: saved.jobId,
       };
     }
