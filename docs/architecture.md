@@ -57,22 +57,18 @@ Uygulamadaki kapsam: identity ve aday profilleri; şirketler ve şirket kapsaml�
 denetlenebilir yönetici kararları; aday/işveren başvuru takibi ve site içi
 bildirimleri; özel CV depolama/yönetimi ve sohbet (uygulanmamış); PostgreSQL full-text arama;
 doğrulanırsa Bakanlık entegrasyonu; ve iş kuralı taşımayan isteğe bağlı 3D
-deneyimi. Başvuru e-postaları için Supabase Edge Function outbox worker kodu
-vardır; üretim sırrı ve zamanlanmış çağrı kurulmadan e-posta gönderimi etkin
-değildir. 2026-12-09 salt-okunur production kontrolünde Vercel'de günlük
-notification/push schedule'ları bulunuyordu, ancak `CRON_SECRET` ve mevcut
-route'un beklediği `NOTIFICATION_CRON_SECRET` production env'inde yoktu; cron
-handler'ına yetkisiz POST `401` döndü ve son 24 saatte eşleşen runtime çağrısı
-görülmedi. Son 30 günde Resend'in 166 gönderiminde uygulama bildirimi konusu
-yoktu; Supabase email outbox'ındaki tek yeni kayıt 10 denemede
-`notification_delivery_error` ile durmuş, `sent_at` ve provider ID almamıştı.
-Bu nedenle production başvuru e-postası teslimatı çalışır/kanıtlı kabul edilmez.
-Task branch'inde route'lar Vercel'in `CRON_SECRET` değişkenini önceliyor; secret
-production'a ayrıca eklenip deploy edilmeden düzeltme canlıya geçmiş sayılmaz.
+deneyimi. Başvuru teslimatında Supabase Edge Function outbox worker ve Resend
+entegrasyonu bulunur. Üretim ortamında Resend anahtarı/kaynak adresi ve webhook
+sırrı tanımlı olsa da, her admin-yönetimli ilanın gerçek işveren alıcısı ayrıca
+doğrulanmalıdır. 2026-12-18 denetiminde 8 admin-yönetimli canlı ilanın hiçbirinde
+özel başvuru alıcısı kaydı yoktu; herkese açık telefon/e-posta alanları ile gizli
+yönetici alıcısı ayrı tutuluyordu. Bu nedenle başvuru hedefine özel e-posta
+çözümleme kuralı ve telefon-only normal WhatsApp aday yönlendirmesi bu branch'te
+uygulanmaktadır; production migration ve deploy tamamlanmadan canlıya geçmiş
+sayılmaz. Ücretli WhatsApp Business API bu aday akışının parçası değildir.
 Retry sınırına ulaşmış eski outbox satırının yeniden kuyruğa alınması ayrı
-yetkilendirme gerektirir. Web checkout'u, platform içi
-ödeme işleme ve kredi defteri kapsam dışıdır; IBAN ile manuel site dışı havale
-ürün kararıdır.
+yetkilendirme gerektirir. Web checkout'u, platform içi ödeme işleme ve kredi
+defteri kapsam dışıdır; IBAN ile manuel site dışı havale ürün kararıdır.
 
 2026-11-25 tarihli mikro-denetim notu, o tarihte aday tercihleri, resume
 metadata, saved jobs, messaging ve billing/credit için şema, DAL ve test
@@ -270,16 +266,20 @@ güvenli bir yeniden deneme ve ana sayfaya dönüş sunar; sunucu hata ayrıntı
 kullanıcıya göstermez ve veri erişimi başarısızken boş sonuç varmış gibi davranmaz.
 Bu sınır kendi segmentindeki layout hatalarını kapsamaz; üretim öncesi veritabanı
 kararlılığı ve veri bağımlı rotaların E2E doğrulaması ayrıca gereklidir.
-Aday, başvurunun işveren hesabına iletildiğini, ilk kez görüntülendiğini ve
+Aday, başvurunun platforma kaydedildiğini, işverenin ilk kez görüntülediğini ve
 durum değişikliklerini kendi panelinde görür; işveren başvuruları şirket paneli
-ve ayrıntı sayfasından inceler. Adayın e-posta paylaşımına açık onayı yoksa
-işverene iletişim e-postası gösterilmez. Başvuru e-postaları için outbox ve
-Supabase Edge Function worker kodu vardır; doğrulanmış e-posta adresleri için
-çalışır, ancak üretim sırları ve zamanlanmış çağrı ayrıca yapılandırılmadan
-etkin değildir. “İletildi” site hesabında kaydedildiğini, “görüntülendi”
-işverenin ayrıntıyı açtığını belirtir; e-posta teslimatı veya işverenin harici
-iletişimi takip edildiği anlamına gelmez. Website checkout'u,
-platform içi ödeme işleme ve kredi defteri yoktur.
+ve ayrıntı sayfasından inceler. Admin-yönetimli platform ilanları şirket
+doğrulaması/paket akışından yalnızca yönetici yayımlama istisnası kapsamında
+ayrılır; normal işveren ilanları doğrulama, paket ve aktif üyelik kurallarını
+korur. Bu ilanlarda e-posta alıcısı sırası: MFA ile tanımlanmış özel İK adresi,
+ilan başvuru e-postası, şirketin herkese açık profil e-postasıdır. CV, özel
+depolamadan PDF eki olarak Resend outbox'ına alınır; provider kabulü ve gerçek
+`email.delivered` webhook durumu ayrı gösterilir. E-posta bulunmayan, herkese
+açık telefon numarası bulunan ilanda adayın panelinde `candidate_action_required`
+görünür; aday PDF'sini indirir, normal WhatsApp sohbetine ekler ve Gönder'e
+kendisi basar. WhatsApp sohbetini açmak teslimat sayılmaz ve sistem manuel
+gönderimi doğrulanmış gibi göstermez. Ücretli WhatsApp Business API bu akışta
+kullanılmaz. Website checkout'u, platform içi ödeme işleme ve kredi defteri yoktur.
 IBAN talimatı özel kanaldan iletilir ve havale site dışında yapılır; ödeme
 doğrulama/mutabakat akışı uygulamada henüz yoktur.
 `20261020194000_v4_admin_mfa_and_package_console.sql` admin rol denetimini
@@ -300,8 +300,9 @@ ilanların başlığını ve doğrulanmış şirket adını gösteren dar bir ö
 sunar; arama metni, ilçe, çalışma türü ve çalışma düzeniyle filtrelenebilir.
 `/jobs` arama ve detay sayfaları, anonim `jobs` tablosu erişimini açmadan yalnız
 seçilmiş herkese açık alanları döndüren, güvenli `search_public_jobs` ve
-`get_public_job_details` RPC'lerini kullanır. Platform ilanları yayında, süresi
-geçmemiş ve doğrulanmış şirketlere ait olmalıdır. Kaynak sitelerden içe aktarılan
+`get_public_job_details` RPC'lerini kullanır. Platform ilanları yayında ve süresi geçmemiş olmalıdır; normal ilanlar için
+şirket doğrulaması gerekir, admin-yayımlı ilanlar ise yalnızca MFA/AAL2
+yönetici yayın RPC'sinin dar istisnasından geçebilir. Kaynak sitelerden içe aktarılan
 ilanlar ayrıca `job_source_imports` provenans kaydı ve kaynak yayın aralığıyla
 filtrelenir; kaynak adı ve doğrulanmış kaynak ilan URL'si kamu RPC yanıtında belirtilir; iş ilanı detayında kaynak siteye görünür atıf bağlantısı sunulur. Kaynak şirketleri
 `pending` kalır ve doğrulanmış İşBul şirketi gibi gösterilmez. Bu ilanlarda
@@ -320,9 +321,11 @@ Profil ve logo URL'leri kaynak host/path
 allowlist'leriyle doğrulanır ve logolar yüklenemezse şirket baş harflerine
 dönülür. Gizli/erişim gerektiren telefon ve e-posta bilgileri kopyalanmaz.
 Kaynak işverenler `pending` kalır, ana doğrulanmış şirket rehberi sayısına
-katılmaz ve kaynak ilanlarında İşBul üzerinden başvuru alınmaz. CV
-saklama/bağlama henüz sunulmaz; platform ilanlarının başvuru takibi ve site içi
-bildirimleri vardır, e-posta worker'ı ise üretim kurulumu bekler. Aday CV
+katılmaz ve kaynak ilanlarında İşBul üzerinden başvuru alınmaz. Platform
+ilanları için aday CV'si private Storage'da saklanır ve başvuruya bağlanır;
+işveren indirme uç noktası aday sahipliği veya ilgili şirket üyeliğini doğrular.
+Resend e-posta ve adayın normal WhatsApp handoff akışları yalnızca platform
+ilanları için çalışır. Aday CV
 ayrıştırması sunucu tarafında düzenlenebilir bir taslak üretir; profil kaydı
 kullanıcının açık onayıyla yapılır. Ana sayfa, adaylara CV taslağını inceleyip kaydetme ve üyelik
 olmadan ilan arama yollarını; işverenlere ise şirket kaydı, doğrulama ve yayın
