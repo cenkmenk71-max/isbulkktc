@@ -522,7 +522,7 @@ select ok(
 );
 
 select throws_ok(
-  $$select recipient_email from public.admin_job_application_recipients$,
+  $$select recipient_email from public.admin_job_application_recipients$$,
   '42501',
   null,
   'authenticated users cannot query private admin CV recipient records directly'
