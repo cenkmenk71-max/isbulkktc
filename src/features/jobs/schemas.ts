@@ -339,6 +339,7 @@ export type ApplicationFormState = {
     | "updated";
   applicationId?: string;
   whatsappHandoffUrl?: string;
+  whatsappHandoffUnavailable?: boolean;
 };
 
 export type WhatsAppApplicationHandoffState = {
