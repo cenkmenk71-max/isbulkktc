@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { getLocalePrefix } from "@/i18n/routing";
 import { useTrackConversionOnSuccess } from "@/lib/analytics/conversion-client";
 import type { ResumeRow } from "@/features/candidates/resume-schemas";
+import { buildWhatsAppApplicationUrl } from "@/features/jobs/whatsapp-application-handoff";
 
 const initialState = { status: "idle", message: "idle" } as const;
 
@@ -19,7 +20,7 @@ export function JobApplicationForm({
   contact,
   resumes = [],
   emailApplicationAvailable = false,
-  whatsappApplicationAvailable = false,
+  whatsappPhone = null,
 }: {
   jobId: string;
   slug: string;
@@ -28,7 +29,7 @@ export function JobApplicationForm({
   contact: { email: string | null; emailConfirmed: boolean } | null;
   resumes?: ResumeRow[];
   emailApplicationAvailable?: boolean;
-  whatsappApplicationAvailable?: boolean;
+  whatsappPhone?: string | null;
 }) {
   const locale = useLocale();
   const t = useTranslations("JobApplication");
@@ -45,6 +46,9 @@ export function JobApplicationForm({
   const signInHref = `${prefix}/login?next=${encodeURIComponent(nextPath)}`;
   const signUpHref = `${prefix}/register?next=${encodeURIComponent(nextPath)}`;
   const dashboardHref = `${prefix}/profile/dashboard#my-applications`;
+  const whatsappHref = !emailApplicationAvailable && whatsappPhone && jobTitle
+    ? buildWhatsAppApplicationUrl(whatsappPhone, jobTitle)
+    : null;
 
   // A completed submission is a distinct end state, not a disabled form.
   // Replacing the form removes the misleading grey submit button and makes
@@ -83,8 +87,35 @@ export function JobApplicationForm({
           ) : null}
 
           <p className="job-application-confirmation-next">
-            {t("messages.confirmationNext")}
+            {whatsappHref
+              ? t("messages.confirmationWhatsappNext")
+              : t("messages.confirmationEmailNext")}
           </p>
+
+          {whatsappHref && state.resumeId ? (
+            <div className="job-application-confirmation-actions">
+              <a
+                className="button button-outline"
+                href={`/api/resumes/${encodeURIComponent(state.resumeId)}/download`}
+              >
+                {t("messages.downloadResume")}
+              </a>
+              <a
+                className="button button-primary"
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("messages.openWhatsapp")}
+              </a>
+            </div>
+          ) : null}
+
+          {whatsappHref ? (
+            <p className="job-application-hint" role="note">
+              {t("messages.whatsappHandoffNotice")}
+            </p>
+          ) : null}
 
           {state.applicationId ? (
             <div className="job-application-reference">
@@ -170,19 +201,6 @@ export function JobApplicationForm({
         <p id="job-cover-letter-hint" className="job-application-hint">
           {t("coverLetterHint")}
         </p>
-
-        {whatsappApplicationAvailable ? (
-          <label className="job-application-whatsapp-consent" htmlFor="job-whatsapp-delivery-consent">
-            <input
-              id="job-whatsapp-delivery-consent"
-              name="allowWhatsAppDelivery"
-              type="checkbox"
-              value="true"
-              required={!emailApplicationAvailable}
-            />
-            <span>{t("whatsappDeliveryConsent")}</span>
-          </label>
-        ) : null}
 
         {attachableResumes.length > 0 ? (
           <>
