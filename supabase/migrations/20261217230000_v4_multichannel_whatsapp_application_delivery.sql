@@ -522,20 +522,18 @@ $function$;
 
 -- The candidate chooses whether the CV may additionally be sent through
 -- WhatsApp. E-mail is still delivered independently whenever configured.
-drop function if exists public.apply_to_job(uuid, text, boolean, uuid);
 
 -- Remove legacy CV-less application wrappers so every candidate application
 -- must use the CV-backed, consent-aware entry point.
 drop function if exists public.apply_to_job(uuid, text);
 drop function if exists public.apply_to_job(uuid, text, boolean);
-drop function if exists public.apply_to_job(uuid, text, boolean, uuid);
 
 create or replace function public.apply_to_job(
   _job_id uuid,
   _cover_letter text,
   _share_contact_email boolean,
-  _resume_id uuid default null,
-  _allow_whatsapp_delivery boolean default false
+  _resume_id uuid,
+  _allow_whatsapp_delivery boolean
 )
 returns uuid
 language plpgsql
@@ -733,6 +731,38 @@ begin
   return v_application_id;
 end;
 $function$;
+
+-- Backward-compatible RPC for the currently deployed main application.
+-- The old four-argument caller remains functional during a database-first
+-- rollout, but it can never grant WhatsApp consent implicitly. The five-arg
+-- overload above is the only path that can honor the candidate's explicit
+-- WhatsApp choice. Keep this wrapper until every old app instance is retired.
+create or replace function public.apply_to_job(
+  _job_id uuid,
+  _cover_letter text,
+  _share_contact_email boolean,
+  _resume_id uuid
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $compat$
+begin
+  return public.apply_to_job(
+    _job_id,
+    _cover_letter,
+    _share_contact_email,
+    _resume_id,
+    false
+  );
+end;
+$compat$;
+
+revoke all on function public.apply_to_job(uuid,text,boolean,uuid)
+  from public, anon, authenticated;
+grant execute on function public.apply_to_job(uuid,text,boolean,uuid)
+  to authenticated;
 
 create or replace function public.attach_resume_to_application(
   _application_id uuid,
