@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Apply for this role",
-    "description": "הבקשה נשמרת בפלטפורמה. קורות החיים נשלחים למעסיק בדוא״ל ו/או ב-WhatsApp בהתאם לערוצים שהוגדרו ולהרשאות שנתתם.",
+    "description": "הבקשה נשמרת באתר. אם למעסיק יש כתובת דוא״ל לקבלת מועמדויות, קובץ ה-PDF של קורות החיים נשלח אוטומטית כקובץ מצורף. אם אין דוא״ל, שולחים את קורות החיים בעצמכם דרך WhatsApp רגיל.",
     "coverLetterLabel": "Cover letter (optional)",
     "coverLetterPlaceholder": "Briefly tell the employer why you are a good fit.",
     "coverLetterHint": "Up to 5,000 characters. Review your details before sending.",
@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Create free account",
     "ctaNote": "כבר יש לכם חשבון? התחברו כדי לראות את פרטי הקשר ואת טופס המועמדות.",
     "transparencyTitle": "Application Process Transparency",
-    "transparencyBody": "Your application is sent directly to the employer's İşBul KKTC panel and the employer is notified instantly; you can track its status from your Candidate Panel.",
+    "transparencyBody": "הבקשה נשמרת בפלטפורמה. כשיש כתובת דוא״ל למועמדויות, קובץ ה-PDF נשלח אוטומטית כקובץ מצורף. אחרת משלימים את שליחת קורות החיים בעצמכם דרך WhatsApp רגיל.",
     "noResumeCardTitle": "No registered CV",
     "noResumeCardBody": "Upload a PDF CV before you can submit an application.",
     "messages": {
@@ -1172,14 +1172,18 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "Your application has been saved. Track employer dispatch and e-mail delivery status in My Applications.",
+      "confirmationNext": "הבקשה נשמרה. קובץ ה-PDF של קורות החיים הוכנס לתור שליחה לכתובת הדוא״ל של המעסיק. אפשר לעקוב אחר מסירת הדוא״ל בלוח המועמד.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Select a CV so the employer can receive and review your application.",
-      "deliveryNotConfigured": "עדיין לא הוגדרה למשרה כתובת דוא״ל תקינה או מספר WhatsApp שאושר על ידי המעסיק. נסו שוב מאוחר יותר.",
-      "whatsappConsentRequired": "המשרה מקבלת מועמדויות דרך WhatsApp בלבד. יש לאשר שליחה ב-WhatsApp כדי להגיש את הבקשה."
-    },
-    "whatsappDeliveryConsent": "אני מסכים/ה לשלוח גם את קורות החיים ופרטי הבקשה שלי למספר ה-WhatsApp המאומת של המעסיק לקבלת מועמדויות."
+      "deliveryNotConfigured": "במודעה זו אין כתובת דוא״ל או מספר טלפון זמין להגשת מועמדות. יש להוסיף פרטי קשר של המעסיק לפני קבלת מועמדויות מקוונות.",
+      "whatsappConsentRequired": "אין למעסיק כתובת דוא״ל לקבלת מועמדויות. כדי להשלים את הבקשה יש לשלוח את קורות החיים דרך WhatsApp רגיל.",
+      "confirmationEmailNext": "הבקשה נשמרה. קובץ ה-PDF של קורות החיים הוכנס לתור שליחה לכתובת הדוא״ל של המעסיק. אפשר לעקוב אחר מסירת הדוא״ל בלוח המועמד.",
+      "confirmationWhatsappNext": "הבקשה נשמרה. אין למשרה כתובת דוא״ל לקבלת מועמדויות, ולכן יש לשלוח את קורות החיים דרך WhatsApp רגיל.",
+      "downloadResume": "הורדת קורות החיים שלי",
+      "openWhatsapp": "השלמת השליחה ב-WhatsApp",
+      "whatsappHandoffNotice": "פתיחת WhatsApp אינה אומרת שקורות החיים נשלחו. צרפו את קובץ ה-PDF שהורדתם לשיחה ולחצו על שליחה בתוך WhatsApp. הפלטפורמה אינה יכולה לאמת שליחה ידנית זו."
+    }
   },
   "CVManagement": {
     "title": "My CVs",
@@ -1535,7 +1539,7 @@
     "applicationDeliveryStatus": "Employer e-mail status",
     "applicationDeliveryStates": {
       "resume_missing": "CV missing",
-      "not_configured": "Employer recipient is not configured",
+      "not_configured": "אין כתובת דוא״ל למועמדויות; השלימו את שליחת WhatsApp.",
       "queued": "Queued for the employer",
       "provider_accepted": "E-mail sent to provider; delivery confirmation pending",
       "delivered": "E-mail delivered to the employer's mail server",
@@ -1549,18 +1553,22 @@
       "unauthorized": "You are not allowed to attach a CV to this application.",
       "attachFailed": "The CV could not be attached. Refresh the page and try again."
     },
-    "applicationWhatsappDeliveryStatus": "מסירת קורות חיים ב-WhatsApp",
+    "applicationWhatsappDeliveryStatus": "שליחת קורות חיים דרך WhatsApp",
     "applicationWhatsappDeliveryStates": {
       "not_requested": "לא ביקשת מסירה ב-WhatsApp",
-      "not_configured": "מסירת WhatsApp עדיין לא הוגדרה",
+      "not_configured": "אין כתובת דוא״ל למועמדויות; השלימו את שליחת WhatsApp.",
       "resume_missing": "קורות החיים חסרים",
       "queued": "בתור של WhatsApp",
       "provider_accepted": "WhatsApp קיבל את ההודעה",
       "sent": "נשלח דרך WhatsApp",
       "delivered": "נמסר לחשבון WhatsApp של המעסיק",
       "read": "נקרא על ידי הנמען",
-      "failed": "שליחת WhatsApp נכשלה"
-    }
+      "failed": "שליחת WhatsApp נכשלה",
+      "candidate_action_required": "נדרשת השלמת שליחת קורות חיים ב-WhatsApp"
+    },
+    "applicationWhatsappHandoffHelp": "הורידו את קובץ ה-PDF, צרפו אותו לשיחת WhatsApp ולחצו על שליחה. פתיחת השיחה אינה מסירה; האתר אינו יכול לאמת את השליחה.",
+    "applicationWhatsappOpen": "השלמת השליחה ב-WhatsApp",
+    "applicationWhatsappDownload": "הורדת קורות החיים שלי"
   },
   "resumeImport": {
     "title": "Import from your CV",
@@ -2315,23 +2323,23 @@
       "selectJob": "Select listing",
       "applicationEmailField": "כתובת דוא״ל לקבלת מועמדויות (אופציונלי)",
       "applicationEmailPlaceholder": "hr@company.com",
-      "applicationEmailHint": "כאשר מוגדרת כתובת דוא״ל, קורות החיים נשלחים כקובץ PDF מצורף. אין צורך בדוא״ל אם הוגדר מספר WhatsApp שאושר על ידי המעסיק.",
+      "applicationEmailHint": "אם קיימת כתובת דוא״ל, PDF קורות החיים נשלח אוטומטית כקובץ מצורף. אחרת המועמד שולח את קורות החיים בעצמו דרך WhatsApp רגיל.",
       "deliveryTitle": "Application and CV delivery",
-      "deliveryDesc": "הגדירו דוא״ל ו-WhatsApp כערוצים נפרדים. כאשר שניהם זמינים, הדוא״ל נשלח; WhatsApp נשלח רק לאחר הסכמה מפורשת של המעסיק ואישור המועמד. כתובות המסירה אינן מוצגות למועמדים.",
+      "deliveryDesc": "אפשר להגדיר כאן כתובת דוא״ל פרטית לקבלת מועמדויות מהמעסיק. אם משאירים ריק, נעשה שימוש תחילה בדוא״ל שבמודעה ולאחר מכן בדוא״ל הציבורי בפרופיל החברה. אם אין דוא״ל, המועמד שולח בעצמו את קורות החיים דרך WhatsApp רגיל למספר שמופיע במודעה. לא נעשה שימוש ב-WhatsApp API בתשלום.",
       "deliveryEmpty": "There are no platform listings in the application-delivery queue.",
       "deliveryJobStatus": "Listing status: {status}",
       "deliveryWithCv": "Applications with a CV",
       "deliveryWithoutCv": "Applications missing a CV",
       "deliveryProviderAccepted": "Accepted by e-mail provider",
       "deliveryConfirmed": "Confirmed as delivered",
-      "deliveryRecipientLabel": "Employer application e-mail",
+      "deliveryRecipientLabel": "דוא״ל פרטי לקבלת מועמדויות (אופציונלי)",
       "deliveryRecipientPlaceholder": "hr@company.com",
-      "deliverySave": "שמירת הערוצים והכנסת בקשות קיימות לתור",
+      "deliverySave": "שמירת הגדרות הדוא״ל",
       "deliverySaving": "Saving and queueing…",
-      "deliverySaved": "נשמר. {queued} שליחות דוא״ל ו-{whatsappQueued} שליחות WhatsApp הוכנסו לתור; ב-{withoutResume} בקשות חסרים קורות חיים.",
+      "deliverySaved": "נשמר. הודעות דוא״ל קיימות שנכנסו לתור: {queued}; מועמדויות ללא קורות חיים: {withoutResume}.",
       "deliveryMessages": {
         "unauthorized": "An administrator with current MFA verification is required.",
-        "invalid": "הזינו כתובת דוא״ל תקינה ו/או מספר WhatsApp. אם הוזן מספר WhatsApp, יש לאשר שהמעסיק נתן הסכמה מפורשת.",
+        "invalid": "יש להזין כתובת דוא״ל תקינה.",
         "failed": "The delivery recipient could not be saved. Refresh and try again.",
         "whatsappUnavailable": "פרטי הגישה של WhatsApp Business והתבנית המאושרת עדיין אינם מוגדרים. יש להגדיר תחילה את Meta או לשמור את המודעה עם כתובת דוא״ל בלבד."
       },
@@ -2344,7 +2352,8 @@
       "deliveryWhatsappAccepted": "התקבל על ידי WhatsApp",
       "deliveryWhatsappPending": "ממתין למסירה ב-WhatsApp",
       "deliveryWhatsappDelivered": "נמסר דרך WhatsApp",
-      "deliveryWhatsappProviderDisabled": "מסירת הודעות ב-WhatsApp עדיין אינה פעילה. היא תהיה זמינה לאחר הגדרת Meta Business API ותבנית מאושרת; משלוח הדוא״ל ממשיך בנפרד."
+      "deliveryPublicFallbackHint": "כתובת דוא״ל פרטית של משאבי אנוש (אופציונלית). אם תשאירו ריק, ייעשה שימוש בדוא״ל שבמודעה ואז בדוא״ל הציבורי של החברה.",
+      "deliveryPublicPhoneHint": "מספר הטלפון הציבורי במודעה: {phone}. אם אין דוא״ל, המועמד שולח בעצמו את קורות החיים למספר הזה דרך WhatsApp רגיל."
     }
   },
   "TalentPool": {
