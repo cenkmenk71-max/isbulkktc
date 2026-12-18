@@ -338,6 +338,14 @@ export type ApplicationFormState = {
     | "transitionFailed"
     | "updated";
   applicationId?: string;
+  whatsappHandoffUrl?: string;
+  whatsappHandoffUnavailable?: boolean;
+};
+
+export type WhatsAppApplicationHandoffState = {
+  status: "idle" | "success" | "error";
+  url?: string;
+  message?: "unauthorized" | "unavailable";
 };
 
 export type JobReviewFormState = {

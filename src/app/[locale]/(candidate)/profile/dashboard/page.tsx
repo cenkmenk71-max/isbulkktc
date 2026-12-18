@@ -19,6 +19,7 @@ import { CandidateJobEmailPreferenceControl } from "@/components/email/candidate
 import { getCandidateJobEmailPreference } from "@/features/candidates/email-job-preferences";
 import { listMyResumes } from "@/server/dal/resumes";
 import { ApplicationResumeAttachmentForm } from "@/features/candidates/application-resume-attachment-form";
+import { WhatsAppApplicationHandoffButton } from "@/features/jobs/whatsapp-application-handoff-button";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -61,6 +62,7 @@ export default async function CandidateDashboardPage() {
   const whatsappDeliveryStateKeys = {
     not_requested: "applicationWhatsappDeliveryStates.not_requested",
     not_configured: "applicationWhatsappDeliveryStates.not_configured",
+    handoff_required: "applicationWhatsappDeliveryStates.handoff_required",
     resume_missing: "applicationWhatsappDeliveryStates.resume_missing",
     queued: "applicationWhatsappDeliveryStates.queued",
     provider_accepted: "applicationWhatsappDeliveryStates.provider_accepted",
@@ -215,6 +217,11 @@ export default async function CandidateDashboardPage() {
                             ? whatsappDeliveryStateKeys[application.whatsapp_delivery_status as keyof typeof whatsappDeliveryStateKeys]
                             : "applicationWhatsappDeliveryStates.not_configured",
                         )}
+                        {(application.whatsapp_delivery_status === "handoff_required" || application.whatsapp_delivery_status === "failed") ? (
+                          <WhatsAppApplicationHandoffButton
+                            applicationId={application.application_id}
+                          />
+                        ) : null}
                       </dd>
                     </div>
                   </dl>
