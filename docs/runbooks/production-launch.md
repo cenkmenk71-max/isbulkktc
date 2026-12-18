@@ -138,21 +138,32 @@ string.
 
    Do not edit an already-applied file to make it re-runnable; add a new
    migration instead.
-5. Record the applied migration in the ledger with its exact filename. This
-   insert is what makes the next deploy treat the file as applied:
+5. Only after the SQL transaction succeeded and its live schema/data
+   effects were verified, update the Supabase CLI version history for the
+   migration's 14-digit version, then record the exact filename in the legacy
+   ledger. `migration repair` changes history only; it does not execute SQL:
 
    ```bash
+   supabase migration repair <14-digit-version> --status applied --db-url "$DB_URL"
    psql "$DB_URL" -v ON_ERROR_STOP=1 \
      -c "insert into public._applied_migrations (id) values ('<timestamp>_<name>.sql')"
    ```
+
+   Do not add a new standard-history version just because a matching filename
+   is absent. If the migration's effect is already present under an alternate
+   version/name, document the mapping and reconcile that history deliberately.
+   Do not delete/revert an older version to make the list look tidy unless its
+   SQL is proven not to be part of the production schema.
+
 6. Verify the deployed schema matches the file you applied — query
    `information_schema`/`pg_proc` for the tables, functions, and policies it
-   declares — then confirm the ledger and the directory agree:
+   declares — then confirm both history views agree:
 
    ```bash
+   supabase migration list --db-url "$DB_URL"
    ls supabase/migrations | sort > /tmp/files.txt
    psql "$DB_URL" -Atc 'select id from public._applied_migrations order by id' > /tmp/ledger.txt
-   diff /tmp/files.txt /tmp/ledger.txt   # expect no output
+   diff /tmp/files.txt /tmp/ledger.txt   # expect no output after full reconciliation
    ```
 
 Never use `db reset` against a hosted project. Never write a ledger row before
