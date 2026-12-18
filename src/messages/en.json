@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Apply for this role",
-    "description": "Your application is saved on the platform. Your CV is sent to the employer by e-mail and/or WhatsApp according to the configured channels and the permissions you give.",
+    "description": "Your application is saved on the site. If the employer has an application email, your PDF CV is sent automatically as an email attachment. If there is no email, you send your CV yourself through regular WhatsApp.",
     "coverLetterLabel": "Cover letter (optional)",
     "coverLetterPlaceholder": "Briefly tell the employer why you are a good fit.",
     "coverLetterHint": "Up to 5,000 characters. Review your details before sending.",
@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Create free account",
     "ctaNote": "Already a member? Sign in to view the contact details and application form.",
     "transparencyTitle": "Application Process Transparency",
-    "transparencyBody": "Your application is sent directly to the employer's İşBul KKTC panel and the employer is notified instantly; you can track its status from your Candidate Panel.",
+    "transparencyBody": "Your application is saved on the platform. When an application email is available, your PDF CV is sent automatically as an email attachment. Otherwise, you complete the CV handoff yourself through regular WhatsApp.",
     "noResumeCardTitle": "No registered CV",
     "noResumeCardBody": "Upload a PDF CV before you can submit an application.",
     "messages": {
@@ -1172,14 +1172,18 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "Your application has been saved. Track employer dispatch and e-mail delivery status in My Applications.",
+      "confirmationNext": "Your application has been saved. Your PDF CV has been queued as an attachment to the employer's email address. Track email delivery in your Candidate Dashboard.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Select a CV so the employer can receive and review your application.",
-      "deliveryNotConfigured": "A valid e-mail address or employer-approved WhatsApp recipient has not been configured for this listing yet. Please try again later.",
-      "whatsappConsentRequired": "This listing currently accepts applications only through WhatsApp. Allow WhatsApp delivery to submit your application."
-    },
-    "whatsappDeliveryConsent": "I agree to also send my CV and application details to the employer's verified WhatsApp application number."
+      "deliveryNotConfigured": "This listing has no usable application email or phone number. Employer contact details must be added before online applications can be accepted.",
+      "whatsappConsentRequired": "There is no employer application email. To complete your application, you must send your CV through regular WhatsApp.",
+      "confirmationEmailNext": "Your application has been saved. Your PDF CV has been queued as an attachment to the employer's email address. Track email delivery in your Candidate Dashboard.",
+      "confirmationWhatsappNext": "Your application has been saved. There is no application email for this listing, so you need to send your CV through regular WhatsApp.",
+      "downloadResume": "Download my CV",
+      "openWhatsapp": "Complete sending in WhatsApp",
+      "whatsappHandoffNotice": "Opening WhatsApp does not mean your CV was sent. Attach the downloaded PDF to the chat and tap Send in WhatsApp. The platform cannot verify this manual send."
+    }
   },
   "CVManagement": {
     "title": "My CVs",
@@ -1535,7 +1539,7 @@
     "applicationDeliveryStatus": "Employer e-mail status",
     "applicationDeliveryStates": {
       "resume_missing": "CV missing",
-      "not_configured": "Employer recipient is not configured",
+      "not_configured": "There is no employer application email; complete the WhatsApp send step.",
       "queued": "Queued for the employer",
       "provider_accepted": "E-mail sent to provider; delivery confirmation pending",
       "delivered": "E-mail delivered to the employer's mail server",
@@ -1549,18 +1553,22 @@
       "unauthorized": "You are not allowed to attach a CV to this application.",
       "attachFailed": "The CV could not be attached. Refresh the page and try again."
     },
-    "applicationWhatsappDeliveryStatus": "WhatsApp CV delivery",
+    "applicationWhatsappDeliveryStatus": "Send CV through WhatsApp",
     "applicationWhatsappDeliveryStates": {
       "not_requested": "You did not request WhatsApp delivery",
-      "not_configured": "WhatsApp delivery is not configured yet",
+      "not_configured": "There is no employer application email; complete the WhatsApp send step.",
       "resume_missing": "CV missing",
       "queued": "Queued for WhatsApp",
       "provider_accepted": "WhatsApp accepted the message",
       "sent": "Sent through WhatsApp",
       "delivered": "Delivered to the employer's WhatsApp account",
       "read": "Read by the recipient",
-      "failed": "WhatsApp delivery failed"
-    }
+      "failed": "WhatsApp delivery failed",
+      "candidate_action_required": "WhatsApp CV send step required"
+    },
+    "applicationWhatsappHandoffHelp": "Download your PDF CV, attach it to the WhatsApp chat and tap Send. Opening the chat is not delivery; the site cannot verify the send.",
+    "applicationWhatsappOpen": "Complete sending in WhatsApp",
+    "applicationWhatsappDownload": "Download my CV"
   },
   "resumeImport": {
     "title": "Import from your CV",
@@ -2315,23 +2323,23 @@
       "selectJob": "Select listing",
       "applicationEmailField": "Application delivery e-mail (optional)",
       "applicationEmailPlaceholder": "hr@company.com",
-      "applicationEmailHint": "When an e-mail is provided, the candidate's CV is sent as a PDF attachment. E-mail is optional when the employer's approved WhatsApp number is configured.",
+      "applicationEmailHint": "When an email exists, the candidate's PDF CV is automatically sent as an attachment. Otherwise, the candidate sends the CV themselves through regular WhatsApp.",
       "deliveryTitle": "Application and CV delivery",
-      "deliveryDesc": "Configure e-mail and WhatsApp independently. When both are available, e-mail is sent; WhatsApp is sent only with the employer's explicit opt-in and the candidate's WhatsApp consent. CV delivery destinations are never shown to candidates.",
+      "deliveryDesc": "Set a private employer application email here. If left blank, the email on the listing is used, followed by the public email on the company profile. If no email exists, the candidate sends their CV through regular WhatsApp using the phone shown on the listing. No paid WhatsApp API is used.",
       "deliveryEmpty": "There are no platform listings in the application-delivery queue.",
       "deliveryJobStatus": "Listing status: {status}",
       "deliveryWithCv": "Applications with a CV",
       "deliveryWithoutCv": "Applications missing a CV",
       "deliveryProviderAccepted": "Accepted by e-mail provider",
       "deliveryConfirmed": "Confirmed as delivered",
-      "deliveryRecipientLabel": "Employer application e-mail",
+      "deliveryRecipientLabel": "Private application email (optional)",
       "deliveryRecipientPlaceholder": "hr@company.com",
-      "deliverySave": "Save channels and queue existing applications",
+      "deliverySave": "Save email settings",
       "deliverySaving": "Saving and queueing…",
-      "deliverySaved": "Saved. {queued} e-mail and {whatsappQueued} WhatsApp CV deliveries were queued; {withoutResume} applications still have no CV.",
+      "deliverySaved": "Saved. {queued} existing application emails were queued; {withoutResume} applications have no CV attached.",
       "deliveryMessages": {
         "unauthorized": "An administrator with current MFA verification is required.",
-        "invalid": "Enter a valid e-mail address and/or WhatsApp number. If a WhatsApp number is entered, verify the employer's explicit opt-in.",
+        "invalid": "Enter a valid email address.",
         "failed": "The delivery recipient could not be saved. Refresh and try again.",
         "whatsappUnavailable": "WhatsApp Business credentials and the approved template are not ready. Configure Meta first, or save this listing with an email recipient only."
       },
@@ -2344,7 +2352,8 @@
       "deliveryWhatsappAccepted": "Accepted by WhatsApp",
       "deliveryWhatsappPending": "WhatsApp delivery pending",
       "deliveryWhatsappDelivered": "Delivered through WhatsApp",
-      "deliveryWhatsappProviderDisabled": "WhatsApp delivery is not enabled yet. It will become available after the Meta Business API connection and approved template are configured; email delivery continues independently."
+      "deliveryPublicFallbackHint": "This is an optional private HR email override. If left blank, the listing email is used, then the company's public profile email.",
+      "deliveryPublicPhoneHint": "Public phone on listing: {phone}. If no email exists, the candidate sends their CV to this number through regular WhatsApp."
     }
   },
   "TalentPool": {
