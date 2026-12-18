@@ -35,6 +35,21 @@ export async function createApplicationWhatsAppHandoffUrl(
     return null;
   }
 
+  const { data: automaticWhatsappDelivery, error: outboxError } = await supabase
+    .from("direct_application_whatsapp_outbox")
+    .select("id")
+    .eq("application_id", application.id)
+    .limit(1);
+
+  if (outboxError) {
+    throw new Error("The WhatsApp provider delivery status could not be checked.", {
+      cause: outboxError,
+    });
+  }
+  // Meta/API delivery already has a durable queue and status tracker. Do not
+  // also offer a second candidate-side send that could duplicate the CV.
+  if (automaticWhatsappDelivery?.length) return null;
+
   const { data: job, error: jobError } = await supabase
     .from("jobs")
     .select("id, company_id, title, status, admin_published, admin_application_delivery, application_contact_phone")
