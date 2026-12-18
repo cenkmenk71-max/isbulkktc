@@ -1,6 +1,6 @@
 begin;
 
-select plan(65);
+select plan(70);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -68,7 +68,21 @@ values
     'Verified Company Without Owner',
     'verified-company-without-owner-delivery',
     'verified'
+  ),
+  (
+    'b8100000-0000-4000-8000-000000000004',
+    'Public Phone Only Company',
+    'public-phone-only-company',
+    'pending'
   );
+
+update public.companies
+set public_email = 'recruiting-public@example.test'
+where id = 'b8100000-0000-4000-8000-000000000003';
+
+update public.companies
+set phone = '+90 533 999 88 77'
+where id = 'b8100000-0000-4000-8000-000000000004';
 
 insert into public.company_members (
   company_id, user_id, membership_role, status
@@ -166,15 +180,45 @@ insert into public.jobs (
     'b8200000-0000-4000-8000-000000000007',
     'b8100000-0000-4000-8000-000000000001',
     'b8000000-0000-4000-8000-000000000001',
-    'WhatsApp Only Admin Role',
-    'whatsapp-only-admin-role',
-    'A sufficiently detailed summary for a WhatsApp-only admin listing.',
-    'A sufficiently detailed description for a WhatsApp-only admin listing.',
+    'WhatsApp API Legacy Test Role',
+    'whatsapp-api-legacy-test-role',
+    'A sufficiently detailed summary for the legacy API-only test listing.',
+    'A sufficiently detailed description for the legacy API-only test listing.',
     'full_time', 'remote', 'published', true, true,
     null,
     'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
     pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
+  ),
+  (
+    'b8200000-0000-4000-8000-000000000008',
+    'b8100000-0000-4000-8000-000000000003',
+    'b8000000-0000-4000-8000-000000000001',
+    'Public Email Fallback Role',
+    'public-email-fallback-role',
+    'A sufficiently detailed summary for a public email fallback test.',
+    'A sufficiently detailed description for a public email fallback test.',
+    'full_time', 'remote', 'published', true, false,
+    null,
+    'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
+    pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
+  ),
+  (
+    'b8200000-0000-4000-8000-000000000009',
+    'b8100000-0000-4000-8000-000000000004',
+    'b8000000-0000-4000-8000-000000000001',
+    'Public Phone Handoff Role',
+    'public-phone-handoff-role',
+    'A sufficiently detailed summary for a public phone WhatsApp handoff test.',
+    'A sufficiently detailed description for a public phone WhatsApp handoff test.',
+    'full_time', 'remote', 'published', true, false,
+    null,
+    'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
+    pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
   );
+
+update public.jobs
+set application_contact_phone = '+90 533 999 88 77'
+where id = 'b8200000-0000-4000-8000-000000000009';
 
 insert into public.admin_job_application_recipients (
   job_id, recipient_email, recipient_whatsapp_phone,
@@ -494,6 +538,28 @@ select is(
   'attaching the CV queues the older application for the explicit employer recipient'
 );
 
+select set_config(
+  'test.public_email_application_id',
+  public.apply_to_job(
+    'b8200000-0000-4000-8000-000000000008',
+    'Application routed to the company public e-mail.',
+    false,
+    'b8300000-0000-4000-8000-000000000001',
+    false
+  )::text,
+  true
+);
+
+select is(
+  (
+    select recipient_email
+    from public.direct_application_email_outbox
+    where application_id = current_setting('test.public_email_application_id')::uuid
+  ),
+  'recruiting-public@example.test',
+  'admin-managed applications use the company public e-mail when no private override exists'
+);
+
 set local role authenticated;
 
 select throws_ok(
@@ -599,6 +665,65 @@ select lives_ok(
     )$$,
   'WhatsApp-only applications accept a CV after candidate consent'
 );
+
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"b8000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+
+select set_config(
+  'test.public_phone_application_id',
+  public.apply_to_job(
+    'b8200000-0000-4000-8000-000000000009',
+    'Application routed to candidate-side WhatsApp handoff.',
+    false,
+    'b8300000-0000-4000-8000-000000000002',
+    false
+  )::text,
+  true
+);
+
+select is(
+  (
+    select whatsapp_delivery_status
+    from public.list_my_applications()
+    where application_id = current_setting('test.public_phone_application_id')::uuid
+  ),
+  'candidate_action_required',
+  'phone-only applications remain pending until the candidate completes WhatsApp manually'
+);
+
+select is(
+  (
+    select phone
+    from public.list_my_application_whatsapp_handoffs()
+    where application_id = current_setting('test.public_phone_application_id')::uuid
+  ),
+  '+90 533 999 88 77',
+  'the candidate handoff RPC returns only the public listing phone for the application owner'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_email_outbox
+    where application_id = current_setting('test.public_phone_application_id')::uuid
+  ),
+  0,
+  'phone-only manual handoff does not enqueue a paid email or direct-message provider'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_whatsapp_outbox
+    where application_id = current_setting('test.public_phone_application_id')::uuid
+  ),
+  0,
+  'normal WhatsApp handoff never creates a paid WhatsApp Business API outbox message'
+);
+
+reset role;
 
 select is(
   (
@@ -712,8 +837,8 @@ set local role service_role;
 
 select is(
   (select count(*)::integer from public.claim_direct_application_email_outbox(20)),
-  2,
-  'the service worker claims only the two CV-bearing direct employer messages'
+  3,
+  'the service worker claims private overrides and public company-email fallback messages'
 );
 
 select is(
