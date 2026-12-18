@@ -760,7 +760,7 @@ end;
 $compat$;
 
 revoke all on function public.apply_to_job(uuid,text,boolean,uuid)
-  from public, anon, authenticated;
+  from public, anon, authenticated, service_role;
 grant execute on function public.apply_to_job(uuid,text,boolean,uuid)
   to authenticated;
 
@@ -1338,7 +1338,8 @@ $migration$;
 revoke all on function public.admin_update_job_application_contact(uuid,text,text,boolean) from public, anon, authenticated;
 grant execute on function public.admin_update_job_application_contact(uuid,text,text,boolean) to authenticated;
 
-revoke all on function public.apply_to_job(uuid,text,boolean,uuid,boolean) from public, anon, authenticated;
+revoke all on function public.apply_to_job(uuid,text,boolean,uuid,boolean)
+  from public, anon, authenticated, service_role;
 grant execute on function public.apply_to_job(uuid,text,boolean,uuid,boolean) to authenticated;
 
 revoke all on function public.claim_direct_application_whatsapp_outbox(integer) from public, anon, authenticated;
