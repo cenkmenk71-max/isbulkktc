@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Ücretsiz kayıt ol",
     "ctaNote": "Zaten üye misiniz? Giriş yaparak şirket iletişim bilgilerine ve başvuru formuna ulaşın.",
     "transparencyTitle": "Başvuru Süreci Şeffaflığı",
-    "transparencyBody": "Başvurunuz doğrudan işverenin İşBul KKTC paneline iletilir ve işverene anlık bildirim gönderilir; durumunu Aday Panelinizden takip edebilirsiniz.",
+    "transparencyBody": "Başvurunuz platformda kaydedilir. Şirketin mevcut e-posta adresine CV'niz iletilir. WhatsApp seçeneğini de işaretlerseniz hazır mesaj açılır; işverene ulaşması için WhatsApp'ta Gönder'e basmanız gerekir.",
     "noResumeCardTitle": "Kayıtlı PDF CV'niz bulunmuyor",
     "noResumeCardBody": "Başvuru gönderebilmek için önce PDF CV'nizi yükleyin.",
     "messages": {
@@ -1164,7 +1164,7 @@
       "invalid": "Başvuru bilgileri geçerli değil. Lütfen kontrol edip tekrar deneyin.",
       "unauthorized": "Başvuru için giriş yapmanız ve aday profilinizi oluşturmanız gerekir.",
       "applyFailed": "Başvurunuz gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
-      "applied": "Başvurunuz kaydedildi. İşverene e-posta teslimatını Başvurularım bölümünden takip edebilirsiniz.",
+      "applied": "Başvurunuz kaydedildi. E-posta ve WhatsApp gönderim durumlarını Başvurularım bölümünden takip edin.",
       "contactEmailUnverified": "Bu e-posta adresi doğrulanmadığı için paylaşılamadı. Gelen kutunuzdaki doğrulama bağlantısını açıp tekrar deneyin.",
       "duplicate": "Bu ilana daha önce başvurdunuz.",
       "transitionFailed": "Başvuru durumu güncellenemedi.",
@@ -1172,14 +1172,17 @@
       "confirmationTitle": "Başvurunuz alındı",
       "confirmationJob": "{companyName}’deki “{jobTitle}” pozisyonuna başvurunuz alındı.",
       "confirmationId": "Başvuru: {applicationId}",
-      "confirmationNext": "Başvurunuz sisteme kaydedildi. İşverene gönderim ve e-posta teslimat durumunu Başvurularım bölümünden takip edebilirsiniz.",
+      "confirmationNext": "Başvurunuz kaydedildi. E-posta gönderimi otomatik kuyruğa alınır. WhatsApp bağlantısını açıp mesajı gönderdikten sonra işverene ulaşır.",
       "confirmationDashboard": "Başvurularınızı takip edin",
       "dashboardLink": "Başvurularıma git",
       "resumeRequired": "Başvurunun işverene iletilebilmesi için bir CV seçmeniz gerekir.",
       "deliveryNotConfigured": "Bu ilan için geçerli bir e-posta veya işveren onaylı WhatsApp alıcısı henüz tanımlanmamış. Lütfen daha sonra tekrar deneyin.",
-      "whatsappConsentRequired": "Bu ilan yalnızca WhatsApp üzerinden başvuru alıyor. Başvurunun iletilmesi için WhatsApp iznini işaretleyin."
+      "whatsappConsentRequired": "Bu ilan yalnızca WhatsApp üzerinden başvuru alıyor. Başvurunun iletilmesi için WhatsApp iznini işaretleyin.",
+      "whatsappHandoffOpen": "WhatsApp'ta CV'yi gönder",
+      "whatsappHandoffInstructions": "WhatsApp açıldığında hazır mesajı ve CV bağlantısını kontrol edin, ardından Gönder'e basın. Bu son adım tamamlanmadan WhatsApp gönderilmiş sayılmaz.",
+      "whatsappHandoffUnavailable": "Başvurunuz kaydedildi ancak WhatsApp bağlantısı hazırlanamadı. Başvurularım bölümünden yeniden deneyebilirsiniz."
     },
-    "whatsappDeliveryConsent": "CV'min ve başvuru bilgilerimin işverenin doğrulanmış WhatsApp başvuru hattına da gönderilmesini kabul ediyorum."
+    "whatsappDeliveryConsent": "CV'min ve başvuru bilgilerimin ilanda belirtilen başvuru telefonuna WhatsApp üzerinden gönderilmesini kabul ediyorum. WhatsApp açıldığında mesajı kendim göndereceğim."
   },
   "CVManagement": {
     "title": "CV'lerim",
@@ -1559,8 +1562,14 @@
       "sent": "WhatsApp üzerinden gönderildi",
       "delivered": "İşverenin WhatsApp hesabına teslim edildi",
       "read": "Alıcı tarafından okundu",
-      "failed": "WhatsApp teslimatı başarısız"
-    }
+      "failed": "WhatsApp teslimatı başarısız",
+      "handoff_required": "WhatsApp mesajını göndermeniz bekleniyor"
+    },
+    "applicationWhatsappHandoffPrepare": "WhatsApp gönderim bağlantısını hazırla",
+    "applicationWhatsappHandoffPreparing": "Bağlantı hazırlanıyor…",
+    "applicationWhatsappHandoffOpen": "WhatsApp'ı aç",
+    "applicationWhatsappHandoffInstructions": "WhatsApp açıldığında hazır mesajı kontrol edip Gönder'e basın. Bu adım tamamlanmadan CV işverene iletilmez.",
+    "applicationWhatsappHandoffUnavailable": "WhatsApp bağlantısı şu anda hazırlanamadı. Biraz sonra tekrar deneyin."
   },
   "resumeRegister": {
     "label": "Bu CV'yi başvurularımda kullan",
