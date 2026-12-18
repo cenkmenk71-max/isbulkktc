@@ -30,6 +30,20 @@ type DirectApplicationEmail = {
   resume_file_size_bytes: number;
 };
 
+type DirectApplicationWhatsapp = {
+  outbox_id: string;
+  application_id: string;
+  recipient_phone: string;
+  candidate_name: string;
+  job_title: string;
+  company_name: string;
+  cover_letter: string;
+  resume_storage_path: string;
+  resume_filename: string;
+  resume_mime_type: string;
+  resume_file_size_bytes: number;
+};
+
 function response(status: number, message: string) {
   return new Response(JSON.stringify({ message }), {
     status,
@@ -174,6 +188,31 @@ Deno.serve(async (request) => {
   const appUrlValue =
     request.headers.get("x-app-url")?.trim() ||
     Deno.env.get("APP_URL");
+  const metaWhatsAppAccessToken =
+    request.headers.get("x-meta-whatsapp-access-token")?.trim() ||
+    Deno.env.get("META_WHATSAPP_ACCESS_TOKEN");
+  const metaWhatsAppPhoneNumberId =
+    request.headers.get("x-meta-whatsapp-phone-number-id")?.trim() ||
+    Deno.env.get("META_WHATSAPP_PHONE_NUMBER_ID");
+  const metaWhatsAppApiVersion =
+    request.headers.get("x-meta-whatsapp-api-version")?.trim() ||
+    Deno.env.get("META_WHATSAPP_API_VERSION") ||
+    "v27.0";
+  const metaWhatsAppTemplateName =
+    request.headers.get("x-meta-whatsapp-template-name")?.trim() ||
+    Deno.env.get("META_WHATSAPP_APPLICATION_TEMPLATE_NAME");
+  const metaWhatsAppTemplateLanguage =
+    request.headers.get("x-meta-whatsapp-template-language")?.trim() ||
+    Deno.env.get("META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE") ||
+    "tr";
+  const whatsappConfigured = Boolean(
+    metaWhatsAppAccessToken &&
+    metaWhatsAppPhoneNumberId &&
+    metaWhatsAppTemplateName &&
+    /^[A-Za-z0-9_]+$/.test(metaWhatsAppTemplateName) &&
+    /^v[0-9]+\\.[0-9]+$/.test(metaWhatsAppApiVersion) &&
+    /^[a-z]{2}(?:_[A-Z]{2})?$/.test(metaWhatsAppTemplateLanguage)
+  );
   if (!supabaseUrlValue || !resendApiKey || !emailFrom || !appUrlValue) {
     return response(503, "Notification delivery is not configured");
   }
@@ -433,6 +472,186 @@ Deno.serve(async (request) => {
     return response(502, "Direct application queue is temporarily unavailable");
   }
 
+  let whatsappClaimed = 0;
+  let whatsappSent = 0;
+  let whatsappFailed = 0;
+  const whatsappAcceptedApplicationIds: string[] = [];
+
+  // WhatsApp runs as an independent delivery lane. Without every Meta
+  // credential and an approved template, leave its durable outbox untouched;
+  // e-mail delivery continues and no WhatsApp success is reported.
+  if (
+    whatsappConfigured &&
+    metaWhatsAppAccessToken &&
+    metaWhatsAppPhoneNumberId &&
+    metaWhatsAppTemplateName
+  ) {
+    try {
+      const whatsappItems = await rpc<DirectApplicationWhatsapp[]>(
+        supabaseUrl.toString(),
+        serviceKey,
+        "claim_direct_application_whatsapp_outbox",
+        { _batch_size: Math.max(1, Math.min(batchSize, 50)) },
+      );
+      whatsappClaimed = whatsappItems.length;
+
+      for (const item of whatsappItems) {
+        try {
+          if (
+            item.resume_mime_type !== "application/pdf" ||
+            !Number.isInteger(item.resume_file_size_bytes) ||
+            item.resume_file_size_bytes < 1 ||
+            item.resume_file_size_bytes > 25 * 1024 * 1024 ||
+            !/^\\+[1-9][0-9]{7,14}$/.test(item.recipient_phone)
+          ) {
+            throw new Error("whatsapp_attachment_metadata_invalid");
+          }
+
+          const fileResponse = await fetch(
+            storageObjectUrl(supabaseUrl, item.resume_storage_path),
+            {
+              method: "GET",
+              headers: {
+                apikey: serviceKey,
+                Authorization: `Bearer ${serviceKey}`,
+              },
+            },
+          );
+          if (!fileResponse.ok) {
+            throw new Error(`whatsapp_resume_storage_http_${fileResponse.status}`);
+          }
+          const fileBytes = new Uint8Array(await fileResponse.arrayBuffer());
+          if (
+            fileBytes.byteLength !== item.resume_file_size_bytes ||
+            new TextDecoder().decode(fileBytes.subarray(0, 5)) !== "%PDF-"
+          ) {
+            throw new Error("whatsapp_resume_integrity_failed");
+          }
+
+          const filename = safeFilename(item.resume_filename);
+          const mediaForm = new FormData();
+          mediaForm.set("messaging_product", "whatsapp");
+          mediaForm.set("type", "application/pdf");
+          mediaForm.set(
+            "file",
+            new File([fileBytes], filename, { type: "application/pdf" }),
+          );
+
+          const mediaResponse = await fetch(
+            `https://graph.facebook.com/${metaWhatsAppApiVersion}/${encodeURIComponent(metaWhatsAppPhoneNumberId)}/media`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${metaWhatsAppAccessToken}`,
+              },
+              body: mediaForm,
+            },
+          );
+          const mediaResult = await mediaResponse.json();
+          if (
+            !mediaResponse.ok ||
+            typeof mediaResult !== "object" ||
+            mediaResult === null ||
+            typeof mediaResult.id !== "string"
+          ) {
+            throw new Error(`meta_whatsapp_media_http_${mediaResponse.status}`);
+          }
+
+          const messageResponse = await fetch(
+            `https://graph.facebook.com/${metaWhatsAppApiVersion}/${encodeURIComponent(metaWhatsAppPhoneNumberId)}/messages`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${metaWhatsAppAccessToken}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                messaging_product: "whatsapp",
+                recipient_type: "individual",
+                to: item.recipient_phone.replace(/^\\+/, ""),
+                type: "template",
+                biz_opaque_callback_data: item.outbox_id,
+                template: {
+                  name: metaWhatsAppTemplateName,
+                  language: { code: metaWhatsAppTemplateLanguage },
+                  components: [
+                    {
+                      type: "header",
+                      parameters: [
+                        {
+                          type: "document",
+                          document: {
+                            id: mediaResult.id,
+                            filename,
+                          },
+                        },
+                      ],
+                    },
+                    {
+                      type: "body",
+                      parameters: [
+                        { type: "text", text: item.job_title.slice(0, 200) },
+                        { type: "text", text: item.company_name.slice(0, 200) },
+                        { type: "text", text: item.candidate_name.slice(0, 200) },
+                        { type: "text", text: item.application_id },
+                      ],
+                    },
+                  ],
+                },
+              }),
+            },
+          );
+          const messageResult = await messageResponse.json();
+          const providerMessageId =
+            typeof messageResult === "object" &&
+            messageResult !== null &&
+            Array.isArray(messageResult.messages) &&
+            typeof messageResult.messages[0]?.id === "string"
+              ? messageResult.messages[0].id
+              : null;
+          if (!messageResponse.ok || !providerMessageId) {
+            throw new Error(`meta_whatsapp_message_http_${messageResponse.status}`);
+          }
+
+          await rpc(supabaseUrl.toString(), serviceKey, "finish_direct_application_whatsapp", {
+            _outbox_id: item.outbox_id,
+            _provider_message_id: providerMessageId,
+            _error_code: null,
+          });
+          whatsappSent += 1;
+          whatsappAcceptedApplicationIds.push(item.application_id);
+        } catch (error) {
+          console.error("Direct application WhatsApp delivery failed.", {
+            outboxId: item.outbox_id,
+            error: error instanceof Error ? error.message : "unknown_error",
+          });
+          try {
+            await rpc(supabaseUrl.toString(), serviceKey, "finish_direct_application_whatsapp", {
+              _outbox_id: item.outbox_id,
+              _provider_message_id: null,
+              _error_code:
+                error instanceof Error && /^[A-Za-z0-9_-]+$/.test(error.message)
+                  ? error.message.slice(0, 80)
+                  : "whatsapp_delivery_error",
+            });
+          } catch (finishError) {
+            console.error("Direct WhatsApp retry could not be scheduled.", {
+              outboxId: item.outbox_id,
+              error: finishError instanceof Error ? finishError.message : "unknown_error",
+            });
+            return response(502, "A WhatsApp CV could not be scheduled for retry");
+          }
+          whatsappFailed += 1;
+        }
+      }
+    } catch (error) {
+      console.error("Direct WhatsApp outbox claim failed.", {
+        error: error instanceof Error ? error.message : "unknown_error",
+      });
+      return response(502, "Direct WhatsApp queue is temporarily unavailable");
+    }
+  }
+
   return Response.json({
     claimed: items.length,
     sent,
@@ -443,5 +662,10 @@ Deno.serve(async (request) => {
     direct_sent: directSent,
     direct_failed: directFailed,
     direct_accepted_application_ids: directAcceptedApplicationIds,
+    whatsapp_configured: whatsappConfigured,
+    whatsapp_claimed: whatsappClaimed,
+    whatsapp_sent: whatsappSent,
+    whatsapp_failed: whatsappFailed,
+    whatsapp_accepted_application_ids: whatsappAcceptedApplicationIds,
   });
 });
