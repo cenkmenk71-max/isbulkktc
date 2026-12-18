@@ -60,10 +60,11 @@ Create and obtain Meta approval for a **UTILITY** template named `isbulkktc_appl
 2. Company name
 3. Candidate name
 4. Application reference
+5. Candidate cover letter (up to 800 characters; use a clear fallback when no cover letter is supplied)
 
 Suggested template body:
 
-`Yeni başvuru: {{1}} / {{2}}. Aday: {{3}}. Başvuru referansı: {{4}}.`
+`Yeni başvuru: {{1}} / {{2}}. Aday: {{3}}. Başvuru referansı: {{4}}. Ön yazı: {{5}}.`
 
 Use a document header in the template. The worker uploads the candidate-owned PDF to the WhatsApp media endpoint and sends the approved template with that document attachment. The template must be approved and the WhatsApp Business account must be able to initiate the conversation before the channel can deliver.
 
