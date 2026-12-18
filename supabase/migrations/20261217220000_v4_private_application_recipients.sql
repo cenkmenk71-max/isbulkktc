@@ -403,16 +403,20 @@ begin
        select 1
        from public.admin_job_application_recipients recipient
        where recipient.job_id = _job_id
-     )
-     and not exists (
-       select 1
-       from public.company_members member
-       where member.company_id = v_job.company_id
-         and member.status = 'active'
-         and member.membership_role in ('owner','recruiter')
      ) then
-    raise exception 'A verified application delivery e-mail must be configured before publication.'
+    raise exception 'A private application delivery e-mail must be configured before admin publication.'
       using errcode = '22023';
+  end if;
+
+  if exists (
+    select 1
+    from public.company_members member
+    where member.company_id = v_job.company_id
+      and member.status = 'active'
+      and member.membership_role in ('owner','recruiter')
+  ) then
+    raise exception 'A listing with an active employer account must use the normal employer publication workflow.'
+      using errcode = '42501';
   end if;
 
   update public.jobs
