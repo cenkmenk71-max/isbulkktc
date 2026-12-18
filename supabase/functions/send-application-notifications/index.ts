@@ -205,9 +205,13 @@ Deno.serve(async (request) => {
     request.headers.get("x-meta-whatsapp-template-language")?.trim() ||
     Deno.env.get("META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE") ||
     "tr";
+  const metaWhatsAppTemplateApproved =
+    request.headers.get("x-meta-whatsapp-template-approved")?.trim() ||
+    Deno.env.get("META_WHATSAPP_TEMPLATE_APPROVED");
   const whatsappConfigured = Boolean(
     metaWhatsAppAccessToken &&
     metaWhatsAppPhoneNumberId &&
+    metaWhatsAppTemplateApproved === "true" &&
     metaWhatsAppTemplateName &&
     /^[A-Za-z0-9_]+$/.test(metaWhatsAppTemplateName) &&
     /^v[0-9]+\.[0-9]+$/.test(metaWhatsAppApiVersion) &&
