@@ -2227,7 +2227,8 @@
       "viewPackages": "View packages",
       "publishApproved": "פרסום מודעה שאושרה",
       "publishing": "מפרסם…",
-      "unspecified": "לא צוין"
+      "unspecified": "לא צוין",
+      "emailUnverified": "לפני שליחת מודעה לבדיקה, יש לאמת את כתובת הדוא״ל של חשבון המעסיק."
     },
     "admin": {
       "title": "Job moderation queue",
