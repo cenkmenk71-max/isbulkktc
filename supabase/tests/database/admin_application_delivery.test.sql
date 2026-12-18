@@ -724,6 +724,16 @@ select set_config(
   true
 );
 
+select is(
+  public.record_application_whatsapp_delivery_event(
+    null,
+    'sent',
+    current_setting('test.direct_whatsapp_outbox_id')::uuid
+  ),
+  1,
+  'Meta can reconcile a sent callback by the durable outbox reference when the send response was lost'
+);
+
 select public.finish_direct_application_whatsapp(
   current_setting('test.direct_whatsapp_outbox_id')::uuid,
   'wamid.admin-delivery-0001',
@@ -736,14 +746,8 @@ select is(
     from public.direct_application_whatsapp_outbox
     where id = current_setting('test.direct_whatsapp_outbox_id')::uuid
   ),
-  'provider_accepted',
-  'Meta provider acceptance is separate from delivered status'
-);
-
-select is(
-  public.record_application_whatsapp_delivery_event('wamid.admin-delivery-0001', 'sent'),
-  1,
-  'the Meta sent webhook updates WhatsApp delivery status'
+  'sent',
+  'a late API response cannot regress a webhook-confirmed sent status'
 );
 
 select is(
