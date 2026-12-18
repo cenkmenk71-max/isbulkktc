@@ -354,7 +354,7 @@ select is(
 );
 
 select lives_ok(
-  $$select public.admin_publish_approved_job('b8200000-0000-4000-8000-000000000005')$,
+  $$select public.admin_publish_approved_job('b8200000-0000-4000-8000-000000000005' )$,
   'an MFA administrator can publish an approved listing once a direct recipient is configured'
 );
 
