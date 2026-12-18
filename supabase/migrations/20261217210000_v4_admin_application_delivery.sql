@@ -114,6 +114,13 @@ begin
      and a.status in ('submitted','reviewing','shortlisted')
      and a.created_at >= now() - interval '180 days'
     where j.publication_source = 'platform'
+      and not exists (
+        select 1
+        from public.company_members member
+        where member.company_id = j.company_id
+          and member.status = 'active'
+          and member.membership_role in ('owner','recruiter')
+      )
       and (
         j.admin_published
         or j.admin_application_delivery
@@ -224,9 +231,7 @@ begin
       using errcode = '22023';
   end if;
 
-  if not v_job.admin_published
-     and not v_job.admin_application_delivery
-     and exists (
+  if exists (
     select 1
     from public.company_members member
     where member.company_id = v_job.company_id
@@ -606,7 +611,15 @@ begin
   where id = _application_id and candidate_id = v_actor and resume_id is null;
 
   select * into v_job from public.jobs j where j.id = v_application.job_id;
-  if v_job.admin_application_delivery and v_job.application_contact_email is not null then
+  if v_job.admin_application_delivery
+     and v_job.application_contact_email is not null
+     and not exists (
+       select 1
+       from public.company_members member
+       where member.company_id = v_job.company_id
+         and member.status = 'active'
+         and member.membership_role in ('owner','recruiter')
+     ) then
     insert into public.direct_application_email_outbox(application_id, recipient_email)
     values (_application_id, v_job.application_contact_email)
     on conflict (application_id, recipient_email) do nothing;
@@ -640,7 +653,10 @@ declare
   v_member record;
   v_resume_candidate_id uuid;
   v_resume_status text;
+  v_admin_listing boolean;
   v_admin_delivery boolean;
+  v_application_delivery_configured boolean;
+  v_has_active_employer boolean;
   v_recipient_email text;
 begin
   if v_actor is null
@@ -677,8 +693,17 @@ begin
 
   select j.company_id,
          (j.admin_published or j.admin_application_delivery),
+         j.admin_application_delivery,
+         exists (
+           select 1
+           from public.company_members member
+           where member.company_id = j.company_id
+             and member.status = 'active'
+             and member.membership_role in ('owner','recruiter')
+         ),
          j.application_contact_email
-    into v_company_id, v_admin_delivery, v_recipient_email
+    into v_company_id, v_admin_listing, v_application_delivery_configured,
+         v_has_active_employer, v_recipient_email
   from public.jobs j
   join public.companies c on c.id = j.company_id
   where j.id = _job_id
@@ -693,10 +718,67 @@ begin
       using errcode = '22023';
   end if;
 
+  v_admin_delivery := v_admin_listing and not coalesce(v_has_active_employer, false);
+
+  if not v_admin_delivery and not coalesce(v_has_active_employer, false) then
+    raise exception 'The employer account is not ready to receive applications.'
+      using errcode = '22023';
+  end if;
+
   if v_admin_delivery and (
-       v_recipient_email is null
+       not coalesce(v_application_delivery_configured, false)
+       or v_recipient_email is null
        or char_length(v_recipient_email) > 254
-       or v_recipient_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
+       or v_recipient_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+
+    raise exception 'This admin listing is not accepting applications until its delivery e-mail is configured.'
+      using errcode = '22023';
+  end if;
+
+  insert into public.applications(job_id, candidate_id, cover_letter, resume_id)
+  values (_job_id, v_actor, btrim(_cover_letter), _resume_id)
+  returning id into v_application_id;
+
+  if _share_contact_email then
+    select u.email into v_email
+    from auth.users u
+    where u.id = v_actor and u.email_confirmed_at is not null;
+    if v_email is null then
+      raise exception 'A verified e-mail address is required to share contact details.'
+        using errcode = '22023';
+    end if;
+    insert into public.application_contact_shares(application_id, candidate_id, email)
+    values (v_application_id, v_actor, v_email);
+  end if;
+
+  insert into public.application_events(application_id, event_type, actor_id, to_status)
+  values (v_application_id, 'submitted', v_actor, 'submitted')
+  returning id into v_event_id;
+
+  perform public.enqueue_application_notification(v_actor, v_event_id);
+
+  if v_admin_delivery then
+    insert into public.direct_application_email_outbox(application_id, recipient_email)
+    values (v_application_id, lower(btrim(v_recipient_email)));
+  else
+    for v_member in
+      select cm.user_id
+      from public.company_members cm
+      where cm.company_id = v_company_id
+        and cm.status = 'active'
+        and cm.membership_role in ('owner','recruiter')
+    loop
+      perform public.enqueue_application_notification(v_member.user_id, v_event_id);
+    end loop;
+  end if;
+
+  insert into public.audit_logs(actor_id, action, resource_type, resource_id, metadata_redacted)
+  values (
+    v_actor, 'application.submitted', 'application', v_application_id,
+    jsonb_build_object('job_id', _job_id, 'delivery_mode', case when v_admin_delivery then 'admin_direct_email' else 'employer_dashboard' end)
+  );
+  return v_application_id;
+end;
+$function$;
   ) then
     raise exception 'This admin listing is not accepting applications until its delivery e-mail is configured.'
       using errcode = '22023';
