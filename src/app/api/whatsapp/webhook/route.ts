@@ -105,6 +105,7 @@ export async function POST(request: Request) {
       {
         _provider_message_id: event.providerMessageId,
         _event_type: event.status,
+        _outbox_id: event.outboxId,
       },
     );
     if (error) {
