@@ -947,13 +947,13 @@ select is(
 );
 
 select lives_ok(
-  $select public.apply_to_job(
+  $$select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000002',
       'I agree to send my CV to the listed company contact channels.',
       false,
       'b8300000-0000-4000-8000-000000000002',
       true
-    )$,
+    )$$,
   'candidate can apply through company e-mail plus candidate-initiated WhatsApp when Meta is disabled'
 );
 
