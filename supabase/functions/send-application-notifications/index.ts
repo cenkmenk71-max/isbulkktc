@@ -210,7 +210,7 @@ Deno.serve(async (request) => {
     metaWhatsAppPhoneNumberId &&
     metaWhatsAppTemplateName &&
     /^[A-Za-z0-9_]+$/.test(metaWhatsAppTemplateName) &&
-    /^v[0-9]+\\.[0-9]+$/.test(metaWhatsAppApiVersion) &&
+    /^v[0-9]+\.[0-9]+$/.test(metaWhatsAppApiVersion) &&
     /^[a-z]{2}(?:_[A-Z]{2})?$/.test(metaWhatsAppTemplateLanguage)
   );
   if (!supabaseUrlValue || !resendApiKey || !emailFrom || !appUrlValue) {
@@ -502,7 +502,7 @@ Deno.serve(async (request) => {
             !Number.isInteger(item.resume_file_size_bytes) ||
             item.resume_file_size_bytes < 1 ||
             item.resume_file_size_bytes > 25 * 1024 * 1024 ||
-            !/^\\+[1-9][0-9]{7,14}$/.test(item.recipient_phone)
+            !/^\+[1-9][0-9]{7,14}$/.test(item.recipient_phone)
           ) {
             throw new Error("whatsapp_attachment_metadata_invalid");
           }
@@ -568,7 +568,7 @@ Deno.serve(async (request) => {
               body: JSON.stringify({
                 messaging_product: "whatsapp",
                 recipient_type: "individual",
-                to: item.recipient_phone.replace(/^\\+/, ""),
+                to: item.recipient_phone.replace(/^\+/, ""),
                 type: "template",
                 biz_opaque_callback_data: item.outbox_id,
                 template: {
