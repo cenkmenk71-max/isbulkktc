@@ -20,8 +20,11 @@ client-visible environment variables.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: its publishable/anon client key.
    - `NEXT_PUBLIC_APP_URL`: `https://isbulkktc.com` (or the explicitly chosen
      canonical host).
-5. Never set a Supabase `service_role`/secret key as `NEXT_PUBLIC_*`; the app
-   does not require one for normal server-side requests.
+5. Never set a Supabase `service_role`/secret key as `NEXT_PUBLIC_*`.
+   The current Next.js server uses `SUPABASE_SERVICE_ROLE_KEY` only for
+   protected server-side database and Edge Function operations. Configure it
+   only as a protected Vercel Production environment variable; never read it in
+   client components, serialize it into page props, or log it.
 6. In Supabase Auth URL configuration, set the Site URL to the canonical HTTPS
    origin and allow `https://isbulkktc.com/auth/callback`. Add the canonical
    `www` callback only if `www` remains a supported host. Configure the actual
@@ -128,6 +131,22 @@ string.
    files proven pending after dependency order and production backup are
    confirmed. Record a history alias only after verifying the SQL has already
    run; never fabricate a record to silence drift.
+### Application-delivery compatibility during rollout
+
+The production Vercel app on `main` currently calls
+`apply_to_job(uuid,text,boolean,uuid)`. The delivery migration must therefore
+be an **expand** migration: it creates the five-argument RPC for the new app
+and retains a four-argument compatibility wrapper that calls it with
+`_allow_whatsapp_delivery = false`. Do not drop that wrapper while any old
+Vercel instance may still be serving traffic. The two- and three-argument
+CV-less overloads remain removed. This avoids breaking applications during a
+database-first rollout and never silently opts an old client into WhatsApp.
+
+After the database expansion is verified, deploy the matching Edge Function,
+then the Vercel application. A later cleanup of the four-argument wrapper is
+a separate contract migration and must wait until all old app deployments and
+cached/server instances are retired.
+
 4. Apply each pending file in filename (timestamp) order, in a transaction, so a
    failure rolls back cleanly and a dropped statement is visible as an error:
 
