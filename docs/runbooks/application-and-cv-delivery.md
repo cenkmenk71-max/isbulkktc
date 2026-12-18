@@ -34,9 +34,53 @@ The Supabase `send-application-notifications` cron invokes the Edge Function eve
 
 After an Edge Function deploy, verify recent `cron.job_run_details` rows and HTTP response codes. A `200` with `claimed: 0` means the worker ran successfully but there was no eligible work; it does not prove a specific employer received a message.
 
-## WhatsApp
+## WhatsApp Business Platform delivery
 
-WhatsApp is a separate optional notification channel. It must not be enabled until the platform has a verified WhatsApp Business phone number, a Meta Cloud API token and phone-number ID, an approved utility template, and documented recipient opt-in. The app must store and check employer consent before any business-initiated WhatsApp message. Do not send CV files or candidate personal data through a generic `wa.me` link. Until these Meta-side requirements are configured and tested with an opted-in recipient, the product must not label WhatsApp delivery as active.
+WhatsApp is a real second delivery channel, not a `wa.me` link. Each admin-managed job can have an optional e-mail recipient, an optional employer WhatsApp application number, or both. If both are configured, e-mail is queued independently and WhatsApp is also queued only when the candidate selected the WhatsApp consent checkbox. If the job is WhatsApp-only, the candidate must consent before the application can be submitted.
+
+A listing's public telephone number is only a suggested number for the admin. It is not proof that the number belongs to the employer's HR team or that the employer agreed to receive CVs on WhatsApp. The platform administrator must confirm both facts, enter the number in international E.164 format, and attest the employer's opt-in. The app stores the private number and consent timestamp in `admin_job_application_recipients`; public job search and detail endpoints expose only a boolean indicating channel availability, never the number.
+
+The candidate's WhatsApp choice is stored on the application record. E-mail still proceeds if WhatsApp credentials are unavailable or the WhatsApp provider fails. A WhatsApp failure does not mark the e-mail failed, and an e-mail failure does not suppress WhatsApp. The two outboxes have separate retry counters and delivery state.
+
+### Meta configuration
+
+The Meta Business / WhatsApp Business Account must have an active registered business phone number and a long-lived system-user access token with the required WhatsApp Business messaging permissions. In the Vercel production project, configure these as encrypted server-side environment variables (never with a `NEXT_PUBLIC_` prefix):
+
+- `META_WHATSAPP_ACCESS_TOKEN`
+- `META_WHATSAPP_PHONE_NUMBER_ID`
+- `META_WHATSAPP_API_VERSION=v27.0`
+- `META_WHATSAPP_APPLICATION_TEMPLATE_NAME=isbulkktc_application_cv`
+- `META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE=tr`
+- `META_WHATSAPP_APP_SECRET`
+- `META_WHATSAPP_VERIFY_TOKEN`
+
+Create and obtain Meta approval for a **UTILITY** template named `isbulkktc_application_cv` in Turkish. It must use a **DOCUMENT** header (PDF attachment) and four body text parameters, in this order:
+
+1. Job title
+2. Company name
+3. Candidate name
+4. Application reference
+
+Suggested template body:
+
+`Yeni başvuru: {{1}} / {{2}}. Aday: {{3}}. Başvuru referansı: {{4}}.`
+
+Use a document header in the template. The worker uploads the candidate-owned PDF to the WhatsApp media endpoint and sends the approved template with that document attachment. The template must be approved and the WhatsApp Business account must be able to initiate the conversation before the channel can deliver.
+
+Configure the Meta webhook URL as `https://isbulkktc.com/api/whatsapp/webhook`, with the Meta verify token configured above, and subscribe the WhatsApp Business Account to message status updates. The route verifies Meta's `X-Hub-Signature-256` HMAC-SHA256 signature over the raw body before writing any event. Invalid webhook signatures cannot change delivery state.
+
+Until all Meta credentials and the approved template are configured, the WhatsApp outbox remains durably queued and the dispatcher reports `whatsapp_configured: false`; it does not mark messages as sent or delivered. E-mail delivery continues independently.
+
+### WhatsApp status meanings
+
+- `queued`: accepted into the durable WhatsApp delivery queue.
+- `provider_accepted`: Meta accepted the API request and returned a `wamid`; this is not proof of delivery.
+- `sent`: Meta reported that the message was sent.
+- `delivered`: Meta reported delivery to the employer's WhatsApp account.
+- `read`: Meta reported that the recipient read the message and read receipts are available.
+- `failed`: Meta reported failure, or the worker exhausted its bounded retry policy.
+
+The candidate dashboard displays the WhatsApp state separately from e-mail. A later `sent` callback cannot regress a message already marked `delivered` or `read`. Do not describe a provider-accepted message as delivered.
 
 ## Production acceptance checks
 
