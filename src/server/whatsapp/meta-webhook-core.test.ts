@@ -59,11 +59,11 @@ test("extracts and de-duplicates sent, delivered, read and failed statuses", () 
         field: "messages",
         value: {
           statuses: [
-            { id: "wamid.sent0001", status: "sent" },
-            { id: "wamid.sent0001", status: "sent" },
+            { id: "wamid.sent0001", status: "sent", biz_opaque_callback_data: "b8000000-0000-4000-8000-000000000001" },
+            { id: "wamid.sent0001", status: "sent", biz_opaque_callback_data: "b8000000-0000-4000-8000-000000000001" },
             { id: "wamid.delivered1", status: "delivered" },
             { id: "wamid.read0001", status: "read" },
-            { id: "wamid.failed001", status: "failed" },
+            { id: "wamid.failed001", status: "failed", biz_opaque_callback_data: "not-a-uuid" },
             { id: "wamid.ignored01", status: "deleted" },
             { id: "", status: "read" },
             { id: 12, status: "delivered" },
@@ -73,10 +73,14 @@ test("extracts and de-duplicates sent, delivered, read and failed statuses", () 
     }],
   });
   assert.deepEqual(events, [
-    { providerMessageId: "wamid.sent0001", status: "sent" },
-    { providerMessageId: "wamid.delivered1", status: "delivered" },
-    { providerMessageId: "wamid.read0001", status: "read" },
-    { providerMessageId: "wamid.failed001", status: "failed" },
+    {
+      providerMessageId: "wamid.sent0001",
+      outboxId: "b8000000-0000-4000-8000-000000000001",
+      status: "sent",
+    },
+    { providerMessageId: "wamid.delivered1", outboxId: null, status: "delivered" },
+    { providerMessageId: "wamid.read0001", outboxId: null, status: "read" },
+    { providerMessageId: "wamid.failed001", outboxId: null, status: "failed" },
   ]);
 });
 
