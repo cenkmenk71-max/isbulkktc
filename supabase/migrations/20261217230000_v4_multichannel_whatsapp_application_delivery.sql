@@ -1246,6 +1246,7 @@ begin
       where recipient.job_id = j.id
         and recipient.recipient_whatsapp_phone is not null
         and recipient.whatsapp_opt_in_confirmed_at is not null
+        and public.is_whatsapp_application_delivery_enabled()
     ),
     'published_at', j.published_at,$new_detail$;
   if pg_catalog.strpos(v_definition, v_new) = 0 then
@@ -1276,6 +1277,7 @@ begin
               where recipient.job_id = p.id
                 and recipient.recipient_whatsapp_phone is not null
                 and recipient.whatsapp_opt_in_confirmed_at is not null
+                and public.is_whatsapp_application_delivery_enabled()
             ),
             'published_at', p.published_at,$new_search$;
   if pg_catalog.strpos(v_definition, v_new) = 0 then
