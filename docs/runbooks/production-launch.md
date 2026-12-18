@@ -80,19 +80,30 @@ SUPABASE_ACCESS_TOKEN=... node scripts/set-turnstile-secret.mjs --disable
 
 ## 2. Apply database migrations safely
 
-This repository does **not** use the CLI's migration history. The hosted project
-has no `supabase_migrations` schema; the deploy tooling records applied
-migrations in its own ledger, `public._applied_migrations (id text primary key,
-applied_at timestamptz)`, where `id` is the migration filename, for example
-`20261112120000_v4_anon_write_throttle_peer_scopes.sql`.
+The hosted project has two migration registries that must be reconciled
+together:
 
-Because the CLI history is empty, `supabase db push` treats **every** file in
-`supabase/migrations/` as pending and re-runs it. The migrations are not
-idempotent — several run an unguarded `create trigger`, `create policy`, or
-`add constraint` — so a full re-run aborts partway and leaves the database
-half-applied. **Do not run `supabase db push` against Production.** It is safe
-only against an empty, throwaway database (a development branch), where it is
-the intended way to build the schema from scratch.
+- `public._applied_migrations (id text primary key, applied_at timestamptz)`
+  is the legacy exact-filename deployment ledger used by the production
+  runbook. Its `id` is the migration filename, for example
+  `20261112120000_v4_anon_write_throttle_peer_scopes.sql`.
+- `supabase_migrations.schema_migrations` is also present on Production and
+  contains Supabase CLI version-history rows. Do not assume it is empty.
+
+**Audit snapshot, 2026-12-18:** the custom ledger contained 64 exact filenames,
+the GitHub `main` branch contained 149 migration files, and the Supabase CLI
+history contained 136 version rows ending at `20261217201445`. Several files
+have been renamed, reconciled under alternate version identifiers, or applied
+out of band; therefore a filename missing from either ledger is not by itself
+proof that its SQL is pending.
+
+**Do not run `supabase db push` against Production.** The two histories do not
+currently agree, and the migration set contains non-idempotent operations such
+as unguarded `create trigger`, `create policy`, or `add constraint`.
+A bulk push or blanket `migration repair` can re-run applied SQL or hide an
+unapplied change. Use the CLI push only against an empty, throwaway database
+(a development branch), where it is the intended way to build the schema from
+scratch.
 
 Apply migrations one at a time from a developer terminal where the connection
 string and credentials stay local. Do not send personal access tokens or
@@ -102,14 +113,21 @@ string.
 1. Confirm the target project. Compare the project ref you are about to use with
    the Production ref recorded out-of-band; stop if they differ.
 2. Take the planned backup before applying anything.
-3. Read the ledger and compute the pending set yourself:
+3. Read both registries and classify every difference. Do not compute the
+   pending set from the custom ledger alone:
 
    ```bash
    psql "$DB_URL" -Atc 'select id from public._applied_migrations order by id'
+   supabase migration list --db-url "$DB_URL"
    ```
 
-   The pending set is every file in `supabase/migrations/` whose name is not in
-   that list. Review each pending file before applying it.
+   For each repository file missing from a registry, verify its SQL effects in
+   the live schema (`information_schema`, `pg_proc`, `pg_policies`, indexes,
+   constraints and data changes). Classify it as pending, already applied under
+   an alternate version/name, superseded, or intentionally removed. Only apply
+   files proven pending after dependency order and production backup are
+   confirmed. Record a history alias only after verifying the SQL has already
+   run; never fabricate a record to silence drift.
 4. Apply each pending file in filename (timestamp) order, in a transaction, so a
    failure rolls back cleanly and a dropped statement is visible as an error:
 
@@ -186,9 +204,16 @@ environment variables.
      injects that value and the Management API will not return it, so it cannot
      be stored in Vault for the cron job to send. The worker falls back to it only
      when `NOTIFICATION_WORKER_TOKEN` is unset.
-   Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge
-   Functions. Never put the service-role key in Vercel or a `NEXT_PUBLIC_*`
-   variable.
+   Supabase injects `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` into the
+   Edge Function runtime. The Next.js server also uses the production
+   `SUPABASE_SERVICE_ROLE_KEY` from Vercel for server-only database operations
+   and authenticated Edge Function dispatch. It must remain a protected
+   server-side environment variable: never prefix it with `NEXT_PUBLIC_`, read
+   it in client components, serialize it into page props, or log it. The
+   application dispatcher forwards the Resend key, sender address and canonical
+   app URL to the Edge Function over the authenticated server-to-server request;
+   keep those values in Vercel's encrypted Production environment rather than
+   maintaining stale duplicate copies in Edge Function secrets.
 3. Deploy from the repository using the project-pinned CLI:
 
    ```powershell
