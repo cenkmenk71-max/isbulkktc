@@ -940,6 +940,11 @@ begin
       using errcode = '22023';
   end if;
 
+  -- Turning the channel off must stop queued messages from being claimed too.
+  if not public.is_whatsapp_application_delivery_enabled() then
+    return;
+  end if;
+
   return query
   with selected as (
     select o.id
