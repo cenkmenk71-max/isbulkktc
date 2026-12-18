@@ -2341,7 +2341,8 @@
       "deliveryWhatsappOptInHint": "מספר טלפון שמופיע במודעה אינו מהווה כשלעצמו הסכמה ל-WhatsApp. יש לשמור רק מספר שהסכמת המעסיק לגביו אומתה.",
       "deliveryWhatsappAccepted": "התקבל על ידי WhatsApp",
       "deliveryWhatsappPending": "ממתין למסירה ב-WhatsApp",
-      "deliveryWhatsappDelivered": "נמסר דרך WhatsApp"
+      "deliveryWhatsappDelivered": "נמסר דרך WhatsApp",
+      "deliveryWhatsappProviderDisabled": "מסירת הודעות ב-WhatsApp עדיין אינה פעילה. היא תהיה זמינה לאחר הגדרת Meta Business API ותבנית מאושרת; משלוח הדוא״ל ממשיך בנפרד."
     }
   },
   "TalentPool": {
