@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(47);
+select plan(48);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -385,6 +385,15 @@ select ok(
     'EXECUTE'
   ),
   'the four-argument compatibility wrapper preserves the deployed app without allowing clients to claim WhatsApp consent'
+);
+
+select ok(
+  (
+    select p.pronargdefaults = 1
+    from pg_proc p
+    where p.oid = to_regprocedure('public.apply_to_job(uuid, text, boolean, uuid)')
+  ),
+  'the four-argument compatibility wrapper preserves the legacy optional resume_id default'
 );
 
 select ok(
