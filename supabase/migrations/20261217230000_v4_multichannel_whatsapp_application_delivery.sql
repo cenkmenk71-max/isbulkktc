@@ -741,7 +741,7 @@ create or replace function public.apply_to_job(
   _job_id uuid,
   _cover_letter text,
   _share_contact_email boolean,
-  _resume_id uuid
+  _resume_id uuid default null
 )
 returns uuid
 language plpgsql
