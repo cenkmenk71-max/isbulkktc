@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Ücretsiz kayıt ol",
     "ctaNote": "Zaten üye misiniz? Giriş yaparak şirket iletişim bilgilerine ve başvuru formuna ulaşın.",
     "transparencyTitle": "Başvuru Süreci Şeffaflığı",
-    "transparencyBody": "Başvurunuz platformda kaydedilir. Şirketin mevcut e-posta adresine CV'niz iletilir. WhatsApp seçeneğini de işaretlerseniz hazır mesaj açılır; işverene ulaşması için WhatsApp'ta Gönder'e basmanız gerekir.",
+    "transparencyBody": "Başvurunuz platformda kaydedilir. CV, tanımlı işveren e-posta kanalına kuyruğa alınır. WhatsApp teslimatını Aday Paneli'nden takip edin; manuel WhatsApp bağlantısı gösterilirse hazır mesajı Gönder düğmesiyle tamamlayın.",
     "noResumeCardTitle": "Kayıtlı PDF CV'niz bulunmuyor",
     "noResumeCardBody": "Başvuru gönderebilmek için önce PDF CV'nizi yükleyin.",
     "messages": {
@@ -1172,7 +1172,7 @@
       "confirmationTitle": "Başvurunuz alındı",
       "confirmationJob": "{companyName}’deki “{jobTitle}” pozisyonuna başvurunuz alındı.",
       "confirmationId": "Başvuru: {applicationId}",
-      "confirmationNext": "Başvurunuz kaydedildi. E-posta gönderimi otomatik kuyruğa alınır. WhatsApp bağlantısını açıp mesajı gönderdikten sonra işverene ulaşır.",
+      "confirmationNext": "Başvurunuz kaydedildi. E-posta ve WhatsApp gönderim/teslimat durumlarını Başvurularım bölümünden takip edin. Manuel WhatsApp bağlantısı gösterildiyse mesajı açıp Gönder'e basın.",
       "confirmationDashboard": "Başvurularınızı takip edin",
       "dashboardLink": "Başvurularıma git",
       "resumeRequired": "Başvurunun işverene iletilebilmesi için bir CV seçmeniz gerekir.",
