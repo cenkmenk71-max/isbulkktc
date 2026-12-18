@@ -1117,3 +1117,10 @@ grant execute on function public.record_application_whatsapp_delivery_event(text
 
 revoke all on function public.list_my_applications() from public, anon, authenticated;
 grant execute on function public.list_my_applications() to authenticated;
+
+-- Keep the MFA-gated WhatsApp feature switch executable only by signed-in
+-- callers; the function itself verifies platform-admin role and AAL2.
+revoke all on function public.admin_set_whatsapp_application_delivery_enabled(boolean,text,text)
+  from public, anon, authenticated;
+grant execute on function public.admin_set_whatsapp_application_delivery_enabled(boolean,text,text)
+  to authenticated;
