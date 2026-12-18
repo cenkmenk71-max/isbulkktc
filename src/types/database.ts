@@ -1379,10 +1379,10 @@ export type Database = {
       apply_to_job: {
         Args: {
           _job_id: string;
-          _cover_letter?: string;
-          _share_contact_email?: boolean;
-          _resume_id?: string | null;
-          _allow_whatsapp_delivery?: boolean;
+          _cover_letter: string;
+          _share_contact_email: boolean;
+          _resume_id: string;
+          _allow_whatsapp_delivery: boolean;
         };
         Returns: string;
       };
