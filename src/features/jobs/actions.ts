@@ -514,6 +514,7 @@ export async function applyToJob(
   if (typeof applicationId === "string") {
     outcome.applicationId = applicationId;
   }
+  outcome.resumeId = result.data.resumeId;
   return outcome;
 }
 
