@@ -89,3 +89,109 @@ $new$;
   end if;
 end;
 $migration$;
+
+
+-- Do not advertise or publish a WhatsApp-only listing while the Meta channel
+-- is disabled. E-mail remains independently usable whenever it is configured.
+do $delivery_guards$
+declare
+  v_definition text;
+  v_old text;
+  v_new text;
+begin
+  v_definition := pg_catalog.pg_get_functiondef(
+    'public.admin_update_job_application_contact(uuid,text,text,boolean)'::pg_catalog.regprocedure
+  );
+  v_old := $old$
+  select j.* into v_job
+  from public.jobs j
+  where j.id = _job_id and j.publication_source = 'platform'
+  for update;
+$old$;
+  v_new := $new$
+  if v_phone is not null and not public.is_whatsapp_application_delivery_enabled() then
+    raise exception 'WhatsApp application delivery is not configured.'
+      using errcode = '22023';
+  end if;
+
+  select j.* into v_job
+  from public.jobs j
+  where j.id = _job_id and j.publication_source = 'platform'
+  for update;
+$new$;
+  if pg_catalog.strpos(v_definition, v_new) = 0 then
+    if pg_catalog.strpos(v_definition, v_old) = 0 then
+      raise exception 'Expected admin recipient lookup was not found.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old, v_new);
+    execute v_definition;
+  end if;
+
+  v_definition := pg_catalog.pg_get_functiondef(
+    'public.admin_publish_approved_job(uuid)'::pg_catalog.regprocedure
+  );
+  v_old := $old$
+  if not exists (
+    select 1
+    from public.admin_job_application_recipients recipient
+    where recipient.job_id = _job_id
+  ) then
+    raise exception 'A private application delivery e-mail must be configured before admin publication.'
+      using errcode = '22023';
+  end if;
+$old$;
+  v_new := $new$
+  if not exists (
+    select 1
+    from public.admin_job_application_recipients recipient
+    where recipient.job_id = _job_id
+      and (
+        recipient.recipient_email is not null
+        or (
+          recipient.recipient_whatsapp_phone is not null
+          and recipient.whatsapp_opt_in_confirmed_at is not null
+          and recipient.whatsapp_opt_in_confirmed_by is not null
+          and public.is_whatsapp_application_delivery_enabled()
+        )
+      )
+  ) then
+    raise exception 'An active e-mail or enabled, employer-opted-in WhatsApp destination is required before admin publication.'
+      using errcode = '22023';
+  end if;
+$new$;
+  if pg_catalog.strpos(v_definition, v_new) = 0 then
+    if pg_catalog.strpos(v_definition, v_old) = 0 then
+      raise exception 'Expected admin publication delivery guard was not found.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old, v_new);
+    execute v_definition;
+  end if;
+
+  v_definition := pg_catalog.pg_get_functiondef(
+    'public.apply_to_job(uuid,text,boolean,uuid,boolean)'::pg_catalog.regprocedure
+  );
+  v_old := $old$
+    if v_recipient_email is null and not (v_phone is not null and v_whatsapp_opted_in) then
+      raise exception 'An e-mail or an opted-in WhatsApp destination must be configured for this listing.'
+        using errcode = '22023';
+    end if;
+$old$;
+  v_new := $new$
+    if v_recipient_email is null and not (
+      v_phone is not null
+      and v_whatsapp_opted_in
+      and public.is_whatsapp_application_delivery_enabled()
+    ) then
+      raise exception 'An e-mail or an opted-in WhatsApp destination must be configured for this listing.'
+        using errcode = '22023';
+    end if;
+$new$;
+  if pg_catalog.strpos(v_definition, v_new) = 0 then
+    if pg_catalog.strpos(v_definition, v_old) = 0 then
+      raise exception 'Expected candidate application delivery guard was not found.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old, v_new);
+    execute v_definition;
+  end if;
+end;
+$delivery_guards$;
