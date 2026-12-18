@@ -421,7 +421,6 @@ export async function applyToJob(
     jobId: formData.get("jobId"),
     coverLetter: formData.get("coverLetter") ?? "",
     resumeId: selectedResumeId,
-    allowWhatsAppDelivery: ["on", "true"].includes(String(formData.get("allowWhatsAppDelivery") ?? "")),
   });
   if (!result.success) {
     return { ...initialApplicationFormState, status: "error", message: "invalid" };
@@ -447,7 +446,8 @@ export async function applyToJob(
     _cover_letter: result.data.coverLetter,
     _share_contact_email: false,
     _resume_id: result.data.resumeId,
-    _allow_whatsapp_delivery: result.data.allowWhatsAppDelivery,
+    // Paid WhatsApp Business API is disabled; normal WhatsApp is a candidate-side manual handoff.
+    _allow_whatsapp_delivery: false,
   };
   const { data: applicationId, error } = await supabase.rpc("apply_to_job", rpcArgs);
   if (error) {
@@ -459,18 +459,15 @@ export async function applyToJob(
     }
     if (error.code === "22023") {
       const detail = typeof error.message === "string" ? error.message.toLowerCase() : "";
-      const whatsappConsentRequired = detail.includes("whatsapp consent is required");
       const deliveryNotConfigured =
         detail.includes("destination must be configured") ||
+        detail.includes("application e-mail or phone") ||
+        detail.includes("employer application e-mail address is invalid") ||
         detail.includes("delivery e-mail is configured");
       return {
         ...initialApplicationFormState,
         status: "error",
-        message: whatsappConsentRequired
-          ? "whatsappConsentRequired"
-          : deliveryNotConfigured
-            ? "deliveryNotConfigured"
-            : "applyFailed",
+        message: deliveryNotConfigured ? "deliveryNotConfigured" : "applyFailed",
       };
     }
     console.error("Job application failed.", { code: error.code });
