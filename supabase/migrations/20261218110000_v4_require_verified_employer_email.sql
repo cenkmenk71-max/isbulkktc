@@ -131,33 +131,33 @@ $new$;
     'public.admin_publish_approved_job(uuid)'::pg_catalog.regprocedure
   );
   v_old := $old$
-  if not exists (
-    select 1
-    from public.admin_job_application_recipients recipient
-    where recipient.job_id = _job_id
-  ) then
-    raise exception 'A private application delivery e-mail must be configured before admin publication.'
-      using errcode = '22023';
-  end if;
+   if not exists (
+        select 1
+        from public.admin_job_application_recipients recipient
+        where recipient.job_id = _job_id
+      ) then
+     raise exception 'A private application delivery e-mail must be configured before admin publication.'
+       using errcode = '22023';
+   end if;
 $old$;
   v_new := $new$
-  if not exists (
-    select 1
-    from public.admin_job_application_recipients recipient
-    where recipient.job_id = _job_id
-      and (
-        recipient.recipient_email is not null
-        or (
-          recipient.recipient_whatsapp_phone is not null
-          and recipient.whatsapp_opt_in_confirmed_at is not null
-          and recipient.whatsapp_opt_in_confirmed_by is not null
-          and public.is_whatsapp_application_delivery_enabled()
-        )
-      )
-  ) then
-    raise exception 'An active e-mail or enabled, employer-opted-in WhatsApp destination is required before admin publication.'
-      using errcode = '22023';
-  end if;
+   if not exists (
+        select 1
+        from public.admin_job_application_recipients recipient
+        where recipient.job_id = _job_id
+          and (
+            recipient.recipient_email is not null
+            or (
+              recipient.recipient_whatsapp_phone is not null
+              and recipient.whatsapp_opt_in_confirmed_at is not null
+              and recipient.whatsapp_opt_in_confirmed_by is not null
+              and public.is_whatsapp_application_delivery_enabled()
+            )
+          )
+      ) then
+     raise exception 'An active e-mail or enabled, employer-opted-in WhatsApp destination is required before admin publication.'
+       using errcode = '22023';
+   end if;
 $new$;
   if pg_catalog.strpos(v_definition, v_new) = 0 then
     if pg_catalog.strpos(v_definition, v_old) = 0 then
