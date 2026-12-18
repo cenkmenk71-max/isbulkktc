@@ -21,7 +21,7 @@ function normalizeWhatsAppPhone(value: string): string | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
 
-  const digits = trimmed.replace(/\\D/g, "");
+  const digits = trimmed.replace(/\D/g, "");
   if (!digits) return null;
 
   let normalized: string;
@@ -39,7 +39,7 @@ function normalizeWhatsAppPhone(value: string): string | null {
     return null;
   }
 
-  return /^\\+[1-9][0-9]{7,14}$/.test(normalized) ? normalized : null;
+  return /^\+[1-9][0-9]{7,14}$/.test(normalized) ? normalized : null;
 }
 
 /**
