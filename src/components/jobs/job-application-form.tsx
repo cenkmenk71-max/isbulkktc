@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, MessageCircle, ArrowUpRight } from "lucide-react";
 import { useActionState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { applyToJob } from "@/features/jobs/actions";
@@ -85,6 +85,22 @@ export function JobApplicationForm({
           <p className="job-application-confirmation-next">
             {t("messages.confirmationNext")}
           </p>
+
+          {state.whatsappHandoffUrl ? (
+            <div className="job-application-whatsapp-handoff">
+              <p>{t("messages.whatsappHandoffInstructions")}</p>
+              <a
+                className="button button-outline"
+                href={state.whatsappHandoffUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle size={16} aria-hidden="true" />
+                {t("messages.whatsappHandoffOpen")}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+          ) : null}
 
           {state.applicationId ? (
             <div className="job-application-reference">
