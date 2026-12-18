@@ -1,6 +1,6 @@
 begin;
 
-select plan(36);
+select plan(42);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -93,7 +93,7 @@ insert into public.jobs (
     'A sufficiently detailed summary for the manual admin delivery test role.',
     'A sufficiently detailed description for the manual admin delivery test role.',
     'full_time', 'remote', 'published', true, true,
-    'hr-admin@example.test',
+    null,
     'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
     pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
   ),
@@ -162,6 +162,14 @@ insert into public.jobs (
     'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
     pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
   );
+
+insert into public.admin_job_application_recipients (
+  job_id, recipient_email, configured_by
+) values (
+  'b8200000-0000-4000-8000-000000000001',
+  'hr-admin@example.test',
+  'b8000000-0000-4000-8000-000000000001'
+);
 
 insert into public.resumes (
   id, candidate_id, storage_path, original_filename, file_size_bytes, mime_type, status
@@ -255,6 +263,18 @@ select ok(
 );
 
 select is(
+  (
+    select item.value ->> 'application_contact_email'
+    from pg_catalog.jsonb_array_elements(
+      public.admin_list_application_delivery_jobs(100) -> 'items'
+    ) as item(value)
+    where item.value ->> 'job_id' = 'b8200000-0000-4000-8000-000000000001'
+  ),
+  'hr-admin@example.test',
+  'only the MFA-verified admin delivery queue returns the private recipient'
+);
+
+select is(
   public.admin_update_job_application_contact(
     'b8200000-0000-4000-8000-000000000002',
     ' HR-LEGACY@EXAMPLE.TEST '
@@ -275,28 +295,36 @@ select is(
 );
 
 select is(
+  (select recipient_email
+   from public.admin_job_application_recipients
+   where job_id = 'b8200000-0000-4000-8000-000000000002'),
+  'hr-legacy@example.test',
+  'the job-scoped employer recipient is saved in the private recipient table'
+);
+
+select is(
   (select application_contact_email
    from public.jobs
    where id = 'b8200000-0000-4000-8000-000000000002'),
-  'hr-legacy@example.test',
-  'the job-scoped employer recipient is saved on the platform listing'
+  null,
+  'configuring direct CV delivery never writes the recipient into the public jobs row'
 );
 
 select throws_ok(
-  $select public.admin_update_job_application_contact(
+  $$select public.admin_update_job_application_contact(
       'b8200000-0000-4000-8000-000000000004',
       'different@example.test'
-    )$,
+    )$$,
   '42501',
   null,
   'an active normal employer membership cannot be diverted to the admin direct-mail path'
 );
 
 select throws_ok(
-  $select public.admin_update_job_application_contact(
+  $$select public.admin_update_job_application_contact(
       'b8200000-0000-4000-8000-000000000006',
       'override@example.test'
-    )$,
+    )$$,
   '42501',
   null,
   'an admin-published listing with an active employer owner cannot be diverted to direct mail'
@@ -328,12 +356,23 @@ select lives_ok(
 
 select is(
   (
+    select recipient.recipient_email
+    from public.admin_job_application_recipients recipient
+    join public.jobs job on job.id = recipient.job_id
+    where job.slug = 'manual-test-job-with-delivery'
+  ),
+  'jobs-admin@example.test',
+  'admin bulk-created jobs persist the explicitly selected recipient privately'
+);
+
+select is(
+  (
     select application_contact_email
     from public.jobs
     where slug = 'manual-test-job-with-delivery'
   ),
-  'jobs-admin@example.test',
-  'admin bulk-created jobs persist the explicitly selected delivery recipient'
+  null,
+  'admin bulk creation does not expose its CV destination through jobs'
 );
 
 select is(
@@ -429,12 +468,12 @@ select is(
 );
 
 select lives_ok(
-  $select public.apply_to_job(
+  $$select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000006',
       'This admin-published listing belongs to a company with an active employer owner.',
       false,
       'b8300000-0000-4000-8000-000000000001'
-    )$,
+    )$$,
   'admin-published listings with an active employer owner still accept applications through the normal workflow'
 );
 
@@ -467,12 +506,29 @@ set local "request.jwt.claims" =
   '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 
 select ok(
+  not has_table_privilege('authenticated', 'public.admin_job_application_recipients', 'SELECT'),
+  'authenticated users cannot read private admin CV recipient records'
+);
+
+select ok(
+  not has_table_privilege('anon', 'public.admin_job_application_recipients', 'SELECT'),
+  'anonymous users cannot read private admin CV recipient records'
+);
+
+select throws_ok(
+  $$select recipient_email from public.admin_job_application_recipients$,
+  '42501',
+  null,
+  'authenticated users cannot query private admin CV recipient records directly'
+);
+
+select ok(
   not has_table_privilege('authenticated', 'public.direct_application_email_outbox', 'SELECT'),
   'authenticated users cannot read direct employer CV delivery records'
 );
 
 select throws_ok(
-  $select count(*) from public.direct_application_email_outbox$,
+  $$select count(*) from public.direct_application_email_outbox$,
   '42501',
   null,
   'authenticated users cannot query private direct employer CV delivery records'
