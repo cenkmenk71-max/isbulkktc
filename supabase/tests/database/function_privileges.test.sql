@@ -559,6 +559,7 @@ select is(
     'list_company_talent_pool(_company_id uuid, _search text, _location text, _skill text, _language text, _education text, _license text, _limit integer, _offset integer)',
     'list_my_application_notifications()',
     'list_my_applications()',
+    'list_my_applications_with_whatsapp_handoff()',
     'list_my_push_subscriptions()',
     'mark_application_viewed(_application_id uuid)',
     'register_push_subscription(_endpoint text, _p256dh text, _auth_key text, _user_agent text)',
