@@ -1539,7 +1539,7 @@
     "applicationDeliveryStatus": "Employer e-mail status",
     "applicationDeliveryStates": {
       "resume_missing": "CV missing",
-      "not_configured": "אין כתובת דוא״ל למועמדויות; השלימו את שליחת WhatsApp.",
+      "not_configured": "Employer recipient is not configured",
       "queued": "Queued for the employer",
       "provider_accepted": "E-mail sent to provider; delivery confirmation pending",
       "delivered": "E-mail delivered to the employer's mail server",
@@ -1556,7 +1556,7 @@
     "applicationWhatsappDeliveryStatus": "שליחת קורות חיים דרך WhatsApp",
     "applicationWhatsappDeliveryStates": {
       "not_requested": "לא ביקשת מסירה ב-WhatsApp",
-      "not_configured": "אין כתובת דוא״ל למועמדויות; השלימו את שליחת WhatsApp.",
+      "not_configured": "WhatsApp delivery is not configured",
       "resume_missing": "קורות החיים חסרים",
       "queued": "בתור של WhatsApp",
       "provider_accepted": "WhatsApp קיבל את ההודעה",
