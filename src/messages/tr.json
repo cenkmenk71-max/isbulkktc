@@ -1175,7 +1175,8 @@
       "confirmationNext": "Başvurunuz sisteme kaydedildi. İşverene gönderim ve e-posta teslimat durumunu Başvurularım bölümünden takip edebilirsiniz.",
       "confirmationDashboard": "Başvurularınızı takip edin",
       "dashboardLink": "Başvurularıma git",
-      "resumeRequired": "Başvurunun işverene iletilebilmesi için bir CV seçmeniz gerekir."
+      "resumeRequired": "Başvurunun işverene iletilebilmesi için bir CV seçmeniz gerekir.",
+      "deliveryNotConfigured": "Bu ilan için çevrim içi başvuru şu anda kullanılamıyor. İşverenin başvuru adresi henüz tanımlanmadı."
     }
   },
   "CVManagement": {
