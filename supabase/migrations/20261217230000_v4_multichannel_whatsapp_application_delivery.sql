@@ -396,6 +396,12 @@ $function$;
 -- WhatsApp. E-mail is still delivered independently whenever configured.
 drop function if exists public.apply_to_job(uuid, text, boolean, uuid);
 
+-- Remove legacy CV-less application wrappers so every candidate application
+-- must use the CV-backed, consent-aware entry point.
+drop function if exists public.apply_to_job(uuid, text);
+drop function if exists public.apply_to_job(uuid, text, boolean);
+drop function if exists public.apply_to_job(uuid, text, boolean, uuid);
+
 create or replace function public.apply_to_job(
   _job_id uuid,
   _cover_letter text,
