@@ -218,7 +218,7 @@ export default async function CandidateDashboardPage() {
                             : "applicationWhatsappDeliveryStates.not_configured",
                         )}
                       </dd>
-                      {application.whatsapp_delivery_status === "handoff_required" ? (
+                      {(application.whatsapp_delivery_status === "handoff_required" || application.whatsapp_delivery_status === "failed") ? (
                         <WhatsAppApplicationHandoffButton
                           applicationId={application.application_id}
                         />
