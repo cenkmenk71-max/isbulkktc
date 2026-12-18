@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Kostenloses Konto erstellen",
     "ctaNote": "Sie haben bereits ein Konto? Melden Sie sich an, um Kontaktdaten und Bewerbungsformular zu sehen.",
     "transparencyTitle": "Transparenz des Bewerbungsprozesses",
-    "transparencyBody": "Ihre Bewerbung wird direkt an das İşBul KKTC-Panel des Arbeitgebers übermittelt und der Arbeitgeber wird sofort benachrichtigt; den Status können Sie in Ihrem Bewerberpanel verfolgen.",
+    "transparencyBody": "Ihre Bewerbung wird auf der Plattform gespeichert. Der Lebenslauf wird an die verfügbare Unternehmens-E-Mail-Adresse übermittelt. Bei Auswahl von WhatsApp wird eine Nachricht vorbereitet; Sie müssen in WhatsApp auf Senden tippen.",
     "noResumeCardTitle": "Kein registrierter CV",
     "noResumeCardBody": "Laden Sie zuerst einen PDF-Lebenslauf hoch, bevor Sie Ihre Bewerbung absenden.",
     "messages": {
@@ -1164,7 +1164,7 @@
       "invalid": "Die Bewerbungsangaben sind ungültig. Bitte prüfen Sie sie und versuchen Sie es erneut.",
       "unauthorized": "Melden Sie sich an und erstellen Sie ein Bewerberprofil, bevor Sie sich bewerben.",
       "applyFailed": "Ihre Bewerbung konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
-      "applied": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie die E-Mail-Zustellung an den Arbeitgeber unter „Meine Bewerbungen“.",
+      "applied": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie E-Mail- und WhatsApp-Übergabe unter Meine Bewerbungen.",
       "contactEmailUnverified": "Diese E-Mail-Adresse ist nicht bestätigt und kann daher nicht geteilt werden. Öffnen Sie den Bestätigungslink in Ihrem Postfach und versuchen Sie es erneut.",
       "duplicate": "Sie haben sich bereits auf diese Stelle beworben.",
       "transitionFailed": "Der Bewerbungsstatus konnte nicht geändert werden.",
@@ -1172,14 +1172,17 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie den Versand an den Arbeitgeber und den E-Mail-Zustellstatus unter „Meine Bewerbungen“.",
+      "confirmationNext": "Ihre Bewerbung wurde gespeichert. Die E-Mail-Zustellung ist in der Warteschlange. Die WhatsApp-Nachricht wird erst nach Ihrem Tippen auf Senden an den Arbeitgeber übermittelt.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Wählen Sie einen Lebenslauf aus, damit der Arbeitgeber Ihre Bewerbung erhalten und prüfen kann.",
       "deliveryNotConfigured": "Für diese Anzeige ist noch keine gültige E-Mail-Adresse oder vom Arbeitgeber freigegebene WhatsApp-Nummer hinterlegt. Bitte versuchen Sie es später erneut.",
-      "whatsappConsentRequired": "Diese Anzeige nimmt Bewerbungen ausschließlich über WhatsApp an. Erlauben Sie die WhatsApp-Übermittlung, um Ihre Bewerbung abzusenden."
+      "whatsappConsentRequired": "Diese Anzeige nimmt Bewerbungen ausschließlich über WhatsApp an. Erlauben Sie die WhatsApp-Übermittlung, um Ihre Bewerbung abzusenden.",
+      "whatsappHandoffOpen": "Lebenslauf über WhatsApp senden",
+      "whatsappHandoffInstructions": "Prüfen Sie nach dem Öffnen von WhatsApp die Nachricht und den CV-Link und tippen Sie auf Senden. Vorher gilt die WhatsApp-Nachricht nicht als gesendet.",
+      "whatsappHandoffUnavailable": "Ihre Bewerbung wurde gespeichert, aber der WhatsApp-Link konnte nicht erstellt werden. Versuchen Sie es unter Meine Bewerbungen erneut."
     },
-    "whatsappDeliveryConsent": "Ich stimme zu, dass mein Lebenslauf und meine Bewerbungsdaten zusätzlich an die bestätigte WhatsApp-Bewerbungsnummer des Arbeitgebers gesendet werden."
+    "whatsappDeliveryConsent": "Ich bin damit einverstanden, meinen Lebenslauf und meine Bewerbungsdaten über WhatsApp an die in der Anzeige angegebene Bewerbungsnummer zu senden. Nach dem Öffnen von WhatsApp sende ich die Nachricht selbst."
   },
   "CVManagement": {
     "title": "Meine CVs",
@@ -1559,8 +1562,14 @@
       "sent": "Über WhatsApp gesendet",
       "delivered": "Im WhatsApp-Konto des Arbeitgebers zugestellt",
       "read": "Vom Empfänger gelesen",
-      "failed": "WhatsApp-Zustellung fehlgeschlagen"
-    }
+      "failed": "WhatsApp-Zustellung fehlgeschlagen",
+      "handoff_required": "Warten auf das Senden der WhatsApp-Nachricht"
+    },
+    "applicationWhatsappHandoffPrepare": "WhatsApp-Übergabe vorbereiten",
+    "applicationWhatsappHandoffPreparing": "Link wird vorbereitet…",
+    "applicationWhatsappHandoffOpen": "WhatsApp öffnen",
+    "applicationWhatsappHandoffInstructions": "Prüfen Sie die vorbereitete Nachricht in WhatsApp und tippen Sie auf Senden. Erst dann wird der Lebenslauf an den Arbeitgeber übermittelt.",
+    "applicationWhatsappHandoffUnavailable": "Der WhatsApp-Link konnte momentan nicht erstellt werden. Bitte versuchen Sie es später erneut."
   },
   "resumeRegister": {
     "label": "Diesen Lebenslauf für Bewerbungen registrieren",
