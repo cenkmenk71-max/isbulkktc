@@ -1,6 +1,6 @@
 begin;
 
-select plan(31);
+select plan(32);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -492,6 +492,18 @@ select is(
   ),
   null,
   'the candidate-facing job detail never exposes the admin-only recipient address'
+);
+
+select is(
+  (
+    select item.value ->> 'application_contact_email'
+    from pg_catalog.jsonb_array_elements(
+      public.search_public_jobs('', null, null, null, 1) -> 'jobs'
+    ) as item(value)
+    where item.value ->> 'slug' = 'manual-admin-delivery-role'
+  ),
+  null,
+  'the candidate-facing job search never exposes the admin-only recipient address'
 );
 
 reset role;
