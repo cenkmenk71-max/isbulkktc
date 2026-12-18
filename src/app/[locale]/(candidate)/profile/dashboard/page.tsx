@@ -19,6 +19,7 @@ import { CandidateJobEmailPreferenceControl } from "@/components/email/candidate
 import { getCandidateJobEmailPreference } from "@/features/candidates/email-job-preferences";
 import { listMyResumes } from "@/server/dal/resumes";
 import { ApplicationResumeAttachmentForm } from "@/features/candidates/application-resume-attachment-form";
+import { WhatsAppCvShareButton } from "@/features/candidates/whatsapp-cv-share-button";
 
 export const dynamic = "force-dynamic";
 export const metadata = noIndexMetadata;
@@ -34,6 +35,7 @@ type MyApplication = {
   resume_id: string | null;
   employer_delivery_status: string;
   whatsapp_delivery_status: string;
+  whatsapp_share_phone: string | null;
 };
 
 export default async function CandidateDashboardPage() {
@@ -59,6 +61,7 @@ export default async function CandidateDashboardPage() {
   } as const;
 
   const whatsappDeliveryStateKeys = {
+    candidate_action_required: "applicationWhatsappDeliveryStates.candidate_action_required",
     not_requested: "applicationWhatsappDeliveryStates.not_requested",
     not_configured: "applicationWhatsappDeliveryStates.not_configured",
     resume_missing: "applicationWhatsappDeliveryStates.resume_missing",
@@ -215,6 +218,16 @@ export default async function CandidateDashboardPage() {
                             ? whatsappDeliveryStateKeys[application.whatsapp_delivery_status as keyof typeof whatsappDeliveryStateKeys]
                             : "applicationWhatsappDeliveryStates.not_configured",
                         )}
+                        {application.whatsapp_delivery_status === "candidate_action_required" &&
+                        application.whatsapp_share_phone &&
+                        application.resume_id ? (
+                          <WhatsAppCvShareButton
+                            className="candidate-application-whatsapp-share"
+                            resumeId={application.resume_id}
+                            phone={application.whatsapp_share_phone}
+                            jobTitle={application.job_title}
+                          />
+                        ) : null}
                       </dd>
                     </div>
                   </dl>
