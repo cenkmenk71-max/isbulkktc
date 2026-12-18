@@ -234,6 +234,7 @@ select is(
       "requirements":"Relevant work experience.",
       "responsibilities":"Support the local team.",
       "jobType":"full_time",
+      "applicationContactEmail":"jobs@example.test",
       "workplaceMode":"hybrid",
       "district":"Girne"
     }]'::jsonb

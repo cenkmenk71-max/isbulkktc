@@ -20,8 +20,11 @@ client-visible environment variables.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: its publishable/anon client key.
    - `NEXT_PUBLIC_APP_URL`: `https://isbulkktc.com` (or the explicitly chosen
      canonical host).
-5. Never set a Supabase `service_role`/secret key as `NEXT_PUBLIC_*`; the app
-   does not require one for normal server-side requests.
+5. Never set a Supabase `service_role`/secret key as `NEXT_PUBLIC_*`.
+   The current Next.js server uses `SUPABASE_SERVICE_ROLE_KEY` only for
+   protected server-side database and Edge Function operations. Configure it
+   only as a protected Vercel Production environment variable; never read it in
+   client components, serialize it into page props, or log it.
 6. In Supabase Auth URL configuration, set the Site URL to the canonical HTTPS
    origin and allow `https://isbulkktc.com/auth/callback`. Add the canonical
    `www` callback only if `www` remains a supported host. Configure the actual
@@ -80,19 +83,30 @@ SUPABASE_ACCESS_TOKEN=... node scripts/set-turnstile-secret.mjs --disable
 
 ## 2. Apply database migrations safely
 
-This repository does **not** use the CLI's migration history. The hosted project
-has no `supabase_migrations` schema; the deploy tooling records applied
-migrations in its own ledger, `public._applied_migrations (id text primary key,
-applied_at timestamptz)`, where `id` is the migration filename, for example
-`20261112120000_v4_anon_write_throttle_peer_scopes.sql`.
+The hosted project has two migration registries that must be reconciled
+together:
 
-Because the CLI history is empty, `supabase db push` treats **every** file in
-`supabase/migrations/` as pending and re-runs it. The migrations are not
-idempotent — several run an unguarded `create trigger`, `create policy`, or
-`add constraint` — so a full re-run aborts partway and leaves the database
-half-applied. **Do not run `supabase db push` against Production.** It is safe
-only against an empty, throwaway database (a development branch), where it is
-the intended way to build the schema from scratch.
+- `public._applied_migrations (id text primary key, applied_at timestamptz)`
+  is the legacy exact-filename deployment ledger used by the production
+  runbook. Its `id` is the migration filename, for example
+  `20261112120000_v4_anon_write_throttle_peer_scopes.sql`.
+- `supabase_migrations.schema_migrations` is also present on Production and
+  contains Supabase CLI version-history rows. Do not assume it is empty.
+
+**Audit snapshot, 2026-12-18:** the custom ledger contained 64 exact filenames,
+the GitHub `main` branch contained 149 migration files, and the Supabase CLI
+history contained 136 version rows ending at `20261217201445`. Several files
+have been renamed, reconciled under alternate version identifiers, or applied
+out of band; therefore a filename missing from either ledger is not by itself
+proof that its SQL is pending.
+
+**Do not run `supabase db push` against Production.** The two histories do not
+currently agree, and the migration set contains non-idempotent operations such
+as unguarded `create trigger`, `create policy`, or `add constraint`.
+A bulk push or blanket `migration repair` can re-run applied SQL or hide an
+unapplied change. Use the CLI push only against an empty, throwaway database
+(a development branch), where it is the intended way to build the schema from
+scratch.
 
 Apply migrations one at a time from a developer terminal where the connection
 string and credentials stay local. Do not send personal access tokens or
@@ -102,14 +116,37 @@ string.
 1. Confirm the target project. Compare the project ref you are about to use with
    the Production ref recorded out-of-band; stop if they differ.
 2. Take the planned backup before applying anything.
-3. Read the ledger and compute the pending set yourself:
+3. Read both registries and classify every difference. Do not compute the
+   pending set from the custom ledger alone:
 
    ```bash
    psql "$DB_URL" -Atc 'select id from public._applied_migrations order by id'
+   supabase migration list --db-url "$DB_URL"
    ```
 
-   The pending set is every file in `supabase/migrations/` whose name is not in
-   that list. Review each pending file before applying it.
+   For each repository file missing from a registry, verify its SQL effects in
+   the live schema (`information_schema`, `pg_proc`, `pg_policies`, indexes,
+   constraints and data changes). Classify it as pending, already applied under
+   an alternate version/name, superseded, or intentionally removed. Only apply
+   files proven pending after dependency order and production backup are
+   confirmed. Record a history alias only after verifying the SQL has already
+   run; never fabricate a record to silence drift.
+### Application-delivery compatibility during rollout
+
+The production Vercel app on `main` currently calls
+`apply_to_job(uuid,text,boolean,uuid)`. The delivery migration must therefore
+be an **expand** migration: it creates the five-argument RPC for the new app
+and retains a four-argument compatibility wrapper that calls it with
+`_allow_whatsapp_delivery = false`. Do not drop that wrapper while any old
+Vercel instance may still be serving traffic. The two- and three-argument
+CV-less overloads remain removed. This avoids breaking applications during a
+database-first rollout and never silently opts an old client into WhatsApp.
+
+After the database expansion is verified, deploy the matching Edge Function,
+then the Vercel application. A later cleanup of the four-argument wrapper is
+a separate contract migration and must wait until all old app deployments and
+cached/server instances are retired.
+
 4. Apply each pending file in filename (timestamp) order, in a transaction, so a
    failure rolls back cleanly and a dropped statement is visible as an error:
 
@@ -120,21 +157,32 @@ string.
 
    Do not edit an already-applied file to make it re-runnable; add a new
    migration instead.
-5. Record the applied migration in the ledger with its exact filename. This
-   insert is what makes the next deploy treat the file as applied:
+5. Only after the SQL transaction succeeded and its live schema/data
+   effects were verified, update the Supabase CLI version history for the
+   migration's 14-digit version, then record the exact filename in the legacy
+   ledger. `migration repair` changes history only; it does not execute SQL:
 
    ```bash
+   supabase migration repair <14-digit-version> --status applied --db-url "$DB_URL"
    psql "$DB_URL" -v ON_ERROR_STOP=1 \
      -c "insert into public._applied_migrations (id) values ('<timestamp>_<name>.sql')"
    ```
+
+   Do not add a new standard-history version just because a matching filename
+   is absent. If the migration's effect is already present under an alternate
+   version/name, document the mapping and reconcile that history deliberately.
+   Do not delete/revert an older version to make the list look tidy unless its
+   SQL is proven not to be part of the production schema.
+
 6. Verify the deployed schema matches the file you applied — query
    `information_schema`/`pg_proc` for the tables, functions, and policies it
-   declares — then confirm the ledger and the directory agree:
+   declares — then confirm both history views agree:
 
    ```bash
+   supabase migration list --db-url "$DB_URL"
    ls supabase/migrations | sort > /tmp/files.txt
    psql "$DB_URL" -Atc 'select id from public._applied_migrations order by id' > /tmp/ledger.txt
-   diff /tmp/files.txt /tmp/ledger.txt   # expect no output
+   diff /tmp/files.txt /tmp/ledger.txt   # expect no output after full reconciliation
    ```
 
 Never use `db reset` against a hosted project. Never write a ledger row before
@@ -170,47 +218,66 @@ operator process.
 
 ## 4. Configure application notification delivery
 
-Application notifications are written to the in-app feed regardless of email
-configuration. The email worker is inactive until these production steps are
-completed. Do not paste secrets into SQL, source control, chat, or Vercel
-environment variables.
+Application events are always written to the in-app feed. E-mail delivery and
+direct CV delivery are separate worker paths and must be deployed with the
+matching database schema.
 
-1. Verify a sending domain in Resend and choose an owner-approved sender address.
-2. In the hosted Supabase project's Edge Function secrets, configure:
+1. Verify the sending domain in Resend and choose an owner-approved sender
+   address. Configure these values in the **Vercel Production** environment:
    - `RESEND_API_KEY`
    - `RESEND_FROM_EMAIL`
-   - `APP_URL` (the canonical HTTPS app origin)
-   - `NOTIFICATION_WORKER_TOKEN`: a dedicated random value (e.g.
-     `openssl rand -hex 32`). The worker compares the inbound bearer against it.
-     Do **not** rely on `SUPABASE_SERVICE_ROLE_KEY` for this comparison: Supabase
-     injects that value and the Management API will not return it, so it cannot
-     be stored in Vault for the cron job to send. The worker falls back to it only
-     when `NOTIFICATION_WORKER_TOKEN` is unset.
-   Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge
-   Functions. Never put the service-role key in Vercel or a `NEXT_PUBLIC_*`
-   variable.
-3. Deploy from the repository using the project-pinned CLI:
+   - `APP_URL=https://isbulkktc.com`
+   - `SUPABASE_SERVICE_ROLE_KEY` (server-only; required by the Next.js server
+     dispatcher and Supabase service client).
+
+   The current Next.js dispatcher forwards the Resend key, sender address and
+   canonical app URL to the Edge Function over an authenticated server-to-server
+   request. Do not duplicate those three values in Supabase Edge Function
+   secrets; stale copies there can hide missing or incorrect Vercel Production
+   configuration.
+
+2. Create a dedicated random `NOTIFICATION_WORKER_TOKEN` (for example,
+   `openssl rand -hex 32`). Configure it as a secret for the Supabase
+   `send-application-notifications` Edge Function and store the exact same
+   value in Supabase Vault as
+   `application_notification_worker_token`. Supabase injects
+   `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` into the Edge Function
+   runtime automatically. The Next.js Vercel `SUPABASE_SERVICE_ROLE_KEY`
+   must remain server-only: never prefix it with `NEXT_PUBLIC_`, use it in
+   client components, serialize it into page props, or log it.
+
+   `NOTIFICATION_WORKER_TOKEN` authenticates Supabase Cron to the Edge
+   Function. It is not the same as Vercel's `CRON_SECRET`, which authenticates
+   Vercel Cron routes. The worker accepts the dedicated token and the
+   server-to-server service-role bearer; do not remove either in-function
+   authorization check.
+
+3. Deploy the Edge Function from the same commit as the database and application
+   release, using the project-pinned CLI:
 
    ```powershell
    npm exec -- supabase functions deploy send-application-notifications --project-ref <production-project-ref>
    ```
 
-   `verify_jwt` is disabled at the gateway for this function because it checks
-   the exact service-role bearer value itself. Do not remove that in-function
-   check or expose the worker endpoint without it.
-4. In Supabase Database > Extensions, enable `pg_net` in the `extensions`
-   schema, plus `pg_cron` and Vault if they are not already enabled. `pg_net`
-   is non-relocatable: an existing installation in `public` cannot be moved
-   with `ALTER EXTENSION`. Re-creating it needs a planned maintenance window:
-   inspect pending requests, response data and scheduled callers before
-   disabling it. Do not drop/re-create it as an incidental deployment step.
-   Verify its extension schema before scheduling jobs. In Vault, store:
-   - `application_notification_function_url`: the project's Edge Function URL
-   - `application_notification_apikey`: the project's publishable key
-   - `application_notification_worker_token`: the same value as
-     `NOTIFICATION_WORKER_TOKEN`, used only as the function's bearer token
-5. In the SQL Editor, schedule the worker once per minute. This SQL contains
-   only Vault lookups, not secret values:
+   The gateway's `verify_jwt` setting is disabled because the function performs
+   its own exact bearer check. Do not expose the worker without that check.
+
+4. In Supabase Database > Extensions, verify `pg_net` is installed in the
+   `extensions` schema, with `pg_cron` and Vault enabled. `pg_net` is
+   non-relocatable: if installed in `public`, do not drop/re-create it as an
+   incidental deployment step. Inspect pending requests, response data and
+   scheduled callers first; schema relocation requires a planned maintenance
+   procedure.
+
+   Store these values in Vault (never literal secrets in SQL):
+   - `application_notification_function_url`: the production Edge Function URL
+   - `application_notification_apikey`: the project's publishable API key
+   - `application_notification_worker_token`: the same dedicated token as
+     the Edge Function's `NOTIFICATION_WORKER_TOKEN`
+
+5. Confirm there is exactly one active `send-application-notifications` Cron
+   job. If it is absent, create it in the SQL Editor. The schedule reads all
+   credentials from Vault:
 
    ```sql
    select cron.schedule(
@@ -242,20 +309,28 @@ environment variables.
    );
    ```
 
-6. Confirm scheduled executions in `cron.job_run_details` and monitor the
-   email outbox for pending/retried items. Claiming is limited to active
-   profiles with confirmed, non-empty email addresses. The in-app feed remains
-   the source of truth if email delivery is unavailable.
-7. Use synthetic accounts and a non-production project for a smoke test. Verify
-   one submission, first-view, and status-change notification in both the
-   in-app feed and intended test mailbox before enabling the production
-   schedule.
+   Do not create a duplicate schedule if the existing job is already active.
+   Inspect `cron.job` and `cron.job_run_details` after deployment.
 
-The worker retries transient failures with backoff. Resend idempotency keys
-reduce duplicate sends during retries but expire after 24 hours; email delivery
-is therefore best-effort and not an exactly-once guarantee. A successful Resend
-API response confirms provider acceptance, not inbox placement or that the
-recipient read the email.
+6. Verify the deployed worker's response contract includes the fields used by
+   the current Next.js dispatcher (`direct_*` and `whatsapp_*`). The Edge
+   Function must be on the same release as the database RPCs; an older worker
+   may return HTTP 200 for the old queue while never processing direct CV
+   outboxes.
+
+7. Run a synthetic application using a test candidate and a test employer
+   recipient. Require a matching outbox row, a successful worker claim, a
+   Resend message ID, and a signed Resend delivery webhook before reporting
+   `delivered`. A Cron HTTP 200 with `claimed: 0` means only that the worker
+   ran and found no eligible work; it does not prove a specific employer
+   received a message. The in-app feed remains available if e-mail delivery is
+   unavailable.
+
+The worker uses bounded retry/backoff and a stable outbox idempotency key.
+Resend API acceptance is not proof of inbox delivery; only the signed provider
+webhook can advance the application delivery state to `delivered`. Do not
+reset exhausted outbox records without first inspecting their provider response,
+destination, and retry history.
 
 To pause the schedule, find its job ID in `cron.job` and run
 `select cron.unschedule(<job-id>);`. Do not delete queued notification records.

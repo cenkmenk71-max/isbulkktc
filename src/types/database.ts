@@ -1307,12 +1307,82 @@ export type Database = {
         Args: { _jobs: Json };
         Returns: number;
       };
+      admin_list_application_delivery_jobs: {
+        Args: { _limit?: number };
+        Returns: Json;
+      };
+      admin_update_job_application_contact: {
+        Args: {
+          _job_id: string;
+          _recipient_email?: string | null;
+          _recipient_whatsapp_phone?: string | null;
+          _whatsapp_opt_in?: boolean;
+        };
+        Returns: Json;
+      };
+      claim_direct_application_email_outbox: {
+        Args: { _batch_size?: number };
+        Returns: {
+          outbox_id: string;
+          application_id: string;
+          recipient_email: string;
+          candidate_name: string;
+          job_title: string;
+          company_name: string;
+          cover_letter: string;
+          resume_storage_path: string;
+          resume_filename: string;
+          resume_mime_type: string;
+          resume_file_size_bytes: number;
+        }[];
+      };
+      finish_direct_application_email: {
+        Args: { _outbox_id: string; _provider_message_id: string | null; _error_code?: string | null };
+        Returns: undefined;
+      };
+      record_application_email_delivery_event: {
+        Args: { _provider_message_id: string; _event_type: string };
+        Returns: number;
+      };
+      claim_direct_application_whatsapp_outbox: {
+        Args: { _batch_size?: number };
+        Returns: {
+          outbox_id: string;
+          application_id: string;
+          recipient_phone: string;
+          candidate_name: string;
+          job_title: string;
+          company_name: string;
+          cover_letter: string;
+          resume_storage_path: string;
+          resume_filename: string;
+          resume_mime_type: string;
+          resume_file_size_bytes: number;
+        }[];
+      };
+      finish_direct_application_whatsapp: {
+        Args: {
+          _outbox_id: string;
+          _provider_message_id: string | null;
+          _error_code?: string | null;
+        };
+        Returns: boolean;
+      };
+      record_application_whatsapp_delivery_event: {
+        Args: { _provider_message_id: string | null; _event_type: string; _outbox_id?: string | null };
+        Returns: number;
+      };
+      attach_resume_to_application: {
+        Args: { _application_id: string; _resume_id: string };
+        Returns: boolean;
+      };
       apply_to_job: {
         Args: {
           _job_id: string;
-          _cover_letter?: string;
-          _share_contact_email?: boolean;
-          _resume_id?: string | null;
+          _cover_letter: string;
+          _share_contact_email: boolean;
+          _resume_id: string;
+          _allow_whatsapp_delivery: boolean;
         };
         Returns: string;
       };
@@ -1366,6 +1436,9 @@ export type Database = {
           application_status: string;
           submitted_at: string;
           first_viewed_at: string | null;
+          resume_id: string | null;
+          employer_delivery_status: string;
+          whatsapp_delivery_status: string;
         }[];
       };
       list_company_applications: {

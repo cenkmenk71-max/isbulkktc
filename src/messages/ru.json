@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Откликнуться на вакансию",
-    "description": "Отклик сохраняется на сайте и передаётся в кабинет работодателя.",
+    "description": "Заявка сохраняется на платформе. Резюме отправляется работодателю по электронной почте и/или WhatsApp в зависимости от настроенных каналов и ваших разрешений.",
     "coverLetterLabel": "Сопроводительное письмо (необязательно)",
     "coverLetterPlaceholder": "Кратко расскажите, почему вы подходите для этой должности.",
     "coverLetterHint": "До 5 000 символов. Проверьте данные перед отправкой.",
@@ -1164,7 +1164,7 @@
       "invalid": "Данные отклика некорректны. Проверьте их и повторите попытку.",
       "unauthorized": "Для отклика войдите в аккаунт и создайте профиль кандидата.",
       "applyFailed": "Не удалось отправить отклик. Повторите попытку позже.",
-      "applied": "Отклик успешно отправлен.",
+      "applied": "Ваша заявка сохранена. Отслеживайте доставку письма работодателю в разделе «Мои заявки».",
       "contactEmailUnverified": "Этот адрес эл. почты не подтверждён, поэтому им нельзя поделиться. Откройте ссылку подтверждения в почте и повторите попытку.",
       "duplicate": "Вы уже откликнулись на эту вакансию.",
       "transitionFailed": "Не удалось изменить статус отклика.",
@@ -1172,11 +1172,14 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
+      "confirmationNext": "Ваша заявка сохранена. Отслеживайте отправку работодателю и статус доставки письма в разделе «Мои заявки».",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
-      "resumeRequired": "Выберите резюме, чтобы работодатель получил и рассмотрел вашу заявку."
-    }
+      "resumeRequired": "Выберите резюме, чтобы работодатель получил и рассмотрел вашу заявку.",
+      "deliveryNotConfigured": "Для этой вакансии ещё не указан действительный адрес электронной почты или одобренный работодателем номер WhatsApp. Попробуйте позже.",
+      "whatsappConsentRequired": "Эта вакансия принимает заявки только через WhatsApp. Чтобы отправить заявку, разрешите доставку через WhatsApp."
+    },
+    "whatsappDeliveryConsent": "Я согласен(на) дополнительно отправить моё резюме и данные заявки на подтверждённый WhatsApp-номер работодателя для приёма заявок."
   },
   "CVManagement": {
     "title": "Мои резюме",
@@ -1519,7 +1522,45 @@
     "jobEmailEnabled": "Письма о новых вакансиях включены.",
     "jobEmailDisabled": "Письма о новых вакансиях отключены.",
     "jobEmailLoadFailed": "Не удалось безопасно загрузить настройки электронной почты. Изменения не внесены.",
-    "jobEmailSaveFailed": "Не удалось сохранить настройки электронной почты. Попробуйте ещё раз."
+    "jobEmailSaveFailed": "Не удалось сохранить настройки электронной почты. Попробуйте ещё раз.",
+    "applicationResumeLabel": "Резюме в заявке",
+    "applicationResumeAttached": "К заявке прикреплено резюме.",
+    "applicationResumeAttachedAndQueued": "Резюме прикреплено и поставлено в очередь отправки работодателю.",
+    "applicationResumeUntitled": "Резюме без названия",
+    "applicationResumePlaceholder": "Выберите резюме для этой заявки",
+    "applicationResumeAttach": "Прикрепить резюме к заявке",
+    "applicationResumeAttaching": "Прикрепление…",
+    "applicationResumeNoCv": "В этой заявке пока нет резюме.",
+    "applicationResumeUpload": "Загрузить резюме",
+    "applicationDeliveryStatus": "Статус электронной почты работодателю",
+    "applicationDeliveryStates": {
+      "resume_missing": "Резюме отсутствует",
+      "not_configured": "Получатель-работодатель ещё не настроен",
+      "queued": "Отправка работодателю в очереди",
+      "provider_accepted": "Письмо отправлено провайдеру; ожидается подтверждение доставки",
+      "delivered": "Письмо доставлено на почтовый сервер работодателя",
+      "delayed": "Доставка письма задерживается; система повторит отправку",
+      "bounced": "Письмо не доставлено; адрес получателя нужно проверить",
+      "complained": "Получатель пожаловался на письмо",
+      "failed": "Отправка письма не удалась; требуется проверка администратора"
+    },
+    "applicationResumeMessages": {
+      "invalid": "Выберите действительное резюме. Возможно, сначала его нужно загрузить.",
+      "unauthorized": "У вас нет разрешения прикреплять резюме к этой заявке.",
+      "attachFailed": "Не удалось прикрепить резюме. Обновите страницу и повторите попытку."
+    },
+    "applicationWhatsappDeliveryStatus": "Доставка резюме через WhatsApp",
+    "applicationWhatsappDeliveryStates": {
+      "not_requested": "Вы не запрашивали отправку через WhatsApp",
+      "not_configured": "Доставка через WhatsApp ещё не настроена",
+      "resume_missing": "Резюме отсутствует",
+      "queued": "В очереди WhatsApp",
+      "provider_accepted": "WhatsApp принял сообщение",
+      "sent": "Отправлено через WhatsApp",
+      "delivered": "Доставлено в WhatsApp работодателя",
+      "read": "Прочитано получателем",
+      "failed": "Не удалось доставить через WhatsApp"
+    }
   },
   "resumeImport": {
     "title": "Импортировать данные из резюме",
@@ -2186,7 +2227,8 @@
       "viewPackages": "Посмотреть пакеты",
       "publishApproved": "Опубликовать одобренное объявление",
       "publishing": "Публикация…",
-      "unspecified": "Не указано"
+      "unspecified": "Не указано",
+      "emailUnverified": "Подтвердите адрес электронной почты аккаунта работодателя перед отправкой вакансии на проверку."
     },
     "admin": {
       "title": "Очередь модерации вакансий",
@@ -2270,7 +2312,39 @@
       "bulkCreated": "Вакансии добавлены в очередь проверки. Создано:",
       "bulkCreateFailed": "Не удалось создать вакансии. Проверьте компанию и обязательные поля; возможно, такая вакансия уже существует.",
       "pendingStatus": "Ожидает проверки",
-      "selectJob": "Выбрать вакансию"
+      "selectJob": "Выбрать вакансию",
+      "applicationEmailField": "E-mail для заявок (необязательно)",
+      "applicationEmailPlaceholder": "hr@company.com",
+      "applicationEmailHint": "Если указан e-mail, резюме отправляется PDF-вложением. E-mail необязателен, если настроен одобренный работодателем номер WhatsApp.",
+      "deliveryTitle": "Доставка заявок и резюме",
+      "deliveryDesc": "Настройте e-mail и WhatsApp независимо. Если доступны оба канала, отправляется e-mail; WhatsApp используется только при явном согласии работодателя и разрешении кандидата. Адреса доставки резюме скрыты от кандидатов.",
+      "deliveryEmpty": "Нет объявлений платформы в очереди доставки заявок.",
+      "deliveryJobStatus": "Статус объявления: {status}",
+      "deliveryWithCv": "Заявки с резюме",
+      "deliveryWithoutCv": "Заявки без резюме",
+      "deliveryProviderAccepted": "Принято почтовым провайдером",
+      "deliveryConfirmed": "Подтверждена доставка",
+      "deliveryRecipientLabel": "Электронная почта работодателя для заявок",
+      "deliveryRecipientPlaceholder": "hr@company.com",
+      "deliverySave": "Сохранить каналы и поставить существующие заявки в очередь",
+      "deliverySaving": "Сохранение и постановка в очередь…",
+      "deliverySaved": "Сохранено. В очередь добавлено e-mail: {queued}, WhatsApp: {whatsappQueued}; в {withoutResume} заявках нет резюме.",
+      "deliveryMessages": {
+        "unauthorized": "Требуются права администратора и актуальная проверка MFA.",
+        "invalid": "Укажите действительный e-mail и/или номер WhatsApp. Для номера WhatsApp подтвердите явное согласие работодателя.",
+        "failed": "Не удалось сохранить адрес доставки. Обновите страницу и повторите попытку.",
+        "whatsappUnavailable": "Данные WhatsApp Business и утверждённый шаблон ещё не настроены. Сначала настройте Meta или сохраните вакансию только с адресом электронной почты."
+      },
+      "deliveryEyebrow": "ДОСТАВКА ЗАЯВОК",
+      "deliveryMustBeConfiguredFirst": "Сначала укажите реального получателя работодателя: e-mail и/или одобренный работодателем номер WhatsApp.",
+      "deliveryWhatsappRecipientLabel": "WhatsApp-номер работодателя для заявок",
+      "deliveryWhatsappRecipientPlaceholder": "+90 5xx xxx xx xx",
+      "deliveryWhatsappOptInLabel": "Подтверждаю, что номер принадлежит работодателю и работодатель явно согласился получать резюме кандидатов через WhatsApp.",
+      "deliveryWhatsappOptInHint": "Номер телефона в объявлении сам по себе не означает согласие на WhatsApp. Сохраняйте только номер с подтверждённым согласием работодателя.",
+      "deliveryWhatsappAccepted": "Принято WhatsApp",
+      "deliveryWhatsappPending": "Ожидает доставки WhatsApp",
+      "deliveryWhatsappDelivered": "Доставлено через WhatsApp",
+      "deliveryWhatsappProviderDisabled": "Доставка через WhatsApp пока не включена. Она станет доступна после настройки Meta Business API и утверждённого шаблона; доставка электронной почты продолжается независимо."
     }
   },
   "TalentPool": {

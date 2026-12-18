@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Auf diese Stelle bewerben",
-    "description": "Ihre Bewerbung wird auf der Website gespeichert und dem Arbeitgeberkonto übermittelt.",
+    "description": "Ihre Bewerbung wird auf der Plattform gespeichert. Ihr Lebenslauf wird je nach eingerichteten Kanälen und Ihren Einwilligungen per E-Mail und/oder WhatsApp an den Arbeitgeber übermittelt.",
     "coverLetterLabel": "Anschreiben (optional)",
     "coverLetterPlaceholder": "Erklären Sie kurz, warum Sie für diese Stelle geeignet sind.",
     "coverLetterHint": "Bis zu 5.000 Zeichen. Prüfen Sie Ihre Angaben vor dem Absenden.",
@@ -1164,7 +1164,7 @@
       "invalid": "Die Bewerbungsangaben sind ungültig. Bitte prüfen Sie sie und versuchen Sie es erneut.",
       "unauthorized": "Melden Sie sich an und erstellen Sie ein Bewerberprofil, bevor Sie sich bewerben.",
       "applyFailed": "Ihre Bewerbung konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
-      "applied": "Ihre Bewerbung wurde erfolgreich gesendet.",
+      "applied": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie die E-Mail-Zustellung an den Arbeitgeber unter „Meine Bewerbungen“.",
       "contactEmailUnverified": "Diese E-Mail-Adresse ist nicht bestätigt und kann daher nicht geteilt werden. Öffnen Sie den Bestätigungslink in Ihrem Postfach und versuchen Sie es erneut.",
       "duplicate": "Sie haben sich bereits auf diese Stelle beworben.",
       "transitionFailed": "Der Bewerbungsstatus konnte nicht geändert werden.",
@@ -1172,11 +1172,14 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
+      "confirmationNext": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie den Versand an den Arbeitgeber und den E-Mail-Zustellstatus unter „Meine Bewerbungen“.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
-      "resumeRequired": "Wählen Sie einen Lebenslauf aus, damit der Arbeitgeber Ihre Bewerbung erhalten und prüfen kann."
-    }
+      "resumeRequired": "Wählen Sie einen Lebenslauf aus, damit der Arbeitgeber Ihre Bewerbung erhalten und prüfen kann.",
+      "deliveryNotConfigured": "Für diese Anzeige ist noch keine gültige E-Mail-Adresse oder vom Arbeitgeber freigegebene WhatsApp-Nummer hinterlegt. Bitte versuchen Sie es später erneut.",
+      "whatsappConsentRequired": "Diese Anzeige nimmt Bewerbungen ausschließlich über WhatsApp an. Erlauben Sie die WhatsApp-Übermittlung, um Ihre Bewerbung abzusenden."
+    },
+    "whatsappDeliveryConsent": "Ich stimme zu, dass mein Lebenslauf und meine Bewerbungsdaten zusätzlich an die bestätigte WhatsApp-Bewerbungsnummer des Arbeitgebers gesendet werden."
   },
   "CVManagement": {
     "title": "Meine CVs",
@@ -1519,7 +1522,45 @@
     "jobEmailEnabled": "E-Mail-Hinweise zu neuen Stellen sind aktiviert.",
     "jobEmailDisabled": "E-Mail-Hinweise zu neuen Stellen sind deaktiviert.",
     "jobEmailLoadFailed": "Ihre E-Mail-Einstellung konnte nicht sicher geladen werden. Es wurde nichts geändert.",
-    "jobEmailSaveFailed": "Ihre E-Mail-Einstellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+    "jobEmailSaveFailed": "Ihre E-Mail-Einstellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "applicationResumeLabel": "Lebenslauf zur Bewerbung",
+    "applicationResumeAttached": "Ein Lebenslauf ist dieser Bewerbung beigefügt.",
+    "applicationResumeAttachedAndQueued": "Der Lebenslauf wurde beigefügt und zur Zustellung an den Arbeitgeber eingereiht.",
+    "applicationResumeUntitled": "Lebenslauf ohne Titel",
+    "applicationResumePlaceholder": "Lebenslauf für diese Bewerbung auswählen",
+    "applicationResumeAttach": "Lebenslauf an Bewerbung anhängen",
+    "applicationResumeAttaching": "Wird angehängt…",
+    "applicationResumeNoCv": "Diese Bewerbung enthält noch keinen Lebenslauf.",
+    "applicationResumeUpload": "Lebenslauf hochladen",
+    "applicationDeliveryStatus": "E-Mail-Status beim Arbeitgeber",
+    "applicationDeliveryStates": {
+      "resume_missing": "Lebenslauf fehlt",
+      "not_configured": "Arbeitgeber-Empfänger ist noch nicht eingerichtet",
+      "queued": "Für den Arbeitgeber eingereiht",
+      "provider_accepted": "E-Mail an Anbieter übergeben; Zustellbestätigung steht aus",
+      "delivered": "E-Mail an den Mailserver des Arbeitgebers zugestellt",
+      "delayed": "E-Mail-Zustellung verzögert; das System versucht es erneut",
+      "bounced": "E-Mail konnte nicht zugestellt werden; Empfängeradresse prüfen",
+      "complained": "Der Empfänger hat die E-Mail beanstandet",
+      "failed": "E-Mail-Zustellung fehlgeschlagen; Admin-Prüfung erforderlich"
+    },
+    "applicationResumeMessages": {
+      "invalid": "Wählen Sie einen gültigen Lebenslauf. Möglicherweise müssen Sie zuerst einen hochladen.",
+      "unauthorized": "Sie dürfen dieser Bewerbung keinen Lebenslauf hinzufügen.",
+      "attachFailed": "Der Lebenslauf konnte nicht angehängt werden. Aktualisieren Sie die Seite und versuchen Sie es erneut."
+    },
+    "applicationWhatsappDeliveryStatus": "WhatsApp-Lebenslaufzustellung",
+    "applicationWhatsappDeliveryStates": {
+      "not_requested": "WhatsApp-Zustellung wurde nicht angefordert",
+      "not_configured": "WhatsApp-Zustellung ist noch nicht eingerichtet",
+      "resume_missing": "Lebenslauf fehlt",
+      "queued": "In der WhatsApp-Warteschlange",
+      "provider_accepted": "WhatsApp hat die Nachricht angenommen",
+      "sent": "Über WhatsApp gesendet",
+      "delivered": "Im WhatsApp-Konto des Arbeitgebers zugestellt",
+      "read": "Vom Empfänger gelesen",
+      "failed": "WhatsApp-Zustellung fehlgeschlagen"
+    }
   },
   "resumeRegister": {
     "label": "Diesen Lebenslauf für Bewerbungen registrieren",
@@ -2186,7 +2227,8 @@
       "viewPackages": "Pakete anzeigen",
       "publishApproved": "Freigegebene Anzeige veröffentlichen",
       "publishing": "Wird veröffentlicht…",
-      "unspecified": "Nicht angegeben"
+      "unspecified": "Nicht angegeben",
+      "emailUnverified": "Bestätigen Sie die E-Mail-Adresse Ihres Arbeitgeberkontos, bevor Sie eine Anzeige zur Prüfung einreichen."
     },
     "admin": {
       "title": "Prüfwarteschlange für Stellenanzeigen",
@@ -2270,7 +2312,39 @@
       "bulkCreated": "Anzeigen wurden zur Prüfwarteschlange hinzugefügt. Erstellt:",
       "bulkCreateFailed": "Die Sammelerstellung ist fehlgeschlagen. Prüfen Sie Unternehmen und Pflichtfelder; möglicherweise existiert die Anzeige bereits.",
       "pendingStatus": "Prüfung ausstehend",
-      "selectJob": "Anzeige auswählen"
+      "selectJob": "Anzeige auswählen",
+      "applicationEmailField": "E-Mail für Bewerbungen (optional)",
+      "applicationEmailPlaceholder": "hr@company.com",
+      "applicationEmailHint": "Bei einer E-Mail-Adresse wird der Lebenslauf als PDF-Anhang gesendet. Eine E-Mail ist optional, wenn die vom Arbeitgeber freigegebene WhatsApp-Nummer eingerichtet ist.",
+      "deliveryTitle": "Zustellung von Bewerbungen und Lebensläufen",
+      "deliveryDesc": "Richten Sie E-Mail und WhatsApp unabhängig voneinander ein. Wenn beide verfügbar sind, wird eine E-Mail gesendet; WhatsApp nur mit ausdrücklicher Zustimmung des Arbeitgebers und Einwilligung des Bewerbers. CV-Zieladressen werden Bewerbern nicht angezeigt.",
+      "deliveryEmpty": "Keine Plattform-Stellen in der Bewerbungszustellungswarteschlange.",
+      "deliveryJobStatus": "Stellenstatus: {status}",
+      "deliveryWithCv": "Bewerbungen mit Lebenslauf",
+      "deliveryWithoutCv": "Bewerbungen ohne Lebenslauf",
+      "deliveryProviderAccepted": "Vom E-Mail-Anbieter angenommen",
+      "deliveryConfirmed": "Als zugestellt bestätigt",
+      "deliveryRecipientLabel": "E-Mail-Adresse des Arbeitgebers für Bewerbungen",
+      "deliveryRecipientPlaceholder": "hr@company.com",
+      "deliverySave": "Kanäle speichern und vorhandene Bewerbungen einreihen",
+      "deliverySaving": "Wird gespeichert und eingereiht…",
+      "deliverySaved": "Gespeichert. {queued} E-Mail- und {whatsappQueued} WhatsApp-CV-Zustellungen wurden eingereiht; bei {withoutResume} Bewerbungen fehlt der Lebenslauf.",
+      "deliveryMessages": {
+        "unauthorized": "Für diese Aktion sind Administratorrechte und eine aktuelle MFA-Prüfung erforderlich.",
+        "invalid": "Geben Sie eine gültige E-Mail-Adresse und/oder WhatsApp-Nummer ein. Bei einer WhatsApp-Nummer muss die ausdrückliche Zustimmung des Arbeitgebers bestätigt werden.",
+        "failed": "Der Zustellungsempfänger konnte nicht gespeichert werden. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
+        "whatsappUnavailable": "Die WhatsApp-Business-Zugangsdaten und die genehmigte Vorlage sind noch nicht eingerichtet. Konfigurieren Sie zuerst Meta oder speichern Sie die Anzeige nur mit einer E-Mail-Adresse."
+      },
+      "deliveryEyebrow": "BEWERBUNGSZUSTELLUNG",
+      "deliveryMustBeConfiguredFirst": "Richten Sie zuerst den tatsächlichen Empfänger des Arbeitgebers ein: E-Mail und/oder eine freigegebene WhatsApp-Nummer.",
+      "deliveryWhatsappRecipientLabel": "WhatsApp-Bewerbungsnummer des Arbeitgebers",
+      "deliveryWhatsappRecipientPlaceholder": "+90 5xx xxx xx xx",
+      "deliveryWhatsappOptInLabel": "Ich bestätige, dass diese Nummer dem Arbeitgeber gehört und der Arbeitgeber ausdrücklich dem Empfang von Bewerber-Lebensläufen per WhatsApp zugestimmt hat.",
+      "deliveryWhatsappOptInHint": "Eine Telefonnummer in der Anzeige ist allein keine WhatsApp-Einwilligung. Speichern Sie nur Nummern mit bestätigter Zustimmung des Arbeitgebers.",
+      "deliveryWhatsappAccepted": "Von WhatsApp angenommen",
+      "deliveryWhatsappPending": "WhatsApp-Zustellung ausstehend",
+      "deliveryWhatsappDelivered": "Über WhatsApp zugestellt",
+      "deliveryWhatsappProviderDisabled": "WhatsApp-Zustellung ist noch nicht aktiviert. Sie wird verfügbar, sobald die Meta-Business-API und eine genehmigte Vorlage eingerichtet sind; die E-Mail-Zustellung läuft unabhängig weiter."
     }
   },
   "TalentPool": {

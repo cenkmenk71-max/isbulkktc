@@ -54,6 +54,7 @@ function validApplicationForm(overrides: Record<string, string> = {}): FormData 
   return form({
     jobId: JOB,
     coverLetter: "Bu role uygun bir fintech ekibinde ürün geliştirdim.",
+    allowWhatsAppDelivery: "false",
     ...overrides,
   });
 }
@@ -182,7 +183,50 @@ test("applyToJob sends the parsed form to the RPC and reports applied", async ()
     _cover_letter: "Merhaba",
     _share_contact_email: false,
     _resume_id: RESUME,
+    _allow_whatsapp_delivery: false,
   });
+});
+
+
+test("applyToJob persists an explicit WhatsApp delivery consent choice", async () => {
+  signedIn({
+    tables: {
+      profiles: { data: fakeProfileRow({ id: USER }), error: null },
+      candidate_profiles: { data: { user_id: USER }, error: null },
+    },
+    rpcs: { apply_to_job: { data: APPLICATION, error: null } },
+  });
+
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = (async () => Response.json({
+    claimed: 0, sent: 0, failed: 0, employer_sent: 0,
+    employer_accepted_application_ids: [],
+    direct_claimed: 0, direct_sent: 0, direct_failed: 0,
+    direct_accepted_application_ids: [],
+    whatsapp_configured: false, whatsapp_claimed: 0, whatsapp_sent: 0,
+    whatsapp_failed: 0, whatsapp_accepted_application_ids: [],
+  })) as typeof fetch;
+  const restore = withEnv({
+    NEXT_PUBLIC_SUPABASE_URL: "https://uwmhquvzbilbfzdrlxmb.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "integration-service-role-key",
+    RESEND_API_KEY: "integration-resend-api-key",
+    RESEND_FROM_EMAIL: "İşBul KKTC <info@isbulkktc.com>",
+    APP_URL: "https://isbulkktc.com",
+  });
+
+  try {
+    const { applyToJob } = await actions();
+    const state = await applyToJob(
+      { status: "idle", message: "idle" },
+      validApplicationForm({ resumeId: RESUME, allowWhatsAppDelivery: "true" }),
+    );
+
+    assert.equal(state.status, "success");
+    assert.equal(rpcCalls("apply_to_job")[0].args._allow_whatsapp_delivery, true);
+  } finally {
+    globalThis.fetch = previousFetch;
+    restore();
+  }
 });
 
 test("a submitted CV is committed before the immediate secure email dispatch", async () => {
@@ -202,7 +246,18 @@ test("a submitted CV is committed before the immediate secure email dispatch", a
       headers: new Headers(init?.headers),
       body: JSON.parse(String(init?.body)) as Record<string, unknown>,
     });
-    return Response.json({ claimed: 2, sent: 2, failed: 0 });
+    return Response.json({
+      claimed: 2, sent: 2, failed: 0,
+      employer_sent: 1,
+      employer_accepted_application_ids: [APPLICATION],
+      direct_claimed: 1, direct_sent: 1, direct_failed: 0,
+      direct_accepted_application_ids: [APPLICATION],
+      whatsapp_configured: false,
+      whatsapp_claimed: 0,
+      whatsapp_sent: 0,
+      whatsapp_failed: 0,
+      whatsapp_accepted_application_ids: [],
+    });
   }) as typeof fetch;
   const restore = withEnv({
     NEXT_PUBLIC_SUPABASE_URL: "https://uwmhquvzbilbfzdrlxmb.supabase.co",
@@ -322,6 +377,7 @@ test("applyToJob accepts an empty optional cover letter when a CV is attached", 
     _cover_letter: "",
     _share_contact_email: false,
     _resume_id: RESUME,
+    _allow_whatsapp_delivery: false,
   });
 });
 
@@ -348,25 +404,41 @@ test("applyToJob attaches a registered parsed resume to the application", async 
     _cover_letter: "Bu role uygun bir fintech ekibinde ürün geliştirdim.",
     _share_contact_email: false,
     _resume_id: RESUME,
+    _allow_whatsapp_delivery: false,
   });
 });
 
 
-test("applyToJob maps each RPC error code to its own message", async () => {
-  const cases: [string, string][] = [
-    ["42501", "unauthorized"],
-    ["23505", "duplicate"],
-    ["22023", "applyFailed"],
-    ["XX000", "applyFailed"],
+test("applyToJob maps application and admin-recipient errors without leaking database messages", async () => {
+  const cases: Array<{ code: string; expected: string; message?: string }> = [
+    { code: "42501", expected: "unauthorized" },
+    { code: "23505", expected: "duplicate" },
+    { code: "22023", expected: "applyFailed", message: "The job is not open for applications." },
+    {
+      code: "22023",
+      expected: "deliveryNotConfigured",
+      message: "An e-mail or an opted-in WhatsApp destination must be configured for this listing.",
+    },
+    {
+      code: "22023",
+      expected: "whatsappConsentRequired",
+      message: "WhatsApp consent is required because this listing only accepts applications through WhatsApp.",
+    },
+    { code: "XX000", expected: "applyFailed" },
   ];
 
-  for (const [code, expected] of cases) {
+  for (const item of cases) {
     signedIn({
       tables: {
         profiles: { data: fakeProfileRow({ id: USER }), error: null },
         candidate_profiles: { data: { user_id: USER }, error: null },
       },
-      rpcs: { apply_to_job: { data: null, error: { code } } },
+      rpcs: {
+        apply_to_job: {
+          data: null,
+          error: { code: item.code, message: item.message ?? "Unexpected database failure." },
+        },
+      },
     });
 
     const { applyToJob } = await actions();
@@ -374,7 +446,7 @@ test("applyToJob maps each RPC error code to its own message", async () => {
       { status: "idle", message: "idle" },
       validApplicationForm({ resumeId: RESUME }),
     );
-    assert.equal(state.message, expected, `RPC code ${code}`);
+    assert.equal(state.message, item.expected, `RPC code ${item.code}: ${item.message ?? ""}`);
   }
 });
 

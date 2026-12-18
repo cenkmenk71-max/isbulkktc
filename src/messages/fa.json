@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "برای این موقعیت درخواست دهید",
-    "description": "درخواست شما در سایت ثبت و به حساب کارفرما تحویل داده می‌شود.",
+    "description": "درخواست شما در پلتفرم ثبت می‌شود. رزومه بر اساس کانال‌های تنظیم‌شده و مجوزهایی که می‌دهید از طریق ایمیل و/یا واتساپ برای کارفرما ارسال می‌شود.",
     "coverLetterLabel": "نامه معرفی (اختیاری)",
     "coverLetterPlaceholder": "به‌اختصار توضیح دهید چرا برای این موقعیت مناسب هستید.",
     "coverLetterHint": "حداکثر ۵۰۰۰ نویسه. پیش از ارسال اطلاعات را بررسی کنید.",
@@ -1164,7 +1164,7 @@
       "invalid": "اطلاعات درخواست معتبر نیست. آن‌ها را بررسی و دوباره تلاش کنید.",
       "unauthorized": "برای درخواست، وارد شوید و پروفایل متقاضی ایجاد کنید.",
       "applyFailed": "ارسال درخواست ممکن نشد. کمی بعد دوباره تلاش کنید.",
-      "applied": "درخواست شما با موفقیت ارسال شد.",
+      "applied": "درخواست شما ذخیره شد. وضعیت تحویل ایمیل به کارفرما را در بخش درخواست‌های من دنبال کنید.",
       "contactEmailUnverified": "این نشانی ایمیل تأیید نشده است و نمیتوان آن را به اشتراک گذاشت. پیوند تأیید را در صندوق ورودی خود باز کنید و دوباره تلاش کنید.",
       "duplicate": "پیش‌تر برای این موقعیت درخواست داده‌اید.",
       "transitionFailed": "وضعیت درخواست به‌روزرسانی نشد.",
@@ -1172,11 +1172,14 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
+      "confirmationNext": "درخواست شما ذخیره شد. ارسال به کارفرما و وضعیت تحویل ایمیل را در بخش درخواست‌های من دنبال کنید.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
-      "resumeRequired": "برای دریافت و بررسی درخواست شما توسط کارفرما، یک رزومه انتخاب کنید."
-    }
+      "resumeRequired": "برای دریافت و بررسی درخواست شما توسط کارفرما، یک رزومه انتخاب کنید.",
+      "deliveryNotConfigured": "هنوز ایمیل معتبر یا شماره واتساپی که کارفرما برای این آگهی تأیید کرده باشد تنظیم نشده است. بعداً دوباره تلاش کنید.",
+      "whatsappConsentRequired": "این آگهی فقط از طریق واتساپ درخواست می‌پذیرد. برای ثبت درخواست، ارسال از طریق واتساپ را تأیید کنید."
+    },
+    "whatsappDeliveryConsent": "موافقت می‌کنم رزومه و اطلاعات درخواست من نیز به شماره واتساپ تأییدشده کارفرما برای دریافت درخواست‌ها ارسال شود."
   },
   "CVManagement": {
     "title": "CVهای من",
@@ -1519,7 +1522,45 @@
     "jobEmailEnabled": "اعلان ایمیلی آگهی‌های جدید فعال شد.",
     "jobEmailDisabled": "اعلان ایمیلی آگهی‌های جدید غیرفعال شد.",
     "jobEmailLoadFailed": "تنظیم ایمیل شما به‌صورت امن بارگیری نشد. هیچ تغییری اعمال نشد.",
-    "jobEmailSaveFailed": "تنظیم ایمیل شما ذخیره نشد. دوباره تلاش کنید."
+    "jobEmailSaveFailed": "تنظیم ایمیل شما ذخیره نشد. دوباره تلاش کنید.",
+    "applicationResumeLabel": "رزومه پیوست‌شده به درخواست",
+    "applicationResumeAttached": "رزومه به این درخواست پیوست شد.",
+    "applicationResumeAttachedAndQueued": "رزومه پیوست و برای ارسال به کارفرما در صف قرار گرفت.",
+    "applicationResumeUntitled": "رزومه بدون عنوان",
+    "applicationResumePlaceholder": "رزومه موردنظر برای این درخواست را انتخاب کنید",
+    "applicationResumeAttach": "پیوست رزومه به درخواست",
+    "applicationResumeAttaching": "در حال پیوست…",
+    "applicationResumeNoCv": "این درخواست هنوز رزومه ندارد.",
+    "applicationResumeUpload": "بارگذاری رزومه",
+    "applicationDeliveryStatus": "وضعیت ایمیل کارفرما",
+    "applicationDeliveryStates": {
+      "resume_missing": "رزومه موجود نیست",
+      "not_configured": "گیرنده کارفرما هنوز تنظیم نشده است",
+      "queued": "در صف ارسال به کارفرما",
+      "provider_accepted": "ایمیل به سرویس ارسال شد؛ تأیید تحویل در انتظار است",
+      "delivered": "ایمیل به سرور ایمیل کارفرما تحویل شد",
+      "delayed": "تحویل ایمیل با تأخیر مواجه شده؛ سیستم دوباره تلاش می‌کند",
+      "bounced": "ایمیل تحویل نشد؛ نشانی گیرنده باید بررسی شود",
+      "complained": "گیرنده درباره ایمیل شکایت ثبت کرد",
+      "failed": "ارسال ایمیل ناموفق بود؛ بررسی مدیر لازم است"
+    },
+    "applicationResumeMessages": {
+      "invalid": "یک رزومه معتبر انتخاب کنید. ممکن است ابتدا نیاز به بارگذاری داشته باشید.",
+      "unauthorized": "اجازه پیوست رزومه به این درخواست را ندارید.",
+      "attachFailed": "پیوست رزومه انجام نشد. صفحه را تازه‌سازی و دوباره تلاش کنید."
+    },
+    "applicationWhatsappDeliveryStatus": "ارسال رزومه از طریق واتساپ",
+    "applicationWhatsappDeliveryStates": {
+      "not_requested": "ارسال واتساپ را درخواست نکرده‌اید",
+      "not_configured": "ارسال واتساپ هنوز تنظیم نشده است",
+      "resume_missing": "رزومه موجود نیست",
+      "queued": "در صف ارسال واتساپ",
+      "provider_accepted": "واتساپ پیام را پذیرفت",
+      "sent": "از طریق واتساپ ارسال شد",
+      "delivered": "به حساب واتساپ کارفرما تحویل شد",
+      "read": "توسط دریافت‌کننده خوانده شد",
+      "failed": "ارسال واتساپ ناموفق بود"
+    }
   },
   "resumeRegister": {
     "label": "ثبت این رزومه برای درخواست‌ها",
@@ -2186,7 +2227,8 @@
       "viewPackages": "مشاهده بسته‌ها",
       "publishApproved": "انتشار آگهی تأییدشده",
       "publishing": "در حال انتشار…",
-      "unspecified": "مشخص نشده"
+      "unspecified": "مشخص نشده",
+      "emailUnverified": "پیش از ارسال آگهی برای بررسی، نشانی ایمیل حساب کارفرمایی خود را تأیید کنید."
     },
     "admin": {
       "title": "صف بررسی آگهی‌ها",
@@ -2270,7 +2312,39 @@
       "bulkCreated": "آگهی‌ها به صف بررسی افزوده شدند. تعداد ایجادشده:",
       "bulkCreateFailed": "ایجاد گروهی آگهی انجام نشد. شرکت و فیلدهای ضروری را بررسی کنید؛ ممکن است آگهی تکراری باشد.",
       "pendingStatus": "در انتظار بررسی",
-      "selectJob": "انتخاب آگهی"
+      "selectJob": "انتخاب آگهی",
+      "applicationEmailField": "ایمیل دریافت درخواست (اختیاری)",
+      "applicationEmailPlaceholder": "hr@company.com",
+      "applicationEmailHint": "در صورت ثبت ایمیل، رزومه به‌صورت فایل PDF ارسال می‌شود. اگر شماره واتساپ مورد تأیید کارفرما تنظیم شده باشد، ایمیل الزامی نیست.",
+      "deliveryTitle": "تحویل درخواست و رزومه",
+      "deliveryDesc": "ایمیل و واتساپ را مستقل تنظیم کنید. اگر هر دو موجود باشند، ایمیل ارسال می‌شود؛ واتساپ فقط با رضایت صریح کارفرما و اجازه نامزد ارسال می‌شود. مقصدهای تحویل رزومه به نامزدها نمایش داده نمی‌شوند.",
+      "deliveryEmpty": "آگهی پلتفرمی در صف تحویل درخواست وجود ندارد.",
+      "deliveryJobStatus": "وضعیت آگهی: {status}",
+      "deliveryWithCv": "درخواست‌های دارای رزومه",
+      "deliveryWithoutCv": "درخواست‌های بدون رزومه",
+      "deliveryProviderAccepted": "پذیرفته‌شده توسط سرویس ایمیل",
+      "deliveryConfirmed": "تحویل تأییدشده",
+      "deliveryRecipientLabel": "ایمیل کارفرما برای دریافت درخواست",
+      "deliveryRecipientPlaceholder": "hr@company.com",
+      "deliverySave": "ذخیره کانال‌ها و افزودن درخواست‌های قبلی به صف",
+      "deliverySaving": "در حال ذخیره و افزودن به صف…",
+      "deliverySaved": "ذخیره شد. {queued} ارسال ایمیلی و {whatsappQueued} ارسال واتساپی در صف قرار گرفت؛ {withoutResume} درخواست رزومه ندارند.",
+      "deliveryMessages": {
+        "unauthorized": "برای این عملیات دسترسی مدیر با تأیید MFA معتبر لازم است.",
+        "invalid": "ایمیل معتبر و/یا شماره واتساپ وارد کنید. در صورت وارد کردن شماره واتساپ، رضایت صریح کارفرما را تأیید کنید.",
+        "failed": "ذخیره نشانی تحویل انجام نشد. صفحه را تازه‌سازی و دوباره تلاش کنید.",
+        "whatsappUnavailable": "اعتبارنامه‌های WhatsApp Business و الگوی تأییدشده آماده نیستند. ابتدا Meta را پیکربندی کنید یا آگهی را فقط با نشانی ایمیل ذخیره کنید."
+      },
+      "deliveryEyebrow": "تحویل درخواست‌ها",
+      "deliveryMustBeConfiguredFirst": "ابتدا گیرنده واقعی کارفرما را تنظیم کنید: ایمیل و/یا شماره واتساپ مورد تأیید کارفرما.",
+      "deliveryWhatsappRecipientLabel": "شماره واتساپ کارفرما برای دریافت درخواست",
+      "deliveryWhatsappRecipientPlaceholder": "+90 5xx xxx xx xx",
+      "deliveryWhatsappOptInLabel": "تأیید می‌کنم این شماره متعلق به کارفرماست و کارفرما صریحاً با دریافت رزومه متقاضیان از طریق واتساپ موافقت کرده است.",
+      "deliveryWhatsappOptInHint": "وجود شماره تلفن در آگهی به‌تنهایی به معنای رضایت واتساپ نیست. فقط شماره‌ای را ثبت کنید که رضایت کارفرما درباره آن تأیید شده است.",
+      "deliveryWhatsappAccepted": "پذیرفته‌شده توسط واتساپ",
+      "deliveryWhatsappPending": "در انتظار تحویل واتساپ",
+      "deliveryWhatsappDelivered": "تحویل‌شده از طریق واتساپ",
+      "deliveryWhatsappProviderDisabled": "ارسال واتساپ هنوز فعال نیست. پس از پیکربندی اتصال Meta Business API و الگوی تأییدشده در دسترس خواهد بود؛ ارسال ایمیل مستقل ادامه می‌یابد."
     }
   },
   "TalentPool": {

@@ -18,6 +18,8 @@ export function JobApplicationForm({
   companyName,
   contact,
   resumes = [],
+  emailApplicationAvailable = false,
+  whatsappApplicationAvailable = false,
 }: {
   jobId: string;
   slug: string;
@@ -25,6 +27,8 @@ export function JobApplicationForm({
   companyName?: string;
   contact: { email: string | null; emailConfirmed: boolean } | null;
   resumes?: ResumeRow[];
+  emailApplicationAvailable?: boolean;
+  whatsappApplicationAvailable?: boolean;
 }) {
   const locale = useLocale();
   const t = useTranslations("JobApplication");
@@ -166,6 +170,19 @@ export function JobApplicationForm({
         <p id="job-cover-letter-hint" className="job-application-hint">
           {t("coverLetterHint")}
         </p>
+
+        {whatsappApplicationAvailable ? (
+          <label className="job-application-whatsapp-consent" htmlFor="job-whatsapp-delivery-consent">
+            <input
+              id="job-whatsapp-delivery-consent"
+              name="allowWhatsAppDelivery"
+              type="checkbox"
+              value="true"
+              required={!emailApplicationAvailable}
+            />
+            <span>{t("whatsappDeliveryConsent")}</span>
+          </label>
+        ) : null}
 
         {attachableResumes.length > 0 ? (
           <>

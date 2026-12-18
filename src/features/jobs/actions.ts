@@ -190,10 +190,13 @@ export async function submitJobForReview(
   });
   if (error) {
     if (error.code === "42501") {
+      const detail = typeof error.message === "string" ? error.message.toLowerCase() : "";
       return {
         ...initialJobFormState,
         status: "error",
-        message: "unauthorized",
+        message: detail.includes("verified employer email address is required")
+          ? "emailUnverified"
+          : "unauthorized",
         jobId: saved.jobId,
       };
     }
@@ -418,6 +421,7 @@ export async function applyToJob(
     jobId: formData.get("jobId"),
     coverLetter: formData.get("coverLetter") ?? "",
     resumeId: selectedResumeId,
+    allowWhatsAppDelivery: ["on", "true"].includes(String(formData.get("allowWhatsAppDelivery") ?? "")),
   });
   if (!result.success) {
     return { ...initialApplicationFormState, status: "error", message: "invalid" };
@@ -443,6 +447,7 @@ export async function applyToJob(
     _cover_letter: result.data.coverLetter,
     _share_contact_email: false,
     _resume_id: result.data.resumeId,
+    _allow_whatsapp_delivery: result.data.allowWhatsAppDelivery,
   };
   const { data: applicationId, error } = await supabase.rpc("apply_to_job", rpcArgs);
   if (error) {
@@ -453,7 +458,20 @@ export async function applyToJob(
       return { ...initialApplicationFormState, status: "error", message: "duplicate" };
     }
     if (error.code === "22023") {
-      return { ...initialApplicationFormState, status: "error", message: "applyFailed" };
+      const detail = typeof error.message === "string" ? error.message.toLowerCase() : "";
+      const whatsappConsentRequired = detail.includes("whatsapp consent is required");
+      const deliveryNotConfigured =
+        detail.includes("destination must be configured") ||
+        detail.includes("delivery e-mail is configured");
+      return {
+        ...initialApplicationFormState,
+        status: "error",
+        message: whatsappConsentRequired
+          ? "whatsappConsentRequired"
+          : deliveryNotConfigured
+            ? "deliveryNotConfigured"
+            : "applyFailed",
+      };
     }
     console.error("Job application failed.", { code: error.code });
     return { ...initialApplicationFormState, status: "error", message: "applyFailed" };
@@ -470,11 +488,24 @@ export async function applyToJob(
     batchSize: 50,
     timeoutMs: 8_000,
   });
-  if (!delivery.ok && (delivery.status !== undefined || delivery.claimed > 0 || delivery.failed > 0)) {
+  if (!delivery.ok && (
+    delivery.status !== undefined ||
+    delivery.claimed > 0 ||
+    delivery.failed > 0 ||
+    delivery.directClaimed > 0 ||
+    delivery.directFailed > 0
+  )) {
     console.warn("Application was saved; e-mail notification remains queued.", {
       claimed: delivery.claimed,
       sent: delivery.sent,
       failed: delivery.failed,
+      directClaimed: delivery.directClaimed,
+      directSent: delivery.directSent,
+      directFailed: delivery.directFailed,
+      whatsappClaimed: delivery.whatsappClaimed,
+      whatsappSent: delivery.whatsappSent,
+      whatsappFailed: delivery.whatsappFailed,
+      employerSent: delivery.employerSent,
       status: delivery.status,
     });
   }
@@ -787,6 +818,7 @@ export async function adminBulkCreateJobs(
       jobType: job.jobType,
       workplaceMode: job.workplaceMode,
       district: job.district,
+      applicationContactEmail: job.applicationContactEmail,
     };
   });
 

@@ -30,13 +30,13 @@ where id in (
 
 select plan(85);
 
-insert into auth.users (id, email, raw_user_meta_data)
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data)
 values
-  ('10000000-0000-4000-8000-000000000001', 'candidate-a@example.test', '{"display_name":"Candidate A","account_type":"candidate"}'),
-  ('10000000-0000-4000-8000-000000000002', 'candidate-b@example.test', '{"display_name":"Candidate B","account_type":"candidate"}'),
-  ('10000000-0000-4000-8000-000000000003', 'company-a@example.test', '{"display_name":"Company A","account_type":"employer"}'),
-  ('10000000-0000-4000-8000-000000000004', 'company-b@example.test', '{"display_name":"Company B","account_type":"employer"}'),
-  ('10000000-0000-4000-8000-000000000005', 'admin@example.test', '{"display_name":"Admin"}');
+  ('10000000-0000-4000-8000-000000000001', 'candidate-a@example.test', now(), '{"display_name":"Candidate A","account_type":"candidate"}'),
+  ('10000000-0000-4000-8000-000000000002', 'candidate-b@example.test', now(), '{"display_name":"Candidate B","account_type":"candidate"}'),
+  ('10000000-0000-4000-8000-000000000003', 'company-a@example.test', now(), '{"display_name":"Company A","account_type":"employer"}'),
+  ('10000000-0000-4000-8000-000000000004', 'company-b@example.test', now(), '{"display_name":"Company B","account_type":"employer"}'),
+  ('10000000-0000-4000-8000-000000000005', 'admin@example.test', now(), '{"display_name":"Admin"}');
 
 update public.profiles
 set account_audience = 'candidate'

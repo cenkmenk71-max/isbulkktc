@@ -120,8 +120,22 @@ test("admin manual batch schema caps records and enforces complete platform list
     jobType: "full_time",
     workplaceMode: "hybrid",
     district: "Girne",
+    applicationContactEmail: "hr@example.com",
   };
   assert.equal(adminManualJobsSchema.safeParse([valid]).success, true);
+  assert.equal(
+    adminManualJobsSchema.safeParse([{ ...valid, applicationContactEmail: undefined }]).success,
+    true,
+    "admins may create a platform listing first and configure its private delivery recipient before publication",
+  );
+  assert.equal(
+    adminManualJobsSchema.safeParse([{ ...valid, applicationContactEmail: "" }]).success,
+    true,
+  );
+  assert.equal(
+    adminManualJobsSchema.safeParse([{ ...valid, applicationContactEmail: "not-an-email" }]).success,
+    false,
+  );
   assert.equal(adminManualJobsSchema.safeParse([{ ...valid, companyId: "bad-id" }]).success, false);
   assert.equal(adminManualJobsSchema.safeParse(Array.from({ length: 26 }, () => valid)).success, false);
 });
@@ -159,6 +173,14 @@ test("application input requires a CV and keeps the cover letter optional", () =
   const parsedWithoutCoverLetter = applyToJobSchema.parse({ jobId, resumeId });
   assert.equal(parsedWithoutCoverLetter.resumeId, resumeId);
   assert.equal(parsedWithoutCoverLetter.coverLetter, "");
+  assert.equal(parsedWithoutCoverLetter.allowWhatsAppDelivery, false);
+
+  const withWhatsAppConsent = applyToJobSchema.parse({
+    jobId,
+    resumeId,
+    allowWhatsAppDelivery: true,
+  });
+  assert.equal(withWhatsAppConsent.allowWhatsAppDelivery, true);
 
   assert.equal(
     applyToJobSchema.safeParse({
@@ -376,6 +398,8 @@ test("public job RPC results are validated as narrow listing DTOs", () => {
     published_at: "2026-10-20T12:00:00+00:00",
     expires_at: "2026-11-20T12:00:00+00:00",
     modified_at: "2026-10-22T09:30:00+00:00",
+    email_application_available: false,
+    whatsapp_application_available: false,
     publication_source: "platform",
     source_site: null,
     source_listing_url: null,

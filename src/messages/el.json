@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Υποβάλετε αίτηση για τη θέση",
-    "description": "Η αίτησή σας αποθηκεύεται στον ιστότοπο και παραδίδεται στον λογαριασμό του εργοδότη.",
+    "description": "Η αίτησή σας αποθηκεύεται στην πλατφόρμα. Το βιογραφικό αποστέλλεται στον εργοδότη μέσω e-mail ή/και WhatsApp, σύμφωνα με τα διαθέσιμα κανάλια και τις άδειες που δίνετε.",
     "coverLetterLabel": "Συνοδευτική επιστολή (προαιρετική)",
     "coverLetterPlaceholder": "Περιγράψτε σύντομα γιατί είστε κατάλληλοι για τη θέση.",
     "coverLetterHint": "Έως 5.000 χαρακτήρες. Ελέγξτε τα στοιχεία σας πριν από την αποστολή.",
@@ -1164,7 +1164,7 @@
       "invalid": "Τα στοιχεία της αίτησης δεν είναι έγκυρα. Ελέγξτε τα και δοκιμάστε ξανά.",
       "unauthorized": "Για να υποβάλετε αίτηση, συνδεθείτε και δημιουργήστε προφίλ υποψηφίου.",
       "applyFailed": "Δεν ήταν δυνατή η αποστολή της αίτησης. Δοκιμάστε ξανά σύντομα.",
-      "applied": "Η αίτησή σας υποβλήθηκε με επιτυχία.",
+      "applied": "Η αίτησή σας αποθηκεύτηκε. Παρακολουθήστε την παράδοση e-mail στον εργοδότη στην ενότητα «Οι αιτήσεις μου».",
       "contactEmailUnverified": "Αυτή η διεύθυνση email δεν έχει επιβεβαιωθεί, οπότε δεν μπορεί να κοινοποιηθεί. Ανοίξτε τον σύνδεσμο επιβεβαίωσης στα εισερχόμενά σας και δοκιμάστε ξανά.",
       "duplicate": "Έχετε ήδη υποβάλει αίτηση για αυτή τη θέση.",
       "transitionFailed": "Δεν ήταν δυνατή η ενημέρωση της κατάστασης της αίτησης.",
@@ -1172,11 +1172,14 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
+      "confirmationNext": "Η αίτησή σας αποθηκεύτηκε. Παρακολουθήστε την αποστολή προς τον εργοδότη και την κατάσταση παράδοσης e-mail στις αιτήσεις μου.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
-      "resumeRequired": "Επιλέξτε ένα βιογραφικό ώστε ο εργοδότης να λάβει και να εξετάσει την αίτησή σας."
-    }
+      "resumeRequired": "Επιλέξτε ένα βιογραφικό ώστε ο εργοδότης να λάβει και να εξετάσει την αίτησή σας.",
+      "deliveryNotConfigured": "Δεν έχει οριστεί ακόμη έγκυρο e-mail ή αριθμός WhatsApp εγκεκριμένος από τον εργοδότη για αυτήν την αγγελία. Δοκιμάστε ξανά αργότερα.",
+      "whatsappConsentRequired": "Αυτή η αγγελία δέχεται αιτήσεις μόνο μέσω WhatsApp. Επιτρέψτε την αποστολή μέσω WhatsApp για να υποβάλετε την αίτησή σας."
+    },
+    "whatsappDeliveryConsent": "Συμφωνώ να αποσταλούν επίσης το βιογραφικό μου και τα στοιχεία της αίτησής μου στον επιβεβαιωμένο αριθμό WhatsApp του εργοδότη για αιτήσεις."
   },
   "CVManagement": {
     "title": "Τα CV μου",
@@ -1519,7 +1522,45 @@
     "jobEmailEnabled": "Τα email για νέες θέσεις εργασίας ενεργοποιήθηκαν.",
     "jobEmailDisabled": "Τα email για νέες θέσεις εργασίας απενεργοποιήθηκαν.",
     "jobEmailLoadFailed": "Δεν ήταν δυνατή η ασφαλής φόρτωση της προτίμησής σας. Δεν άλλαξε καμία ρύθμιση.",
-    "jobEmailSaveFailed": "Δεν ήταν δυνατή η αποθήκευση της προτίμησής σας. Δοκιμάστε ξανά."
+    "jobEmailSaveFailed": "Δεν ήταν δυνατή η αποθήκευση της προτίμησής σας. Δοκιμάστε ξανά.",
+    "applicationResumeLabel": "Βιογραφικό στην αίτηση",
+    "applicationResumeAttached": "Έχει επισυναφθεί βιογραφικό στην αίτηση.",
+    "applicationResumeAttachedAndQueued": "Το βιογραφικό επισυνάφθηκε και μπήκε στην ουρά αποστολής προς τον εργοδότη.",
+    "applicationResumeUntitled": "Βιογραφικό χωρίς τίτλο",
+    "applicationResumePlaceholder": "Επιλέξτε βιογραφικό για αυτή την αίτηση",
+    "applicationResumeAttach": "Επισύναψη βιογραφικού στην αίτηση",
+    "applicationResumeAttaching": "Επισύναψη…",
+    "applicationResumeNoCv": "Αυτή η αίτηση δεν έχει ακόμη βιογραφικό.",
+    "applicationResumeUpload": "Μεταφόρτωση βιογραφικού",
+    "applicationDeliveryStatus": "Κατάσταση e-mail εργοδότη",
+    "applicationDeliveryStates": {
+      "resume_missing": "Λείπει βιογραφικό",
+      "not_configured": "Δεν έχει οριστεί παραλήπτης εργοδότη",
+      "queued": "Σε αναμονή αποστολής στον εργοδότη",
+      "provider_accepted": "Το e-mail στάλθηκε στον πάροχο· αναμένεται επιβεβαίωση παράδοσης",
+      "delivered": "Το e-mail παραδόθηκε στον διακομιστή αλληλογραφίας του εργοδότη",
+      "delayed": "Η παράδοση καθυστερεί· το σύστημα θα επαναλάβει",
+      "bounced": "Το e-mail δεν παραδόθηκε· ελέγξτε τη διεύθυνση",
+      "complained": "Ο παραλήπτης υπέβαλε παράπονο για το e-mail",
+      "failed": "Η αποστολή απέτυχε· απαιτείται έλεγχος διαχειριστή"
+    },
+    "applicationResumeMessages": {
+      "invalid": "Επιλέξτε έγκυρο βιογραφικό. Ίσως χρειάζεται πρώτα να ανεβάσετε ένα.",
+      "unauthorized": "Δεν έχετε δικαίωμα να επισυνάψετε βιογραφικό σε αυτή την αίτηση.",
+      "attachFailed": "Δεν ήταν δυνατή η επισύναψη. Ανανεώστε τη σελίδα και δοκιμάστε ξανά."
+    },
+    "applicationWhatsappDeliveryStatus": "Αποστολή βιογραφικού μέσω WhatsApp",
+    "applicationWhatsappDeliveryStates": {
+      "not_requested": "Δεν ζητήσατε αποστολή μέσω WhatsApp",
+      "not_configured": "Η αποστολή μέσω WhatsApp δεν έχει ρυθμιστεί",
+      "resume_missing": "Λείπει το βιογραφικό",
+      "queued": "Σε ουρά WhatsApp",
+      "provider_accepted": "Το WhatsApp αποδέχθηκε το μήνυμα",
+      "sent": "Απεστάλη μέσω WhatsApp",
+      "delivered": "Παραδόθηκε στον λογαριασμό WhatsApp του εργοδότη",
+      "read": "Διαβάστηκε από τον παραλήπτη",
+      "failed": "Αποτυχία αποστολής μέσω WhatsApp"
+    }
   },
   "resumeRegister": {
     "label": "Εγγραφή αυτού του βιογραφικού για αιτήσεις",
@@ -2186,7 +2227,8 @@
       "viewPackages": "Προβολή πακέτων",
       "publishApproved": "Δημοσίευση εγκεκριμένης αγγελίας",
       "publishing": "Δημοσίευση…",
-      "unspecified": "Δεν έχει καθοριστεί"
+      "unspecified": "Δεν έχει καθοριστεί",
+      "emailUnverified": "Επαληθεύστε τη διεύθυνση email του λογαριασμού εργοδότη σας πριν υποβάλετε αγγελία για έλεγχο."
     },
     "admin": {
       "title": "Ουρά ελέγχου αγγελιών",
@@ -2270,7 +2312,39 @@
       "bulkCreated": "Οι αγγελίες προστέθηκαν στην ουρά ελέγχου. Δημιουργήθηκαν:",
       "bulkCreateFailed": "Δεν ήταν δυνατή η μαζική δημιουργία. Ελέγξτε την εταιρεία και τα υποχρεωτικά πεδία· μπορεί να υπάρχει διπλότυπη αγγελία.",
       "pendingStatus": "Σε αναμονή ελέγχου",
-      "selectJob": "Επιλογή αγγελίας"
+      "selectJob": "Επιλογή αγγελίας",
+      "applicationEmailField": "E-mail παραλαβής αιτήσεων (προαιρετικό)",
+      "applicationEmailPlaceholder": "hr@company.com",
+      "applicationEmailHint": "Όταν υπάρχει e-mail, το βιογραφικό αποστέλλεται ως συνημμένο PDF. Το e-mail είναι προαιρετικό όταν έχει οριστεί αριθμός WhatsApp εγκεκριμένος από τον εργοδότη.",
+      "deliveryTitle": "Παράδοση αίτησης και βιογραφικού",
+      "deliveryDesc": "Ρυθμίστε ανεξάρτητα το e-mail και το WhatsApp. Όταν υπάρχουν και τα δύο, αποστέλλεται e-mail· το WhatsApp αποστέλλεται μόνο με ρητή συγκατάθεση εργοδότη και υποψηφίου. Οι διευθύνσεις παράδοσης CV δεν εμφανίζονται στους υποψηφίους.",
+      "deliveryEmpty": "Δεν υπάρχουν αγγελίες πλατφόρμας στην ουρά παράδοσης αιτήσεων.",
+      "deliveryJobStatus": "Κατάσταση αγγελίας: {status}",
+      "deliveryWithCv": "Αιτήσεις με βιογραφικό",
+      "deliveryWithoutCv": "Αιτήσεις χωρίς βιογραφικό",
+      "deliveryProviderAccepted": "Έγινε αποδοχή από τον πάροχο e-mail",
+      "deliveryConfirmed": "Επιβεβαιωμένη παράδοση",
+      "deliveryRecipientLabel": "E-mail εργοδότη για αιτήσεις",
+      "deliveryRecipientPlaceholder": "hr@company.com",
+      "deliverySave": "Αποθήκευση καναλιών και προσθήκη υπαρχουσών αιτήσεων στην ουρά",
+      "deliverySaving": "Αποθήκευση και προσθήκη στην ουρά…",
+      "deliverySaved": "Αποθηκεύτηκε. Σε ουρά: e-mail {queued}, WhatsApp {whatsappQueued}· {withoutResume} αιτήσεις δεν έχουν βιογραφικό.",
+      "deliveryMessages": {
+        "unauthorized": "Απαιτούνται δικαιώματα διαχειριστή και τρέχουσα επαλήθευση MFA.",
+        "invalid": "Εισαγάγετε έγκυρο e-mail ή/και αριθμό WhatsApp. Για αριθμό WhatsApp, επιβεβαιώστε τη ρητή συγκατάθεση του εργοδότη.",
+        "failed": "Δεν ήταν δυνατή η αποθήκευση του παραλήπτη. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.",
+        "whatsappUnavailable": "Τα διαπιστευτήρια WhatsApp Business και το εγκεκριμένο πρότυπο δεν είναι έτοιμα. Ρυθμίστε πρώτα τη Meta ή αποθηκεύστε την αγγελία μόνο με διεύθυνση email."
+      },
+      "deliveryEyebrow": "ΠΑΡΑΔΟΣΗ ΑΙΤΗΣΕΩΝ",
+      "deliveryMustBeConfiguredFirst": "Ορίστε πρώτα τον πραγματικό παραλήπτη του εργοδότη: e-mail ή/και εγκεκριμένο αριθμό WhatsApp.",
+      "deliveryWhatsappRecipientLabel": "Αριθμός WhatsApp του εργοδότη για αιτήσεις",
+      "deliveryWhatsappRecipientPlaceholder": "+90 5xx xxx xx xx",
+      "deliveryWhatsappOptInLabel": "Επιβεβαιώνω ότι ο αριθμός ανήκει στον εργοδότη και ότι ο εργοδότης έχει συμφωνήσει ρητά να λαμβάνει βιογραφικά μέσω WhatsApp.",
+      "deliveryWhatsappOptInHint": "Ένας αριθμός τηλεφώνου στην αγγελία δεν αποτελεί από μόνος του συγκατάθεση WhatsApp. Αποθηκεύστε μόνο αριθμό με επιβεβαιωμένη συγκατάθεση εργοδότη.",
+      "deliveryWhatsappAccepted": "Έγινε αποδοχή από το WhatsApp",
+      "deliveryWhatsappPending": "Εκκρεμεί παράδοση WhatsApp",
+      "deliveryWhatsappDelivered": "Παραδόθηκε μέσω WhatsApp",
+      "deliveryWhatsappProviderDisabled": "Η παράδοση μέσω WhatsApp δεν είναι ακόμη ενεργή. Θα γίνει διαθέσιμη όταν ρυθμιστούν η Meta Business API και το εγκεκριμένο πρότυπο· η αποστολή email συνεχίζεται ανεξάρτητα."
     }
   },
   "TalentPool": {

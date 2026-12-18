@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Apply for this role",
-    "description": "Your application is saved on the site and delivered to the employer's account.",
+    "description": "Your application is saved on the platform. Your CV is sent to the employer by e-mail and/or WhatsApp according to the configured channels and the permissions you give.",
     "coverLetterLabel": "Cover letter (optional)",
     "coverLetterPlaceholder": "Briefly tell the employer why you are a good fit.",
     "coverLetterHint": "Up to 5,000 characters. Review your details before sending.",
@@ -1164,7 +1164,7 @@
       "invalid": "The application details are invalid. Review them and try again.",
       "unauthorized": "Sign in and create a candidate profile before applying.",
       "applyFailed": "Your application could not be sent. Please try again shortly.",
-      "applied": "Your application was sent successfully.",
+      "applied": "Your application was saved. Track the employer e-mail delivery in My Applications.",
       "contactEmailUnverified": "This e-mail address is not verified, so it cannot be shared. Open the verification link in your inbox and try again.",
       "duplicate": "You have already applied for this role.",
       "transitionFailed": "The application status could not be updated.",
@@ -1172,11 +1172,14 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "The employer will review your application. You will receive status updates by e-mail and push notification.",
+      "confirmationNext": "Your application has been saved. Track employer dispatch and e-mail delivery status in My Applications.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
-      "resumeRequired": "Select a CV so the employer can receive and review your application."
-    }
+      "resumeRequired": "Select a CV so the employer can receive and review your application.",
+      "deliveryNotConfigured": "A valid e-mail address or employer-approved WhatsApp recipient has not been configured for this listing yet. Please try again later.",
+      "whatsappConsentRequired": "This listing currently accepts applications only through WhatsApp. Allow WhatsApp delivery to submit your application."
+    },
+    "whatsappDeliveryConsent": "I agree to also send my CV and application details to the employer's verified WhatsApp application number."
   },
   "CVManagement": {
     "title": "My CVs",
@@ -1519,7 +1522,45 @@
     "jobEmailEnabled": "Email announcements for new jobs are now enabled.",
     "jobEmailDisabled": "Email announcements for new jobs are now disabled.",
     "jobEmailLoadFailed": "Your email preference could not be loaded securely. No setting was changed.",
-    "jobEmailSaveFailed": "Your email preference could not be saved. Please try again."
+    "jobEmailSaveFailed": "Your email preference could not be saved. Please try again.",
+    "applicationResumeLabel": "CV attached to application",
+    "applicationResumeAttached": "A CV is attached to this application.",
+    "applicationResumeAttachedAndQueued": "The CV is attached and queued for delivery to the employer.",
+    "applicationResumeUntitled": "Untitled CV",
+    "applicationResumePlaceholder": "Choose the CV for this application",
+    "applicationResumeAttach": "Attach CV to application",
+    "applicationResumeAttaching": "Attaching…",
+    "applicationResumeNoCv": "This application does not have a CV yet.",
+    "applicationResumeUpload": "Upload a CV",
+    "applicationDeliveryStatus": "Employer e-mail status",
+    "applicationDeliveryStates": {
+      "resume_missing": "CV missing",
+      "not_configured": "Employer recipient is not configured",
+      "queued": "Queued for the employer",
+      "provider_accepted": "E-mail sent to provider; delivery confirmation pending",
+      "delivered": "E-mail delivered to the employer's mail server",
+      "delayed": "E-mail delivery is delayed; the system will retry",
+      "bounced": "E-mail could not be delivered; recipient address needs review",
+      "complained": "The recipient complained about the e-mail",
+      "failed": "E-mail delivery failed; admin review is required"
+    },
+    "applicationResumeMessages": {
+      "invalid": "Choose a valid CV. You may need to upload one first.",
+      "unauthorized": "You are not allowed to attach a CV to this application.",
+      "attachFailed": "The CV could not be attached. Refresh the page and try again."
+    },
+    "applicationWhatsappDeliveryStatus": "WhatsApp CV delivery",
+    "applicationWhatsappDeliveryStates": {
+      "not_requested": "You did not request WhatsApp delivery",
+      "not_configured": "WhatsApp delivery is not configured yet",
+      "resume_missing": "CV missing",
+      "queued": "Queued for WhatsApp",
+      "provider_accepted": "WhatsApp accepted the message",
+      "sent": "Sent through WhatsApp",
+      "delivered": "Delivered to the employer's WhatsApp account",
+      "read": "Read by the recipient",
+      "failed": "WhatsApp delivery failed"
+    }
   },
   "resumeImport": {
     "title": "Import from your CV",
@@ -2186,7 +2227,8 @@
       "viewPackages": "View packages",
       "publishApproved": "Publish approved listing",
       "publishing": "Publishing…",
-      "unspecified": "Not specified"
+      "unspecified": "Not specified",
+      "emailUnverified": "Verify your employer account email address before submitting a listing for review."
     },
     "admin": {
       "title": "Job moderation queue",
@@ -2270,7 +2312,39 @@
       "bulkCreated": "Listings were added to the review queue. Listings created:",
       "bulkCreateFailed": "Bulk listing creation failed. Check the selected company and required fields; a duplicate company listing may already exist.",
       "pendingStatus": "Awaiting review",
-      "selectJob": "Select listing"
+      "selectJob": "Select listing",
+      "applicationEmailField": "Application delivery e-mail (optional)",
+      "applicationEmailPlaceholder": "hr@company.com",
+      "applicationEmailHint": "When an e-mail is provided, the candidate's CV is sent as a PDF attachment. E-mail is optional when the employer's approved WhatsApp number is configured.",
+      "deliveryTitle": "Application and CV delivery",
+      "deliveryDesc": "Configure e-mail and WhatsApp independently. When both are available, e-mail is sent; WhatsApp is sent only with the employer's explicit opt-in and the candidate's WhatsApp consent. CV delivery destinations are never shown to candidates.",
+      "deliveryEmpty": "There are no platform listings in the application-delivery queue.",
+      "deliveryJobStatus": "Listing status: {status}",
+      "deliveryWithCv": "Applications with a CV",
+      "deliveryWithoutCv": "Applications missing a CV",
+      "deliveryProviderAccepted": "Accepted by e-mail provider",
+      "deliveryConfirmed": "Confirmed as delivered",
+      "deliveryRecipientLabel": "Employer application e-mail",
+      "deliveryRecipientPlaceholder": "hr@company.com",
+      "deliverySave": "Save channels and queue existing applications",
+      "deliverySaving": "Saving and queueing…",
+      "deliverySaved": "Saved. {queued} e-mail and {whatsappQueued} WhatsApp CV deliveries were queued; {withoutResume} applications still have no CV.",
+      "deliveryMessages": {
+        "unauthorized": "An administrator with current MFA verification is required.",
+        "invalid": "Enter a valid e-mail address and/or WhatsApp number. If a WhatsApp number is entered, verify the employer's explicit opt-in.",
+        "failed": "The delivery recipient could not be saved. Refresh and try again.",
+        "whatsappUnavailable": "WhatsApp Business credentials and the approved template are not ready. Configure Meta first, or save this listing with an email recipient only."
+      },
+      "deliveryEyebrow": "APPLICATION DELIVERY",
+      "deliveryMustBeConfiguredFirst": "Configure the real employer recipient first: e-mail and/or an employer-approved WhatsApp number.",
+      "deliveryWhatsappRecipientLabel": "Employer's WhatsApp application number",
+      "deliveryWhatsappRecipientPlaceholder": "+90 5xx xxx xx xx",
+      "deliveryWhatsappOptInLabel": "I confirm this number belongs to the employer and the employer has explicitly agreed to receive applicant CVs through WhatsApp.",
+      "deliveryWhatsappOptInHint": "A phone number shown on a listing is not WhatsApp consent by itself. Save only a number whose employer opt-in you have verified.",
+      "deliveryWhatsappAccepted": "Accepted by WhatsApp",
+      "deliveryWhatsappPending": "WhatsApp delivery pending",
+      "deliveryWhatsappDelivered": "Delivered through WhatsApp",
+      "deliveryWhatsappProviderDisabled": "WhatsApp delivery is not enabled yet. It will become available after the Meta Business API connection and approved template are configured; email delivery continues independently."
     }
   },
   "TalentPool": {

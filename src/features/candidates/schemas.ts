@@ -241,3 +241,9 @@ export type ResumeActionState = {
   status: "idle" | "error" | "success";
   message: string;
 };
+
+export type AttachApplicationResumeState = {
+  status: "idle" | "error" | "success";
+  message: "idle" | "invalid" | "unauthorized" | "attachFailed" | "attached";
+  deliveryQueued: boolean;
+};

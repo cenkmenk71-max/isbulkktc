@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Bu ilana başvurun",
-    "description": "Başvurunuz siteye kaydedilir ve ilgili işverenin hesabına iletilir.",
+    "description": "Başvurunuz siteye kaydedilir. CV'niz, yapılandırılmış kanallara ve verdiğiniz izinlere göre e-posta ve/veya WhatsApp üzerinden işverene iletilir.",
     "coverLetterLabel": "Ön yazı (isteğe bağlı)",
     "coverLetterPlaceholder": "Bu pozisyon için uygunluğunuzu kısaca paylaşın.",
     "coverLetterHint": "En fazla 5.000 karakter. Göndermeden önce bilgilerinizi kontrol edin.",
@@ -1164,7 +1164,7 @@
       "invalid": "Başvuru bilgileri geçerli değil. Lütfen kontrol edip tekrar deneyin.",
       "unauthorized": "Başvuru için giriş yapmanız ve aday profilinizi oluşturmanız gerekir.",
       "applyFailed": "Başvurunuz gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
-      "applied": "Başvurunuz başarıyla iletildi.",
+      "applied": "Başvurunuz kaydedildi. İşverene e-posta teslimatını Başvurularım bölümünden takip edebilirsiniz.",
       "contactEmailUnverified": "Bu e-posta adresi doğrulanmadığı için paylaşılamadı. Gelen kutunuzdaki doğrulama bağlantısını açıp tekrar deneyin.",
       "duplicate": "Bu ilana daha önce başvurdunuz.",
       "transitionFailed": "Başvuru durumu güncellenemedi.",
@@ -1172,11 +1172,14 @@
       "confirmationTitle": "Başvurunuz alındı",
       "confirmationJob": "{companyName}’deki “{jobTitle}” pozisyonuna başvurunuz alındı.",
       "confirmationId": "Başvuru: {applicationId}",
-      "confirmationNext": "İşveren başvurunuzu inceleyecek. Durum güncellemelerini e-posta ve push bildirimle alacaksınız.",
+      "confirmationNext": "Başvurunuz sisteme kaydedildi. İşverene gönderim ve e-posta teslimat durumunu Başvurularım bölümünden takip edebilirsiniz.",
       "confirmationDashboard": "Başvurularınızı takip edin",
       "dashboardLink": "Başvurularıma git",
-      "resumeRequired": "Başvurunun işverene iletilebilmesi için bir CV seçmeniz gerekir."
-    }
+      "resumeRequired": "Başvurunun işverene iletilebilmesi için bir CV seçmeniz gerekir.",
+      "deliveryNotConfigured": "Bu ilan için geçerli bir e-posta veya işveren onaylı WhatsApp alıcısı henüz tanımlanmamış. Lütfen daha sonra tekrar deneyin.",
+      "whatsappConsentRequired": "Bu ilan yalnızca WhatsApp üzerinden başvuru alıyor. Başvurunun iletilmesi için WhatsApp iznini işaretleyin."
+    },
+    "whatsappDeliveryConsent": "CV'min ve başvuru bilgilerimin işverenin doğrulanmış WhatsApp başvuru hattına da gönderilmesini kabul ediyorum."
   },
   "CVManagement": {
     "title": "CV'lerim",
@@ -1519,7 +1522,45 @@
     "jobEmailEnabled": "Yeni iş ilanları için e-posta bildiriminiz açıldı.",
     "jobEmailDisabled": "Yeni iş ilanları için e-posta bildiriminiz kapatıldı.",
     "jobEmailLoadFailed": "E-posta tercihiniz şu anda güvenli şekilde yüklenemedi. Ayar değiştirilemedi.",
-    "jobEmailSaveFailed": "E-posta tercihiniz kaydedilemedi. Lütfen yeniden deneyin."
+    "jobEmailSaveFailed": "E-posta tercihiniz kaydedilemedi. Lütfen yeniden deneyin.",
+    "applicationResumeLabel": "Başvurudaki CV",
+    "applicationResumeAttached": "CV başvuruya eklendi.",
+    "applicationResumeAttachedAndQueued": "CV başvuruya eklendi ve işverene gönderim kuyruğuna alındı.",
+    "applicationResumeUntitled": "Adsız CV",
+    "applicationResumePlaceholder": "Başvuruda kullanacağınız CV'yi seçin",
+    "applicationResumeAttach": "CV'yi başvuruya ekle",
+    "applicationResumeAttaching": "Ekleniyor…",
+    "applicationResumeNoCv": "Bu başvuruda henüz CV yok.",
+    "applicationResumeUpload": "CV yükle",
+    "applicationDeliveryStatus": "İşverene e-posta durumu",
+    "applicationDeliveryStates": {
+      "resume_missing": "CV eksik",
+      "not_configured": "İşveren alıcısı henüz tanımlanmadı",
+      "queued": "İşverene gönderim sırada",
+      "provider_accepted": "E-posta gönderildi; teslimat teyidi bekleniyor",
+      "delivered": "E-posta işveren sunucusuna teslim edildi",
+      "delayed": "E-posta teslimatı gecikti; sistem yeniden deneyecek",
+      "bounced": "E-posta teslim edilemedi; adres kontrol edilmeli",
+      "complained": "E-posta alıcısı şikâyet bildirdi",
+      "failed": "E-posta gönderimi başarısız; admin kontrolü gerekiyor"
+    },
+    "applicationResumeMessages": {
+      "invalid": "Geçerli bir CV seçin. CV'nizi önce yüklemeniz gerekebilir.",
+      "unauthorized": "Bu başvuruya CV ekleme yetkiniz bulunmuyor.",
+      "attachFailed": "CV başvuruya eklenemedi. Sayfayı yenileyip tekrar deneyin."
+    },
+    "applicationWhatsappDeliveryStatus": "WhatsApp CV teslimatı",
+    "applicationWhatsappDeliveryStates": {
+      "not_requested": "WhatsApp teslimatına izin vermediniz",
+      "not_configured": "WhatsApp teslimatı henüz yapılandırılmadı",
+      "resume_missing": "CV eksik",
+      "queued": "WhatsApp gönderim kuyruğunda",
+      "provider_accepted": "WhatsApp mesajı kabul etti",
+      "sent": "WhatsApp üzerinden gönderildi",
+      "delivered": "İşverenin WhatsApp hesabına teslim edildi",
+      "read": "Alıcı tarafından okundu",
+      "failed": "WhatsApp teslimatı başarısız"
+    }
   },
   "resumeRegister": {
     "label": "Bu CV'yi başvurularımda kullan",
@@ -2186,7 +2227,8 @@
       "viewPackages": "Paketleri görüntüle",
       "publishApproved": "Onaylanan ilanı yayımla",
       "publishing": "Yayımlanıyor…",
-      "unspecified": "Belirtilmemiş"
+      "unspecified": "Belirtilmemiş",
+      "emailUnverified": "İlanı incelemeye göndermeden önce işveren hesabınızın e-posta adresini doğrulamanız gerekiyor."
     },
     "admin": {
       "title": "İlan inceleme kuyruğu",
@@ -2270,7 +2312,39 @@
       "bulkCreated": "İlanlar inceleme kuyruğuna eklendi. Eklenen ilan sayısı:",
       "bulkCreateFailed": "Toplu ilan oluşturulamadı. Şirketi ve zorunlu alanları kontrol edin; aynı şirkette yinelenen ilan bağlantısı bulunmamalıdır.",
       "pendingStatus": "İnceleme bekliyor",
-      "selectJob": "İlanı seç"
+      "selectJob": "İlanı seç",
+      "applicationEmailField": "Başvuru teslimat e-postası (isteğe bağlı)",
+      "applicationEmailPlaceholder": "ik@sirket.com",
+      "applicationEmailHint": "E-posta adresi varsa adayın CV'si PDF eki olarak gönderilir. E-posta zorunlu değildir; işverenin onayladığı WhatsApp hattı da kullanılabilir.",
+      "deliveryTitle": "Başvuru ve CV teslimatı",
+      "deliveryDesc": "E-posta ve WhatsApp kanallarını ayrı ayrı tanımlayın. İkisi de varsa e-posta gönderilir; WhatsApp ise işverenin açık onayı ve adayın WhatsApp izniyle gönderilir. CV teslimat adresleri adaylara gösterilmez.",
+      "deliveryEmpty": "Başvuru teslimatı için listelenecek platform ilanı bulunmuyor.",
+      "deliveryJobStatus": "İlan durumu: {status}",
+      "deliveryWithCv": "CV bulunan başvuru",
+      "deliveryWithoutCv": "CV eksik başvuru",
+      "deliveryProviderAccepted": "E-posta sağlayıcısının kabul ettiği",
+      "deliveryConfirmed": "Teslim edildiği doğrulanan",
+      "deliveryRecipientLabel": "İşverenin başvuru e-posta adresi",
+      "deliveryRecipientPlaceholder": "ik@sirket.com",
+      "deliverySave": "Kanalları kaydet ve mevcut başvuruları kuyruğa al",
+      "deliverySaving": "Kaydediliyor ve kuyruğa alınıyor…",
+      "deliverySaved": "Kaydedildi. {queued} e-posta ve {whatsappQueued} WhatsApp CV gönderimi kuyruğa eklendi; {withoutResume} başvuruda CV eksik.",
+      "deliveryMessages": {
+        "unauthorized": "Bu işlem için MFA doğrulamalı admin yetkisi gerekir.",
+        "invalid": "Geçerli bir e-posta ve/veya WhatsApp numarası girin. WhatsApp numarası kullanılıyorsa işverenin açık onayını doğrulayın.",
+        "failed": "Teslimat adresi kaydedilemedi. Sayfayı yenileyip tekrar deneyin.",
+        "whatsappUnavailable": "WhatsApp Business bağlantısı ve onaylı şablon hazır değil. Meta yapılandırılana kadar yalnızca e-posta alıcısı tanımlayarak devam edin."
+      },
+      "deliveryEyebrow": "BAŞVURU TESLİMATI",
+      "deliveryMustBeConfiguredFirst": "Önce gerçek işveren alıcısını tanımlayın: e-posta ve/veya işveren onaylı WhatsApp numarası.",
+      "deliveryWhatsappRecipientLabel": "İşverenin başvuru WhatsApp numarası",
+      "deliveryWhatsappRecipientPlaceholder": "+90 5xx xxx xx xx",
+      "deliveryWhatsappOptInLabel": "Bu numaranın işverene ait olduğunu ve işverenin aday CV'lerini WhatsApp üzerinden almayı açıkça kabul ettiğini doğruluyorum.",
+      "deliveryWhatsappOptInHint": "İlan üzerindeki telefon numarası tek başına WhatsApp izni sayılmaz. Yalnızca işverenin açık onayını doğruladığınız numarayı kaydedin.",
+      "deliveryWhatsappAccepted": "WhatsApp sağlayıcısının kabul ettiği",
+      "deliveryWhatsappPending": "WhatsApp teslimatı bekleyen",
+      "deliveryWhatsappDelivered": "WhatsApp'a teslim edilen",
+      "deliveryWhatsappProviderDisabled": "WhatsApp teslimatı henüz etkin değil. Meta Business API bağlantısı ve onaylı şablon yapılandırılınca kullanılabilecek; e-posta teslimatı bundan bağımsız sürer."
     }
   },
   "TalentPool": {

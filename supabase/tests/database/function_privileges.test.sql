@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(45);
+select plan(48);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -363,6 +363,40 @@ select ok(
 );
 
 select ok(
+  to_regprocedure('public.apply_to_job(uuid, text)') is null,
+  'the stale two-argument apply_to_job wrapper is absent'
+);
+
+select ok(
+  to_regprocedure('public.apply_to_job(uuid, text, boolean, uuid)') is not null
+  and has_function_privilege(
+    'authenticated',
+    'public.apply_to_job(uuid, text, boolean, uuid)',
+    'EXECUTE'
+  )
+  and not has_function_privilege(
+    'anon',
+    'public.apply_to_job(uuid, text, boolean, uuid)',
+    'EXECUTE'
+  )
+  and not has_function_privilege(
+    'service_role',
+    'public.apply_to_job(uuid, text, boolean, uuid)',
+    'EXECUTE'
+  ),
+  'the four-argument compatibility wrapper preserves the deployed app without allowing clients to claim WhatsApp consent'
+);
+
+select ok(
+  (
+    select p.pronargdefaults = 1
+    from pg_proc p
+    where p.oid = to_regprocedure('public.apply_to_job(uuid, text, boolean, uuid)')
+  ),
+  'the four-argument compatibility wrapper preserves the legacy optional resume_id default'
+);
+
+select ok(
   has_function_privilege('authenticated', 'public.activate_user_account_type(public.account_type)', 'EXECUTE')
   and not has_function_privilege('anon', 'public.activate_user_account_type(public.account_type)', 'EXECUTE'),
   'only authenticated users can activate their own workspace type through the guarded RPC'
@@ -460,6 +494,7 @@ select is(
     'admin_delete_faq_entry(_id uuid)',
     'admin_delete_talent_pool_entry(_entry_id uuid)',
     'admin_get_job_moderation_context(_job_ids uuid[])',
+    'admin_list_application_delivery_jobs(_limit integer)',
     'admin_list_company_records_page(_search text, _status text, _limit integer, _offset integer)',
     'admin_list_company_verifications()',
     'admin_list_faq_entries()',
@@ -480,13 +515,16 @@ select is(
     'admin_save_job_package(_package_id uuid, _code text, _display_name text, _description text, _max_active_jobs integer, _job_duration_days integer, _is_active boolean)',
     'admin_save_payment_instructions(_beneficiary_name text, _bank_name text, _iban_restricted_value text, _currency text, _instructions text, _active_from timestamp with time zone, _active_to timestamp with time zone, _created_by uuid)',
     'admin_set_user_account_type(_user_id uuid, _account_type account_type, _enabled boolean)',
+    'admin_set_whatsapp_application_delivery_enabled(_enabled boolean, _template_name text, _template_language text)',
+    'admin_update_job_application_contact(_job_id uuid, _recipient_email text, _recipient_whatsapp_phone text, _whatsapp_opt_in boolean)',
     'admin_upsert_directory_company(_directory_entry_id text, _name text, _categories text[], _logo_file text, _logo_domain text, _logo_width integer, _logo_height integer, _locations jsonb)',
     'admin_upsert_faq_entry(_id uuid, _locale text, _question text, _answer text, _sort_order integer, _is_published boolean)',
     'admin_upsert_listing_plan(_code text, _audience text, _name text, _blurb text, _features text[], _color text, _listing_count integer, _price_1 integer, _price_7 integer, _price_30 integer, _is_active boolean, _sort_order integer)',
     'admin_upsert_site_content(_content_key text, _locale text, _document jsonb)',
-    'apply_to_job(_job_id uuid, _cover_letter text)',
     'apply_to_job(_job_id uuid, _cover_letter text, _share_contact_email boolean, _resume_id uuid)',
+    'apply_to_job(_job_id uuid, _cover_letter text, _share_contact_email boolean, _resume_id uuid, _allow_whatsapp_delivery boolean)',
     'archive_conversation(_conversation_id uuid)',
+    'attach_resume_to_application(_application_id uuid, _resume_id uuid)',
     'can_view_employer_contacts()',
     'create_company(company_name text, company_slug text)',
     'create_order(_company_id uuid, _listing_plan_code text, _duration_days integer)',

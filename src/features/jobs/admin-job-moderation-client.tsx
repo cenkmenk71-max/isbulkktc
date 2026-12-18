@@ -24,6 +24,7 @@ type DraftRow = {
   jobType: "full_time" | "part_time" | "contract" | "temporary" | "internship" | "freelance";
   workplaceMode: "on_site" | "hybrid" | "remote";
   district: string;
+  applicationContactEmail: string;
 };
 
 type Props = {
@@ -43,6 +44,7 @@ function emptyDraft(rowKey: number, companyId: string): DraftRow {
     rowKey, companyId, title: "", summary: "", description: "",
     requirements: "", responsibilities: "", jobType: "full_time",
     workplaceMode: "on_site", district: "",
+    applicationContactEmail: "",
   };
 }
 
@@ -278,6 +280,21 @@ export function AdminJobModerationClient({
                             <option key={value} value={value}>{companyCopy(`districts.${key}`)}</option>
                           ))}
                         </select>
+                      </label>
+                      <label className="admin-job-review-create-wide">
+                        <span>{copy("applicationEmailField")}</span>
+                        <input
+                          autoComplete="off"
+                          inputMode="email"
+                          maxLength={254}
+                          onChange={(event) =>
+                            updateDraft(row.rowKey, "applicationContactEmail", event.target.value)
+                          }
+                          placeholder={copy("applicationEmailPlaceholder")}
+                          type="email"
+                          value={row.applicationContactEmail}
+                        />
+                        <small>{copy("applicationEmailHint")}</small>
                       </label>
                       <label>
                         <span>{listingCopy("requirements")}</span>
