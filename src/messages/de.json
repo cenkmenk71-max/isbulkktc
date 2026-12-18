@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Kostenloses Konto erstellen",
     "ctaNote": "Sie haben bereits ein Konto? Melden Sie sich an, um Kontaktdaten und Bewerbungsformular zu sehen.",
     "transparencyTitle": "Transparenz des Bewerbungsprozesses",
-    "transparencyBody": "Ihre Bewerbung wird auf der Plattform gespeichert. Der Lebenslauf wird an die verfügbare Unternehmens-E-Mail-Adresse übermittelt. Bei Auswahl von WhatsApp wird eine Nachricht vorbereitet; Sie müssen in WhatsApp auf Senden tippen.",
+    "transparencyBody": "Ihre Bewerbung wird auf der Plattform gespeichert. Ihr Lebenslauf wird für den konfigurierten E-Mail-Kanal des Arbeitgebers in die Warteschlange gestellt. Verfolgen Sie WhatsApp unter Meine Bewerbungen; wenn ein manueller WhatsApp-Link angezeigt wird, öffnen Sie die Nachricht und tippen Sie auf Senden.",
     "noResumeCardTitle": "Kein registrierter CV",
     "noResumeCardBody": "Laden Sie zuerst einen PDF-Lebenslauf hoch, bevor Sie Ihre Bewerbung absenden.",
     "messages": {
@@ -1172,7 +1172,7 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "Ihre Bewerbung wurde gespeichert. Die E-Mail-Zustellung ist in der Warteschlange. Die WhatsApp-Nachricht wird erst nach Ihrem Tippen auf Senden an den Arbeitgeber übermittelt.",
+      "confirmationNext": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie den E-Mail- und WhatsApp-Versandstatus unter Meine Bewerbungen. Wenn ein manueller WhatsApp-Link angezeigt wird, öffnen Sie die Nachricht und tippen Sie auf Senden.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Wählen Sie einen Lebenslauf aus, damit der Arbeitgeber Ihre Bewerbung erhalten und prüfen kann.",
