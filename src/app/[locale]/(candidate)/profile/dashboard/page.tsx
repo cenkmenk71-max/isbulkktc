@@ -217,12 +217,12 @@ export default async function CandidateDashboardPage() {
                             ? whatsappDeliveryStateKeys[application.whatsapp_delivery_status as keyof typeof whatsappDeliveryStateKeys]
                             : "applicationWhatsappDeliveryStates.not_configured",
                         )}
+                        {(application.whatsapp_delivery_status === "handoff_required" || application.whatsapp_delivery_status === "failed") ? (
+                          <WhatsAppApplicationHandoffButton
+                            applicationId={application.application_id}
+                          />
+                        ) : null}
                       </dd>
-                      {(application.whatsapp_delivery_status === "handoff_required" || application.whatsapp_delivery_status === "failed") ? (
-                        <WhatsAppApplicationHandoffButton
-                          applicationId={application.application_id}
-                        />
-                      ) : null}
                     </div>
                   </dl>
                 </article>
