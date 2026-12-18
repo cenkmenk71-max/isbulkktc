@@ -1,6 +1,6 @@
 begin;
 
-select plan(32);
+select plan(36);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -148,6 +148,19 @@ insert into public.jobs (
     null,
     'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
     null, null
+  ),
+  (
+    'b8200000-0000-4000-8000-000000000006',
+    'b8100000-0000-4000-8000-000000000002',
+    'b8000000-0000-4000-8000-000000000001',
+    'Admin Published Role With Employer Owner',
+    'admin-published-role-with-owner',
+    'A sufficiently detailed summary for an admin-published role with an active owner.',
+    'A sufficiently detailed description for an admin-published role with an active owner.',
+    'full_time', 'remote', 'published', true, true,
+    'must-not-send-direct@example.test',
+    'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
+    pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
   );
 
 insert into public.resumes (
@@ -270,13 +283,23 @@ select is(
 );
 
 select throws_ok(
-  $$select public.admin_update_job_application_contact(
+  $select public.admin_update_job_application_contact(
       'b8200000-0000-4000-8000-000000000004',
       'different@example.test'
-    )$$,
+    )$,
   '42501',
   null,
   'an active normal employer membership cannot be diverted to the admin direct-mail path'
+);
+
+select throws_ok(
+  $select public.admin_update_job_application_contact(
+      'b8200000-0000-4000-8000-000000000006',
+      'override@example.test'
+    )$,
+  '42501',
+  null,
+  'an admin-published listing with an active employer owner cannot be diverted to direct mail'
 );
 
 select lives_ok(
@@ -404,6 +427,44 @@ select is(
   1,
   'a new application to an admin listing is routed directly to the configured employer email'
 );
+
+select lives_ok(
+  $select public.apply_to_job(
+      'b8200000-0000-4000-8000-000000000006',
+      'This admin-published listing belongs to a company with an active employer owner.',
+      false,
+      'b8300000-0000-4000-8000-000000000001'
+    )$,
+  'admin-published listings with an active employer owner still accept applications through the normal workflow'
+);
+
+reset role;
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_email_outbox outbox
+    join public.applications application on application.id = outbox.application_id
+    where application.job_id = 'b8200000-0000-4000-8000-000000000006'
+  ),
+  0,
+  'admin-published listings with an active owner never enter the direct CV email queue'
+);
+
+select ok(
+  exists (
+    select 1
+    from public.notifications notification
+    join public.application_events event on event.id = notification.application_event_id
+    join public.applications application on application.id = event.application_id
+    where application.job_id = 'b8200000-0000-4000-8000-000000000006'
+      and notification.user_id = 'b8000000-0000-4000-8000-000000000004'
+  ),
+  'the linked employer owner receives the normal in-app application notification'
+);
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 
 select ok(
   not has_table_privilege('authenticated', 'public.direct_application_email_outbox', 'SELECT'),
