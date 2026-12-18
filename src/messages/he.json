@@ -2332,7 +2332,8 @@
       "deliveryMessages": {
         "unauthorized": "An administrator with current MFA verification is required.",
         "invalid": "הזינו כתובת דוא״ל תקינה ו/או מספר WhatsApp. אם הוזן מספר WhatsApp, יש לאשר שהמעסיק נתן הסכמה מפורשת.",
-        "failed": "The delivery recipient could not be saved. Refresh and try again."
+        "failed": "The delivery recipient could not be saved. Refresh and try again.",
+        "whatsappUnavailable": "פרטי הגישה של WhatsApp Business והתבנית המאושרת עדיין אינם מוגדרים. יש להגדיר תחילה את Meta או לשמור את המודעה עם כתובת דוא״ל בלבד."
       },
       "deliveryEyebrow": "APPLICATION DELIVERY",
       "deliveryMustBeConfiguredFirst": "תחילה הגדירו את הנמען האמיתי של המעסיק: דוא״ל ו/או מספר WhatsApp שאושר על ידו.",
