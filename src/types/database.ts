@@ -1369,7 +1369,7 @@ export type Database = {
         Returns: boolean;
       };
       record_application_whatsapp_delivery_event: {
-        Args: { _provider_message_id: string; _event_type: string };
+        Args: { _provider_message_id: string | null; _event_type: string; _outbox_id?: string | null };
         Returns: number;
       };
       attach_resume_to_application: {
