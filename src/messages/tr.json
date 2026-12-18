@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Bu ilana başvurun",
-    "description": "Başvurunuz siteye kaydedilir. CV'niz, yapılandırılmış kanallara ve verdiğiniz izinlere göre e-posta ve/veya WhatsApp üzerinden işverene iletilir.",
+    "description": "Başvurunuz siteye kaydedilir. İlanın e-posta adresi varsa PDF CV'niz otomatik e-posta eki olarak işverene gönderilir. E-posta yoksa CV'nizi telefonunuzdaki normal WhatsApp paylaşımıyla işverene gönderebilirsiniz.",
     "coverLetterLabel": "Ön yazı (isteğe bağlı)",
     "coverLetterPlaceholder": "Bu pozisyon için uygunluğunuzu kısaca paylaşın.",
     "coverLetterHint": "En fazla 5.000 karakter. Göndermeden önce bilgilerinizi kontrol edin.",
@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Ücretsiz kayıt ol",
     "ctaNote": "Zaten üye misiniz? Giriş yaparak şirket iletişim bilgilerine ve başvuru formuna ulaşın.",
     "transparencyTitle": "Başvuru Süreci Şeffaflığı",
-    "transparencyBody": "Başvurunuz doğrudan işverenin İşBul KKTC paneline iletilir ve işverene anlık bildirim gönderilir; durumunu Aday Panelinizden takip edebilirsiniz.",
+    "transparencyBody": "E-posta varsa PDF CV'niz otomatik olarak işverene iletilir. E-posta yoksa başvurunuz kaydedilir ve CV'nizi normal WhatsApp uygulamasından kendiniz paylaşmanız için güvenli bir adım sunulur.",
     "noResumeCardTitle": "Kayıtlı PDF CV'niz bulunmuyor",
     "noResumeCardBody": "Başvuru gönderebilmek için önce PDF CV'nizi yükleyin.",
     "messages": {
@@ -1177,9 +1177,12 @@
       "dashboardLink": "Başvurularıma git",
       "resumeRequired": "Başvurunun işverene iletilebilmesi için bir CV seçmeniz gerekir.",
       "deliveryNotConfigured": "Bu ilan için geçerli bir e-posta veya işveren onaylı WhatsApp alıcısı henüz tanımlanmamış. Lütfen daha sonra tekrar deneyin.",
-      "whatsappConsentRequired": "Bu ilan yalnızca WhatsApp üzerinden başvuru alıyor. Başvurunun iletilmesi için WhatsApp iznini işaretleyin."
+      "whatsappConsentRequired": "Bu ilan yalnızca WhatsApp üzerinden başvuru alıyor. Başvurunun iletilmesi için WhatsApp iznini işaretleyin.",
+      "confirmationWhatsAppNext": "Başvurunuz kaydedildi. E-posta alıcısı bulunmadığı için CV'nizi aşağıdaki normal WhatsApp paylaşım adımıyla işverene gönderin. WhatsApp içinde Gönder'e dokunarak işlemi tamamlamanız gerekir."
     },
-    "whatsappDeliveryConsent": "CV'min ve başvuru bilgilerimin işverenin doğrulanmış WhatsApp başvuru hattına da gönderilmesini kabul ediyorum."
+    "whatsappDeliveryConsent": "Bu ilanda e-posta alıcısı bulunmuyor. PDF CV'mi normal WhatsApp uygulamasında kendim paylaşmayı kabul ediyorum.",
+    "confirmationNext": "Başvurunuz sisteme kaydedildi. E-posta gönderim ve teslim durumunu Başvurularım bölümünden takip edebilirsiniz.",
+    "confirmationWhatsAppNext": "Başvurunuz kaydedildi. E-posta alıcısı bulunmadığı için CV'nizi aşağıdaki normal WhatsApp paylaşım adımıyla işverene gönderin. WhatsApp içinde Gönder'e dokunarak işlemi tamamlamanız gerekir."
   },
   "CVManagement": {
     "title": "CV'lerim",
@@ -1559,7 +1562,24 @@
       "sent": "WhatsApp üzerinden gönderildi",
       "delivered": "İşverenin WhatsApp hesabına teslim edildi",
       "read": "Alıcı tarafından okundu",
-      "failed": "WhatsApp teslimatı başarısız"
+      "failed": "WhatsApp teslimatı başarısız",
+      "candidate_action_required": "CV'nizi normal WhatsApp üzerinden göndermeniz bekleniyor. Gönderim doğrulanamaz."
+    },
+    "whatsappShare": {
+      "title": "CV'nizi WhatsApp ile gönderin",
+      "description": "Başvurunuz kaydedildi. PDF CV'nizi telefonunuzun paylaşım ekranından WhatsApp'a aktarın.",
+      "shareButton": "PDF CV'yi paylaş",
+      "sharing": "Paylaşım açılıyor…",
+      "shareTitle": "{jobTitle} başvurusu · İşBul KKTC",
+      "prefilledMessage": "Merhaba, İşBul KKTC üzerinden “{jobTitle}” ilanına başvurdum. Başvurum için CV'mi iletiyorum.",
+      "preparing": "CV dosyası güvenli şekilde hazırlanıyor…",
+      "shareOpened": "Paylaşım ekranı açıldı. WhatsApp'ı seçin ve sohbet içinde Gönder'e dokunarak CV'nizi iletin.",
+      "shareCancelled": "Paylaşım iptal edildi. CV işverene gönderilmedi.",
+      "shareFallback": "Dosya paylaşımı bu cihazda kullanılamıyor. CV'yi indirip WhatsApp sohbetinde dosya olarak ekleyin.",
+      "downloadButton": "PDF CV'yi indir",
+      "openWhatsApp": "WhatsApp sohbetini aç",
+      "manualInstructions": "Önce PDF CV'yi indirin, ardından WhatsApp sohbetini açıp ataç simgesinden PDF dosyasını ekleyin ve Gönder'e dokunun.",
+      "notDelivered": "Önemli: WhatsApp'ın açılması veya paylaşım ekranının kapanması teslimat onayı değildir. Gönderim işlemini WhatsApp içinde tamamlayın. Platform bu manuel gönderimi doğrulayamaz."
     }
   },
   "resumeRegister": {
@@ -2315,9 +2335,9 @@
       "selectJob": "İlanı seç",
       "applicationEmailField": "Başvuru teslimat e-postası (isteğe bağlı)",
       "applicationEmailPlaceholder": "ik@sirket.com",
-      "applicationEmailHint": "E-posta adresi varsa adayın CV'si PDF eki olarak gönderilir. E-posta zorunlu değildir; işverenin onayladığı WhatsApp hattı da kullanılabilir.",
+      "applicationEmailHint": "Bu alana e-posta girerseniz adayın PDF CV'si otomatik gönderilir. Boş bırakırsanız önce ilan, sonra şirket e-postası kullanılır. İkisi de yoksa aday CV'sini normal WhatsApp üzerinden kendisi paylaşır.",
       "deliveryTitle": "Başvuru ve CV teslimatı",
-      "deliveryDesc": "E-posta ve WhatsApp kanallarını ayrı ayrı tanımlayın. İkisi de varsa e-posta gönderilir; WhatsApp ise işverenin açık onayı ve adayın WhatsApp izniyle gönderilir. CV teslimat adresleri adaylara gösterilmez.",
+      "deliveryDesc": "İşverenin başvuru e-posta adresini (varsa) buradan özel alıcı olarak tanımlayın. Boş bırakırsanız ilanın veya şirketin herkese açık e-posta adresi kullanılır. Hiç e-posta yoksa aday normal WhatsApp uygulamasından PDF CV'sini kendisi paylaşır. Ücretli WhatsApp Business API kullanılmaz.",
       "deliveryEmpty": "Başvuru teslimatı için listelenecek platform ilanı bulunmuyor.",
       "deliveryJobStatus": "İlan durumu: {status}",
       "deliveryWithCv": "CV bulunan başvuru",
@@ -2328,7 +2348,7 @@
       "deliveryRecipientPlaceholder": "ik@sirket.com",
       "deliverySave": "Kanalları kaydet ve mevcut başvuruları kuyruğa al",
       "deliverySaving": "Kaydediliyor ve kuyruğa alınıyor…",
-      "deliverySaved": "Kaydedildi. {queued} e-posta ve {whatsappQueued} WhatsApp CV gönderimi kuyruğa eklendi; {withoutResume} başvuruda CV eksik.",
+      "deliverySaved": "Kaydedildi. {queued} mevcut başvuru e-posta kuyruğuna eklendi; {withoutResume} başvuruda CV eksik.",
       "deliveryMessages": {
         "unauthorized": "Bu işlem için MFA doğrulamalı admin yetkisi gerekir.",
         "invalid": "Geçerli bir e-posta ve/veya WhatsApp numarası girin. WhatsApp numarası kullanılıyorsa işverenin açık onayını doğrulayın.",
@@ -2344,7 +2364,8 @@
       "deliveryWhatsappAccepted": "WhatsApp sağlayıcısının kabul ettiği",
       "deliveryWhatsappPending": "WhatsApp teslimatı bekleyen",
       "deliveryWhatsappDelivered": "WhatsApp'a teslim edilen",
-      "deliveryWhatsappProviderDisabled": "WhatsApp teslimatı henüz etkin değil. Meta Business API bağlantısı ve onaylı şablon yapılandırılınca kullanılabilecek; e-posta teslimatı bundan bağımsız sürer."
+      "deliveryWhatsappProviderDisabled": "WhatsApp teslimatı henüz etkin değil. Meta Business API bağlantısı ve onaylı şablon yapılandırılınca kullanılabilecek; e-posta teslimatı bundan bağımsız sürer.",
+      "deliveryEmailFallbackHint": "Boş bırakırsanız ilandaki veya şirketteki mevcut e-posta kullanılır. E-posta yoksa aday normal WhatsApp üzerinden CV'sini kendisi paylaşır; ücretli API kullanılmaz."
     }
   },
   "TalentPool": {
