@@ -10,7 +10,7 @@ import {
 const APP_SECRET = "test-meta-app-secret-only-for-unit-tests";
 
 function sign(body: string, secret = APP_SECRET) {
-  return \`sha256=\${createHmac("sha256", secret).update(body, "utf8").digest("hex")}\`;
+  return `sha256=${createHmac("sha256", secret).update(body, "utf8").digest("hex")}`;
 }
 
 test("accepts a valid Meta HMAC-SHA256 webhook signature", async () => {
