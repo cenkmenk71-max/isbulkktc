@@ -891,6 +891,7 @@ begin
       sent_at = case when _provider_message_id is not null then now() else sent_at end,
       provider_message_id = coalesce(_provider_message_id, provider_message_id),
       delivery_status = case
+        when delivery_status in ('sent','delivered','read') then delivery_status
         when _provider_message_id is not null then 'provider_accepted'
         when attempt_count >= 10 then 'failed'
         else 'queued'
