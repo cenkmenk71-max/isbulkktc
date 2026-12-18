@@ -6,7 +6,7 @@ import {
   getCandidateWorkspace,
   requireAuthenticatedUser,
 } from "@/server/dal/user";
-import { BriefcaseBusiness, CalendarDays, Eye, LogOut, Mail } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, Eye, LogOut, Mail, MessageCircle } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { noIndexMetadata } from "@/lib/seo";
 import { getMyApplications } from "@/server/dal/jobs";
