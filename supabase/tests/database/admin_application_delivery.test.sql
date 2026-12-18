@@ -1,6 +1,6 @@
 begin;
 
-select plan(65);
+select plan(71);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -49,25 +49,25 @@ values
 insert into public.user_roles (user_id, role)
 values ('b8000000-0000-4000-8000-000000000001', 'platform_admin');
 
-insert into public.companies (id, name, slug, verification_status)
+insert into public.companies (id, name, slug, verification_status, phone, public_email)
 values
   (
     'b8100000-0000-4000-8000-000000000001',
     'Admin Delivery Unverified Company',
     'admin-delivery-unverified-company',
-    'pending'
+    'pending', null, null
   ),
   (
     'b8100000-0000-4000-8000-000000000002',
     'Normal Employer Delivery Company',
     'normal-employer-delivery-company',
-    'verified'
+    'verified', null, null
   ),
   (
     'b8100000-0000-4000-8000-000000000003',
     'Verified Company Without Owner',
     'verified-company-without-owner-delivery',
-    'verified'
+    'verified', '+905551234567', 'public-hr@example.test'
   );
 
 insert into public.company_members (
@@ -174,7 +174,24 @@ insert into public.jobs (
     null,
     'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
     pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
+  ),
+  (
+    'b8200000-0000-4000-8000-000000000008',
+    'b8100000-0000-4000-8000-000000000003',
+    'b8000000-0000-4000-8000-000000000001',
+    'Public E-mail Fallback Role',
+    'public-email-fallback-role',
+    'A sufficiently detailed summary for the public e-mail fallback role.',
+    'A sufficiently detailed description for the public e-mail fallback role.',
+    'full_time', 'remote', 'published', true, false,
+    null,
+    'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
+    pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
   );
+
+update public.jobs
+set application_contact_phone = '+905339998877'
+where id = 'b8200000-0000-4000-8000-000000000007';
 
 insert into public.admin_job_application_recipients (
   job_id, recipient_email, recipient_whatsapp_phone,
@@ -283,10 +300,13 @@ set local role authenticated;
 set local "request.jwt.claims" =
   '{"sub":"b8000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 
-select public.admin_set_whatsapp_application_delivery_enabled(
-  true,
-  'isbulkktc_application_cv',
-  'tr'
+select throws_ok(
+  $select public.admin_set_whatsapp_application_delivery_enabled(
+    true, 'isbulkktc_application_cv', 'tr'
+  )$,
+  '22023',
+  null,
+  'the paid WhatsApp Business API cannot be enabled'
 );
 
 select ok(
@@ -438,15 +458,16 @@ select throws_ok(
   'the admin cannot register a WhatsApp number without employer opt-in'
 );
 
-select is(
-  public.admin_update_job_application_contact(
+select throws_ok(
+  $select public.admin_update_job_application_contact(
     'b8200000-0000-4000-8000-000000000005',
     null,
     '+905551234567',
     true
-  ) ->> 'whatsappConfigured',
-  'true',
-  'the admin can configure a phone-only destination after confirming employer opt-in'
+  )$,
+  '22023',
+  null,
+  'the admin cannot configure a paid WhatsApp Business API recipient'
 );
 
 select is(
@@ -545,8 +566,8 @@ select is(
     from public.direct_application_whatsapp_outbox
     where recipient_phone = '+905331112233'
   ),
-  1,
-  'a dual-channel application also queues the CV through WhatsApp after candidate opt-in'
+  0,
+  'a candidate e-mail application never uses the paid WhatsApp Business API outbox'
 );
 
 set local role authenticated;
@@ -554,7 +575,56 @@ set local "request.jwt.claims" =
   '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 
 select lives_ok(
-  $$select public.apply_to_job(
+  $select public.apply_to_job(
+      'b8200000-0000-4000-8000-000000000008',
+      'A public company e-mail must be used without manual recipient setup.',
+      false,
+      'b8300000-0000-4000-8000-000000000001',
+      false
+    )$,
+  'an admin listing automatically accepts a candidate when the company public e-mail exists'
+);
+
+reset role;
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_email_outbox outbox
+    join public.applications application on application.id = outbox.application_id
+    where application.job_id = 'b8200000-0000-4000-8000-000000000008'
+      and outbox.recipient_email = 'public-hr@example.test'
+  ),
+  1,
+  'an admin listing falls back to the company public e-mail for automatic CV delivery'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_whatsapp_outbox outbox
+    join public.applications application on application.id = outbox.application_id
+    where application.job_id = 'b8200000-0000-4000-8000-000000000008'
+  ),
+  0,
+  'e-mail takes priority and never triggers paid WhatsApp Business API delivery'
+);
+
+select is(
+  (
+    select whatsapp_delivery_consent
+    from public.applications application
+    where application.job_id = 'b8200000-0000-4000-8000-000000000008'
+  ),
+  false,
+  'an e-mail recipient means candidates are not asked to opt in to WhatsApp sharing'
+);
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
+select lives_ok(
+  $select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000006',
       'This admin-published listing belongs to a company with an active employer owner.',
       false,
@@ -619,8 +689,28 @@ select is(
     where application.job_id = 'b8200000-0000-4000-8000-000000000007'
       and outbox.recipient_phone = '+905339998877'
   ),
-  1,
-  'a WhatsApp-only job queues the CV to the employer-approved number'
+  0,
+  'a phone-only application never queues a paid WhatsApp Business API message'
+);
+
+select is(
+  (
+    select whatsapp_delivery_status
+    from public.list_my_applications_with_whatsapp_handoff()
+    where job_id = 'b8200000-0000-4000-8000-000000000007'
+  ),
+  'candidate_action_required',
+  'the candidate dashboard reports a manual WhatsApp action, not delivery'
+);
+
+select is(
+  (
+    select whatsapp_share_phone
+    from public.list_my_applications_with_whatsapp_handoff()
+    where job_id = 'b8200000-0000-4000-8000-000000000007'
+  ),
+  '+905339998877',
+  'only the candidate who owns the application receives the WhatsApp share destination'
 );
 
 
