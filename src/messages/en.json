@@ -1164,7 +1164,7 @@
       "invalid": "The application details are invalid. Review them and try again.",
       "unauthorized": "Sign in and create a candidate profile before applying.",
       "applyFailed": "Your application could not be sent. Please try again shortly.",
-      "applied": "Your application was saved. Track the employer e-mail delivery in My Applications.",
+      "applied": "Your application was saved. Track the employer email delivery or, when required, the WhatsApp send step in My Applications.",
       "contactEmailUnverified": "This e-mail address is not verified, so it cannot be shared. Open the verification link in your inbox and try again.",
       "duplicate": "You have already applied for this role.",
       "transitionFailed": "The application status could not be updated.",
@@ -1290,7 +1290,7 @@
     "applicationViewedAt": "First viewed by employer",
     "applicationNotViewed": "The employer has not viewed your application yet.",
     "applicationStatuses": {
-      "submitted": "Sent to employer",
+      "submitted": "Application saved",
       "reviewing": "Under review",
       "shortlisted": "Shortlisted",
       "rejected": "Not selected",
