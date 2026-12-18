@@ -1539,7 +1539,7 @@
     "applicationDeliveryStatus": "E-Mail-Status beim Arbeitgeber",
     "applicationDeliveryStates": {
       "resume_missing": "Lebenslauf fehlt",
-      "not_configured": "Keine Bewerbungs-E-Mail des Arbeitgebers vorhanden; schließen Sie den WhatsApp-Versand ab.",
+      "not_configured": "Arbeitgeber-Empfänger ist noch nicht eingerichtet",
       "queued": "Für den Arbeitgeber eingereiht",
       "provider_accepted": "E-Mail an Anbieter übergeben; Zustellbestätigung steht aus",
       "delivered": "E-Mail an den Mailserver des Arbeitgebers zugestellt",
@@ -1556,7 +1556,7 @@
     "applicationWhatsappDeliveryStatus": "Lebenslauf über WhatsApp senden",
     "applicationWhatsappDeliveryStates": {
       "not_requested": "WhatsApp-Zustellung wurde nicht angefordert",
-      "not_configured": "Keine Bewerbungs-E-Mail des Arbeitgebers vorhanden; schließen Sie den WhatsApp-Versand ab.",
+      "not_configured": "WhatsApp-Zustellung ist noch nicht eingerichtet",
       "resume_missing": "Lebenslauf fehlt",
       "queued": "In der WhatsApp-Warteschlange",
       "provider_accepted": "WhatsApp hat die Nachricht angenommen",
