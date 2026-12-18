@@ -59,6 +59,21 @@ test("the callback forwards the flow id to exchangeCodeForSession", async () => 
   assert.match(route, /exchangeCodeForSession\(\s*\n?\s*code,\s*\n?\s*flowId \? \{ flowId \} : undefined,?\s*\n?\s*\)/);
 });
 
+test("OAuth start logs host and PKCE cookie presence without logging secrets or candidate identity", async () => {
+  const actions = await read("src/features/identity/actions.ts");
+
+  assert.match(actions, /Supabase OAuth flow initialized\./);
+  assert.match(actions, /requestHost,/);
+  assert.match(actions, /callbackHost,/);
+  assert.match(actions, /hasFlowId:\s*Boolean\(flowId\)/);
+  assert.match(actions, /hasFlowVerifierCookie,/);
+  assert.match(actions, /inspectPkceVerifierCookies\(/);
+
+  const start = actions.indexOf("console.info(\"Supabase OAuth flow initialized.\"");
+  const log = actions.slice(start, actions.indexOf(");", start) + 2);
+  assert.doesNotMatch(log, /email|password|token|verifierValue|code:/i);
+});
+
 test("invalid credential rejections are warnings, not runtime failures", async () => {
   const actions = await read("src/features/identity/actions.ts");
   const signInStart = actions.indexOf("export async function signIn(");
