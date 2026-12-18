@@ -264,7 +264,14 @@ export async function signIn(
   });
 
   if (error) {
-    console.error("Supabase sign-in failed.", { code: error.code });
+    // Invalid credentials are an expected authentication rejection (for
+    // example, a mistyped password), not a runtime/service failure. Keep the
+    // response generic and never log the submitted identity or password.
+    if (error.code === "invalid_credentials") {
+      console.warn("Supabase sign-in rejected.", { code: error.code });
+    } else {
+      console.error("Supabase sign-in failed.", { code: error.code });
+    }
 
     // Supabase returns `email_not_confirmed` when confirmations are enabled and
     // the address has not been verified yet; the generic message would mislead.
