@@ -232,6 +232,8 @@ begin
 end;
 $migration$;
 
+drop function if exists public.admin_update_job_application_contact(uuid,text);
+
 create or replace function public.admin_update_job_application_contact(
   _job_id uuid,
   _recipient_email text default null,
@@ -411,7 +413,8 @@ declare
   v_application_id uuid;
   v_event_id uuid;
   v_company_id uuid;
-  v_email text;
+  v_recipient_email text;
+  v_candidate_email text;
   v_phone text;
   v_member record;
   v_resume_candidate_id uuid;
@@ -475,7 +478,7 @@ begin
     v_company_id,
     v_admin_listing,
     v_has_active_employer,
-    v_email,
+    v_recipient_email,
     v_phone,
     v_whatsapp_opted_in
   from public.jobs j
@@ -502,11 +505,11 @@ begin
   end if;
 
   if v_admin_delivery then
-    if v_email is null and not (v_phone is not null and v_whatsapp_opted_in) then
+    if v_recipient_email is null and not (v_phone is not null and v_whatsapp_opted_in) then
       raise exception 'An e-mail or an opted-in WhatsApp destination must be configured for this listing.'
         using errcode = '22023';
     end if;
-    if v_email is null and v_phone is not null and v_whatsapp_opted_in
+    if v_recipient_email is null and v_phone is not null and v_whatsapp_opted_in
        and not _allow_whatsapp_delivery then
       raise exception 'WhatsApp consent is required because this listing only accepts applications through WhatsApp.'
         using errcode = '22023';
@@ -528,15 +531,15 @@ begin
   returning id into v_application_id;
 
   if _share_contact_email then
-    select u.email into v_email
+    select u.email into v_candidate_email
     from auth.users u
     where u.id = v_actor and u.email_confirmed_at is not null;
-    if v_email is null then
+    if v_candidate_email is null then
       raise exception 'A verified e-mail address is required to share contact details.'
         using errcode = '22023';
     end if;
     insert into public.application_contact_shares(application_id, candidate_id, email)
-    values (v_application_id, v_actor, v_email);
+    values (v_application_id, v_actor, v_candidate_email);
   end if;
 
   insert into public.application_events(application_id, event_type, actor_id, to_status)
@@ -546,9 +549,9 @@ begin
   perform public.enqueue_application_notification(v_actor, v_event_id);
 
   if v_admin_delivery then
-    if v_email is not null then
+    if v_recipient_email is not null then
       insert into public.direct_application_email_outbox(application_id, recipient_email)
-      values (v_application_id, v_email);
+      values (v_application_id, v_recipient_email);
     end if;
 
     if _allow_whatsapp_delivery and v_phone is not null and v_whatsapp_opted_in then
@@ -574,9 +577,9 @@ begin
       'job_id', _job_id,
       'delivery_mode',
       case
-        when v_admin_delivery and v_email is not null and _allow_whatsapp_delivery and v_phone is not null
+        when v_admin_delivery and v_recipient_email is not null and _allow_whatsapp_delivery and v_phone is not null
           then 'admin_email_and_whatsapp'
-        when v_admin_delivery and v_email is not null then 'admin_email'
+        when v_admin_delivery and v_recipient_email is not null then 'admin_email'
         when v_admin_delivery and _allow_whatsapp_delivery and v_phone is not null then 'admin_whatsapp'
         else 'employer_dashboard'
       end
