@@ -230,11 +230,22 @@ matching database schema.
    - `SUPABASE_SERVICE_ROLE_KEY` (server-only; required by the Next.js server
      dispatcher and Supabase service client).
 
-   The current Next.js dispatcher forwards the Resend key, sender address and
-   canonical app URL to the Edge Function over an authenticated server-to-server
-   request. Do not duplicate those three values in Supabase Edge Function
-   secrets; stale copies there can hide missing or incorrect Vercel Production
-   configuration.
+   There are two callers and both must be configured:
+
+   - **Immediate application dispatch (Vercel):** the Next.js server forwards
+     the Vercel Production `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and
+     `APP_URL` to the Edge Function over authenticated server-to-server
+     headers after a candidate submits an application.
+   - **Scheduled retry dispatch (Supabase Cron):** Cron calls the Edge Function
+     directly and does not send those Resend/app-origin headers. The worker
+     therefore reads `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `APP_URL`
+     from the Supabase Edge Function secrets as its fallback configuration.
+
+   Keep the three values aligned in both secret stores. When rotating a Resend
+   key or changing the sender/app origin, update Vercel Production and the
+   Supabase Edge Function secrets together; otherwise immediate sends may work
+   while scheduled retries fail (or the reverse). Never put either copy in
+   source control, SQL literals, client variables or logs.
 
 2. Create a dedicated random `NOTIFICATION_WORKER_TOKEN` (for example,
    `openssl rand -hex 32`). Configure it as a secret for the Supabase
