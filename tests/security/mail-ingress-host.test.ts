@@ -52,3 +52,58 @@ test("the live Proxy guard forwards an allowlisted POST to its authenticated rou
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("x-middleware-next"), "1");
 });
+
+
+test("production deployment aliases redirect before auth and preserve the mail-ingress exception", async () => {
+  const previous = {
+    vercelEnvironment: process.env.VERCEL_ENV,
+    publicAppUrl: process.env.NEXT_PUBLIC_APP_URL,
+    appUrl: process.env.APP_URL,
+  };
+
+  try {
+    process.env.VERCEL_ENV = "production";
+    process.env.NEXT_PUBLIC_APP_URL = "https://isbulkktc.com";
+    delete process.env.APP_URL;
+
+    const aliasResponse = await proxy(
+      new NextRequest(
+        "https://isbulkktc-prod.vercel.app/en/auth/callback?flow=oauth&code=synthetic-code&sb_flow_id=505e96d1e1a6debd9cdd3e80cf443a0b",
+      ),
+    );
+
+    assert.equal(aliasResponse.status, 308);
+    assert.equal(
+      aliasResponse.headers.get("location"),
+      "https://isbulkktc.com/en/auth/callback?flow=oauth&code=synthetic-code&sb_flow_id=505e96d1e1a6debd9cdd3e80cf443a0b",
+    );
+
+    const mailIngressResponse = await proxy(
+      new NextRequest(
+        "https://hooks.isbulkktc.com/api/email/acquisition-campaign",
+        { method: "POST" },
+      ),
+    );
+
+    assert.equal(mailIngressResponse.status, 200);
+    assert.equal(mailIngressResponse.headers.get("x-middleware-next"), "1");
+  } finally {
+    if (previous.vercelEnvironment === undefined) {
+      delete process.env.VERCEL_ENV;
+    } else {
+      process.env.VERCEL_ENV = previous.vercelEnvironment;
+    }
+
+    if (previous.publicAppUrl === undefined) {
+      delete process.env.NEXT_PUBLIC_APP_URL;
+    } else {
+      process.env.NEXT_PUBLIC_APP_URL = previous.publicAppUrl;
+    }
+
+    if (previous.appUrl === undefined) {
+      delete process.env.APP_URL;
+    } else {
+      process.env.APP_URL = previous.appUrl;
+    }
+  }
+});
