@@ -12,6 +12,7 @@ export type AdminApplicationDeliveryState = {
   message: "idle" | "unauthorized" | "invalid" | "failed" | "saved";
   queued?: number;
   whatsappQueued?: number;
+  whatsappConfigured?: boolean;
   withoutResume?: number;
 };
 
@@ -85,6 +86,35 @@ export async function updateAdminJobApplicationContact(
   }
 
   const supabase = await createSupabaseServerClient();
+
+  const whatsappProviderReady = Boolean(
+    process.env.META_WHATSAPP_ACCESS_TOKEN &&
+    process.env.META_WHATSAPP_PHONE_NUMBER_ID &&
+    process.env.META_WHATSAPP_APP_SECRET &&
+    process.env.META_WHATSAPP_VERIFY_TOKEN &&
+    process.env.META_WHATSAPP_TEMPLATE_APPROVED === "true" &&
+    process.env.META_WHATSAPP_APPLICATION_TEMPLATE_NAME &&
+    process.env.META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE
+  );
+  const { error: channelError } = await supabase.rpc(
+    "admin_set_whatsapp_application_delivery_enabled",
+    {
+      _enabled: whatsappProviderReady,
+      _template_name: whatsappProviderReady
+        ? process.env.META_WHATSAPP_APPLICATION_TEMPLATE_NAME
+        : null,
+      _template_language: whatsappProviderReady
+        ? process.env.META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE
+        : null,
+    },
+  );
+  if (channelError) {
+    console.error("WhatsApp application provider gate could not be updated.", {
+      code: channelError.code,
+    });
+    return { status: "error", message: "failed" };
+  }
+
   const { data, error } = await supabase.rpc("admin_update_job_application_contact", {
     _job_id: parsed.data.jobId,
     _recipient_email: recipientEmail,
@@ -140,6 +170,7 @@ export async function updateAdminJobApplicationContact(
     message: "saved",
     queued: result.queued,
     whatsappQueued: result.whatsappQueued,
+    whatsappConfigured: whatsappProviderReady,
     withoutResume: result.withoutResume,
   };
 }
