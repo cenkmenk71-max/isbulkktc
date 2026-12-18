@@ -304,7 +304,7 @@ security definer
 set search_path = ''
 as $function$
 begin
-  if (select auth.role()) <> 'service_role' then
+  if coalesce((select auth.jwt() ->> 'role'), '') <> 'service_role' then
     raise exception 'The notification worker role is required.'
       using errcode = '42501';
   end if;
@@ -373,7 +373,7 @@ as $function$
 declare
   v_attempt_count integer;
 begin
-  if (select auth.role()) <> 'service_role' then
+  if coalesce((select auth.jwt() ->> 'role'), '') <> 'service_role' then
     raise exception 'The notification worker role is required.'
       using errcode = '42501';
   end if;
@@ -432,7 +432,7 @@ declare
   v_rows integer := 0;
   v_updated integer := 0;
 begin
-  if (select auth.role()) <> 'service_role' then
+  if coalesce((select auth.jwt() ->> 'role'), '') <> 'service_role' then
     raise exception 'The notification worker role is required.'
       using errcode = '42501';
   end if;
@@ -951,7 +951,7 @@ as $function$
 declare
   v_attempt_count integer;
 begin
-  if (select auth.role()) <> 'service_role' then
+  if coalesce((select auth.jwt() ->> 'role'), '') <> 'service_role' then
     raise exception 'The notification worker role is required.'
       using errcode = '42501';
   end if;
