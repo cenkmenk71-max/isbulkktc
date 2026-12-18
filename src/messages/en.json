@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Create free account",
     "ctaNote": "Already a member? Sign in to view the contact details and application form.",
     "transparencyTitle": "Application Process Transparency",
-    "transparencyBody": "Your application is saved on the platform. Your CV is queued to the company's available e-mail address. When you also choose WhatsApp, a prepared message opens; you must press Send in WhatsApp for it to reach the employer.",
+    "transparencyBody": "Your application is saved on the platform. Your CV is queued for the configured employer e-mail channel. Track WhatsApp delivery in My Applications; when a manual WhatsApp link is shown, open the prepared message and press Send.",
     "noResumeCardTitle": "No registered CV",
     "noResumeCardBody": "Upload a PDF CV before you can submit an application.",
     "messages": {
@@ -1172,7 +1172,7 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "Your application is saved. E-mail delivery is queued automatically. The WhatsApp message reaches the employer only after you open it and press Send.",
+      "confirmationNext": "Your application was saved. Track e-mail and WhatsApp sending/delivery status in My Applications. When a manual WhatsApp link is shown, open the prepared message and press Send.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Select a CV so the employer can receive and review your application.",
