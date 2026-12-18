@@ -43,7 +43,7 @@ test("rejects tampered payloads and signatures from another app secret", async (
 
 test("rejects absent, malformed and non-hex signatures", async () => {
   const body = "{}";
-  for (const signature of [null, "", "sha1=abc", "sha256=xyz", \`sha256=\${"0".repeat(62)}\`]) {
+  for (const signature of [null, "", "sha1=abc", "sha256=xyz", `sha256=${"0".repeat(62)}`]) {
     assert.equal(
       await verifyMetaWhatsAppWebhookSignature(body, signature, APP_SECRET),
       false,
