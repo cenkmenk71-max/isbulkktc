@@ -594,6 +594,10 @@ Deno.serve(async (request) => {
                         { type: "text", text: item.company_name.slice(0, 200) },
                         { type: "text", text: item.candidate_name.slice(0, 200) },
                         { type: "text", text: item.application_id },
+                        {
+                          type: "text",
+                          text: item.cover_letter.trim().slice(0, 800) || "Ön yazı belirtilmedi.",
+                        },
                       ],
                     },
                   ],
