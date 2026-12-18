@@ -2227,7 +2227,8 @@
       "viewPackages": "Pakete anzeigen",
       "publishApproved": "Freigegebene Anzeige veröffentlichen",
       "publishing": "Wird veröffentlicht…",
-      "unspecified": "Nicht angegeben"
+      "unspecified": "Nicht angegeben",
+      "emailUnverified": "Bestätigen Sie die E-Mail-Adresse Ihres Arbeitgeberkontos, bevor Sie eine Anzeige zur Prüfung einreichen."
     },
     "admin": {
       "title": "Prüfwarteschlange für Stellenanzeigen",
