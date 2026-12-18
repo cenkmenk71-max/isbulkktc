@@ -1327,3 +1327,13 @@ revoke all on function public.admin_set_whatsapp_application_delivery_enabled(bo
   from public, anon, authenticated;
 grant execute on function public.admin_set_whatsapp_application_delivery_enabled(boolean,text,text)
   to authenticated;
+
+-- Production schema audit found the retired company-driven publication RPC
+-- still executable by authenticated users despite the earlier intended revoke.
+-- Reassert the boundary in this final rollout migration so a stale production
+-- ACL cannot bypass per-listing price/duration snapshots.
+revoke all on function public.publish_approved_job(uuid)
+  from public, anon, authenticated, service_role;
+
+comment on function public.publish_approved_job(uuid) is
+  'Retired RPC. Execution stays revoked until the per-listing price and duration workflow is implemented and atomically enforced.';
