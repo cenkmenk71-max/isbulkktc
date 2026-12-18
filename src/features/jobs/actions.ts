@@ -30,6 +30,7 @@ import {
   jobReviewSchema,
   updatePublishedJobSchema,
   type ApplicationFormState,
+  type WhatsAppApplicationHandoffState,
   type JobFormState,
   type JobPackageActionState,
   type JobReviewFormState,
@@ -534,8 +535,9 @@ export async function applyToJob(
 }
 
 export async function prepareWhatsAppApplicationHandoff(
+  _previousState: WhatsAppApplicationHandoffState,
   formData: FormData,
-): Promise<{ status: "success" | "error"; url?: string; message?: "unauthorized" | "unavailable" }> {
+): Promise<WhatsAppApplicationHandoffState> {
   const user = await getCurrentUser();
   if (!user || user.status !== "active") {
     return { status: "error", message: "unauthorized" };
