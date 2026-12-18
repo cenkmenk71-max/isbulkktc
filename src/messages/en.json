@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Create free account",
     "ctaNote": "Already a member? Sign in to view the contact details and application form.",
     "transparencyTitle": "Application Process Transparency",
-    "transparencyBody": "Your application is sent directly to the employer's İşBul KKTC panel and the employer is notified instantly; you can track its status from your Candidate Panel.",
+    "transparencyBody": "Your application is saved on the platform. Your CV is queued to the company's available e-mail address. When you also choose WhatsApp, a prepared message opens; you must press Send in WhatsApp for it to reach the employer.",
     "noResumeCardTitle": "No registered CV",
     "noResumeCardBody": "Upload a PDF CV before you can submit an application.",
     "messages": {
@@ -1164,7 +1164,7 @@
       "invalid": "The application details are invalid. Review them and try again.",
       "unauthorized": "Sign in and create a candidate profile before applying.",
       "applyFailed": "Your application could not be sent. Please try again shortly.",
-      "applied": "Your application was saved. Track the employer e-mail delivery in My Applications.",
+      "applied": "Your application was saved. Track e-mail and WhatsApp handoff status in My Applications.",
       "contactEmailUnverified": "This e-mail address is not verified, so it cannot be shared. Open the verification link in your inbox and try again.",
       "duplicate": "You have already applied for this role.",
       "transitionFailed": "The application status could not be updated.",
@@ -1172,14 +1172,17 @@
       "confirmationTitle": "Application received",
       "confirmationJob": "Application for “{jobTitle}” at {companyName}",
       "confirmationId": "Application: {applicationId}",
-      "confirmationNext": "Your application has been saved. Track employer dispatch and e-mail delivery status in My Applications.",
+      "confirmationNext": "Your application is saved. E-mail delivery is queued automatically. The WhatsApp message reaches the employer only after you open it and press Send.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Select a CV so the employer can receive and review your application.",
       "deliveryNotConfigured": "A valid e-mail address or employer-approved WhatsApp recipient has not been configured for this listing yet. Please try again later.",
-      "whatsappConsentRequired": "This listing currently accepts applications only through WhatsApp. Allow WhatsApp delivery to submit your application."
+      "whatsappConsentRequired": "This listing currently accepts applications only through WhatsApp. Allow WhatsApp delivery to submit your application.",
+      "whatsappHandoffOpen": "Send CV through WhatsApp",
+      "whatsappHandoffInstructions": "When WhatsApp opens, review the prepared message and CV link, then press Send. The WhatsApp message is not sent until you complete this step.",
+      "whatsappHandoffUnavailable": "Your application was saved, but the WhatsApp link could not be prepared. You can retry from My Applications."
     },
-    "whatsappDeliveryConsent": "I agree to also send my CV and application details to the employer's verified WhatsApp application number."
+    "whatsappDeliveryConsent": "I agree to share my CV and application details with the application phone number shown on this listing through WhatsApp. I will send the message myself after WhatsApp opens."
   },
   "CVManagement": {
     "title": "My CVs",
@@ -1559,8 +1562,14 @@
       "sent": "Sent through WhatsApp",
       "delivered": "Delivered to the employer's WhatsApp account",
       "read": "Read by the recipient",
-      "failed": "WhatsApp delivery failed"
-    }
+      "failed": "WhatsApp delivery failed",
+      "handoff_required": "Waiting for you to send the WhatsApp message"
+    },
+    "applicationWhatsappHandoffPrepare": "Prepare WhatsApp handoff",
+    "applicationWhatsappHandoffPreparing": "Preparing link…",
+    "applicationWhatsappHandoffOpen": "Open WhatsApp",
+    "applicationWhatsappHandoffInstructions": "When WhatsApp opens, review the prepared message and press Send. The CV is not sent to the employer until you do.",
+    "applicationWhatsappHandoffUnavailable": "The WhatsApp link could not be prepared right now. Please try again shortly."
   },
   "resumeImport": {
     "title": "Import from your CV",
