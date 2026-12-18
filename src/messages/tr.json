@@ -1164,7 +1164,7 @@
       "invalid": "Başvuru bilgileri geçerli değil. Lütfen kontrol edip tekrar deneyin.",
       "unauthorized": "Başvuru için giriş yapmanız ve aday profilinizi oluşturmanız gerekir.",
       "applyFailed": "Başvurunuz gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
-      "applied": "Başvurunuz kaydedildi. İşverene e-posta teslimatını Başvurularım bölümünden takip edebilirsiniz.",
+      "applied": "Başvurunuz kaydedildi. İşverene e-posta teslimatını veya gerekiyorsa WhatsApp gönderim adımını Başvurularım bölümünden takip edin.",
       "contactEmailUnverified": "Bu e-posta adresi doğrulanmadığı için paylaşılamadı. Gelen kutunuzdaki doğrulama bağlantısını açıp tekrar deneyin.",
       "duplicate": "Bu ilana daha önce başvurdunuz.",
       "transitionFailed": "Başvuru durumu güncellenemedi.",
@@ -1290,7 +1290,7 @@
     "applicationViewedAt": "İşverenin ilk görüntüleme zamanı",
     "applicationNotViewed": "İşveren başvurunuzu henüz görüntülemedi.",
     "applicationStatuses": {
-      "submitted": "İşverene iletildi",
+      "submitted": "Başvuru sisteme kaydedildi",
       "reviewing": "İşveren inceliyor",
       "shortlisted": "Ön değerlendirmeyi geçti",
       "rejected": "Olumsuz sonuçlandı",
