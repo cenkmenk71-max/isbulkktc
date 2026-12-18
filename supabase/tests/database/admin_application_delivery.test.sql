@@ -1,6 +1,6 @@
 begin;
 
-select plan(30);
+select plan(31);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -351,6 +351,7 @@ select is(
   'the legacy application retains the candidate-owned CV reference'
 );
 
+reset role;
 select is(
   (
     select count(*)::integer
@@ -361,6 +362,8 @@ select is(
   1,
   'attaching the CV queues the older application for the explicit employer recipient'
 );
+
+set local role authenticated;
 
 select throws_ok(
   $$select public.attach_resume_to_application(
@@ -405,6 +408,13 @@ select is(
 select ok(
   not has_table_privilege('authenticated', 'public.direct_application_email_outbox', 'SELECT'),
   'authenticated users cannot read direct employer CV delivery records'
+);
+
+select throws_ok(
+  $select count(*) from public.direct_application_email_outbox$,
+  '42501',
+  null,
+  'authenticated users cannot query private direct employer CV delivery records'
 );
 
 select throws_ok(
