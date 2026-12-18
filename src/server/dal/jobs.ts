@@ -754,7 +754,7 @@ export async function getMyApplications() {
 
   try {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.rpc("list_my_applications");
+    const { data, error } = await supabase.rpc("list_my_applications_with_whatsapp_handoff");
 
     if (error) {
       console.error("Candidate applications could not be loaded.", {
