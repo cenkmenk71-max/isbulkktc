@@ -9,7 +9,7 @@ import { dispatchApplicationNotifications } from "@/server/notifications/dispatc
 
 export type AdminApplicationDeliveryState = {
   status: "idle" | "error" | "success";
-  message: "idle" | "unauthorized" | "invalid" | "failed" | "saved";
+  message: "idle" | "unauthorized" | "invalid" | "failed" | "saved" | "whatsappUnavailable";
   queued?: number;
   whatsappQueued?: number;
   whatsappConfigured?: boolean;
@@ -85,8 +85,6 @@ export async function updateAdminJobApplicationContact(
     return { status: "error", message: "invalid" };
   }
 
-  const supabase = await createSupabaseServerClient();
-
   const whatsappProviderReady = Boolean(
     process.env.META_WHATSAPP_ACCESS_TOKEN &&
     process.env.META_WHATSAPP_PHONE_NUMBER_ID &&
@@ -96,6 +94,11 @@ export async function updateAdminJobApplicationContact(
     process.env.META_WHATSAPP_APPLICATION_TEMPLATE_NAME &&
     process.env.META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE
   );
+  if (hasPhoneInput && !whatsappProviderReady) {
+    return { status: "error", message: "whatsappUnavailable" };
+  }
+
+  const supabase = await createSupabaseServerClient();
   const { error: channelError } = await supabase.rpc(
     "admin_set_whatsapp_application_delivery_enabled",
     {
@@ -124,7 +127,15 @@ export async function updateAdminJobApplicationContact(
 
   if (error) {
     if (error.code === "42501") return { status: "error", message: "unauthorized" };
-    if (error.code === "22023") return { status: "error", message: "invalid" };
+    if (error.code === "22023") {
+      const detail = typeof error.message === "string" ? error.message.toLowerCase() : "";
+      return {
+        status: "error",
+        message: detail.includes("whatsapp application delivery is not configured")
+          ? "whatsappUnavailable"
+          : "invalid",
+      };
+    }
     console.error("Admin application delivery recipient update failed.", { code: error.code });
     return { status: "error", message: "failed" };
   }
