@@ -173,14 +173,17 @@ test("application input requires a CV and keeps the cover letter optional", () =
   const parsedWithoutCoverLetter = applyToJobSchema.parse({ jobId, resumeId });
   assert.equal(parsedWithoutCoverLetter.resumeId, resumeId);
   assert.equal(parsedWithoutCoverLetter.coverLetter, "");
-  assert.equal(parsedWithoutCoverLetter.allowWhatsAppDelivery, false);
 
-  const withWhatsAppConsent = applyToJobSchema.parse({
+  const withLegacyPaidWhatsAppFlag = applyToJobSchema.parse({
     jobId,
     resumeId,
     allowWhatsAppDelivery: true,
   });
-  assert.equal(withWhatsAppConsent.allowWhatsAppDelivery, true);
+  assert.equal(
+    "allowWhatsAppDelivery" in withLegacyPaidWhatsAppFlag,
+    false,
+    "the candidate application schema never accepts paid WhatsApp Business API consent",
+  );
 
   assert.equal(
     applyToJobSchema.safeParse({
