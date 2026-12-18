@@ -1539,7 +1539,7 @@
     "applicationDeliveryStatus": "وضعیت ایمیل کارفرما",
     "applicationDeliveryStates": {
       "resume_missing": "رزومه موجود نیست",
-      "not_configured": "ایمیل درخواست کارفرما وجود ندارد؛ مرحله ارسال واتساپ را تکمیل کنید.",
+      "not_configured": "گیرنده کارفرما هنوز تنظیم نشده است",
       "queued": "در صف ارسال به کارفرما",
       "provider_accepted": "ایمیل به سرویس ارسال شد؛ تأیید تحویل در انتظار است",
       "delivered": "ایمیل به سرور ایمیل کارفرما تحویل شد",
@@ -1556,7 +1556,7 @@
     "applicationWhatsappDeliveryStatus": "ارسال رزومه با واتساپ",
     "applicationWhatsappDeliveryStates": {
       "not_requested": "ارسال واتساپ را درخواست نکرده‌اید",
-      "not_configured": "ایمیل درخواست کارفرما وجود ندارد؛ مرحله ارسال واتساپ را تکمیل کنید.",
+      "not_configured": "ارسال واتساپ هنوز تنظیم نشده است",
       "resume_missing": "رزومه موجود نیست",
       "queued": "در صف ارسال واتساپ",
       "provider_accepted": "واتساپ پیام را پذیرفت",
