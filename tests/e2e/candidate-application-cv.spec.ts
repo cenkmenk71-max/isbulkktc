@@ -101,12 +101,6 @@ async function cleanupApplication(
   request: APIRequestContext,
   applicationId: string,
 ): Promise<void> {
-  await deleteRows(request, "direct_application_whatsapp_outbox", {
-    application_id: `eq.${applicationId}`,
-  });
-  await deleteRows(request, "direct_application_email_outbox", {
-    application_id: `eq.${applicationId}`,
-  });
   const events = await readRows<IdRow>(request, "application_events", {
     application_id: `eq.${applicationId}`,
     select: "id",
