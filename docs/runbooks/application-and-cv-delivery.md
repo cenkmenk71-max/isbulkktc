@@ -91,3 +91,28 @@ The candidate dashboard displays the WhatsApp state separately from e-mail. A la
 4. A valid signed Resend `email.delivered` webhook changes the corresponding outbox state to `delivered`; invalid signatures cannot change it.
 5. The candidate dashboard only reports `delivered` after that provider event, not merely after Resend accepted the send.
 6. A normal employer listing continues to require company verification and active membership; normal employer notifications stay in the dashboard/mail queue.
+
+## Production rollout order and schema compatibility
+
+Do not deploy the Next.js application before the database contract and Edge Function are ready. The application calls the five-argument `apply_to_job` RPC and expects the delivery-status fields from `list_my_applications`; the worker and application must therefore move as one release.
+
+1. Take/verify a production backup. Compare the exact Git migration filenames with both production histories: `public._applied_migrations` (the legacy exact-filename deployment ledger) and `supabase_migrations.schema_migrations` (the Supabase CLI version ledger). Do not use `supabase db push`, bulk `migration repair`, or bulk ledger inserts while those histories disagree. A version recorded in one ledger is not proof that the corresponding current file ran; check the resulting tables, columns, RPC identity signatures, function grants, RLS policies and data effects before classifying a file as applied, renamed, superseded or pending.
+
+   **Audit snapshot, 2026-12-18:** the production legacy ledger contained 64 exact filenames while the GitHub `main` branch contained 149 migration files; the Supabase CLI history contained 136 version rows and ended at `20261217201445`. These counts are not an instruction to insert missing rows or replay every absent filename. Several files have renamed/equivalent version entries or data effects already present. Reconcile each difference against the live schema before changing either history.
+
+2. After that reconciliation, apply the four application-delivery migrations in this order, each in a transaction and only once its preconditions have been checked:
+
+   - `20261217210000_v4_admin_application_delivery.sql`
+   - `20261217220000_v4_private_application_recipients.sql`
+   - `20261217230000_v4_multichannel_whatsapp_application_delivery.sql`
+   - `20261218110000_v4_require_verified_employer_email.sql`
+
+   Verify the new private recipient/settings/outbox tables, the five-argument `apply_to_job`, delivery-aware `list_my_applications`, RPC grants, forced RLS, and the revoked legacy `publish_approved_job(uuid)` before moving on. Keep the two outboxes private; do not make a client-readable policy to satisfy tests.
+
+3. Deploy the matching `send-application-notifications` Edge Function from the same commit using the production project reference. The worker must return the new response contract (`direct_*` and `whatsapp_*` fields). Verify the cron calls this deployed function version, not a stale Edge Function version.
+
+4. Only then deploy the matching Vercel application. Confirm the production server has the Resend sender/API configuration. For WhatsApp, confirm the Vercel-side Meta access token, phone-number ID, API version, approved template, app secret and verify token; leave the channel disabled until those values and the employer's opt-in are verified.
+
+5. Run the production acceptance checks below with a real test application and a test employer recipient. A cron HTTP 200 with `claimed: 0` means only that the worker ran; it does not prove a specific CV was delivered. Require a matching outbox row and provider delivery webhook before reporting `delivered`.
+
+The production database and Edge Function are not changed by CI. The CI Database job starts a fresh local Supabase stack and proves that all migrations and pgTAP tests work from an empty schema; it is not a remote-production schema-diff or deployment check.
