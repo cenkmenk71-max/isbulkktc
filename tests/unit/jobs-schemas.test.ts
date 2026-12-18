@@ -125,8 +125,16 @@ test("admin manual batch schema caps records and enforces complete platform list
   assert.equal(adminManualJobsSchema.safeParse([valid]).success, true);
   assert.equal(
     adminManualJobsSchema.safeParse([{ ...valid, applicationContactEmail: undefined }]).success,
+    true,
+    "admins may create a platform listing first and configure its private delivery recipient before publication",
+  );
+  assert.equal(
+    adminManualJobsSchema.safeParse([{ ...valid, applicationContactEmail: "" }]).success,
+    true,
+  );
+  assert.equal(
+    adminManualJobsSchema.safeParse([{ ...valid, applicationContactEmail: "not-an-email" }]).success,
     false,
-    "manual platform listings require an explicit employer application recipient",
   );
   assert.equal(adminManualJobsSchema.safeParse([{ ...valid, companyId: "bad-id" }]).success, false);
   assert.equal(adminManualJobsSchema.safeParse(Array.from({ length: 26 }, () => valid)).success, false);
@@ -390,6 +398,8 @@ test("public job RPC results are validated as narrow listing DTOs", () => {
     published_at: "2026-10-20T12:00:00+00:00",
     expires_at: "2026-11-20T12:00:00+00:00",
     modified_at: "2026-10-22T09:30:00+00:00",
+    email_application_available: false,
+    whatsapp_application_available: false,
     publication_source: "platform",
     source_site: null,
     source_listing_url: null,
