@@ -1164,7 +1164,7 @@
       "invalid": "Die Bewerbungsangaben sind ungültig. Bitte prüfen Sie sie und versuchen Sie es erneut.",
       "unauthorized": "Melden Sie sich an und erstellen Sie ein Bewerberprofil, bevor Sie sich bewerben.",
       "applyFailed": "Ihre Bewerbung konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
-      "applied": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie die E-Mail-Zustellung an den Arbeitgeber unter „Meine Bewerbungen“.",
+      "applied": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie die E-Mail-Zustellung an den Arbeitgeber oder, falls erforderlich, den WhatsApp-Versandschritt unter „Meine Bewerbungen“.",
       "contactEmailUnverified": "Diese E-Mail-Adresse ist nicht bestätigt und kann daher nicht geteilt werden. Öffnen Sie den Bestätigungslink in Ihrem Postfach und versuchen Sie es erneut.",
       "duplicate": "Sie haben sich bereits auf diese Stelle beworben.",
       "transitionFailed": "Der Bewerbungsstatus konnte nicht geändert werden.",
@@ -1290,7 +1290,7 @@
     "applicationViewedAt": "Erstmals vom Arbeitgeber angesehen",
     "applicationNotViewed": "Der Arbeitgeber hat Ihre Bewerbung noch nicht angesehen.",
     "applicationStatuses": {
-      "submitted": "An Arbeitgeber übermittelt",
+      "submitted": "Bewerbung auf der Plattform gespeichert",
       "reviewing": "Wird geprüft",
       "shortlisted": "In der engeren Auswahl",
       "rejected": "Nicht ausgewählt",
