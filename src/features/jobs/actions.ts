@@ -418,7 +418,7 @@ export async function applyToJob(
     jobId: formData.get("jobId"),
     coverLetter: formData.get("coverLetter") ?? "",
     resumeId: selectedResumeId,
-    allowWhatsAppDelivery: formData.get("allowWhatsAppDelivery") === "on",
+    allowWhatsAppDelivery: ["on", "true"].includes(String(formData.get("allowWhatsAppDelivery") ?? "")),
   });
   if (!result.success) {
     return { ...initialApplicationFormState, status: "error", message: "invalid" };
