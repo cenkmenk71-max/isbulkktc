@@ -50,11 +50,7 @@ export async function updateAdminJobApplicationContact(
   if (error) {
     if (error.code === "42501") return { status: "error", message: "unauthorized" };
     if (error.code === "22023") {
-      const detail = typeof error.message === "string" ? error.message.toLowerCase() : "";
-      return {
-        status: "error",
-        message: "invalid",
-      };
+      return { status: "error", message: "invalid" };
     }
     console.error("Admin application delivery recipient update failed.", { code: error.code });
     return { status: "error", message: "failed" };
