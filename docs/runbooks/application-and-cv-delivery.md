@@ -94,7 +94,7 @@ The candidate dashboard displays the WhatsApp state separately from e-mail. A la
 
 ## Production rollout order and schema compatibility
 
-Do not deploy the Next.js application before the database contract and Edge Function are ready. The application calls the five-argument `apply_to_job` RPC and expects the delivery-status fields from `list_my_applications`; the worker and application must therefore move as one release.
+Do not deploy the Next.js application before the database contract and Edge Function are ready. The new application calls the five-argument `apply_to_job` RPC and expects the delivery-status fields from `list_my_applications`. A four-argument compatibility wrapper is retained for the currently deployed `main` app during rollout; it forwards to the five-argument implementation with WhatsApp consent forced to `false`. The two-argument and three-argument CV-less entry points stay removed. Keep the four-argument wrapper until all old app instances have been retired.
 
 1. Take/verify a production backup. Compare the exact Git migration filenames with both production histories: `public._applied_migrations` (the legacy exact-filename deployment ledger) and `supabase_migrations.schema_migrations` (the Supabase CLI version ledger). Do not use `supabase db push`, bulk `migration repair`, or bulk ledger inserts while those histories disagree. A version recorded in one ledger is not proof that the corresponding current file ran; check the resulting tables, columns, RPC identity signatures, function grants, RLS policies and data effects before classifying a file as applied, renamed, superseded or pending.
 
