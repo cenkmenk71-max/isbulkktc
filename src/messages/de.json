@@ -1139,7 +1139,7 @@
   },
   "JobApplication": {
     "title": "Auf diese Stelle bewerben",
-    "description": "Ihre Bewerbung wird auf der Plattform gespeichert. Ihr Lebenslauf wird je nach eingerichteten Kanälen und Ihren Einwilligungen per E-Mail und/oder WhatsApp an den Arbeitgeber übermittelt.",
+    "description": "Ihre Bewerbung wird auf der Plattform gespeichert. Wenn die Anzeige eine E-Mail-Adresse enthält, wird Ihr PDF-Lebenslauf automatisch als Anhang an den Arbeitgeber gesendet. Ohne E-Mail können Sie Ihren Lebenslauf über die normale WhatsApp-App auf Ihrem Telefon selbst teilen.",
     "coverLetterLabel": "Anschreiben (optional)",
     "coverLetterPlaceholder": "Erklären Sie kurz, warum Sie für diese Stelle geeignet sind.",
     "coverLetterHint": "Bis zu 5.000 Zeichen. Prüfen Sie Ihre Angaben vor dem Absenden.",
@@ -1156,7 +1156,7 @@
     "ctaSignUp": "Kostenloses Konto erstellen",
     "ctaNote": "Sie haben bereits ein Konto? Melden Sie sich an, um Kontaktdaten und Bewerbungsformular zu sehen.",
     "transparencyTitle": "Transparenz des Bewerbungsprozesses",
-    "transparencyBody": "Ihre Bewerbung wird direkt an das İşBul KKTC-Panel des Arbeitgebers übermittelt und der Arbeitgeber wird sofort benachrichtigt; den Status können Sie in Ihrem Bewerberpanel verfolgen.",
+    "transparencyBody": "Wenn ein E-Mail-Empfänger vorhanden ist, wird Ihr PDF-Lebenslauf automatisch an den Arbeitgeber gesendet. Andernfalls wird Ihre Bewerbung gespeichert und Sie können Ihren Lebenslauf selbst über die normale WhatsApp-App teilen.",
     "noResumeCardTitle": "Kein registrierter CV",
     "noResumeCardBody": "Laden Sie zuerst einen PDF-Lebenslauf hoch, bevor Sie Ihre Bewerbung absenden.",
     "messages": {
@@ -1177,9 +1177,12 @@
       "dashboardLink": "Go to my applications",
       "resumeRequired": "Wählen Sie einen Lebenslauf aus, damit der Arbeitgeber Ihre Bewerbung erhalten und prüfen kann.",
       "deliveryNotConfigured": "Für diese Anzeige ist noch keine gültige E-Mail-Adresse oder vom Arbeitgeber freigegebene WhatsApp-Nummer hinterlegt. Bitte versuchen Sie es später erneut.",
-      "whatsappConsentRequired": "Diese Anzeige nimmt Bewerbungen ausschließlich über WhatsApp an. Erlauben Sie die WhatsApp-Übermittlung, um Ihre Bewerbung abzusenden."
+      "whatsappConsentRequired": "Diese Anzeige nimmt Bewerbungen ausschließlich über WhatsApp an. Erlauben Sie die WhatsApp-Übermittlung, um Ihre Bewerbung abzusenden.",
+      "confirmationWhatsAppNext": "Ihre Bewerbung wurde gespeichert. Da kein E-Mail-Empfänger vorhanden ist, senden Sie Ihren Lebenslauf über den untenstehenden WhatsApp-Teilschritt. Tippen Sie zum Abschluss in WhatsApp auf Senden."
     },
-    "whatsappDeliveryConsent": "Ich stimme zu, dass mein Lebenslauf und meine Bewerbungsdaten zusätzlich an die bestätigte WhatsApp-Bewerbungsnummer des Arbeitgebers gesendet werden."
+    "whatsappDeliveryConsent": "Für diese Anzeige gibt es keinen E-Mail-Empfänger. Ich stimme zu, meinen PDF-Lebenslauf selbst über die normale WhatsApp-App zu teilen.",
+    "confirmationNext": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie den E-Mail-Versand und Zustellstatus unter „Meine Bewerbungen“.",
+    "confirmationWhatsAppNext": "Ihre Bewerbung wurde gespeichert. Da kein E-Mail-Empfänger vorhanden ist, senden Sie Ihren Lebenslauf über den untenstehenden WhatsApp-Teilschritt. Tippen Sie zum Abschluss in WhatsApp auf Senden."
   },
   "CVManagement": {
     "title": "Meine CVs",
@@ -1559,7 +1562,24 @@
       "sent": "Über WhatsApp gesendet",
       "delivered": "Im WhatsApp-Konto des Arbeitgebers zugestellt",
       "read": "Vom Empfänger gelesen",
-      "failed": "WhatsApp-Zustellung fehlgeschlagen"
+      "failed": "WhatsApp-Zustellung fehlgeschlagen",
+      "candidate_action_required": "Sie müssen Ihren Lebenslauf noch über die normale WhatsApp-App senden. Der Versand kann nicht verifiziert werden."
+    },
+    "whatsappShare": {
+      "title": "Lebenslauf über WhatsApp senden",
+      "description": "Ihre Bewerbung wurde gespeichert. Teilen Sie Ihren PDF-Lebenslauf über das Teilen-Menü Ihres Telefons mit WhatsApp.",
+      "shareButton": "PDF-Lebenslauf teilen",
+      "sharing": "Teilen wird geöffnet…",
+      "shareTitle": "Bewerbung für {jobTitle} · İşBul KKTC",
+      "prefilledMessage": "Guten Tag, ich habe mich über İşBul KKTC auf die Stelle „{jobTitle}“ beworben. Anbei sende ich meinen Lebenslauf.",
+      "preparing": "Der Lebenslauf wird sicher vorbereitet…",
+      "shareOpened": "Das Teilen-Menü wurde geöffnet. Wählen Sie WhatsApp und tippen Sie im Chat auf Senden.",
+      "shareCancelled": "Das Teilen wurde abgebrochen. Ihr Lebenslauf wurde nicht an den Arbeitgeber gesendet.",
+      "shareFallback": "Dateifreigabe wird auf diesem Gerät nicht unterstützt. Laden Sie den Lebenslauf herunter und hängen Sie ihn im WhatsApp-Chat an.",
+      "downloadButton": "PDF-Lebenslauf herunterladen",
+      "openWhatsApp": "WhatsApp-Chat öffnen",
+      "manualInstructions": "Laden Sie zuerst den PDF-Lebenslauf herunter, öffnen Sie den WhatsApp-Chat, hängen Sie die PDF-Datei über die Büroklammer an und tippen Sie auf Senden.",
+      "notDelivered": "Wichtig: Das Öffnen von WhatsApp oder das Schließen des Teilen-Menüs bestätigt keine Zustellung. Schließen Sie das Senden in WhatsApp ab. Die Plattform kann diesen manuellen Versand nicht verifizieren."
     }
   },
   "resumeRegister": {
@@ -2315,9 +2335,9 @@
       "selectJob": "Anzeige auswählen",
       "applicationEmailField": "E-Mail für Bewerbungen (optional)",
       "applicationEmailPlaceholder": "hr@company.com",
-      "applicationEmailHint": "Bei einer E-Mail-Adresse wird der Lebenslauf als PDF-Anhang gesendet. Eine E-Mail ist optional, wenn die vom Arbeitgeber freigegebene WhatsApp-Nummer eingerichtet ist.",
+      "applicationEmailHint": "Wenn Sie eine E-Mail-Adresse eingeben, wird der PDF-Lebenslauf des Bewerbers automatisch gesendet. Bleibt das Feld leer, wird zuerst die E-Mail der Anzeige und danach die öffentliche Unternehmens-E-Mail verwendet. Gibt es keine, teilt der Bewerber den Lebenslauf über normales WhatsApp.",
       "deliveryTitle": "Zustellung von Bewerbungen und Lebensläufen",
-      "deliveryDesc": "Richten Sie E-Mail und WhatsApp unabhängig voneinander ein. Wenn beide verfügbar sind, wird eine E-Mail gesendet; WhatsApp nur mit ausdrücklicher Zustimmung des Arbeitgebers und Einwilligung des Bewerbers. CV-Zieladressen werden Bewerbern nicht angezeigt.",
+      "deliveryDesc": "Hinterlegen Sie hier bei Bedarf die Bewerbungs-E-Mail des Arbeitgebers als privaten Empfänger. Bleibt das Feld leer, wird die öffentliche E-Mail der Anzeige oder des Unternehmens verwendet. Gibt es keine E-Mail, teilt der Bewerber den PDF-Lebenslauf selbst über die normale WhatsApp-App. Es wird keine kostenpflichtige WhatsApp Business API verwendet.",
       "deliveryEmpty": "Keine Plattform-Stellen in der Bewerbungszustellungswarteschlange.",
       "deliveryJobStatus": "Stellenstatus: {status}",
       "deliveryWithCv": "Bewerbungen mit Lebenslauf",
@@ -2328,7 +2348,7 @@
       "deliveryRecipientPlaceholder": "hr@company.com",
       "deliverySave": "Kanäle speichern und vorhandene Bewerbungen einreihen",
       "deliverySaving": "Wird gespeichert und eingereiht…",
-      "deliverySaved": "Gespeichert. {queued} E-Mail- und {whatsappQueued} WhatsApp-CV-Zustellungen wurden eingereiht; bei {withoutResume} Bewerbungen fehlt der Lebenslauf.",
+      "deliverySaved": "Gespeichert. {queued} vorhandene Bewerbungen wurden für E-Mail eingereiht; bei {withoutResume} Bewerbungen fehlt der Lebenslauf.",
       "deliveryMessages": {
         "unauthorized": "Für diese Aktion sind Administratorrechte und eine aktuelle MFA-Prüfung erforderlich.",
         "invalid": "Geben Sie eine gültige E-Mail-Adresse und/oder WhatsApp-Nummer ein. Bei einer WhatsApp-Nummer muss die ausdrückliche Zustimmung des Arbeitgebers bestätigt werden.",
@@ -2344,7 +2364,8 @@
       "deliveryWhatsappAccepted": "Von WhatsApp angenommen",
       "deliveryWhatsappPending": "WhatsApp-Zustellung ausstehend",
       "deliveryWhatsappDelivered": "Über WhatsApp zugestellt",
-      "deliveryWhatsappProviderDisabled": "WhatsApp-Zustellung ist noch nicht aktiviert. Sie wird verfügbar, sobald die Meta-Business-API und eine genehmigte Vorlage eingerichtet sind; die E-Mail-Zustellung läuft unabhängig weiter."
+      "deliveryWhatsappProviderDisabled": "WhatsApp-Zustellung ist noch nicht aktiviert. Sie wird verfügbar, sobald die Meta-Business-API und eine genehmigte Vorlage eingerichtet sind; die E-Mail-Zustellung läuft unabhängig weiter.",
+      "deliveryEmailFallbackHint": "Leer lassen, um die vorhandene E-Mail der Anzeige oder des Unternehmens zu verwenden. Ohne E-Mail teilt der Bewerber den Lebenslauf über normales WhatsApp; es wird keine kostenpflichtige API genutzt."
     }
   },
   "TalentPool": {
