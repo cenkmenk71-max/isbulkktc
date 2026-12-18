@@ -105,6 +105,11 @@ export function AdminApplicationDeliveryForm({
           {pending ? copy("deliverySaving") : copy("deliverySave")}
         </button>
       </form>
+      {state.status === "success" && state.whatsappConfigured === false ? (
+        <p className="admin-application-delivery-help" role="status">
+          {copy("deliveryWhatsappProviderDisabled")}
+        </p>
+      ) : null}
       {state.status !== "idle" ? (
         <p
           aria-live="polite"
