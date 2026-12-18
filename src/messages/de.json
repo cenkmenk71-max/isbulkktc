@@ -1175,7 +1175,8 @@
       "confirmationNext": "Ihre Bewerbung wurde gespeichert. Verfolgen Sie den Versand an den Arbeitgeber und den E-Mail-Zustellstatus unter „Meine Bewerbungen“.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
-      "resumeRequired": "Wählen Sie einen Lebenslauf aus, damit der Arbeitgeber Ihre Bewerbung erhalten und prüfen kann."
+      "resumeRequired": "Wählen Sie einen Lebenslauf aus, damit der Arbeitgeber Ihre Bewerbung erhalten und prüfen kann.",
+      "deliveryNotConfigured": "Online-Bewerbungen sind für diese Anzeige derzeit nicht verfügbar, da der Bewerbungsweg des Arbeitgebers noch nicht eingerichtet wurde."
     }
   },
   "CVManagement": {
