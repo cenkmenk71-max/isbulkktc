@@ -1175,7 +1175,8 @@
       "confirmationNext": "Your application has been saved. Track employer dispatch and e-mail delivery status in My Applications.",
       "confirmationDashboard": "Track your applications",
       "dashboardLink": "Go to my applications",
-      "resumeRequired": "Select a CV so the employer can receive and review your application."
+      "resumeRequired": "Select a CV so the employer can receive and review your application.",
+      "deliveryNotConfigured": "Online applications are currently unavailable for this listing because the employer's application destination has not been configured."
     }
   },
   "CVManagement": {
