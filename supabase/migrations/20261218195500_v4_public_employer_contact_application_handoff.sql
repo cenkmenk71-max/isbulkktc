@@ -22,6 +22,8 @@ declare
   v_recipient_email text;
   v_candidate_email text;
   v_public_phone text;
+  v_private_whatsapp_phone text;
+  v_whatsapp_opted_in boolean;
   v_member record;
   v_resume_candidate_id uuid;
   v_resume_status text;
@@ -83,13 +85,20 @@ begin
     coalesce(
       nullif(btrim(j.application_contact_phone), ''),
       nullif(btrim(c.phone), '')
+    ),
+    recipient.recipient_whatsapp_phone,
+    (
+      recipient.whatsapp_opt_in_confirmed_at is not null
+      and recipient.whatsapp_opt_in_confirmed_by is not null
     )
   into
     v_company_id,
     v_admin_listing,
     v_has_active_employer,
     v_recipient_email,
-    v_public_phone
+    v_public_phone,
+    v_private_whatsapp_phone,
+    v_whatsapp_opted_in
   from public.jobs j
   join public.companies c on c.id = j.company_id
   left join public.admin_job_application_recipients recipient
@@ -108,10 +117,11 @@ begin
 
   v_admin_delivery := v_admin_listing and not coalesce(v_has_active_employer, false);
 
-  -- Admin-managed listings use the explicitly configured private HR e-mail first,
-  -- then the application e-mail on the listing, then the company's public e-mail.
-  -- If none exists, only a publicly listed phone can be used for a candidate-led
-  -- WhatsApp handoff. Private Meta/API-only recipient numbers are never exposed.
+  -- Admin-managed listings first use an explicitly verified private HR email,
+  -- then the application email published on the job, then the company's
+  -- public profile email. If no email exists, the candidate can hand off the
+  -- PDF through regular WhatsApp using the public listing/company phone.
+  -- A private Meta recipient is never treated as a public phone destination.
   if v_admin_delivery then
     if v_recipient_email is not null and (
       char_length(v_recipient_email) not between 6 and 254
@@ -137,7 +147,21 @@ begin
     whatsapp_delivery_consent, whatsapp_delivery_consent_at
   ) values (
     _job_id, v_actor, btrim(_cover_letter), _resume_id,
-    false, null
+    coalesce(
+      _allow_whatsapp_delivery and v_admin_delivery
+      and v_private_whatsapp_phone is not null
+      and v_whatsapp_opted_in
+      and public.is_whatsapp_application_delivery_enabled(),
+      false
+    ),
+    case
+      when _allow_whatsapp_delivery and v_admin_delivery
+       and v_private_whatsapp_phone is not null
+       and v_whatsapp_opted_in
+       and public.is_whatsapp_application_delivery_enabled()
+      then now()
+      else null
+    end
   )
   returning id into v_application_id;
 
@@ -166,8 +190,17 @@ begin
       insert into public.direct_application_email_outbox(application_id, recipient_email)
       values (v_application_id, v_recipient_email);
     end if;
-    -- Deliberately do not enqueue the paid WhatsApp Business Platform outbox.
-    -- The candidate is given a wa.me link and must attach/send their PDF manually.
+
+    -- Keep the legacy Business Platform lane for already-approved private
+    -- recipients only. The production candidate action always passes false;
+    -- the normal handoff is a candidate-side wa.me link and incurs no API fee.
+    if _allow_whatsapp_delivery
+       and v_private_whatsapp_phone is not null
+       and v_whatsapp_opted_in
+       and public.is_whatsapp_application_delivery_enabled() then
+      insert into public.direct_application_whatsapp_outbox(application_id, recipient_phone)
+      values (v_application_id, v_private_whatsapp_phone);
+    end if;
   else
     for v_member in
       select cm.user_id
@@ -187,6 +220,8 @@ begin
       'job_id', _job_id,
       'delivery_mode',
       case
+        when v_admin_delivery and v_recipient_email is not null and _allow_whatsapp_delivery
+          and v_private_whatsapp_phone is not null then 'admin_email_and_legacy_whatsapp_api'
         when v_admin_delivery and v_recipient_email is not null then 'admin_email'
         when v_admin_delivery then 'candidate_whatsapp_handoff'
         else 'employer_dashboard'
@@ -237,6 +272,7 @@ declare
   v_resume public.resumes%rowtype;
   v_job public.jobs%rowtype;
   v_email text;
+  v_phone text;
   v_queued boolean := false;
 begin
   if v_actor is null
@@ -281,12 +317,14 @@ begin
   from public.jobs j
   where j.id = v_application.job_id;
 
-  select coalesce(
-    nullif(lower(btrim(recipient.recipient_email)), ''),
-    nullif(lower(btrim(v_job.application_contact_email)), ''),
-    nullif(lower(btrim(company.public_email)), '')
-  )
-    into v_email
+  select
+    coalesce(
+      nullif(lower(btrim(recipient.recipient_email)), ''),
+      nullif(lower(btrim(v_job.application_contact_email)), ''),
+      nullif(lower(btrim(company.public_email)), '')
+    ),
+    recipient.recipient_whatsapp_phone
+    into v_email, v_phone
   from public.companies company
   left join public.admin_job_application_recipients recipient
     on recipient.job_id = v_job.id
@@ -304,6 +342,15 @@ begin
       insert into public.direct_application_email_outbox(application_id, recipient_email)
       values (_application_id, v_email)
       on conflict (application_id, recipient_email) do nothing;
+      v_queued := v_queued or found;
+    end if;
+
+    if v_phone is not null
+       and v_application.whatsapp_delivery_consent
+       and public.is_whatsapp_application_delivery_enabled() then
+      insert into public.direct_application_whatsapp_outbox(application_id, recipient_phone)
+      values (_application_id, v_phone)
+      on conflict (application_id, recipient_phone) do nothing;
       v_queued := v_queued or found;
     end if;
   end if;
@@ -569,3 +616,41 @@ revoke all on function public.list_my_application_whatsapp_handoffs()
   from public, anon, authenticated, service_role;
 grant execute on function public.list_my_application_whatsapp_handoffs()
   to authenticated;
+
+-- Backfill outstanding admin-managed applications to the same email-first
+-- destination hierarchy. Only real candidate-owned PDFs and open applications
+-- are eligible; duplicate application/recipient pairs are ignored.
+insert into public.direct_application_email_outbox(application_id, recipient_email)
+select
+  a.id,
+  coalesce(
+    nullif(lower(btrim(recipient.recipient_email)), ''),
+    nullif(lower(btrim(job.application_contact_email)), ''),
+    nullif(lower(btrim(company.public_email)), '')
+  )
+from public.applications a
+join public.jobs job on job.id = a.job_id
+join public.companies company on company.id = job.company_id
+left join public.admin_job_application_recipients recipient
+  on recipient.job_id = job.id
+join public.resumes resume on resume.id = a.resume_id
+where (job.admin_published or job.admin_application_delivery)
+  and job.publication_source = 'platform'
+  and a.status in ('submitted','reviewing','shortlisted')
+  and a.created_at >= now() - interval '180 days'
+  and resume.status in ('uploaded','parsed')
+  and resume.mime_type = 'application/pdf'
+  and resume.file_size_bytes between 1 and 26214400
+  and coalesce(
+    nullif(lower(btrim(recipient.recipient_email)), ''),
+    nullif(lower(btrim(job.application_contact_email)), ''),
+    nullif(lower(btrim(company.public_email)), '')
+  ) is not null
+  and not exists (
+    select 1
+    from public.company_members member
+    where member.company_id = job.company_id
+      and member.status = 'active'
+      and member.membership_role in ('owner','recruiter')
+  )
+on conflict (application_id, recipient_email) do nothing;
