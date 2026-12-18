@@ -4,8 +4,9 @@ import { useActionState } from "react";
 import { MessageCircle, ArrowUpRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { prepareWhatsAppApplicationHandoff } from "@/features/jobs/actions";
+import type { WhatsAppApplicationHandoffState } from "@/features/jobs/schemas";
 
-const initialState = { status: "idle" } as const;
+const initialState: WhatsAppApplicationHandoffState = { status: "idle" };
 
 export function WhatsAppApplicationHandoffButton({
   applicationId,
