@@ -2341,7 +2341,8 @@
       "deliveryWhatsappOptInHint": "Ένας αριθμός τηλεφώνου στην αγγελία δεν αποτελεί από μόνος του συγκατάθεση WhatsApp. Αποθηκεύστε μόνο αριθμό με επιβεβαιωμένη συγκατάθεση εργοδότη.",
       "deliveryWhatsappAccepted": "Έγινε αποδοχή από το WhatsApp",
       "deliveryWhatsappPending": "Εκκρεμεί παράδοση WhatsApp",
-      "deliveryWhatsappDelivered": "Παραδόθηκε μέσω WhatsApp"
+      "deliveryWhatsappDelivered": "Παραδόθηκε μέσω WhatsApp",
+      "deliveryWhatsappProviderDisabled": "Η παράδοση μέσω WhatsApp δεν είναι ακόμη ενεργή. Θα γίνει διαθέσιμη όταν ρυθμιστούν η Meta Business API και το εγκεκριμένο πρότυπο· η αποστολή email συνεχίζεται ανεξάρτητα."
     }
   },
   "TalentPool": {
