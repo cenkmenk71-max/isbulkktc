@@ -907,6 +907,8 @@ select is(
   'public job search never returns the private WhatsApp number'
 );
 
+reset role;
+
 -- Regression: the private recipient table is not the only source of delivery
 -- information. Admin listings may use their published company e-mail and
 -- recruitment phone even when the Meta Business API is disabled.
