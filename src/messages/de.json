@@ -2332,7 +2332,8 @@
       "deliveryMessages": {
         "unauthorized": "Für diese Aktion sind Administratorrechte und eine aktuelle MFA-Prüfung erforderlich.",
         "invalid": "Geben Sie eine gültige E-Mail-Adresse und/oder WhatsApp-Nummer ein. Bei einer WhatsApp-Nummer muss die ausdrückliche Zustimmung des Arbeitgebers bestätigt werden.",
-        "failed": "Der Zustellungsempfänger konnte nicht gespeichert werden. Aktualisieren Sie die Seite und versuchen Sie es erneut."
+        "failed": "Der Zustellungsempfänger konnte nicht gespeichert werden. Aktualisieren Sie die Seite und versuchen Sie es erneut.",
+        "whatsappUnavailable": "Die WhatsApp-Business-Zugangsdaten und die genehmigte Vorlage sind noch nicht eingerichtet. Konfigurieren Sie zuerst Meta oder speichern Sie die Anzeige nur mit einer E-Mail-Adresse."
       },
       "deliveryEyebrow": "BEWERBUNGSZUSTELLUNG",
       "deliveryMustBeConfiguredFirst": "Richten Sie zuerst den tatsächlichen Empfänger des Arbeitgebers ein: E-Mail und/oder eine freigegebene WhatsApp-Nummer.",
