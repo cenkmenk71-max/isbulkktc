@@ -291,7 +291,6 @@ export function AdminJobModerationClient({
                             updateDraft(row.rowKey, "applicationContactEmail", event.target.value)
                           }
                           placeholder={copy("applicationEmailPlaceholder")}
-                          required
                           type="email"
                           value={row.applicationContactEmail}
                         />
