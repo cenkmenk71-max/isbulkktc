@@ -2341,7 +2341,8 @@
       "deliveryWhatsappOptInHint": "İlan üzerindeki telefon numarası tek başına WhatsApp izni sayılmaz. Yalnızca işverenin açık onayını doğruladığınız numarayı kaydedin.",
       "deliveryWhatsappAccepted": "WhatsApp sağlayıcısının kabul ettiği",
       "deliveryWhatsappPending": "WhatsApp teslimatı bekleyen",
-      "deliveryWhatsappDelivered": "WhatsApp'a teslim edilen"
+      "deliveryWhatsappDelivered": "WhatsApp'a teslim edilen",
+      "deliveryWhatsappProviderDisabled": "WhatsApp teslimatı henüz etkin değil. Meta Business API bağlantısı ve onaylı şablon yapılandırılınca kullanılabilecek; e-posta teslimatı bundan bağımsız sürer."
     }
   },
   "TalentPool": {
