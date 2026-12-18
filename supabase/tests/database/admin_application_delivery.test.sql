@@ -77,6 +77,10 @@ values
   );
 
 update public.companies
+set public_email = 'public-company-contact@example.test'
+where id = 'b8100000-0000-4000-8000-000000000001';
+
+update public.companies
 set public_email = 'recruiting-public@example.test'
 where id = 'b8100000-0000-4000-8000-000000000003';
 
