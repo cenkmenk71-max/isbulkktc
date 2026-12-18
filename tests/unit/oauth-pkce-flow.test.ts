@@ -59,6 +59,23 @@ test("the callback forwards the flow id to exchangeCodeForSession", async () => 
   assert.match(route, /exchangeCodeForSession\(\s*\n?\s*code,\s*\n?\s*flowId \? \{ flowId \} : undefined,?\s*\n?\s*\)/);
 });
 
+test("invalid credential rejections are warnings, not runtime failures", async () => {
+  const actions = await read("src/features/identity/actions.ts");
+  const signInStart = actions.indexOf("export async function signIn(");
+  const nextAction = actions.indexOf("\nexport async function ", signInStart + 10);
+  const signInBody = actions.slice(
+    signInStart,
+    nextAction < 0 ? actions.length : nextAction,
+  );
+
+  assert.match(
+    signInBody,
+    /error\.code === "invalid_credentials"[\s\S]*?console\.warn\("Supabase sign-in rejected\."/,
+  );
+  assert.match(signInBody, /console\.error\("Supabase sign-in failed\."/);
+  assert.doesNotMatch(signInBody, /console\.(?:warn|error)\([^\n]*(?:email|password|formData)/i);
+});
+
 test("the server client forwards experimental auth flags", async () => {
   const client = await read("src/server/db/supabase-server.ts");
 
