@@ -338,6 +338,8 @@ export type ApplicationFormState = {
     | "transitionFailed"
     | "updated";
   applicationId?: string;
+  resumeId?: string;
+  whatsappHandoffRequired?: boolean;
 };
 
 export type JobReviewFormState = {
