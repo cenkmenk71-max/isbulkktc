@@ -1539,7 +1539,7 @@
     "applicationDeliveryStatus": "Статус электронной почты работодателю",
     "applicationDeliveryStates": {
       "resume_missing": "Резюме отсутствует",
-      "not_configured": "У работодателя нет адреса электронной почты; завершите отправку через WhatsApp.",
+      "not_configured": "Получатель-работодатель ещё не настроен",
       "queued": "Отправка работодателю в очереди",
       "provider_accepted": "Письмо отправлено провайдеру; ожидается подтверждение доставки",
       "delivered": "Письмо доставлено на почтовый сервер работодателя",
@@ -1556,7 +1556,7 @@
     "applicationWhatsappDeliveryStatus": "Отправка резюме через WhatsApp",
     "applicationWhatsappDeliveryStates": {
       "not_requested": "Вы не запрашивали отправку через WhatsApp",
-      "not_configured": "У работодателя нет адреса электронной почты; завершите отправку через WhatsApp.",
+      "not_configured": "Доставка через WhatsApp ещё не настроена",
       "resume_missing": "Резюме отсутствует",
       "queued": "В очереди WhatsApp",
       "provider_accepted": "WhatsApp принял сообщение",
