@@ -387,12 +387,10 @@ test("the admin-guard ratchet reads the last definition, not the first (self-tes
 // calls it already holds the service key, but the function itself must not rely
 // on that. `list_engagement_recipients` is a full mailing-list dump
 // (`user_id`, `email`, `display_name`, `locale`) and it once shipped callable
-// with the publishable key — the revoke is the primary control, and the in-body
-// `auth.role() <> 'service_role'` check is the second. All eight service-role-only
-// RPCs now carry it: the four push ones and the two outbox ones originally, and
-// `list_engagement_recipients` / `opt_out_engagement` since
-// `20261109000000_v4_engagement_rpc_role_guard.sql` re-created them with the guard.
-// This is a gate: a new service-role RPC that omits the guard fails the build.
+// with the publishable key — the revoke is the primary control, and an in-body
+// service-role JWT-claim check is the second. Existing RPCs may use `auth.role()`;
+// new worker RPCs prefer the explicit JWT `role` claim, which is not the deprecated
+// helper. This is a gate: a new service-role RPC that omits the guard fails the build.
 // ---------------------------------------------------------------------------
 
 /** The signatures granted to `service_role` (with their argument lists). */
@@ -402,8 +400,7 @@ function serviceRoleOnlySignatures(sql: string = allSql): string[] {
   // `grant all` also grants EXECUTE, so it must be read exactly as
   // `grantedToClients` reads it. With only `grant execute` here, a worker RPC
   // handed to `service_role` via `grant all on function … to service_role`
-  // never entered this set, so its missing `auth.role()` guard was never
-  // checked — the precise false-negative this suite exists to prevent. The
+  // never entered this set, so its missing in-body role guard was never checked. The
   // `all privileges` long form is the same grant and must match too.
   const re =
     /grant\s+(?:execute|all(?:\s+privileges)?)\s+on\s+function\s+public\.\s*"?([a-z_0-9]+)"?\s*(?:\(([^)]*)\))?\s+to\s+([^;]+);/gi;
@@ -421,7 +418,7 @@ function serviceRoleOnlySignatures(sql: string = allSql): string[] {
 // Matches explicit JWT-role checks used by existing RPCs and current_user
 // checks used by SECURITY INVOKER worker functions.
 const serviceRoleGuard =
-  /(?:auth\.role\(\)\s*\)?\s*(?:<>|=)\s*'service_role'|current_user\s*(?:<>|=)\s*'service_role')/i;
+  /(?:auth\.role\(\)\s*\)?\s*(?:<>|=)\s*'service_role'|auth\.jwt\(\)\s*->>\s*'role'[\s\S]{0,80}(?:<>|=)\s*'service_role'|current_user\s*(?:<>|=)\s*'service_role')/i;
 
 test("the service-role guard matcher reads the latest body and ignores comments (self-test)", () => {
   assert.equal(
@@ -435,6 +432,14 @@ test("the service-role guard matcher reads the latest body and ignores comments 
   assert.equal(
     serviceRoleGuard.test(stripSqlComments("begin if current_user <> 'service_role' then raise; end if; end;")),
     true,
+  );
+  assert.equal(
+    serviceRoleGuard.test(stripSqlComments("begin if coalesce((select auth.jwt() ->> 'role'), '') <> 'service_role' then raise; end if; end;")),
+    true,
+  );
+  assert.equal(
+    serviceRoleGuard.test(stripSqlComments("begin -- auth.jwt() ->> 'role' <> 'service_role'\\n return; end;")),
+    false,
   );
   assert.equal(
     serviceRoleGuard.test(stripSqlComments("begin -- auth.role() <> 'service_role'\n return; end;")),
@@ -483,7 +488,7 @@ test("the service-role grant scanner sees `grant all` and excludes client grants
 });
 
 test(
-  "every service-role-only RPC re-checks auth.role() in its own body",
+  "every service-role-only RPC re-checks its JWT role in its own body",
   {},
   () => {
     const offenders: string[] = [];
@@ -496,7 +501,7 @@ test(
     assert.deepEqual(
       offenders,
       [],
-      `service-role-only RPCs without an auth.role() guard: ${offenders.join(", ")}`,
+      `service-role-only RPCs without an explicit service-role guard: ${offenders.join(", ")}`,
     );
   },
 );
