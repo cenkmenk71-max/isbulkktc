@@ -481,6 +481,7 @@ select is(
     'admin_save_job_package(_package_id uuid, _code text, _display_name text, _description text, _max_active_jobs integer, _job_duration_days integer, _is_active boolean)',
     'admin_save_payment_instructions(_beneficiary_name text, _bank_name text, _iban_restricted_value text, _currency text, _instructions text, _active_from timestamp with time zone, _active_to timestamp with time zone, _created_by uuid)',
     'admin_set_user_account_type(_user_id uuid, _account_type account_type, _enabled boolean)',
+    'admin_set_whatsapp_application_delivery_enabled(_enabled boolean, _template_name text, _template_language text)',
     'admin_update_job_application_contact(_job_id uuid, _recipient_email text, _recipient_whatsapp_phone text, _whatsapp_opt_in boolean)',
     'admin_upsert_directory_company(_directory_entry_id text, _name text, _categories text[], _logo_file text, _logo_domain text, _logo_width integer, _logo_height integer, _locations jsonb)',
     'admin_upsert_faq_entry(_id uuid, _locale text, _question text, _answer text, _sort_order integer, _is_published boolean)',
