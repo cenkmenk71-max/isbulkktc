@@ -2341,7 +2341,8 @@
       "deliveryWhatsappOptInHint": "A phone number shown on a listing is not WhatsApp consent by itself. Save only a number whose employer opt-in you have verified.",
       "deliveryWhatsappAccepted": "Accepted by WhatsApp",
       "deliveryWhatsappPending": "WhatsApp delivery pending",
-      "deliveryWhatsappDelivered": "Delivered through WhatsApp"
+      "deliveryWhatsappDelivered": "Delivered through WhatsApp",
+      "deliveryWhatsappProviderDisabled": "WhatsApp delivery is not enabled yet. It will become available after the Meta Business API connection and approved template are configured; email delivery continues independently."
     }
   },
   "TalentPool": {
