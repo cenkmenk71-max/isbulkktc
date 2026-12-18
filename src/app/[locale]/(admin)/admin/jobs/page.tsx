@@ -90,9 +90,17 @@ export default async function AdminJobsPage({ params, searchParams }: AdminJobsP
       typeof item.job_id === "string" &&
       typeof item.job_title === "string" &&
       typeof item.company_name === "string" &&
+      (item.application_contact_email === null || typeof item.application_contact_email === "string") &&
+      (item.application_whatsapp_phone === null || typeof item.application_whatsapp_phone === "string") &&
+      (item.listing_contact_phone === null || typeof item.listing_contact_phone === "string") &&
       Number.isSafeInteger(item.application_count) &&
       Number.isSafeInteger(item.with_resume_count) &&
-      Number.isSafeInteger(item.without_resume_count)
+      Number.isSafeInteger(item.without_resume_count) &&
+      Number.isSafeInteger(item.provider_accepted_count) &&
+      Number.isSafeInteger(item.delivered_count) &&
+      Number.isSafeInteger(item.whatsapp_provider_accepted_count) &&
+      Number.isSafeInteger(item.whatsapp_pending_count) &&
+      Number.isSafeInteger(item.whatsapp_delivered_count)
     )
   ) {
     throw new Error("Application delivery settings returned an invalid result.");
