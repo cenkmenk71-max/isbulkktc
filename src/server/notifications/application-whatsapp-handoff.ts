@@ -37,8 +37,9 @@ export async function createApplicationWhatsAppHandoffUrl(
 
   const { data: automaticWhatsappDelivery, error: outboxError } = await supabase
     .from("direct_application_whatsapp_outbox")
-    .select("id")
+    .select("id, delivery_status")
     .eq("application_id", application.id)
+    .order("created_at", { ascending: false })
     .limit(1);
 
   if (outboxError) {
@@ -48,7 +49,7 @@ export async function createApplicationWhatsAppHandoffUrl(
   }
   // Meta/API delivery already has a durable queue and status tracker. Do not
   // also offer a second candidate-side send that could duplicate the CV.
-  if (automaticWhatsappDelivery?.length) return null;
+  if (automaticWhatsappDelivery?.length && automaticWhatsappDelivery[0].delivery_status !== "failed") return null;
 
   const { data: job, error: jobError } = await supabase
     .from("jobs")
