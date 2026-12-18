@@ -754,16 +754,41 @@ export async function getMyApplications() {
 
   try {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.rpc("list_my_applications");
+    const [applicationsResult, handoffsResult] = await Promise.all([
+      supabase.rpc("list_my_applications"),
+      supabase.rpc("list_my_application_whatsapp_handoffs"),
+    ]);
 
-    if (error) {
+    if (applicationsResult.error) {
       console.error("Candidate applications could not be loaded.", {
-        code: error.code,
+        code: applicationsResult.error.code,
       });
       return { applications: [], error: true };
     }
 
-    return { applications: data ?? [], error: false };
+    if (handoffsResult.error) {
+      // The application list remains available during a database-first rollout;
+      // the handoff action is simply omitted until its RPC is deployed.
+      console.warn("Candidate WhatsApp handoffs could not be loaded.", {
+        code: handoffsResult.error.code,
+      });
+      return { applications: applicationsResult.data ?? [], error: false };
+    }
+
+    const handoffPhones = new Map(
+      (handoffsResult.data ?? []).map((handoff) => [
+        handoff.application_id,
+        handoff.phone,
+      ]),
+    );
+
+    return {
+      applications: (applicationsResult.data ?? []).map((application) => ({
+        ...application,
+        whatsapp_handoff_phone: handoffPhones.get(application.application_id) ?? null,
+      })),
+      error: false,
+    };
   } catch (caughtError) {
     console.error("Candidate applications lookup failed.", {
       error:
