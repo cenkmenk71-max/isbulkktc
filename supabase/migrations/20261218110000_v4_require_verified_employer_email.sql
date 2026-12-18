@@ -89,4 +89,3 @@ $new$;
   end if;
 end;
 $migration$;
-$migration$;
