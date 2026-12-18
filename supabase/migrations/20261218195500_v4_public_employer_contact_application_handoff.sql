@@ -136,7 +136,14 @@ begin
       v_public_phone := null;
     end if;
 
-    if v_recipient_email is null and v_public_phone is null then
+    if v_recipient_email is null
+       and v_public_phone is null
+       and not (
+         _allow_whatsapp_delivery
+         and v_private_whatsapp_phone is not null
+         and v_whatsapp_opted_in
+         and public.is_whatsapp_application_delivery_enabled()
+       ) then
       raise exception 'A delivery destination must be configured: a public e-mail address or telephone number.'
         using errcode = '22023';
     end if;
@@ -606,6 +613,11 @@ begin
       select 1
       from public.direct_application_email_outbox email
       where email.application_id = a.id
+    )
+    and not exists (
+      select 1
+      from public.direct_application_whatsapp_outbox whatsapp
+      where whatsapp.application_id = a.id
     )
   order by a.created_at desc
   limit 100;
