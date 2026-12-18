@@ -1539,7 +1539,7 @@
     "applicationDeliveryStatus": "İşverene e-posta durumu",
     "applicationDeliveryStates": {
       "resume_missing": "CV eksik",
-      "not_configured": "İşverenin başvuru e-postası bulunmuyor; WhatsApp gönderim adımını tamamlayın.",
+      "not_configured": "İşveren alıcısı henüz tanımlanmadı",
       "queued": "İşverene gönderim sırada",
       "provider_accepted": "E-posta gönderildi; teslimat teyidi bekleniyor",
       "delivered": "E-posta işveren sunucusuna teslim edildi",
@@ -1556,7 +1556,7 @@
     "applicationWhatsappDeliveryStatus": "WhatsApp ile CV gönderimi",
     "applicationWhatsappDeliveryStates": {
       "not_requested": "WhatsApp teslimatına izin vermediniz",
-      "not_configured": "İşverenin başvuru e-postası bulunmuyor; WhatsApp gönderim adımını tamamlayın.",
+      "not_configured": "WhatsApp teslimatı henüz yapılandırılmadı",
       "resume_missing": "CV eksik",
       "queued": "WhatsApp gönderim kuyruğunda",
       "provider_accepted": "WhatsApp mesajı kabul etti",
