@@ -734,6 +734,18 @@ select set_config(
   true
 );
 
+select set_config(
+  'test.direct_whatsapp_application_id',
+  (
+    select outbox.application_id::text
+    from public.direct_application_whatsapp_outbox outbox
+    join public.applications application on application.id = outbox.application_id
+    where application.job_id = 'b8200000-0000-4000-8000-000000000001'
+    limit 1
+  ),
+  true
+);
+
 select is(
   public.record_application_whatsapp_delivery_event(
     null,
@@ -832,11 +844,7 @@ select is(
   (
     select whatsapp_delivery_status
     from public.list_my_applications()
-    where application_id = (
-      select application_id
-      from public.direct_application_whatsapp_outbox
-      where id = current_setting('test.direct_whatsapp_outbox_id')::uuid
-    )
+    where application_id = current_setting('test.direct_whatsapp_application_id')::uuid
   ),
   'read',
   'the candidate dashboard reports WhatsApp read separately from email delivered'
