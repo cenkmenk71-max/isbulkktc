@@ -295,11 +295,15 @@ select is(
 );
 
 select is(
-  (select recipient_email
-   from public.admin_job_application_recipients
-   where job_id = 'b8200000-0000-4000-8000-000000000002'),
+  (
+    select item.value ->> 'application_contact_email'
+    from pg_catalog.jsonb_array_elements(
+      public.admin_list_application_delivery_jobs(100) -> 'items'
+    ) as item(value)
+    where item.value ->> 'job_id' = 'b8200000-0000-4000-8000-000000000002'
+  ),
   'hr-legacy@example.test',
-  'the job-scoped employer recipient is saved in the private recipient table'
+  'the MFA-gated admin RPC reads the private recipient table'
 );
 
 select is(
@@ -356,9 +360,11 @@ select lives_ok(
 
 select is(
   (
-    select recipient.recipient_email
-    from public.admin_job_application_recipients recipient
-    join public.jobs job on job.id = recipient.job_id
+    select item.value ->> 'application_contact_email'
+    from pg_catalog.jsonb_array_elements(
+      public.admin_list_application_delivery_jobs(100) -> 'items'
+    ) as item(value)
+    join public.jobs job on job.id::text = item.value ->> 'job_id'
     where job.slug = 'manual-test-job-with-delivery'
   ),
   'jobs-admin@example.test',
