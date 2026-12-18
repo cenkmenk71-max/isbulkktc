@@ -462,7 +462,8 @@ export async function applyToJob(
       const whatsappConsentRequired = detail.includes("whatsapp consent is required");
       const deliveryNotConfigured =
         detail.includes("destination must be configured") ||
-        detail.includes("delivery e-mail is configured");
+        detail.includes("delivery e-mail is configured") ||
+        detail.includes("no usable employer e-mail address or phone number");
       return {
         ...initialApplicationFormState,
         status: "error",
@@ -514,6 +515,8 @@ export async function applyToJob(
   if (typeof applicationId === "string") {
     outcome.applicationId = applicationId;
   }
+  outcome.resumeId = result.data.resumeId;
+  outcome.whatsappHandoffRequired = result.data.allowWhatsAppDelivery;
   return outcome;
 }
 
