@@ -6,13 +6,13 @@
 
 An administrator can bypass employer company verification and package activation for listings created and published manually by the platform. This exception is limited to the admin publishing RPC and the `admin_published` / `admin_application_delivery` job flags. It does not grant normal employer accounts the same bypass.
 
-Before publication, an MFA-verified platform administrator must set the actual employer application e-mail address in **Admin → İlan moderasyonu → Başvuru ve CV teslimatı**. The address must be checked against the real employer's instructions or another trusted source. Never copy a public company contact number/e-mail into this field without confirming it is the intended CV recipient.
+The administrator may set a verified, private employer application e-mail in **Admin → İlan moderasyonu → Başvuru ve CV teslimatı**. This optional override takes priority. When it is blank, the application flow falls back to the listing's application e-mail and then the company's public e-mail. If no e-mail exists, a visible listing/company phone enables the candidate to share their own PDF through the regular WhatsApp app. No paid WhatsApp Business API is used.
 
 The admin page includes existing approved jobs and admin-published jobs that have no recipient, plus recent open applications for companies that have no active owner/recruiter membership. When a recipient is saved, recent applications with an actual, valid candidate-owned PDF are queued. Applications with no CV are shown separately and are not given a fabricated or borrowed document.
 
 New applications to admin-managed listings must have a CV. The Edge Function retrieves the private PDF, checks the PDF signature/size, and sends it as a Resend attachment with the optional cover letter. The application is also visible in the candidate dashboard. The candidate can attach one of their own existing CVs to a legacy application that has no CV; this queues the direct email when the listing recipient is configured.
 
-The admin recipient e-mail is stored in the dedicated `admin_job_application_recipients` table, whose row-level security is enabled and whose table privileges are revoked from public, anonymous, authenticated and service roles. Only MFA/AAL2-gated admin RPCs can configure/read it; the delivery worker uses the same restricted server-side functions. It is not stored in `jobs.application_contact_email` and is never returned by public job-detail/search RPCs.
+An optional admin e-mail override is stored in the dedicated `admin_job_application_recipients` table, whose row-level security is enabled and whose table privileges are revoked from public, anonymous, authenticated and service roles. Only MFA/AAL2-gated admin RPCs can configure/read it. It is not copied into `jobs.application_contact_email`; the public job-detail/search RPCs continue to redact admin-only recipient details.
 
 ### Normal employer-created listings
 
@@ -34,67 +34,36 @@ The Supabase `send-application-notifications` cron invokes the Edge Function eve
 
 After an Edge Function deploy, verify recent `cron.job_run_details` rows and HTTP response codes. A `200` with `claimed: 0` means the worker ran successfully but there was no eligible work; it does not prove a specific employer received a message.
 
-## WhatsApp Business Platform delivery
+## Candidate-initiated WhatsApp CV sharing
 
-WhatsApp is a real second delivery channel, not a `wa.me` link. Each admin-managed job can have an optional e-mail recipient, an optional employer WhatsApp application number, or both. If both are configured, e-mail is queued independently and WhatsApp is also queued only when the candidate selected the WhatsApp consent checkbox. If the job is WhatsApp-only, the candidate must consent before the application can be submitted.
+WhatsApp is a free, candidate-started fallback and is used only when an admin-managed listing has no usable e-mail recipient. E-mail always has priority: the application RPC resolves the destination in this order:
 
-A listing's public telephone number is only a suggested number for the admin. It is not proof that the number belongs to the employer's HR team or that the employer agreed to receive CVs on WhatsApp. The platform administrator must confirm both facts, enter the number in international E.164 format, and attest the employer's opt-in. The app stores the private number and consent timestamp in `admin_job_application_recipients`; public job search and detail endpoints expose only a boolean indicating channel availability, never the number.
+1. Optional private e-mail override configured by an MFA-verified administrator.
+2. The listing's \`application_contact_email\`.
+3. The company's \`public_email\`.
 
-The candidate's WhatsApp choice is stored on the application record. E-mail still proceeds if WhatsApp credentials are unavailable or the WhatsApp provider fails. A WhatsApp failure does not mark the e-mail failed, and an e-mail failure does not suppress WhatsApp. The two outboxes have separate retry counters and delivery state.
+When any of these addresses exists, the candidate does not see a WhatsApp opt-in control. The application and candidate-owned PDF are committed atomically, and the direct e-mail outbox sends the PDF as a Resend attachment. The e-mail worker validates the private PDF signature and size before sending it.
 
-### Meta configuration
+When no e-mail exists but the admin-managed listing has an application phone or the company has a public phone, the candidate must explicitly consent to the manual WhatsApp step. The application stores that choice as \`whatsapp_delivery_consent\`; it does **not** create a WhatsApp provider outbox row.
 
-The Meta Business / WhatsApp Business Account must have an active registered business phone number and a long-lived system-user access token with the required WhatsApp Business messaging permissions. In the Vercel production project, configure these as encrypted server-side environment variables (never with a `NEXT_PUBLIC_` prefix):
+The success screen and Candidate Dashboard use the authenticated candidate's existing \`/api/resumes/[id]/download\` route to load their private PDF. On browsers that support file sharing, the page invokes the native Web Share API with the PDF file. The candidate selects WhatsApp in the device share sheet and taps **Send** in WhatsApp. If native file sharing is unavailable, the page offers a private PDF download and opens the \`wa.me\` chat with a prefilled message; the candidate attaches the downloaded PDF manually.
 
-- `META_WHATSAPP_ACCESS_TOKEN`
-- `META_WHATSAPP_PHONE_NUMBER_ID`
-- `META_WHATSAPP_API_VERSION=v27.0`
-- `META_WHATSAPP_APPLICATION_TEMPLATE_NAME=isbulkktc_application_cv`
-- `META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE=tr`
-- `META_WHATSAPP_APP_SECRET`
-- `META_WHATSAPP_VERIFY_TOKEN`
+A WhatsApp URL cannot attach a private file automatically. Opening WhatsApp, opening the share sheet, or returning to the site is **not** proof that a message was sent. The candidate dashboard keeps the status as \`candidate_action_required\` and explicitly says that the platform cannot verify a manual send. It must never convert that status to \`sent\`, \`delivered\`, or \`read\` based on a client-side click or Web Share API completion.
 
-Create and obtain Meta approval for a **UTILITY** template named `isbulkktc_application_cv` in Turkish. It must use a **DOCUMENT** header (PDF attachment) and four body text parameters, in this order:
-
-1. Job title
-2. Company name
-3. Candidate name
-4. Application reference
-5. Candidate cover letter (up to 800 characters; use a clear fallback when no cover letter is supplied)
-
-Suggested template body:
-
-`Yeni başvuru: {{1}} / {{2}}. Aday: {{3}}. Başvuru referansı: {{4}}. Ön yazı: {{5}}.`
-
-Use a document header in the template. The worker uploads the candidate-owned PDF to the WhatsApp media endpoint and sends the approved template with that document attachment. The template must be approved and the WhatsApp Business account must be able to initiate the conversation before the channel can deliver.
-
-Configure the Meta webhook URL as `https://isbulkktc.com/api/whatsapp/webhook`, with the Meta verify token configured above, and subscribe the WhatsApp Business Account to message status updates. The route verifies Meta's `X-Hub-Signature-256` HMAC-SHA256 signature over the raw body before writing any event. Invalid webhook signatures cannot change delivery state.
-
-Until all Meta credentials and the approved template are configured, the WhatsApp outbox remains durably queued and the dispatcher reports `whatsapp_configured: false`; it does not mark messages as sent or delivered. E-mail delivery continues independently.
-
-### WhatsApp status meanings
-
-- `queued`: accepted into the durable WhatsApp delivery queue.
-- `provider_accepted`: Meta accepted the API request and returned a `wamid`; this is not proof of delivery.
-- `sent`: Meta reported that the message was sent.
-- `delivered`: Meta reported delivery to the employer's WhatsApp account.
-- `read`: Meta reported that the recipient read the message and read receipts are available.
-- `failed`: Meta reported failure, or the worker exhausted its bounded retry policy.
-
-The candidate dashboard displays the WhatsApp state separately from e-mail. A later `sent` callback cannot regress a message already marked `delivered` or `read`. Do not describe a provider-accepted message as delivered.
+The paid WhatsApp Business Platform / Cloud API path is intentionally disabled. \`is_whatsapp_application_delivery_enabled()\` returns false, attempts to enable the paid provider are rejected, and the admin UI no longer accepts a WhatsApp API destination or Meta template configuration. Legacy WhatsApp outbox rows remain private and unclaimed; new applications do not enqueue them.
 
 ## Production acceptance checks
 
-1. Admin configures an intended employer e-mail for an admin-managed listing; the public job payload must not reveal it.
-2. A candidate submits with their own PDF; application row and private outbox must point to the same application and explicit recipient.
-3. The worker claims the record once, verifies the private PDF bytes, and Resend returns a message ID.
-4. A valid signed Resend `email.delivered` webhook changes the corresponding outbox state to `delivered`; invalid signatures cannot change it.
-5. The candidate dashboard only reports `delivered` after that provider event, not merely after Resend accepted the send.
-6. A normal employer listing continues to require company verification and active membership; normal employer notifications stay in the dashboard/mail queue.
+1. For an admin-managed listing with no private override but a company public e-mail, a candidate application is accepted and the direct e-mail outbox receives that exact address. The public job payload still does not expose any private override.
+2. A candidate submits with their own PDF; the application row and private e-mail outbox point to the same application and resolved recipient.
+3. The worker claims the e-mail record once, verifies the private PDF bytes, and Resend returns a message ID.
+4. A valid signed Resend `email.delivered` webhook changes the corresponding e-mail outbox state to `delivered`; invalid signatures cannot change it.
+5. If no e-mail exists but a public phone exists, the candidate must consent; the application dashboard returns `candidate_action_required` and the candidate-owned phone destination. No WhatsApp provider outbox row is created and no delivered status is claimed.
+6. A normal employer listing continues to require company verification and active owner/recruiter membership; its applications stay in the normal employer workflow.
 
 ## Production rollout order and schema compatibility
 
-Do not deploy the Next.js application before the database contract and Edge Function are ready. The new application calls the five-argument `apply_to_job` RPC and expects the delivery-status fields from `list_my_applications`. A four-argument compatibility wrapper is retained for the currently deployed `main` app during rollout; it forwards to the five-argument implementation with WhatsApp consent forced to `false`. The two-argument and three-argument CV-less entry points stay removed. Keep the four-argument wrapper until all old app instances have been retired.
+Do not deploy the Next.js application before the database contract and Edge Function are ready. The new application calls the five-argument `apply_to_job` RPC and reads the candidate-only manual share destination from `list_my_applications_with_whatsapp_handoff`. A four-argument compatibility wrapper is retained for the currently deployed `main` app during rollout; it forwards to the five-argument implementation with WhatsApp consent forced to `false`. The two-argument and three-argument CV-less entry points stay removed. Keep the four-argument wrapper until all old app instances have been retired.
 
 1. Take/verify a production backup. Compare the exact Git migration filenames with both production histories: `public._applied_migrations` (the legacy exact-filename deployment ledger) and `supabase_migrations.schema_migrations` (the Supabase CLI version ledger). Do not use `supabase db push`, bulk `migration repair`, or bulk ledger inserts while those histories disagree. A version recorded in one ledger is not proof that the corresponding current file ran; check the resulting tables, columns, RPC identity signatures, function grants, RLS policies and data effects before classifying a file as applied, renamed, superseded or pending.
 
