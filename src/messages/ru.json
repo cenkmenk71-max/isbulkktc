@@ -2341,7 +2341,8 @@
       "deliveryWhatsappOptInHint": "Номер телефона в объявлении сам по себе не означает согласие на WhatsApp. Сохраняйте только номер с подтверждённым согласием работодателя.",
       "deliveryWhatsappAccepted": "Принято WhatsApp",
       "deliveryWhatsappPending": "Ожидает доставки WhatsApp",
-      "deliveryWhatsappDelivered": "Доставлено через WhatsApp"
+      "deliveryWhatsappDelivered": "Доставлено через WhatsApp",
+      "deliveryWhatsappProviderDisabled": "Доставка через WhatsApp пока не включена. Она станет доступна после настройки Meta Business API и утверждённого шаблона; доставка электронной почты продолжается независимо."
     }
   },
   "TalentPool": {
