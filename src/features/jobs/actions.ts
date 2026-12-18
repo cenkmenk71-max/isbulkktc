@@ -453,7 +453,14 @@ export async function applyToJob(
       return { ...initialApplicationFormState, status: "error", message: "duplicate" };
     }
     if (error.code === "22023") {
-      return { ...initialApplicationFormState, status: "error", message: "applyFailed" };
+      const deliveryNotConfigured =
+        typeof error.message === "string" &&
+        error.message.toLowerCase().includes("delivery e-mail is configured");
+      return {
+        ...initialApplicationFormState,
+        status: "error",
+        message: deliveryNotConfigured ? "deliveryNotConfigured" : "applyFailed",
+      };
     }
     console.error("Job application failed.", { code: error.code });
     return { ...initialApplicationFormState, status: "error", message: "applyFailed" };
