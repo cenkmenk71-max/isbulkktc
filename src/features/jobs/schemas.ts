@@ -71,7 +71,6 @@ export const applyToJobSchema = z.object({
   // A cover letter is optional; the CV is required for a valid application.
   coverLetter: z.string().trim().max(5000).default(""),
   resumeId: z.string().uuid(),
-  allowWhatsAppDelivery: z.boolean().default(false),
 });
 
 export const applicationTransitionSchema = z.object({
@@ -330,7 +329,6 @@ export type ApplicationFormState = {
     | "unauthorized"
     | "resumeRequired"
     | "deliveryNotConfigured"
-    | "whatsappConsentRequired"
     | "applyFailed"
     | "applied"
     | "duplicate"
