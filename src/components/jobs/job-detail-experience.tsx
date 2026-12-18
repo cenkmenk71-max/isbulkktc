@@ -293,6 +293,7 @@ export async function JobDetailExperience({
                     resumes={resumes}
                     emailApplicationAvailable={job.email_application_available}
                     whatsappApplicationAvailable={job.whatsapp_application_available}
+                    whatsappSharePhone={applicationPhone || companyPhone}
                   />
                 ) : null}
                 {hasPublicApplicationContact ? (
