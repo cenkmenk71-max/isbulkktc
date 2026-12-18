@@ -521,10 +521,12 @@ export async function applyToJob(
           applicationId,
           user.id,
         ) ?? undefined;
+        outcome.whatsappHandoffUnavailable = !outcome.whatsappHandoffUrl;
       } catch (handoffError) {
         // The application and any e-mail outbox are already committed. Keep
         // that success truthful, and let the candidate retry the handoff from
         // My Applications instead of losing the application.
+        outcome.whatsappHandoffUnavailable = true;
         console.error("Candidate WhatsApp handoff preparation failed.", {
           error: handoffError instanceof Error ? handoffError.message : "unknown",
         });
