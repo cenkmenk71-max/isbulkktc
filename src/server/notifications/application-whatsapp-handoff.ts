@@ -85,28 +85,23 @@ export async function createApplicationWhatsAppHandoffUrl(
   }
   if (activeEmployers?.length) return null;
 
-  const [{ data: company, error: companyError }, { data: recipient, error: recipientError }] =
-    await Promise.all([
-      supabase.from("companies").select("name, phone").eq("id", job.company_id).maybeSingle(),
-      supabase
-        .from("admin_job_application_recipients")
-        .select("recipient_whatsapp_phone")
-        .eq("job_id", job.id)
-        .maybeSingle(),
-    ]);
+  const { data: company, error: companyError } = await supabase
+    .from("companies")
+    .select("name, phone")
+    .eq("id", job.company_id)
+    .maybeSingle();
 
-  if (companyError || recipientError) {
-    throw new Error("The employer's WhatsApp destination could not be verified.", {
-      cause: companyError ?? recipientError,
+  if (companyError) {
+    throw new Error("The employer's public contact details could not be verified.", {
+      cause: companyError,
     });
   }
   if (!company) return null;
 
-  const phone =
-    recipient?.recipient_whatsapp_phone ||
-    job.application_contact_phone ||
-    company.phone ||
-    null;
+  // Candidate-initiated handoff may only use a phone already published on the
+  // listing or company profile. The private recipient table is intentionally
+  // unreadable even to service_role and remains exclusive to the Meta worker.
+  const phone = job.application_contact_phone || company.phone || null;
   if (!phone) return null;
 
   const { data: resume, error: resumeError } = await supabase
