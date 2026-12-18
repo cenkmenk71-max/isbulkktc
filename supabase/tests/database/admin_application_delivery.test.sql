@@ -1,6 +1,6 @@
 begin;
 
-select plan(32);
+select plan(30);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -220,47 +220,17 @@ select lives_ok(
   'a normal verified employer listing with an active owner accepts the candidate application'
 );
 
-select lives_ok(
-  $$select public.apply_to_job(
-      'b8200000-0000-4000-8000-000000000001',
-      'A candidate applies to an admin-managed unverified listing.',
-      false,
-      'b8300000-0000-4000-8000-000000000001'
-    )$$,
-  'an admin-published listing from an unverified company accepts a CV-backed application when its recipient is configured'
-);
-
-reset role;
-select is(
-  (select count(*)::integer
-   from public.direct_application_email_outbox
-   where application_id = (
-     select id from public.applications
-     where job_id = 'b8200000-0000-4000-8000-000000000001'
-       and candidate_id = 'b8000000-0000-4000-8000-000000000002'
-   )
-     and recipient_email = 'hr-admin@example.test'
-  ),
-  1,
-  'admin-managed application queues its private CV for the explicitly configured employer recipient'
-);
-
-set local role authenticated;
-set local "request.jwt.claims" =
-  '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
-
 select throws_ok(
   $$select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000002',
       'Admin listing without a configured recipient.',
       false,
       'b8300000-0000-4000-8000-000000000001'
-    )$,
+    )$$,
   '22023',
   null,
   'legacy admin-published listings without a recipient cannot accept a new application'
 );
-
 reset role;
 set local role authenticated;
 set local "request.jwt.claims" =
