@@ -338,6 +338,7 @@ export type ApplicationFormState = {
     | "transitionFailed"
     | "updated";
   applicationId?: string;
+  resumeId?: string;
 };
 
 export type JobReviewFormState = {
