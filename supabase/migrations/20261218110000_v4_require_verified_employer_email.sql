@@ -195,3 +195,37 @@ $new$;
   end if;
 end;
 $delivery_guards$;
+
+ 
+-- Verified platform listings without an assigned employer remain eligible for
+-- candidate applications. The platform admin's unassigned-application queue
+-- can then assign an owner; no private direct-delivery route is inferred.
+do $ownerless_application$
+declare
+  v_definition text;
+  v_old text;
+  v_new text;
+begin
+  v_definition := pg_catalog.pg_get_functiondef(
+    'public.apply_to_job(uuid,text,boolean,uuid,boolean)'::pg_catalog.regprocedure
+  );
+  v_old := $old$
+  if not v_admin_delivery and not coalesce(v_has_active_employer, false) then
+    raise exception 'The employer account is not ready to receive applications.'
+      using errcode = '22023';
+  end if;
+$old$;
+  v_new := $new$
+  -- Verified, publicly published jobs may receive applications before an
+  -- employer owner is assigned. They remain visible in the admin assignment
+  -- queue; no direct CV recipient is inferred from public company contacts.
+$new$;
+  if pg_catalog.strpos(v_definition, v_new) = 0 then
+    if pg_catalog.strpos(v_definition, v_old) = 0 then
+      raise exception 'Expected unassigned-company application guard was not found.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old, v_new);
+    execute v_definition;
+  end if;
+end;
+$ownerless_application$;
