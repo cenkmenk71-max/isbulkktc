@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { getLocalePrefix } from "@/i18n/routing";
 import { useTrackConversionOnSuccess } from "@/lib/analytics/conversion-client";
 import type { ResumeRow } from "@/features/candidates/resume-schemas";
+import { WhatsAppCvShareButton } from "@/features/candidates/whatsapp-cv-share-button";
 
 const initialState = { status: "idle", message: "idle" } as const;
 
@@ -20,6 +21,7 @@ export function JobApplicationForm({
   resumes = [],
   emailApplicationAvailable = false,
   whatsappApplicationAvailable = false,
+  whatsappSharePhone = null,
 }: {
   jobId: string;
   slug: string;
@@ -29,6 +31,7 @@ export function JobApplicationForm({
   resumes?: ResumeRow[];
   emailApplicationAvailable?: boolean;
   whatsappApplicationAvailable?: boolean;
+  whatsappSharePhone?: string | null;
 }) {
   const locale = useLocale();
   const t = useTranslations("JobApplication");
@@ -83,8 +86,16 @@ export function JobApplicationForm({
           ) : null}
 
           <p className="job-application-confirmation-next">
-            {t("messages.confirmationNext")}
+            {t(state.whatsappHandoffRequired ? "messages.confirmationWhatsAppNext" : "messages.confirmationNext")}
           </p>
+
+          {state.whatsappHandoffRequired && state.resumeId && whatsappSharePhone ? (
+            <WhatsAppCvShareButton
+              resumeId={state.resumeId}
+              phone={whatsappSharePhone}
+              jobTitle={jobTitle ?? t("title")}
+            />
+          ) : null}
 
           {state.applicationId ? (
             <div className="job-application-reference">
