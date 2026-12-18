@@ -2227,7 +2227,8 @@
       "viewPackages": "Paketleri görüntüle",
       "publishApproved": "Onaylanan ilanı yayımla",
       "publishing": "Yayımlanıyor…",
-      "unspecified": "Belirtilmemiş"
+      "unspecified": "Belirtilmemiş",
+      "emailUnverified": "İlanı incelemeye göndermeden önce işveren hesabınızın e-posta adresini doğrulamanız gerekiyor."
     },
     "admin": {
       "title": "İlan inceleme kuyruğu",
