@@ -221,7 +221,7 @@ select lives_ok(
 );
 
 select lives_ok(
-  $select public.apply_to_job(
+  $$select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000001',
       'A candidate applies to an admin-managed unverified listing.',
       false,
@@ -250,7 +250,7 @@ set local "request.jwt.claims" =
   '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 
 select throws_ok(
-  $select public.apply_to_job(
+  $$select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000002',
       'Admin listing without a configured recipient.',
       false,
@@ -310,7 +310,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $select public.admin_update_job_application_contact(
+  $$select public.admin_update_job_application_contact(
       'b8200000-0000-4000-8000-000000000005',
       'hr-approved@example.test'
     )$$,
@@ -318,7 +318,7 @@ select lives_ok(
 );
 
 select throws_ok(
-  $select public.admin_bulk_create_jobs(
+  $$select public.admin_bulk_create_jobs(
     '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job Missing Delivery","slug":"manual-test-job-missing-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test."}]'::jsonb
     )$$,
   '22023',
@@ -327,7 +327,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $select public.admin_bulk_create_jobs(
+  $$select public.admin_bulk_create_jobs(
     '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job With Delivery","slug":"manual-test-job-with-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test.","jobType":"full_time","workplaceMode":"on_site","district":"Girne","applicationContactEmail":"jobs-admin@example.test"}]'::jsonb
     )$$,
   'admin bulk job creation accepts a valid recipient address'
@@ -354,7 +354,7 @@ select is(
 );
 
 select lives_ok(
-  $select public.admin_publish_approved_job('b8200000-0000-4000-8000-000000000005')$,
+  $$select public.admin_publish_approved_job('b8200000-0000-4000-8000-000000000005')$,
   'an MFA administrator can publish an approved listing once a direct recipient is configured'
 );
 
