@@ -2341,7 +2341,8 @@
       "deliveryWhatsappOptInHint": "وجود شماره تلفن در آگهی به‌تنهایی به معنای رضایت واتساپ نیست. فقط شماره‌ای را ثبت کنید که رضایت کارفرما درباره آن تأیید شده است.",
       "deliveryWhatsappAccepted": "پذیرفته‌شده توسط واتساپ",
       "deliveryWhatsappPending": "در انتظار تحویل واتساپ",
-      "deliveryWhatsappDelivered": "تحویل‌شده از طریق واتساپ"
+      "deliveryWhatsappDelivered": "تحویل‌شده از طریق واتساپ",
+      "deliveryWhatsappProviderDisabled": "ارسال واتساپ هنوز فعال نیست. پس از پیکربندی اتصال Meta Business API و الگوی تأییدشده در دسترس خواهد بود؛ ارسال ایمیل مستقل ادامه می‌یابد."
     }
   },
   "TalentPool": {
