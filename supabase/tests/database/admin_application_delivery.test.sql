@@ -1,6 +1,6 @@
 begin;
 
-select plan(30);
+select plan(32);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -182,14 +182,14 @@ set local "request.jwt.claims" =
   '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 
 select throws_ok(
-  $$select public.admin_list_application_delivery_jobs(100)$$,
+  $$$public.admin_list_application_delivery_jobs(100)$$,
   '42501',
   null,
   'a candidate cannot see the admin application delivery queue'
 );
 
 select throws_ok(
-  $$select public.admin_update_job_application_contact(
+  $$$public.admin_update_job_application_contact(
       'b8200000-0000-4000-8000-000000000002',
       'hr-legacy@example.test'
     )$$,
@@ -199,7 +199,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$select public.apply_to_job(
+  $$$public.apply_to_job(
       'b8200000-0000-4000-8000-000000000003',
       'Normal job on an unverified company.',
       false,
@@ -211,7 +211,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $$select public.apply_to_job(
+  $$$public.apply_to_job(
       'b8200000-0000-4000-8000-000000000004',
       'Normal employer job uses company membership delivery.',
       false,
@@ -221,15 +221,44 @@ select lives_ok(
 );
 
 select throws_ok(
-  $$select public.apply_to_job(
+  $$$public.apply_to_job(
       'b8200000-0000-4000-8000-000000000001',
       'Admin listing has no configured recipient.',
       false,
       'b8300000-0000-4000-8000-000000000001'
     )$$,
+  'an admin-published listing from an unverified company accepts a CV-backed application when its recipient is configured'
+);
+
+reset role;
+select is(
+  (select count(*)::integer
+   from public.direct_application_email_outbox
+   where application_id = (
+     select id from public.applications
+     where job_id = 'b8200000-0000-4000-8000-000000000001'
+       and candidate_id = 'b8000000-0000-4000-8000-000000000002'
+   )
+     and recipient_email = 'hr-admin@example.test'
+  ),
+  1,
+  'admin-managed application queues its private CV for the explicitly configured employer recipient'
+);
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
+
+select throws_ok(
+  $select public.apply_to_job(
+      'b8200000-0000-4000-8000-000000000002',
+      'Admin listing without a configured recipient.',
+      false,
+      'b8300000-0000-4000-8000-000000000001'
+    )$,
   '22023',
   null,
-  'admin listings without a recipient cannot accept a new application'
+  'legacy admin-published listings without a recipient cannot accept a new application'
 );
 
 reset role;
@@ -271,7 +300,7 @@ select is(
 );
 
 select throws_ok(
-  $$select public.admin_update_job_application_contact(
+  $$$public.admin_update_job_application_contact(
       'b8200000-0000-4000-8000-000000000004',
       'different@example.test'
     )$$,
@@ -281,7 +310,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $select public.admin_update_job_application_contact(
+  $$public.admin_update_job_application_contact(
       'b8200000-0000-4000-8000-000000000005',
       'hr-approved@example.test'
     )$$,
@@ -289,7 +318,7 @@ select lives_ok(
 );
 
 select throws_ok(
-  $select public.admin_bulk_create_jobs(
+  $$public.admin_bulk_create_jobs(
     '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job Missing Delivery","slug":"manual-test-job-missing-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test."}]'::jsonb
     )$$,
   '22023',
@@ -298,7 +327,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $select public.admin_bulk_create_jobs(
+  $$public.admin_bulk_create_jobs(
     '[{"companyId":"b8100000-0000-4000-8000-000000000001","title":"Manual Test Job With Delivery","slug":"manual-test-job-with-delivery","summary":"A sufficiently detailed summary for this manual admin listing.","description":"A sufficiently detailed description for the manual admin listing creation test.","jobType":"full_time","workplaceMode":"on_site","district":"Girne","applicationContactEmail":"jobs-admin@example.test"}]'::jsonb
     )$$,
   'admin bulk job creation accepts a valid recipient address'
@@ -325,7 +354,7 @@ select is(
 );
 
 select lives_ok(
-  $select public.admin_publish_approved_job('b8200000-0000-4000-8000-000000000005')$,
+  $$public.admin_publish_approved_job('b8200000-0000-4000-8000-000000000005')$,
   'an MFA administrator can publish an approved listing once a direct recipient is configured'
 );
 
@@ -364,7 +393,7 @@ select is(
 );
 
 select throws_ok(
-  $$select public.attach_resume_to_application(
+  $$$public.attach_resume_to_application(
       'b8400000-0000-4000-8000-000000000001',
       'b8300000-0000-4000-8000-000000000002'
     )$$,
@@ -374,7 +403,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$select public.attach_resume_to_application(
+  $$$public.attach_resume_to_application(
       'b8400000-0000-4000-8000-000000000001',
       'b8300000-0000-4000-8000-000000000001'
     )$$,
@@ -384,7 +413,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $$select public.apply_to_job(
+  $$$public.apply_to_job(
       'b8200000-0000-4000-8000-000000000001',
       'I would like to apply to the admin-managed position.',
       false,
@@ -409,14 +438,14 @@ select ok(
 );
 
 select throws_ok(
-  $$select * from public.claim_direct_application_email_outbox(20)$$,
+  $$$* from public.claim_direct_application_email_outbox(20)$$,
   '42501',
   null,
   'authenticated users cannot claim private employer CV delivery jobs'
 );
 
 select throws_ok(
-  $$select public.record_application_email_delivery_event(
+  $$$public.record_application_email_delivery_event(
       'untrusted-provider-id',
       'email.delivered'
     )$$,
