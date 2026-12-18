@@ -118,8 +118,13 @@ export async function dispatchApplicationNotifications(
         directClaimed: 0,
         directSent: 0,
         directFailed: 0,
+        whatsappConfigured: false,
+        whatsappClaimed: 0,
+        whatsappSent: 0,
+        whatsappFailed: 0,
         employerAcceptedApplicationIds: [],
         directAcceptedApplicationIds: [],
+        whatsappAcceptedApplicationIds: [],
         status: response.status,
       };
     }
