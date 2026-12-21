@@ -124,6 +124,51 @@ test("public routes expose localized canonical and social metadata", async ({
   }
 });
 
+test("HTML-limited search and social crawlers receive metadata in the initial head", async ({
+  request,
+  baseURL,
+}) => {
+  test.setTimeout(180_000);
+
+  // These agents are explicitly included in next.config.ts. Test the actual
+  // response body because metadata streamed after </head> is not a valid
+  // substitute for clients that only inspect the initial document head.
+  const crawlerUserAgents = [
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+    "Mozilla/5.0 (compatible; YandexBot/3.0)",
+    "facebookexternalhit/1.1",
+    "facebookcatalog/1.0",
+    "Twitterbot/1.0",
+    "LinkedInBot/1.0",
+    "Slackbot-LinkExpanding 1.0",
+    "WhatsApp/2.24.0 i",
+  ];
+
+  for (const userAgent of crawlerUserAgents) {
+    for (const path of ["/", "/jobs"]) {
+      const response = await request.get(new URL(path, baseURL).toString(), {
+        headers: { "user-agent": userAgent },
+      });
+      expect(response.status()).toBe(200);
+
+      const html = await response.text();
+      const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+      expect(head).not.toBe("");
+
+      for (const metadataTag of [
+        'rel="canonical"',
+        'name="description"',
+        'property="og:title"',
+        'property="og:image"',
+        'name="twitter:card"',
+      ]) {
+        expect(head).toContain(metadataTag);
+      }
+    }
+  }
+});
+
 test("the social card stays inside the WhatsApp preview budget", async ({
   request,
   baseURL,
