@@ -26,7 +26,7 @@ export function Logo({ className, tone = 'light', priority = false }: LogoProps)
         aria-hidden="true"
         width={1295}
         height={766}
-        sizes="(max-width: 740px) 34px, 43px"
+        sizes="(max-width: 740px) 48px, 68px"
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
       />
