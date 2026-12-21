@@ -89,7 +89,6 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel: "chrome" },
     },
     ...mobileBrowserProjects,
-    },
   ],
   webServer: {
     command: process.env.CI ? "node .next/standalone/server.js" : "bun run dev",
