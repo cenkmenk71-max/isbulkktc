@@ -124,6 +124,17 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
         metrics.headerScroll,
         `${label}: header content is clipped; children=${JSON.stringify(metrics.headerChildren)}`,
       ).toBeLessThanOrEqual(metrics.headerClient + 1);
+      if (width <= 430) {
+        const compactCta = await page.evaluate(() => {
+          const actions = document.querySelector<HTMLElement>(".header-actions");
+          const signOut = actions?.querySelector<HTMLElement>(":scope > form.header-signout");
+          const primary = actions?.querySelector<HTMLElement>(":scope > .header-post");
+          const cta = signOut ?? primary;
+          return cta ? getComputedStyle(cta).display : "missing";
+        });
+        expect(compactCta, `${label}: registration/sign-out must remain in the mobile menu`).toBe("none");
+        await expect(page.locator("#mobile-primary-navigation .mobile-nav-primary")).toHaveCount(1);
+      }
       expect(metrics.brandLeft, `${label}: brand leaves the viewport`).toBeGreaterThanOrEqual(-1);
       expect(metrics.brandRight, `${label}: brand/action overlap`).toBeLessThanOrEqual(
         metrics.actionsLeft + 1,
