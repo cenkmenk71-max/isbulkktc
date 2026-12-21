@@ -24,8 +24,8 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const productionHostMatcher =
-  "^(?:(?:[a-z0-9-]+\\\\.)*isbulkktc\\\\.com|[a-z0-9-]+\\\\.vercel\\\\.app)\\\\.?$";
-const vercelAliasHostMatcher = "^[a-z0-9-]+\\\\.vercel\\\\.app\\\\.?$";
+  "^(?:(?:[a-z0-9-]+\\.)*isbulkktc\\.com|[a-z0-9-]+\\.vercel\\.app)\\.?$";
+const vercelAliasHostMatcher = "^[a-z0-9-]+\\.vercel\\.app\\.?$";
 const productionContentSecurityPolicy = `${contentSecurityPolicy}; upgrade-insecure-requests`;
 
 const securityHeaders = [
