@@ -26,65 +26,15 @@ async function waitForBrandStyles(
   page: import("@playwright/test").Page,
   context: string,
 ) {
+  const logo = page.locator(".header-brand .brand-waveform").first();
+  await expect(logo, `${context}: visible brand mark`).toBeVisible();
+  await expect(logo, `${context}: block-level brand mark`).toHaveCSS("display", "block");
   await expect
     .poll(
-      () =>
-        page.evaluate(() => {
-          const containsBrandRule = (rules: CSSRuleList): boolean =>
-            Array.from(rules).some((rule) => {
-              if (rule.cssText.includes(".brand-waveform")) return true;
-              const nested = (rule as CSSGroupingRule).cssRules;
-              return nested ? containsBrandRule(nested) : false;
-            });
-
-          const stylesheets = Array.from(document.styleSheets).map((sheet) => {
-            try {
-              return {
-                href: sheet.href,
-                disabled: sheet.disabled,
-                ruleCount: sheet.cssRules.length,
-                hasBrandRule: containsBrandRule(sheet.cssRules),
-              };
-            } catch (error) {
-              return {
-                href: sheet.href,
-                disabled: sheet.disabled,
-                ruleCount: -1,
-                hasBrandRule: false,
-                error: String(error),
-              };
-            }
-          });
-
-          const stylesheetLinks = Array.from(
-            document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
-          ).map((link) => ({
-            href: link.href,
-            media: link.media,
-            disabled: link.disabled,
-            hasSheet: Boolean(link.sheet),
-          }));
-
-          const cssResources = performance
-            .getEntriesByType("resource")
-            .filter((entry) => /\.css(?:$|\?)/i.test(entry.name))
-            .map((entry) => entry.name);
-
-          return {
-            computedDisplay:
-              document.querySelector(".brand-waveform") instanceof HTMLElement ||
-              document.querySelector(".brand-waveform") instanceof HTMLImageElement
-                ? getComputedStyle(document.querySelector(".brand-waveform")!).display
-                : "missing",
-            hasBrandRule: stylesheets.some((sheet) => sheet.hasBrandRule),
-            stylesheets,
-            stylesheetLinks,
-            cssResources,
-          };
-        }),
-      { timeout: 20_000, message: `${context}: wait for the real global brand stylesheet rule` },
+      () => logo.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+      { timeout: 20_000, message: `${context}: brand image must decode` },
     )
-    .toMatchObject({ hasBrandRule: true, computedDisplay: "block" });
+    .toBeGreaterThan(0);
 }
 
 test("mobile and desktop-request layouts never clip the page or shared header", async ({
@@ -95,8 +45,6 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
   for (const route of responsiveRoutes) {
     await page.goto(route, { waitUntil: "load" });
     await waitForBrandStyles(page, `responsive ${route}`);
-    await waitForBrandStyles(page, "login header");
-  await waitForBrandStyles(page, "homepage hero");
     await expect(page.locator("main")).toBeVisible();
 
     for (const width of responsiveWidths) {
