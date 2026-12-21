@@ -124,6 +124,53 @@ test("public routes expose localized canonical and social metadata", async ({
   }
 });
 
+test("search, social, and AI crawlers receive canonical and social metadata inside the initial head", async ({
+  request,
+  baseURL,
+}) => {
+  test.setTimeout(180_000);
+
+  const crawlerUserAgents = [
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "Mozilla/5.0 (compatible; Claude-SearchBot/1.0; +https://www.anthropic.com/claude-searchbot)",
+    "Mozilla/5.0 (compatible; Claude-User/1.0; +https://www.anthropic.com/claude-user)",
+    "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+    "Mozilla/5.0 (compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)",
+    "facebookexternalhit/1.1",
+  ];
+
+  for (const userAgent of crawlerUserAgents) {
+    for (const path of ["/", "/jobs"]) {
+      const response = await request.get(new URL(path, baseURL).toString(), {
+        headers: { "user-agent": userAgent },
+      });
+      expect(
+        response.status(),
+        `${userAgent} must receive a successful ${path} document`,
+      ).toBe(200);
+
+      const html = await response.text();
+      const head = html.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] ?? "";
+      expect(head, `${userAgent} ${path} must contain a complete document head`).not.toBe("");
+
+      for (const metadataTag of [
+        'rel="canonical"',
+        'name="description"',
+        'property="og:title"',
+        'property="og:image"',
+        'name="twitter:card"',
+      ]) {
+        expect(
+          head,
+          `${userAgent} ${path} must include ${metadataTag} before </head>`,
+        ).toContain(metadataTag);
+      }
+    }
+  }
+});
+
 test("the social card stays inside the WhatsApp preview budget", async ({
   request,
   baseURL,
