@@ -255,7 +255,7 @@ export async function HomeExperience({
                 src={slide.src}
                 alt=""
                 fill
-                loading={slide.district === "girne" || slide.district === "gazimagusa" ? "eager" : "lazy"}
+                loading={slide.district === "girne" ? "eager" : "lazy"}
                 fetchPriority={slide.district === "girne" ? "high" : "low"}
                 sizes="100vw"
                 quality={90}
