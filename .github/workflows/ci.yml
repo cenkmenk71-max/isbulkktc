@@ -138,7 +138,7 @@ jobs:
       # pull limit.
       - name: Start the seeded local Supabase stack
         id: supabase_start
-        run: bun run db:start -- -x studio,imgproxy
+        run: bash scripts/ci-start-supabase.sh -x studio,imgproxy
 
       - name: Apply migrations and run pgTAP tests
         run: bun run test:db
@@ -242,7 +242,7 @@ jobs:
 
       - name: Start the seeded local Supabase stack
         id: supabase_start
-        run: bun run db:start -- -x studio,imgproxy
+        run: bash scripts/ci-start-supabase.sh -x studio,imgproxy
 
       - name: Configure local Supabase credentials for E2E
         shell: bash
