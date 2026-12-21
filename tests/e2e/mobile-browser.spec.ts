@@ -155,9 +155,14 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
     const response = await page.goto(route, { waitUntil: "load" });
     const host = new URL(page.url()).hostname;
     if (["localhost", "127.0.0.1", "::1"].includes(host)) {
+      const responseHeaders = response?.headers() ?? {};
       expect(
-        response?.headers()["strict-transport-security"],
+        responseHeaders["strict-transport-security"],
         `${route}: local HTTP must never teach the browser HSTS`,
+      ).toBeUndefined();
+      expect(
+        responseHeaders["content-security-policy"],
+        `${route}: local HTTP must not receive production upgrade-insecure-requests CSP`,
       ).toBeUndefined();
     }
     await waitForBrandStyles(page, `responsive ${route}`, watcher);
