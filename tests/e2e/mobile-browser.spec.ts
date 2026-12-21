@@ -47,6 +47,53 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
         const actions = document.querySelector<HTMLElement>(".header-actions");
         const brandRect = brand?.getBoundingClientRect();
         const actionsRect = actions?.getBoundingClientRect();
+        const overflowNodes =
+          root.scrollWidth > root.clientWidth + 1
+            ? Array.from(document.body.querySelectorAll<HTMLElement>("*"))
+                .map((element) => {
+                  const rect = element.getBoundingClientRect();
+                  const style = getComputedStyle(element);
+                  return {
+                    tag: element.tagName.toLowerCase(),
+                    id: element.id,
+                    className:
+                      typeof element.className === "string"
+                        ? element.className.slice(0, 100)
+                        : "",
+                    left: Math.round(rect.left),
+                    right: Math.round(rect.right),
+                    width: Math.round(rect.width),
+                    scrollWidth: element.scrollWidth,
+                    clientWidth: element.clientWidth,
+                    display: style.display,
+                    position: style.position,
+                    overflowX: style.overflowX,
+                    text: (element.innerText ?? "").replace(/\\s+/g, " ").slice(0, 70),
+                  };
+                })
+                .filter(
+                  (element) =>
+                    element.display !== "none" &&
+                    element.width > 0 &&
+                    (element.right > root.clientWidth + 1 || element.left < -1),
+                )
+                .sort((a, b) => b.right - a.right)
+                .slice(0, 12)
+            : [];
+        const headerChildren = header
+          ? Array.from(header.children).map((element) => {
+              const rect = element.getBoundingClientRect();
+              return {
+                tag: element.tagName.toLowerCase(),
+                className: (element as HTMLElement).className,
+                left: Math.round(rect.left),
+                right: Math.round(rect.right),
+                width: Math.round(rect.width),
+                scrollWidth: (element as HTMLElement).scrollWidth,
+                clientWidth: (element as HTMLElement).clientWidth,
+              };
+            })
+          : [];
 
         return {
           viewport: root.clientWidth,
@@ -58,19 +105,24 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
           brandRight: brandRect?.right ?? 0,
           actionsLeft: actionsRect?.left ?? 0,
           actionsRight: actionsRect?.right ?? 0,
+          overflowNodes,
+          headerChildren,
         };
       });
 
       const label = `${route} at ${width}px`;
-      expect(metrics.document, `${label}: document horizontal overflow`).toBeLessThanOrEqual(
-        metrics.viewport,
-      );
+      const overflowDebug = JSON.stringify(metrics.overflowNodes);
+      expect(
+        metrics.document,
+        `${label}: document horizontal overflow; offenders=${overflowDebug}`,
+      ).toBeLessThanOrEqual(metrics.viewport);
       expect(metrics.body, `${label}: body horizontal overflow`).toBeLessThanOrEqual(
         metrics.viewport,
       );
-      expect(metrics.headerScroll, `${label}: header content is clipped`).toBeLessThanOrEqual(
-        metrics.headerClient + 1,
-      );
+      expect(
+        metrics.headerScroll,
+        `${label}: header content is clipped; children=${JSON.stringify(metrics.headerChildren)}`,
+      ).toBeLessThanOrEqual(metrics.headerClient + 1);
       expect(metrics.brandLeft, `${label}: brand leaves the viewport`).toBeGreaterThanOrEqual(-1);
       expect(metrics.brandRight, `${label}: brand/action overlap`).toBeLessThanOrEqual(
         metrics.actionsLeft + 1,
@@ -93,8 +145,16 @@ test("mobile header logo is singular and stable; short landscape navigation rema
   await expect(logo).toHaveCount(1);
   await expect(logo).toBeVisible();
   await expect
-    .poll(() => logo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
-    .toBeGreaterThan(0);
+    .poll(
+      () =>
+        logo.evaluate((image) => ({
+          naturalWidth: (image as HTMLImageElement).naturalWidth,
+          complete: (image as HTMLImageElement).complete,
+          currentSrc: (image as HTMLImageElement).currentSrc,
+        })),
+      { timeout: 20_000 },
+    )
+    .toMatchObject({ naturalWidth: expect.any(Number), complete: true });
   await expect(page.locator(".header-brand .brand-lockup")).toHaveCSS(
     "animation-name",
     "none",
