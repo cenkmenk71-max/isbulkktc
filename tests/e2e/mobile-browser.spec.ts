@@ -1,0 +1,187 @@
+import { expect, test } from "@playwright/test";
+
+const responsiveRoutes = [
+  "/",
+  "/jobs",
+  "/companies",
+  "/freelance",
+  "/packages",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/contact",
+] as const;
+
+/**
+ * Cover the actual CSS change points as well as common phone/tablet widths.
+ * 980px and 1024px are intentional: iOS "Request Desktop Website" and narrow
+ * browser windows can use a desktop layout viewport on a physical phone.
+ */
+const responsiveWidths = [
+  320, 359, 360, 375, 390, 393, 412, 430, 480, 540, 640, 740, 741, 768,
+  820, 900, 980, 1024, 1060, 1061, 1120, 1200, 1201, 1280, 1440, 1600, 1920,
+] as const;
+
+test("mobile and desktop-request layouts never clip the page or shared header", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+
+  for (const route of responsiveRoutes) {
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("main")).toBeVisible();
+
+    for (const width of responsiveWidths) {
+      // Short and tall mobile heights exercise both address-bar and landscape
+      // layouts. Desktop widths use a conventional viewport height.
+      const height = width <= 740 ? 844 : width <= 1024 ? 768 : 900;
+      await page.setViewportSize({ width, height });
+      await page.evaluate(
+        () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+      );
+
+      const metrics = await page.evaluate(() => {
+        const root = document.documentElement;
+        const header = document.querySelector<HTMLElement>(".header-inner");
+        const brand = document.querySelector<HTMLElement>(".header-brand");
+        const actions = document.querySelector<HTMLElement>(".header-actions");
+        const brandRect = brand?.getBoundingClientRect();
+        const actionsRect = actions?.getBoundingClientRect();
+
+        return {
+          viewport: root.clientWidth,
+          document: root.scrollWidth,
+          body: document.body.scrollWidth,
+          headerClient: header?.clientWidth ?? 0,
+          headerScroll: header?.scrollWidth ?? 0,
+          brandLeft: brandRect?.left ?? 0,
+          brandRight: brandRect?.right ?? 0,
+          actionsLeft: actionsRect?.left ?? 0,
+          actionsRight: actionsRect?.right ?? 0,
+        };
+      });
+
+      const label = `${route} at ${width}px`;
+      expect(metrics.document, `${label}: document horizontal overflow`).toBeLessThanOrEqual(
+        metrics.viewport,
+      );
+      expect(metrics.body, `${label}: body horizontal overflow`).toBeLessThanOrEqual(
+        metrics.viewport,
+      );
+      expect(metrics.headerScroll, `${label}: header content is clipped`).toBeLessThanOrEqual(
+        metrics.headerClient + 1,
+      );
+      expect(metrics.brandLeft, `${label}: brand leaves the viewport`).toBeGreaterThanOrEqual(-1);
+      expect(metrics.brandRight, `${label}: brand/action overlap`).toBeLessThanOrEqual(
+        metrics.actionsLeft + 1,
+      );
+      expect(metrics.actionsRight, `${label}: header actions leave the viewport`).toBeLessThanOrEqual(
+        metrics.viewport + 1,
+      );
+    }
+  }
+});
+
+test("mobile header logo is singular and stable; short landscape navigation remains reachable", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/login", { waitUntil: "domcontentloaded" });
+
+  const logo = page.locator(".header-brand .brand-waveform");
+  await expect(logo).toHaveCount(1);
+  await expect(logo).toBeVisible();
+  await expect
+    .poll(() => logo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(page.locator(".header-brand .brand-lockup")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+
+  const menuButton = page.locator(".mobile-menu-button");
+  const mobileNavigation = page.locator("#mobile-primary-navigation");
+  await expect(menuButton).toBeVisible();
+
+  const touchTarget = await menuButton.boundingBox();
+  expect(touchTarget?.width ?? 0).toBeGreaterThanOrEqual(44);
+  expect(touchTarget?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+  await menuButton.click();
+  await expect(mobileNavigation).toBeVisible();
+
+  // A phone held horizontally has little vertical space. The menu must become
+  // its own scroll area, and the final registration/account links must remain
+  // reachable rather than falling below the physical viewport.
+  await page.setViewportSize({ width: 844, height: 390 });
+  const landscapeMenu = await mobileNavigation.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      top: rect.top,
+      bottom: rect.bottom,
+      height: rect.height,
+      maxHeight: Number.parseFloat(getComputedStyle(element).maxHeight),
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+    };
+  });
+  expect(landscapeMenu.bottom).toBeLessThanOrEqual(391);
+  expect(landscapeMenu.maxHeight).toBeLessThanOrEqual(310);
+  expect(landscapeMenu.height).toBeLessThanOrEqual(landscapeMenu.maxHeight + 1);
+
+  const lastNavigationLink = mobileNavigation.locator("a").last();
+  await lastNavigationLink.scrollIntoViewIfNeeded();
+  await expect(lastNavigationLink).toBeVisible();
+
+  await menuButton.click();
+  await page.setViewportSize({ width: 1201, height: 390 });
+  await expect(page.locator(".desktop-nav")).toBeVisible();
+  await expect(menuButton).toBeHidden();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    )
+    .toBe(true);
+});
+
+test("compact mobile homepage uses one immediately visible hero frame", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  for (const width of [320, 360, 390, 412, 430, 540, 640, 740]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    const slides = await page.locator(".home-hero-slide").evaluateAll((images) =>
+      images.map((image) => ({
+        district: (image as HTMLImageElement).dataset.homeHeroPhoto,
+        display: getComputedStyle(image).display,
+        opacity: getComputedStyle(image).opacity,
+        animationName: getComputedStyle(image).animationName,
+      })),
+    );
+
+    expect(slides).toHaveLength(6);
+    expect(slides[0]).toMatchObject({
+      district: "girne",
+      display: "block",
+      opacity: "1",
+      animationName: "none",
+    });
+    for (const slide of slides.slice(1)) {
+      expect(slide.display, `${slide.district} must not occupy the mobile hero`).toBe("none");
+      expect(slide.animationName).toBe("none");
+    }
+
+    const metrics = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(metrics.scrollWidth, `mobile hero overflow at ${width}px`).toBeLessThanOrEqual(
+      metrics.width,
+    );
+  }
+});
