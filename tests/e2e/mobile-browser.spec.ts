@@ -161,6 +161,7 @@ test("compact mobile homepage uses one immediately visible hero frame", async ({
         display: getComputedStyle(image).display,
         opacity: getComputedStyle(image).opacity,
         animationName: getComputedStyle(image).animationName,
+        loading: (image as HTMLImageElement).loading,
       })),
     );
 
@@ -170,10 +171,12 @@ test("compact mobile homepage uses one immediately visible hero frame", async ({
       display: "block",
       opacity: "1",
       animationName: "none",
+      loading: "eager",
     });
     for (const slide of slides.slice(1)) {
       expect(slide.display, `${slide.district} must not occupy the mobile hero`).toBe("none");
       expect(slide.animationName).toBe("none");
+      expect(slide.loading, `${slide.district} must be lazy loaded on compact screens`).toBe("lazy");
     }
 
     const metrics = await page.evaluate(() => ({
