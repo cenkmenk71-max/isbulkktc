@@ -441,4 +441,5 @@ test("compact mobile homepage uses one immediately visible hero frame", async ({
       transform: "none",
     });
   }
+  watcher.dispose();
 });
