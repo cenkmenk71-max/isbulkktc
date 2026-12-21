@@ -44,15 +44,27 @@ const groups = await config.headers();
 const globalGroup = groups.find((group) => group.source === "/(.*)" && !group.has);
 assert.ok(globalGroup, "the global header group (source '/(.*)', no `has`) is missing");
 
-const headerValue = (key: string): string | undefined =>
-  globalGroup!.headers.find((header) => header.key.toLowerCase() === key.toLowerCase())?.value;
+const productionCspGroup = groups.find(
+  (group) =>
+    group.source === "/(.*)" &&
+    group.has?.some(
+      (matcher) => matcher.type === "host" && matcher.value.includes("isbulkktc") && matcher.value.includes("vercel"),
+    ) &&
+    group.headers.some((header) => header.key.toLowerCase() === "content-security-policy"),
+);
+assert.ok(productionCspGroup, "the production-host-only CSP group is missing");
+
+const headerValue = (key: string): string | undefined => {
+  const group =
+    key.toLowerCase() === "content-security-policy" ? productionCspGroup : globalGroup;
+  return group?.headers.find((header) => header.key.toLowerCase() === key.toLowerCase())?.value;
+};
 
 test("the global group sends the full defensive header set", () => {
   const required: Record<string, RegExp> = {
     "x-content-type-options": /^nosniff$/i,
     "x-frame-options": /^(sameorigin|deny)$/i,
     "referrer-policy": /strict-origin-when-cross-origin/i,
-    "content-security-policy": /default-src/i,
     "cross-origin-opener-policy": /^same-origin$/i,
     "cross-origin-resource-policy": /^same-origin$/i,
     "x-permitted-cross-domain-policies": /^none$/i,
@@ -106,6 +118,37 @@ test("origin HSTS is limited to direct Vercel aliases; Cloudflare owns the publi
   );
 });
 
+test("CSP mixed-content upgrading is enabled only on production HTTPS hosts", () => {
+  const matcher = productionCspGroup!.has!.find((item) => item.type === "host")!.value;
+  const matches = new RegExp(matcher);
+  for (const host of [
+    "isbulkktc.com",
+    "www.isbulkktc.com",
+    "hooks.isbulkktc.com",
+    "preview-123.vercel.app",
+  ]) {
+    assert.equal(matches.test(host), true, host + " must receive the production CSP");
+  }
+  for (const host of [
+    "localhost",
+    "127.0.0.1",
+    "[::1]",
+    "example.com",
+    "not-vercel.app",
+  ]) {
+    assert.equal(matches.test(host), false, host + " must not receive production CSP");
+  }
+  assert.match(
+    headerValue("content-security-policy") ?? "",
+    /(?:^|;\\s*)upgrade-insecure-requests(?:\\s*;|\\s*$)/i,
+    "production CSP must preserve the mixed-content protection directive",
+  );
+  assert.equal(
+    globalGroup!.headers.some((header) => header.key.toLowerCase() === "content-security-policy"),
+    false,
+    "the global header group must not send upgrade-insecure-requests to local HTTP",
+  );
+});
 test("the CSP locks down the high-value directives", () => {
   const csp = headerValue("content-security-policy");
   assert.ok(csp, "Content-Security-Policy is missing");
