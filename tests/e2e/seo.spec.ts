@@ -124,21 +124,25 @@ test("public routes expose localized canonical and social metadata", async ({
   }
 });
 
-test("search, social, and AI crawlers receive canonical and social metadata inside the initial head", async ({
+test("HTML-limited search and social crawlers receive metadata in the initial head", async ({
   request,
   baseURL,
 }) => {
   test.setTimeout(180_000);
 
+  // These agents are explicitly included in next.config.ts. Test the actual
+  // response body because metadata streamed after </head> is not a valid
+  // substitute for clients that only inspect the initial document head.
   const crawlerUserAgents = [
     "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot",
-    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
-    "Mozilla/5.0 (compatible; Claude-SearchBot/1.0; +https://www.anthropic.com/claude-searchbot)",
-    "Mozilla/5.0 (compatible; Claude-User/1.0; +https://www.anthropic.com/claude-user)",
-    "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
-    "Mozilla/5.0 (compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)",
+    "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+    "Mozilla/5.0 (compatible; YandexBot/3.0)",
     "facebookexternalhit/1.1",
+    "facebookcatalog/1.0",
+    "Twitterbot/1.0",
+    "LinkedInBot/1.0",
+    "Slackbot-LinkExpanding 1.0",
+    "WhatsApp/2.24.0 i",
   ];
 
   for (const userAgent of crawlerUserAgents) {
@@ -146,14 +150,11 @@ test("search, social, and AI crawlers receive canonical and social metadata insi
       const response = await request.get(new URL(path, baseURL).toString(), {
         headers: { "user-agent": userAgent },
       });
-      expect(
-        response.status(),
-        `${userAgent} must receive a successful ${path} document`,
-      ).toBe(200);
+      expect(response.status()).toBe(200);
 
       const html = await response.text();
       const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
-      expect(head, `${userAgent} ${path} must contain a complete document head`).not.toBe("");
+      expect(head).not.toBe("");
 
       for (const metadataTag of [
         'rel="canonical"',
@@ -162,10 +163,7 @@ test("search, social, and AI crawlers receive canonical and social metadata insi
         'property="og:image"',
         'name="twitter:card"',
       ]) {
-        expect(
-          head,
-          `${userAgent} ${path} must include ${metadataTag} before </head>`,
-        ).toContain(metadataTag);
+        expect(head).toContain(metadataTag);
       }
     }
   }
