@@ -67,7 +67,7 @@ async function waitForBrandStyles(
 
           const cssResources = performance
             .getEntriesByType("resource")
-            .filter((entry) => /\\.css(?:$|\\?)/i.test(entry.name))
+            .filter((entry) => /\.css(?:$|\?)/i.test(entry.name))
             .map((entry) => entry.name);
 
           return {
