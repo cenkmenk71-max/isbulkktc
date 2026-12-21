@@ -274,7 +274,7 @@ const nextConfig: NextConfig = {
         has: [
           {
             type: "host",
-            value: "^(?:(?:[a-z0-9-]+\\.)*isbulkktc\\.com|[a-z0-9-]+\\.vercel\\.app)\\.?$",
+            value: "^[a-z0-9-]+\\.vercel\\.app\\.?$",
           },
         ],
         headers: [
