@@ -19816,3 +19816,24 @@ body:has(.pwa-update-toast) .support-widget {
   .job-detail-company-contact,
   .job-detail-company-card > p { font-size: 13px; }
 }
+
+/* Mobile browser hardening: keep short-viewport navigation scrollable on older
+   engines, and avoid animating/loading off-screen hero slides on compact screens. */
+.mobile-nav {
+  max-height: calc(100vh - 90px);
+  max-height: calc(100dvh - 90px);
+}
+
+@media (max-width: 740px) {
+  .home-page .hero-photo-image.home-hero-slide {
+    animation: none;
+    opacity: 0;
+  }
+  .home-page .hero-photo-image.home-hero-slide[data-home-hero-photo="girne"] {
+    display: block;
+    opacity: 1;
+  }
+  .home-page .hero-photo-image.home-hero-slide:not([data-home-hero-photo="girne"]) {
+    display: none;
+  }
+}
