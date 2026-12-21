@@ -298,6 +298,12 @@ test("the FAQ graph matches the on-page FAQ for every locale", () => {
   }
 });
 
+test("the Hebrew AI summary states the six served districts accurately", () => {
+  assert.equal(servedDistricts.length, 6);
+  assert.match(siteSummaryByLocale.he, /בששת מחוזותיה/);
+  assert.doesNotMatch(siteSummaryByLocale.he, /בשבעת מחוזותיה/);
+});
+
 test("every locale has FAQ and summary copy, and none of it is Turkish", () => {
   for (const locale of routing.locales) {
     assert.ok(

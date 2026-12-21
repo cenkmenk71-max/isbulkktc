@@ -346,7 +346,7 @@ export const faqSectionByLocale: Record<
  * ISO date the AI-visibility content was last authored. Bump it when the FAQ
  * copy or the brief changes so `dateModified` stays truthful.
  */
-export const AI_VISIBILITY_UPDATED = "2026-11-06";
+export const AI_VISIBILITY_UPDATED = "2026-12-21";
 
 /**
  * A short, quotable summary of the platform per language, used as the opening
@@ -360,5 +360,5 @@ export const siteSummaryByLocale: Record<AppLocale, string> = {
   fa: "İşBul KKTC یک پلتفرم کاریابی و مسیر شغلی برای جمهوری ترک قبرس شمالی است که جست‌وجوی کار، ارسال درخواست و مدیریت آگهی را در شش شهرستان ارائه می‌دهد.",
   ru: "İşBul KKTC — платформа для поиска работы и карьеры в Турецкой Республике Северного Кипра: поиск вакансий, отклики и управление вакансиями в шести районах.",
   el: "Το İşBul KKTC είναι μια πλατφόρμα εργασίας και καριέρας για την Τουρκική Δημοκρατία της Βόρειας Κύπρου, με αναζήτηση θέσεων, αιτήσεις και διαχείριση αγγελιών στις έξι επαρχίες της.",
-  he: "İşBul KKTC היא פלטפורמת משרות וקריירה עבור הרפובליקה הטורקית של צפון קפריסין, עם חיפוש משרות, הגשת מועמדות וניהול משרות מעסיקים בשבעת מחוזותיה.",
+  he: "İşBul KKTC היא פלטפורמת משרות וקריירה עבור הרפובליקה הטורקית של צפון קפריסין, עם חיפוש משרות, הגשת מועמדות וניהול משרות מעסיקים בששת מחוזותיה.",
 };
