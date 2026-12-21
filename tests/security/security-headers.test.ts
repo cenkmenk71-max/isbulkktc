@@ -150,7 +150,7 @@ test("CSP mixed-content upgrading is enabled only on production HTTPS hosts", ()
   assert.ok(baselineCsp, "the baseline defensive CSP must remain enabled on every host");
   assert.doesNotMatch(
     baselineCsp,
-    /(?:^|;\\s*)upgrade-insecure-requests(?:\\s*;|\\s*$)/i,
+    /(?:^|;\s*)upgrade-insecure-requests(?:\s*;|\s*$)/i,
     "the global CSP must not upgrade local HTTP resources",
   );
 });
