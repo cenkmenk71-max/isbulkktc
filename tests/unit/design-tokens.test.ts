@@ -995,3 +995,33 @@ test("brand lockup stays static to prevent duplicate compositor frames", () => {
     "brand lockup must stay static while the translucent sticky header is painted",
   );
 });
+
+test("mobile navigation has legacy viewport fallback and compact hero is static", () => {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const mobileNavRules = [
+    ...withoutComments.matchAll(/\.mobile-nav\s*\{([^}]*)\}/g),
+  ];
+  const finalMobileNavRule = mobileNavRules.at(-1)?.[1] ?? "";
+
+  assert.match(
+    finalMobileNavRule,
+    /max-height:\s*calc\(100vh\s*-\s*90px\)/,
+    "mobile menu needs a legacy 100vh fallback",
+  );
+  assert.match(
+    finalMobileNavRule,
+    /max-height:\s*calc\(100dvh\s*-\s*90px\)/,
+    "mobile menu should use the dynamic viewport height where supported",
+  );
+
+  assert.match(
+    withoutComments,
+    /@media\s*\(max-width:\s*740px\)[\s\S]*?\.home-page\s+\.hero-photo-image\.home-hero-slide\s*\{[^}]*animation:\s*none;/,
+    "compact mobile hero should not animate its background slides",
+  );
+  assert.match(
+    withoutComments,
+    /\.home-page\s+\.hero-photo-image\.home-hero-slide\[data-home-hero-photo="girne"\]\s*\{[^}]*opacity:\s*1;/,
+    "the high-priority first hero image must remain visible",
+  );
+});
