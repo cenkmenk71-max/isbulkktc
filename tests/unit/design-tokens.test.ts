@@ -1021,7 +1021,12 @@ test("mobile navigation has legacy viewport fallback and compact hero is static"
   );
   assert.match(
     withoutComments,
-    /\.home-page\s+\.hero-photo-image\.home-hero-slide:first-of-type\s*\{[^}]*display:\s*block !important;[^}]*opacity:\s*1 !important;/,
-    "the high-priority first hero image must remain visible",
+    /\.home-page\s+\.hero-photo-image\.home-hero-slide--primary\s*\{[^}]*display:\s*block !important;[^}]*opacity:\s*1 !important;/,
+    "the explicitly marked primary hero image must remain visible",
+  );
+  assert.match(
+    withoutComments,
+    /\.home-page\s+\.hero-photo-image\.home-hero-slide--secondary\s*\{[^}]*display:\s*none !important;[^}]*visibility:\s*hidden !important;/,
+    "secondary hero images must never paint on compact screens",
   );
 });
