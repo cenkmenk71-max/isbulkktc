@@ -140,7 +140,7 @@ test("CSP mixed-content upgrading is enabled only on production HTTPS hosts", ()
   }
   assert.match(
     headerValue("content-security-policy") ?? "",
-    /(?:^|;\\s*)upgrade-insecure-requests(?:\\s*;|\\s*$)/i,
+    /(?:^|;\s*)upgrade-insecure-requests(?:\s*;|\s*$)/i,
     "production CSP must preserve the mixed-content protection directive",
   );
   assert.equal(
