@@ -65,6 +65,7 @@ test("the global group sends the full defensive header set", () => {
     "x-content-type-options": /^nosniff$/i,
     "x-frame-options": /^(sameorigin|deny)$/i,
     "referrer-policy": /strict-origin-when-cross-origin/i,
+    "content-security-policy": /default-src/i,
     "cross-origin-opener-policy": /^same-origin$/i,
     "cross-origin-resource-policy": /^same-origin$/i,
     "x-permitted-cross-domain-policies": /^none$/i,
@@ -143,10 +144,14 @@ test("CSP mixed-content upgrading is enabled only on production HTTPS hosts", ()
     /(?:^|;\s*)upgrade-insecure-requests(?:\s*;|\s*$)/i,
     "production CSP must preserve the mixed-content protection directive",
   );
-  assert.equal(
-    globalGroup!.headers.some((header) => header.key.toLowerCase() === "content-security-policy"),
-    false,
-    "the global header group must not send upgrade-insecure-requests to local HTTP",
+  const baselineCsp = globalGroup!.headers.find(
+    (header) => header.key.toLowerCase() === "content-security-policy",
+  )?.value;
+  assert.ok(baselineCsp, "the baseline defensive CSP must remain enabled on every host");
+  assert.doesNotMatch(
+    baselineCsp,
+    /(?:^|;\\s*)upgrade-insecure-requests(?:\\s*;|\\s*$)/i,
+    "the global CSP must not upgrade local HTTP resources",
   );
 });
 test("the CSP locks down the high-value directives", () => {
