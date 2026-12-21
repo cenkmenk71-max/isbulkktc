@@ -19834,14 +19834,21 @@ body:has(.pwa-update-toast) .support-widget {
   }
 
   .home-page .hero-photo-image.home-hero-slide {
-    animation: none;
-    opacity: 0;
+    display: none !important;
+    animation: none !important;
+    opacity: 0 !important;
   }
-  .home-page .hero-photo-image.home-hero-slide[data-home-hero-photo="girne"] {
-    display: block;
-    opacity: 1;
+  .home-page .hero-photo-image.home-hero-slide:first-of-type {
+    display: block !important;
+    animation: none !important;
+    opacity: 1 !important;
   }
-  .home-page .hero-photo-image.home-hero-slide:not([data-home-hero-photo="girne"]) {
+}
+
+/* At 360–379px the registration CTA competes with the wordmark, language
+   control and 44px menu target. Registration remains in the mobile menu. */
+@media (min-width: 360px) and (max-width: 379px) {
+  .header-post {
     display: none;
   }
 }
