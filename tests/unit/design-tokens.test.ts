@@ -979,3 +979,18 @@ test("package WhatsApp and Email buy buttons have distinct labels", () => {
     );
   }
 });
+
+
+test("brand lockup stays static to prevent duplicate compositor frames", () => {
+  const withoutComments = css.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "");
+  assert.doesNotMatch(
+    withoutComments,
+    /@keyframes\\s+brand-lockup-enter\\b/,
+    "brand lockup must not use a translate entrance animation",
+  );
+  assert.doesNotMatch(
+    withoutComments,
+    /\\.brand-lockup\\s*\\{[^}]*\\banimation\\s*:/s,
+    "brand lockup must stay static while the translucent sticky header is painted",
+  );
+});
