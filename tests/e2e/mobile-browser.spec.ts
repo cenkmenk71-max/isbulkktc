@@ -152,7 +152,14 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
   const watcher = watchBrowserAssets(page);
 
   for (const route of responsiveRoutes) {
-    await page.goto(route, { waitUntil: "load" });
+    const response = await page.goto(route, { waitUntil: "load" });
+    const host = new URL(page.url()).hostname;
+    if (["localhost", "127.0.0.1", "::1"].includes(host)) {
+      expect(
+        response?.headers()["strict-transport-security"],
+        `${route}: local HTTP must never teach the browser HSTS`,
+      ).toBeUndefined();
+    }
     await waitForBrandStyles(page, `responsive ${route}`, watcher);
     await expect(page.locator("main")).toBeVisible();
 
@@ -268,6 +275,13 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
       );
     }
   }
+  const upgradedLocalAssets = watcher.events.filter((event) =>
+    /https:\\/\\/localhost(?::\\d+)?\\//i.test(event),
+  );
+  expect(
+    upgradedLocalAssets,
+    "local stylesheets/images must not be upgraded to HTTPS by an HSTS response",
+  ).toEqual([]);
   watcher.dispose();
 });
 
