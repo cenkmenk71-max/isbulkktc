@@ -52,10 +52,6 @@ test("the global group sends the full defensive header set", () => {
     "x-content-type-options": /^nosniff$/i,
     "x-frame-options": /^(sameorigin|deny)$/i,
     "referrer-policy": /strict-origin-when-cross-origin/i,
-    // The full HSTS policy, not just a max-age: dropping `includeSubDomains`
-    // re-exposes subdomains to downgrade and `preload` removes the domain from
-    // the browser preload list. Both are easy to lose in a value edit.
-    "strict-transport-security": /max-age=\d{6,}[^;]*;\s*includeSubDomains[^;]*;\s*preload/i,
     "content-security-policy": /default-src/i,
     "cross-origin-opener-policy": /^same-origin$/i,
     "cross-origin-resource-policy": /^same-origin$/i,
@@ -73,6 +69,43 @@ test("the global group sends the full defensive header set", () => {
     else if (!pattern.test(value)) missing.push(`${key} = ${JSON.stringify(value)}`);
   }
   assert.deepEqual(missing, [], `header controls that regressed: ${missing.join("; ")}`);
+});
+
+const hstsGroup = groups.find(
+  (group) =>
+    group.source === "/(.*)" &&
+    group.has?.some(
+      (matcher) =>
+        matcher.type === "host" && matcher.value.includes("isbulkktc") && matcher.value.includes("vercel"),
+    ),
+);
+assert.ok(hstsGroup, "the production-host-only HSTS group is missing");
+
+test("HSTS is sent on the real site and Vercel aliases, never on local HTTP origins", () => {
+  const hsts = hstsGroup!.headers.find(
+    (header) => header.key.toLowerCase() === "strict-transport-security",
+  );
+  assert.ok(hsts, "the production host group no longer sends HSTS");
+  assert.match(
+    hsts!.value,
+    /^max-age=63072000;\\s*includeSubDomains;\\s*preload$/i,
+    "production HSTS must retain its two-year includeSubDomains preload policy",
+  );
+
+  const hostPattern = hstsGroup!.has!.find((matcher) => matcher.type === "host")!.value;
+  const matches = new RegExp(hostPattern);
+  for (const host of ["isbulkktc.com", "www.isbulkktc.com", "hooks.isbulkktc.com", "preview-123.vercel.app"]) {
+    assert.equal(matches.test(host), true, host + " must receive production HSTS");
+  }
+  for (const host of ["localhost", "localhost:3000", "127.0.0.1", "127.0.0.1:3000", "[::1]", "[::1]:3000", "example.com", "not-vercel.app"]) {
+    assert.equal(matches.test(host), false, host + " must not be taught HSTS");
+  }
+
+  assert.equal(
+    headerValue("strict-transport-security"),
+    undefined,
+    "HSTS must not be part of the unconditional global header set",
+  );
 });
 
 test("the CSP locks down the high-value directives", () => {
