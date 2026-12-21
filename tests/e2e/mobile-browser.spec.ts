@@ -146,15 +146,10 @@ test("mobile header logo is singular and stable; short landscape navigation rema
   await expect(logo).toBeVisible();
   await expect
     .poll(
-      () =>
-        logo.evaluate((image) => ({
-          naturalWidth: (image as HTMLImageElement).naturalWidth,
-          complete: (image as HTMLImageElement).complete,
-          currentSrc: (image as HTMLImageElement).currentSrc,
-        })),
+      () => logo.evaluate((image) => (image as HTMLImageElement).naturalWidth),
       { timeout: 20_000 },
     )
-    .toMatchObject({ naturalWidth: expect.any(Number), complete: true });
+    .toBeGreaterThan(0);
   await expect(page.locator(".header-brand .brand-lockup")).toHaveCSS(
     "animation-name",
     "none",
