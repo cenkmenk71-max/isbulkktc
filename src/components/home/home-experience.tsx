@@ -259,7 +259,7 @@ export async function HomeExperience({
                 fetchPriority={slide.district === "girne" ? "high" : "low"}
                 sizes="100vw"
                 quality={90}
-                className="hero-photo-image home-hero-slide"
+                className={`hero-photo-image home-hero-slide ${slide.district === "girne" ? "home-hero-slide--primary" : "home-hero-slide--secondary"}`}
                 data-home-hero-photo={slide.district}
                 data-home-hero-source={slide.asset}
               />
