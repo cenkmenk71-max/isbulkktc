@@ -1056,27 +1056,27 @@ assert.match(
 
 assert.match(
   header,
-  /<Logo\\s+tone="dark"\\s+priority\\s*\\/>/,
+  /<Logo\s+tone="dark"\s+priority\s*\/>/,
   "the visible header logo must be requested eagerly rather than lazy-loaded",
 );
 assert.match(
   logo,
-  /loading=\\{priority \\? 'eager' : 'lazy'\\}/,
+  /loading=\{priority \? 'eager' : 'lazy'\}/,
   "only the above-the-fold brand mark should opt into eager loading",
 );
 assert.match(
   logo,
-  /fetchPriority=\\{priority \\? 'high' : 'auto'\\}/,
+  /fetchPriority=\{priority \? 'high' : 'auto'\}/,
   "the header's single brand mark must receive high fetch priority",
 );
 assert.match(
   css,
-  /@media \\(max-width: 740px\\)[\\s\\S]*?\\.home-page \\.hero-photo-image\\.home-hero-slide \\{[^}]*display: none !important;/,
+  /@media \(max-width: 740px\)[\s\S]*?\.home-page \.hero-photo-image\.home-hero-slide \{[^}]*display: none !important;/,
   "compact screens must hide all overlapping hero slides before selecting the first",
 );
 assert.match(
   css,
-  /\\.home-page \\.hero-photo-image\\.home-hero-slide:first-of-type \\{[^}]*display: block !important;/,
+  /\.home-page \.hero-photo-image\.home-hero-slide:first-of-type \{[^}]*display: block !important;/,
   "compact screens must explicitly show only the first hero slide",
 );
 
