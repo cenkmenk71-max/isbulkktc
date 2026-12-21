@@ -142,8 +142,6 @@ async function waitForBrandStyles(
   } catch (error) {
     await watcher.snapshot(context);
     throw error;
-  } finally {
-    watcher.dispose();
   }
 }
 
