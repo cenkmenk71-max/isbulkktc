@@ -33,12 +33,6 @@ const securityHeaders = [
     value:
       "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
   },
-  {
-    key: "Strict-Transport-Security",
-    // Cloudflare owns the public HSTS value for proxied hosts. Keep this origin
-    // fallback explicit for direct Vercel aliases until those aliases are retired.
-    value: "max-age=63072000; includeSubDomains; preload",
-  },
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
@@ -269,6 +263,26 @@ const nextConfig: NextConfig = {
         // setting. See `docs/cloudflare.md` SW-01.
         source: "/sw.js",
         headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+      {
+        // HSTS is an origin-scoped transport policy, not a universal response
+        // header. Sending it from the local HTTP Playwright server teaches
+        // WebKit/Chromium to upgrade every subsequent localhost CSS/image request
+        // to HTTPS, where the test server has no TLS listener. Keep the full
+        // two-year policy on the real site and direct Vercel deployment hosts only.
+        source: "/(.*)",
+        has: [
+          {
+            type: "host",
+            value: "^(?:(?:[a-z0-9-]+\\.)*isbulkktc\\.com|[a-z0-9-]+\\.vercel\\.app)\\.?$",
+          },
+        ],
+        headers: [
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
+        ],
       },
       {
         source: "/(.*)",
