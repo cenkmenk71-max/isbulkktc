@@ -160,10 +160,15 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
         responseHeaders["strict-transport-security"],
         `${route}: local HTTP must never teach the browser HSTS`,
       ).toBeUndefined();
+      const localCsp = responseHeaders["content-security-policy"] ?? "";
       expect(
-        responseHeaders["content-security-policy"],
-        `${route}: local HTTP must not receive production upgrade-insecure-requests CSP`,
-      ).toBeUndefined();
+        localCsp,
+        `${route}: local HTTP must retain the baseline defensive CSP`,
+      ).toMatch(/default-src 'self'/i);
+      expect(
+        localCsp,
+        `${route}: local HTTP CSP must not upgrade relative assets to HTTPS`,
+      ).not.toMatch(/(?:^|;\\s*)upgrade-insecure-requests(?:\\s*;|\\s*$)/i);
     }
     await waitForBrandStyles(page, `responsive ${route}`, watcher);
     await expect(page.locator("main")).toBeVisible();
@@ -285,7 +290,7 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
   );
   expect(
     upgradedLocalAssets,
-    "local stylesheets/images must not be upgraded to HTTPS by an HSTS response",
+    "local stylesheets/images must not be upgraded to HTTPS by HSTS or CSP",
   ).toEqual([]);
   watcher.dispose();
 });
