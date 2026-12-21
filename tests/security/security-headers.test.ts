@@ -88,7 +88,7 @@ test("HSTS is sent on the real site and Vercel aliases, never on local HTTP orig
   assert.ok(hsts, "the production host group no longer sends HSTS");
   assert.match(
     hsts!.value,
-    /^max-age=63072000;\\s*includeSubDomains;\\s*preload$/i,
+    /^max-age=63072000;\s*includeSubDomains;\s*preload$/i,
     "production HSTS must retain its two-year includeSubDomains preload policy",
   );
 
