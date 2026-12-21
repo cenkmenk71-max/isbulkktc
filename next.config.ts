@@ -269,19 +269,8 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
       },
       {
-        // Mixed-content upgrading is a production HTTPS policy. When this is
-        // sent by the local HTTP Playwright server, WebKit upgrades every
-        // relative CSS/image URL to https://localhost even without HSTS, where
-        // the test server has no TLS listener. Keep the directive on canonical
-        // production hosts and direct Vercel aliases only.
         source: "/(.*)",
-        has: [{ type: "host", value: productionHostMatcher }],
-        headers: [
-          {
-            key: "Content-Security-Policy",
-            value: productionContentSecurityPolicy,
-          },
-        ],
+        headers: securityHeaders,
       },
       {
         // HSTS is an origin-scoped transport policy, not a universal response
@@ -304,8 +293,19 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Mixed-content upgrading is a production HTTPS policy. When this is
+        // sent by the local HTTP Playwright server, WebKit upgrades every
+        // relative CSS/image URL to https://localhost even without HSTS, where
+        // the test server has no TLS listener. Keep the directive on canonical
+        // production hosts and direct Vercel aliases only.
         source: "/(.*)",
-        headers: securityHeaders,
+        has: [{ type: "host", value: productionHostMatcher }],
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: productionContentSecurityPolicy,
+          },
+        ],
       },
       {
         // The dedicated DNS-only mail-ingress hostname must never be indexed or
