@@ -12729,13 +12729,16 @@ main :where(p) {
    must not paint, animate or trigger lazy image downloads on phone layouts. */
 @media (max-width: 740px) {
   .home-page .hero-photo-image.home-hero-slide--primary {
-    display: block;
-    opacity: 1;
-    animation: none;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    animation: none !important;
   }
   .home-page .hero-photo-image.home-hero-slide--secondary {
-    display: none;
-    animation: none;
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    animation: none !important;
   }
 }
 
