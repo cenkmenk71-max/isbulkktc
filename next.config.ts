@@ -21,8 +21,12 @@ const contentSecurityPolicy = [
   "manifest-src 'self'",
   "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com https://cloudflareinsights.com https://challenges.cloudflare.com https://*.challenges.cloudflare.com",
   "frame-src https://challenges.cloudflare.com https://*.challenges.cloudflare.com",
-  "upgrade-insecure-requests",
 ].join("; ");
+
+const productionHostMatcher =
+  "^(?:(?:[a-z0-9-]+\\\\.)*isbulkktc\\\\.com|[a-z0-9-]+\\\\.vercel\\\\.app)\\\\.?$";
+const vercelAliasHostMatcher = "^[a-z0-9-]+\\\\.vercel\\\\.app\\\\.?$";
+const productionContentSecurityPolicy = `${contentSecurityPolicy}; upgrade-insecure-requests`;
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -263,6 +267,21 @@ const nextConfig: NextConfig = {
         // setting. See `docs/cloudflare.md` SW-01.
         source: "/sw.js",
         headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+      {
+        // Mixed-content upgrading is a production HTTPS policy. When this is
+        // sent by the local HTTP Playwright server, WebKit upgrades every
+        // relative CSS/image URL to https://localhost even without HSTS, where
+        // the test server has no TLS listener. Keep the directive on canonical
+        // production hosts and direct Vercel aliases only.
+        source: "/(.*)",
+        has: [{ type: "host", value: productionHostMatcher }],
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: productionContentSecurityPolicy,
+          },
+        ],
       },
       {
         // HSTS is an origin-scoped transport policy, not a universal response
