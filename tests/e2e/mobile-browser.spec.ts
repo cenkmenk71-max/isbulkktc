@@ -25,7 +25,7 @@ const responsiveWidths = [
 function watchBrowserAssets(page: import("@playwright/test").Page) {
   const events: string[] = [];
   const matches = (url: string) =>
-    /\\.css(?:[?#]|$)|\\/_next\\/image|isbul-logo-mark|Girne|Gazimağusa|güzelyurt|iskele|lefkoşa|lefke/i.test(url);
+    /\.css(?:[?#]|$)|\/_next\/image|isbul-logo-mark|Girne|Gazimağusa|güzelyurt|iskele|lefkoşa|lefke/i.test(url);
 
   const onFailed = (request: import("@playwright/test").Request) => {
     if (matches(request.url())) {
@@ -98,7 +98,7 @@ function watchBrowserAssets(page: import("@playwright/test").Page) {
 
         const cssResources = performance
           .getEntriesByType("resource")
-          .filter((entry) => /\\.css(?:[?#]|$)/i.test(entry.name))
+          .filter((entry) => /\.css(?:[?#]|$)/i.test(entry.name))
           .map((entry) => entry.name);
 
         return {
@@ -280,13 +280,8 @@ test("mobile header logo is singular and stable; short landscape navigation rema
 
   const logo = page.locator(".header-brand .brand-waveform");
   await expect(logo).toHaveCount(1);
+  await waitForBrandStyles(page, "login header");
   await expect(logo).toBeVisible();
-  await expect
-    .poll(
-      () => logo.evaluate((image) => (image as HTMLImageElement).naturalWidth),
-      { timeout: 20_000 },
-    )
-    .toBeGreaterThan(0);
   await expect(page.locator(".header-brand .brand-lockup")).toHaveCSS(
     "animation-name",
     "none",
@@ -368,6 +363,7 @@ test("compact mobile homepage uses one immediately visible hero frame", async ({
   page,
 }) => {
   test.setTimeout(120_000);
+  const watcher = watchBrowserAssets(page);
   for (const width of [320, 360, 390, 412, 430, 540, 640, 740]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/", { waitUntil: "load" });
@@ -394,6 +390,9 @@ test("compact mobile homepage uses one immediately visible hero frame", async ({
       animationName: "none",
       loading: "eager",
     });
+    if (slides.some((slide) => slide.display !== "none" && slide.isSecondary)) {
+      await watcher.snapshot(`hero at ${width}px`);
+    }
     for (const slide of slides.slice(1)) {
       expect(slide.isSecondary, `${slide.district} must have the secondary hero role`).toBe(true);
       expect(slide.display, `${slide.district} must not occupy the mobile hero`).toBe("none");
