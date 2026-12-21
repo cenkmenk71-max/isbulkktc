@@ -382,6 +382,24 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+      # Cross-engine mobile coverage is intentionally isolated to one shard:
+      # it installs the two additional browser engines once, then checks the
+      # shared responsive matrix in Android Chrome, iOS WebKit and Firefox.
+      # The full Chromium E2E suite remains split across all four shards below.
+      - name: Install Firefox and WebKit for mobile compatibility tests
+        if: matrix.shard == 1
+        run: bunx playwright install --with-deps firefox webkit
+
+      - name: Mobile responsive regression across browser engines
+        if: matrix.shard == 1
+        env:
+          PLAYWRIGHT_MOBILE_CROSS_BROWSER: "1"
+        run: >
+          bunx playwright test tests/e2e/mobile-browser.spec.ts
+          --project=chromium-mobile
+          --project=webkit-mobile
+          --project=firefox-responsive
+
       - name: End-to-end tests against seeded Supabase
         run: bun run test:e2e -- --shard=${{ matrix.shard }}/4
 
