@@ -168,7 +168,7 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
       expect(
         localCsp,
         `${route}: local HTTP CSP must not upgrade relative assets to HTTPS`,
-      ).not.toMatch(/(?:^|;\\s*)upgrade-insecure-requests(?:\\s*;|\\s*$)/i);
+      ).not.toMatch(/(?:^|;\s*)upgrade-insecure-requests(?:\s*;|\s*$)/i);
     }
     await waitForBrandStyles(page, `responsive ${route}`, watcher);
     await expect(page.locator("main")).toBeVisible();
