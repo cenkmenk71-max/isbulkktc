@@ -13,6 +13,45 @@ nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production", {
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const port = new URL(baseURL).port || "3000";
 const readinessURL = new URL("/tr?district=invalid", baseURL).toString();
+const includeMobileBrowserMatrix =
+  process.env.PLAYWRIGHT_MOBILE_CROSS_BROWSER === "1";
+
+const mobileBrowserProjects = includeMobileBrowserMatrix
+  ? [
+      {
+        name: "chromium-mobile",
+        testMatch: "**/mobile-browser.spec.ts",
+        // Branded Chrome with a real Android mobile user agent, viewport,
+        // device scale factor and touch input.
+        use: {
+          ...devices["Pixel 7"],
+          channel: "chrome",
+        },
+      },
+      {
+        name: "webkit-mobile",
+        testMatch: "**/mobile-browser.spec.ts",
+        // iPhone 13 profile exercises Safari/WebKit mobile layout behaviour.
+        use: {
+          ...devices["iPhone 13"],
+          launchOptions: { args: [] },
+        },
+      },
+      {
+        name: "firefox-responsive",
+        testMatch: "**/mobile-browser.spec.ts",
+        // Firefox does not expose Playwright's isMobile emulation; retain a
+        // narrow touch-capable viewport and sweep both phone and desktop widths.
+        use: {
+          browserName: "firefox" as const,
+          viewport: { width: 390, height: 844 },
+          deviceScaleFactor: 2,
+          hasTouch: true,
+          launchOptions: { args: [] },
+        },
+      },
+    ]
+  : [];
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -42,9 +81,14 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      // The dedicated mobile suite runs separately on Android Chrome, iOS
+      // WebKit and Firefox so the ordinary four E2E shards remain deterministic.
+      testIgnore: "**/mobile-browser.spec.ts",
       // The visual test suite includes an H.264 MP4 background. The branded
       // Chrome channel provides the media codecs that stock Playwright Chromium omits.
       use: { ...devices["Desktop Chrome"], channel: "chrome" },
+    },
+    ...mobileBrowserProjects,
     },
   ],
   webServer: {
