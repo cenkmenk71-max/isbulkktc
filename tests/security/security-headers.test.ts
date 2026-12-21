@@ -230,8 +230,10 @@ test("the framework does not advertise itself", () => {
 });
 
 test("the Vercel alias group keeps the app out of search indexes", () => {
-  const aliasGroup = groups.find((group) =>
-    group.has?.some((matcher) => matcher.type === "host" && matcher.value.includes("vercel")),
+  const aliasGroup = groups.find(
+    (group) =>
+      group.has?.some((matcher) => matcher.type === "host" && matcher.value.includes("vercel")) &&
+      group.headers.some((header) => header.key.toLowerCase() === "x-robots-tag"),
   );
   assert.ok(aliasGroup, "the Vercel-alias host group is missing");
   const robots = aliasGroup!.headers.find((header) => header.key.toLowerCase() === "x-robots-tag");
