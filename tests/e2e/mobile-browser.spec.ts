@@ -84,7 +84,7 @@ async function waitForBrandStyles(
         }),
       { timeout: 20_000, message: `${context}: wait for the real global brand stylesheet rule` },
     )
-    .toMatchObject({ hasBrandRule: true });
+    .toMatchObject({ hasBrandRule: true, computedDisplay: "block" });
 }
 
 test("mobile and desktop-request layouts never clip the page or shared header", async ({
@@ -97,7 +97,6 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
     await waitForBrandStyles(page, `responsive ${route}`);
     await waitForBrandStyles(page, "login header");
   await waitForBrandStyles(page, "homepage hero");
-    await expect(page.locator(".brand-waveform").first()).toHaveCSS("display", "block");
     await expect(page.locator("main")).toBeVisible();
 
     for (const width of responsiveWidths) {
@@ -220,7 +219,6 @@ test("mobile header logo is singular and stable; short landscape navigation rema
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/login", { waitUntil: "load" });
-  await expect(page.locator(".brand-waveform").first()).toHaveCSS("display", "block");
 
   const logo = page.locator(".header-brand .brand-waveform");
   await expect(logo).toHaveCount(1);
@@ -315,7 +313,6 @@ test("compact mobile homepage uses one immediately visible hero frame", async ({
   for (const width of [320, 360, 390, 412, 430, 540, 640, 740]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/", { waitUntil: "load" });
-    await expect(page.locator(".brand-waveform").first()).toHaveCSS("display", "block");
 
     const slides = await page.locator(".home-hero-slide").evaluateAll((images) =>
       images.map((image) => ({
