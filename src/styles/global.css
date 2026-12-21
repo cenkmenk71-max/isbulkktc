@@ -19833,15 +19833,17 @@ body:has(.pwa-update-toast) .support-widget {
     transform: none;
   }
 
-  .home-page .hero-photo-image.home-hero-slide {
+  .home-page .hero-photo-image.home-hero-slide--secondary {
     display: none !important;
     animation: none !important;
     opacity: 0 !important;
+    visibility: hidden !important;
   }
-  .home-page .hero-photo-image.home-hero-slide:first-of-type {
+  .home-page .hero-photo-image.home-hero-slide--primary {
     display: block !important;
     animation: none !important;
     opacity: 1 !important;
+    visibility: visible !important;
   }
 }
 
@@ -19850,5 +19852,27 @@ body:has(.pwa-update-toast) .support-widget {
 @media (min-width: 360px) and (max-width: 379px) {
   .header-post {
     display: none;
+  }
+}
+
+/* Final compact-header override: the 360–740px touch-target rule below older
+   breakpoint blocks was re-showing the sign-in/sign-out CTA at 390px. Keep
+   those actions in the accessible mobile menu until the header has enough
+   width; retain the language picker and 44px menu target. */
+@media (max-width: 430px) {
+  .site-header .header-actions > .header-post,
+  .site-header .header-actions > form.header-signout,
+  .site-header .header-actions > a.header-post {
+    display: none !important;
+  }
+
+  .site-header .header-inner {
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .site-header .header-actions {
+    gap: 6px;
+    min-width: 0;
   }
 }
