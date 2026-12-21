@@ -1042,6 +1042,17 @@ assert.match(
   /prefers-reduced-motion:\s*reduce/,
   "the motion layer must opt out under prefers-reduced-motion",
 );
+assert.match(
+  motionController,
+  /prefersReducedMotion\(\)\s*\|\|\s*!supportsFinePointer/,
+  "the desktop motion engine must not load on coarse-pointer touch devices",
+);
+assert.match(
+  motionController,
+  /supportsFinePointer[\s\S]{0,180}?\(hover: hover\) and \(pointer: fine\)/,
+  "desktop motion must be gated by a real fine-pointer hover device",
+);
+
 // The preference can flip while the page is open. If the layer only checks it
 // at mount, a later switch to `reduce` leaves the tilt's inline transform on
 // the cards, which is both an a11y regression and what broke home.spec.ts.
