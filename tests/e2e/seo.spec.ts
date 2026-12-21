@@ -152,7 +152,7 @@ test("search, social, and AI crawlers receive canonical and social metadata insi
       ).toBe(200);
 
       const html = await response.text();
-      const head = html.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i)?.[1] ?? "";
+      const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
       expect(head, `${userAgent} ${path} must contain a complete document head`).not.toBe("");
 
       for (const metadataTag of [
