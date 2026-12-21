@@ -127,8 +127,8 @@ function watchBrowserAssets(page: import("@playwright/test").Page) {
 async function waitForBrandStyles(
   page: import("@playwright/test").Page,
   context: string,
+  watcher: ReturnType<typeof watchBrowserAssets>,
 ) {
-  const watcher = watchBrowserAssets(page);
   const logo = page.locator(".header-brand .brand-waveform").first();
   try {
     await expect(logo, `${context}: visible brand mark`).toBeVisible();
@@ -151,10 +151,11 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
   page,
 }) => {
   test.setTimeout(240_000);
+  const watcher = watchBrowserAssets(page);
 
   for (const route of responsiveRoutes) {
     await page.goto(route, { waitUntil: "load" });
-    await waitForBrandStyles(page, `responsive ${route}`);
+    await waitForBrandStyles(page, `responsive ${route}`, watcher);
     await expect(page.locator("main")).toBeVisible();
 
     for (const width of responsiveWidths) {
@@ -269,18 +270,20 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
       );
     }
   }
+  watcher.dispose();
 });
 
 test("mobile header logo is singular and stable; short landscape navigation remains reachable", async ({
   page,
 }) => {
   test.setTimeout(120_000);
+  const watcher = watchBrowserAssets(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/login", { waitUntil: "load" });
 
   const logo = page.locator(".header-brand .brand-waveform");
   await expect(logo).toHaveCount(1);
-  await waitForBrandStyles(page, "login header");
+  await waitForBrandStyles(page, "login header", watcher);
   await expect(logo).toBeVisible();
   await expect(page.locator(".header-brand .brand-lockup")).toHaveCSS(
     "animation-name",
@@ -357,6 +360,7 @@ test("mobile header logo is singular and stable; short landscape navigation rema
       ),
     )
     .toBe(true);
+  watcher.dispose();
 });
 
 test("compact mobile homepage uses one immediately visible hero frame", async ({
