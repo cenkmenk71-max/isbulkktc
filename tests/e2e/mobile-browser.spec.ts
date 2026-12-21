@@ -28,7 +28,8 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
   test.setTimeout(240_000);
 
   for (const route of responsiveRoutes) {
-    await page.goto(route, { waitUntil: "domcontentloaded" });
+    await page.goto(route, { waitUntil: "load" });
+    await expect(page.locator(".brand-waveform").first()).toHaveCSS("display", "block");
     await expect(page.locator("main")).toBeVisible();
 
     for (const width of responsiveWidths) {
@@ -139,7 +140,8 @@ test("mobile header logo is singular and stable; short landscape navigation rema
 }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/login", { waitUntil: "domcontentloaded" });
+  await page.goto("/login", { waitUntil: "load" });
+  await expect(page.locator(".brand-waveform").first()).toHaveCSS("display", "block");
 
   const logo = page.locator(".header-brand .brand-waveform");
   await expect(logo).toHaveCount(1);
@@ -233,11 +235,14 @@ test("compact mobile homepage uses one immediately visible hero frame", async ({
   test.setTimeout(120_000);
   for (const width of [320, 360, 390, 412, 430, 540, 640, 740]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "load" });
+    await expect(page.locator(".brand-waveform").first()).toHaveCSS("display", "block");
 
     const slides = await page.locator(".home-hero-slide").evaluateAll((images) =>
       images.map((image) => ({
         district: (image as HTMLImageElement).dataset.homeHeroPhoto,
+        isPrimary: image.classList.contains("home-hero-slide--primary"),
+        isSecondary: image.classList.contains("home-hero-slide--secondary"),
         display: getComputedStyle(image).display,
         opacity: getComputedStyle(image).opacity,
         animationName: getComputedStyle(image).animationName,
@@ -248,12 +253,15 @@ test("compact mobile homepage uses one immediately visible hero frame", async ({
     expect(slides).toHaveLength(6);
     expect(slides[0]).toMatchObject({
       district: "girne",
+      isPrimary: true,
+      isSecondary: false,
       display: "block",
       opacity: "1",
       animationName: "none",
       loading: "eager",
     });
     for (const slide of slides.slice(1)) {
+      expect(slide.isSecondary, `${slide.district} must have the secondary hero role`).toBe(true);
       expect(slide.display, `${slide.district} must not occupy the mobile hero`).toBe("none");
       expect(slide.animationName).toBe("none");
       expect(slide.loading, `${slide.district} must be lazy loaded on compact screens`).toBe("lazy");
