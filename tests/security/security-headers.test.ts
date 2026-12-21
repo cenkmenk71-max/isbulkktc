@@ -74,14 +74,12 @@ test("the global group sends the full defensive header set", () => {
 const hstsGroup = groups.find(
   (group) =>
     group.source === "/(.*)" &&
-    group.has?.some(
-      (matcher) =>
-        matcher.type === "host" && matcher.value.includes("isbulkktc") && matcher.value.includes("vercel"),
-    ),
+    group.has?.some((matcher) => matcher.type === "host") &&
+    group.headers.some((header) => header.key.toLowerCase() === "strict-transport-security"),
 );
 assert.ok(hstsGroup, "the production-host-only HSTS group is missing");
 
-test("HSTS is sent on the real site and Vercel aliases, never on local HTTP origins", () => {
+test("origin HSTS is limited to direct Vercel aliases; Cloudflare owns the public host", () => {
   const hsts = hstsGroup!.headers.find(
     (header) => header.key.toLowerCase() === "strict-transport-security",
   );
@@ -94,11 +92,11 @@ test("HSTS is sent on the real site and Vercel aliases, never on local HTTP orig
 
   const hostPattern = hstsGroup!.has!.find((matcher) => matcher.type === "host")!.value;
   const matches = new RegExp(hostPattern);
-  for (const host of ["isbulkktc.com", "www.isbulkktc.com", "hooks.isbulkktc.com", "preview-123.vercel.app"]) {
-    assert.equal(matches.test(host), true, host + " must receive production HSTS");
+  for (const host of ["preview-123.vercel.app", "isbulkktc-px7v8qjq2-is-bulkktc.vercel.app"]) {
+    assert.equal(matches.test(host), true, host + " must receive the origin HSTS fallback");
   }
-  for (const host of ["localhost", "localhost:3000", "127.0.0.1", "127.0.0.1:3000", "[::1]", "[::1]:3000", "example.com", "not-vercel.app"]) {
-    assert.equal(matches.test(host), false, host + " must not be taught HSTS");
+  for (const host of ["isbulkktc.com", "www.isbulkktc.com", "hooks.isbulkktc.com", "localhost", "localhost:3000", "127.0.0.1", "127.0.0.1:3000", "[::1]", "[::1]:3000", "example.com", "not-vercel.app"]) {
+    assert.equal(matches.test(host), false, host + " must not receive the origin HSTS fallback");
   }
 
   assert.equal(
