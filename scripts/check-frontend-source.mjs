@@ -1070,14 +1070,29 @@ assert.match(
   "the header's single brand mark must receive high fetch priority",
 );
 assert.match(
-  css,
-  /@media \(max-width: 740px\)[\s\S]*?\.home-page \.hero-photo-image\.home-hero-slide \{[^}]*display: none !important;/,
-  "compact screens must hide all overlapping hero slides before selecting the first",
+  home,
+  /home-hero-slide--primary/,
+  "homepage hero images must declare an explicit primary role",
+);
+assert.match(
+  home,
+  /home-hero-slide--secondary/,
+  "homepage hero images must declare an explicit secondary role",
 );
 assert.match(
   css,
-  /\.home-page \.hero-photo-image\.home-hero-slide:first-of-type \{[^}]*display: block !important;/,
-  "compact screens must explicitly show only the first hero slide",
+  /\.home-page \.hero-photo-image\.home-hero-slide--secondary\s*\{[^}]*display:\s*none !important;[^}]*visibility:\s*hidden !important;/,
+  "compact screens must keep every secondary hero slide out of paint and layout",
+);
+assert.match(
+  css,
+  /\.home-page \.hero-photo-image\.home-hero-slide--primary\s*\{[^}]*display:\s*block !important;[^}]*opacity:\s*1 !important;/,
+  "compact screens must show the explicitly marked primary hero slide",
+);
+assert.match(
+  css,
+  /@media \(max-width: 430px\)[\s\S]*?\.site-header \.header-actions > form\.header-signout[\s\S]*?display: none !important;/,
+  "compact headers must move sign-out and registration actions into the mobile menu",
 );
 
 // The preference can flip while the page is open. If the layer only checks it
