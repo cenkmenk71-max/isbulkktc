@@ -28,6 +28,7 @@ const sectorCard = await read("src/components/home/sector-card.tsx");
 const sectorExplorer = await read("src/components/home/sector-explorer.tsx");
 const signatureBanner = await read("src/components/home/signature-banner.tsx");
 const header = await read("src/components/layout/site-header.tsx");
+const logo = await read("src/components/brand/logo.tsx");
 const footer = await read("src/components/layout/site-footer.tsx");
 const freelance = await read(
   "src/components/freelance/freelance-experience.tsx",
@@ -1051,6 +1052,32 @@ assert.match(
   motionController,
   /supportsFinePointer[\s\S]{0,180}?\(hover: hover\) and \(pointer: fine\)/,
   "desktop motion must be gated by a real fine-pointer hover device",
+);
+
+assert.match(
+  header,
+  /<Logo\\s+tone="dark"\\s+priority\\s*\\/>/,
+  "the visible header logo must be requested eagerly rather than lazy-loaded",
+);
+assert.match(
+  logo,
+  /loading=\\{priority \\? 'eager' : 'lazy'\\}/,
+  "only the above-the-fold brand mark should opt into eager loading",
+);
+assert.match(
+  logo,
+  /fetchPriority=\\{priority \\? 'high' : 'auto'\\}/,
+  "the header's single brand mark must receive high fetch priority",
+);
+assert.match(
+  css,
+  /@media \\(max-width: 740px\\)[\\s\\S]*?\\.home-page \\.hero-photo-image\\.home-hero-slide \\{[^}]*display: none !important;/,
+  "compact screens must hide all overlapping hero slides before selecting the first",
+);
+assert.match(
+  css,
+  /\\.home-page \\.hero-photo-image\\.home-hero-slide:first-of-type \\{[^}]*display: block !important;/,
+  "compact screens must explicitly show only the first hero slide",
 );
 
 // The preference can flip while the page is open. If the layer only checks it
