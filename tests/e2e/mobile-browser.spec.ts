@@ -186,5 +186,22 @@ test("compact mobile homepage uses one immediately visible hero frame", async ({
     expect(metrics.scrollWidth, `mobile hero overflow at ${width}px`).toBeLessThanOrEqual(
       metrics.width,
     );
+
+    const heroCopy = await page
+      .locator(".home-page .hero-copy h1 .hero-title-line")
+      .first()
+      .evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          opacity: style.opacity,
+          animationName: style.animationName,
+          transform: style.transform,
+        };
+      });
+    expect(heroCopy, `hero copy must be stable on mobile at ${width}px`).toEqual({
+      opacity: "1",
+      animationName: "none",
+      transform: "none",
+    });
   }
 });
