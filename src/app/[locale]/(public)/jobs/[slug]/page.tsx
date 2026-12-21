@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { setRequestLocale } from "next-intl/server";
 import { JobDetailExperience } from "@/components/jobs/job-detail-experience";
 import { buildJobPostingStructuredData } from "@/features/jobs/job-posting-structured-data";
@@ -19,6 +20,12 @@ type JobDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
+// Metadata and the page body resolve within the same React server render.
+// Cache only by the public slug, and only for this request: the DAL still uses
+// the request-bound Supabase client, so contact visibility remains tied to the
+// current visitor's selected account workspace and is never shared across users.
+const getPublicJobBySlugOnce = cache((slug: string) => getPublicJobBySlug(slug));
+
 export async function generateMetadata({
   params,
 }: JobDetailPageProps): Promise<Metadata> {
@@ -29,7 +36,7 @@ export async function generateMetadata({
   const validSlug = publicJobSlugSchema.safeParse(slug);
   if (!locale || !validSlug.success) notFound();
 
-  const job = await getPublicJobBySlug(validSlug.data);
+  const job = await getPublicJobBySlugOnce(validSlug.data);
   if (!job) notFound();
 
   return createLocalizedPageMetadata({
@@ -53,7 +60,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   if (!locale || !validSlug.success) notFound();
 
   setRequestLocale(locale);
-  const job = await getPublicJobBySlug(validSlug.data);
+  const job = await getPublicJobBySlugOnce(validSlug.data);
   if (!job) notFound();
 
   // Only an active candidate account may view other employers' contact details.

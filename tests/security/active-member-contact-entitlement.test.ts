@@ -69,6 +69,26 @@ test("only the explicitly selected active candidate workspace can view employer 
   );
 });
 
+test("job detail metadata and page body share one request-scoped lookup", () => {
+  const jobPage = read("src/app/[locale]/(public)/jobs/[slug]/page.tsx");
+
+  assert.match(
+    jobPage,
+    /const getPublicJobBySlugOnce = cache\(\(slug: string\) => getPublicJobBySlug\(slug\)\)/,
+    "the job lookup must use React's request-scoped cache, not a persistent cross-user cache",
+  );
+  assert.equal(
+    (jobPage.match(/getPublicJobBySlugOnce\(validSlug\.data\)/g) ?? []).length,
+    2,
+    "metadata and the page body must call the same request-scoped lookup",
+  );
+  assert.doesNotMatch(
+    jobPage,
+    /getPublicJobBySlug\(validSlug\.data\)/,
+    "neither render path may bypass the shared lookup",
+  );
+});
+
 test("candidate sign-up and sign-in initialize the candidate account marker", () => {
   const userDal = read("src/server/dal/user.ts");
   const actions = read("src/features/identity/actions.ts");
