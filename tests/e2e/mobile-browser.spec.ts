@@ -22,19 +22,129 @@ const responsiveWidths = [
   820, 900, 980, 1024, 1060, 1061, 1120, 1200, 1201, 1280, 1440, 1600, 1920,
 ] as const;
 
+function watchBrowserAssets(page: import("@playwright/test").Page) {
+  const events: string[] = [];
+  const matches = (url: string) =>
+    /\\.css(?:[?#]|$)|\\/_next\\/image|isbul-logo-mark|Girne|Gazimağusa|güzelyurt|iskele|lefkoşa|lefke/i.test(url);
+
+  const onFailed = (request: import("@playwright/test").Request) => {
+    if (matches(request.url())) {
+      events.push(`request-failed ${request.url()} :: ${request.failure()?.errorText ?? "unknown"}`);
+    }
+  };
+  const onResponse = (response: import("@playwright/test").Response) => {
+    if (matches(response.url())) {
+      events.push(
+        `response ${response.status()} ${response.headers()["content-type"] ?? "no-content-type"} ${response.url()}`,
+      );
+    }
+  };
+
+  page.on("requestfailed", onFailed);
+  page.on("response", onResponse);
+
+  return {
+    events,
+    async snapshot(label: string) {
+      const dom = await page.evaluate(() => {
+        const describeImage = (image: HTMLImageElement) => {
+          const style = getComputedStyle(image);
+          const rect = image.getBoundingClientRect();
+          return {
+            className: image.className,
+            src: image.getAttribute("src"),
+            currentSrc: image.currentSrc,
+            complete: image.complete,
+            naturalWidth: image.naturalWidth,
+            naturalHeight: image.naturalHeight,
+            display: style.display,
+            visibility: style.visibility,
+            opacity: style.opacity,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+          };
+        };
+
+        const stylesheets = Array.from(document.styleSheets).map((sheet) => {
+          try {
+            return {
+              href: sheet.href,
+              disabled: sheet.disabled,
+              rules: sheet.cssRules.length,
+              sample: Array.from(sheet.cssRules)
+                .filter((rule) => /brand-waveform|home-hero-slide--secondary/.test(rule.cssText))
+                .slice(0, 8)
+                .map((rule) => rule.cssText.slice(0, 500)),
+            };
+          } catch (error) {
+            return { href: sheet.href, error: String(error) };
+          }
+        });
+
+        const stylesheetLinks = Array.from(
+          document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+        ).map((link) => ({
+          href: link.href,
+          media: link.media,
+          disabled: link.disabled,
+          hasSheet: Boolean(link.sheet),
+        }));
+
+        const images = Array.from(document.images)
+          .filter((image) =>
+            /brand-waveform|home-hero-slide/.test(image.className),
+          )
+          .map(describeImage);
+
+        const cssResources = performance
+          .getEntriesByType("resource")
+          .filter((entry) => /\\.css(?:[?#]|$)/i.test(entry.name))
+          .map((entry) => entry.name);
+
+        return {
+          href: location.href,
+          readyState: document.readyState,
+          viewport: { width: innerWidth, height: innerHeight },
+          stylesheets,
+          stylesheetLinks,
+          cssResources,
+          images,
+        };
+      });
+
+      console.error(
+        "[mobile-browser-asset-diagnostic]",
+        JSON.stringify({ label, events, dom }),
+      );
+    },
+    dispose() {
+      page.off("requestfailed", onFailed);
+      page.off("response", onResponse);
+    },
+  };
+}
+
 async function waitForBrandStyles(
   page: import("@playwright/test").Page,
   context: string,
 ) {
+  const watcher = watchBrowserAssets(page);
   const logo = page.locator(".header-brand .brand-waveform").first();
-  await expect(logo, `${context}: visible brand mark`).toBeVisible();
-  await expect(logo, `${context}: block-level brand mark`).toHaveCSS("display", "block");
-  await expect
-    .poll(
-      () => logo.evaluate((image) => (image as HTMLImageElement).naturalWidth),
-      { timeout: 20_000, message: `${context}: brand image must decode` },
-    )
-    .toBeGreaterThan(0);
+  try {
+    await expect(logo, `${context}: visible brand mark`).toBeVisible();
+    await expect(logo, `${context}: block-level brand mark`).toHaveCSS("display", "block");
+    await expect
+      .poll(
+        () => logo.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+        { timeout: 20_000, message: `${context}: brand image must decode` },
+      )
+      .toBeGreaterThan(0);
+  } catch (error) {
+    await watcher.snapshot(context);
+    throw error;
+  } finally {
+    watcher.dispose();
+  }
 }
 
 test("mobile and desktop-request layouts never clip the page or shared header", async ({
