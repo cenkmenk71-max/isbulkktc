@@ -71,11 +71,15 @@ const nextConfig: NextConfig = {
   // `</head>`, leaving a top-level `<link rel="canonical">` under `<body>`.
   // Google accepts `rel="canonical"` only inside `<head>`, so a fraction of
   // Googlebot fetches lose the canonical, robots, OpenGraph and hreflang tags.
-  // This mirrors Next 16's default list verbatim and appends `Googlebot` so its
-  // metadata is blocking-rendered into `<head>`. See
+  // Preserve Next 16's default HTML-limited bot list and add Googlebot plus
+  // official AI search/fetch user agents. These clients consume the first HTML
+  // response, so async metadata must be rendered into <head> rather than streamed
+  // after the shell. This changes rendering only; it does not block or permit
+  // crawling (robots.txt remains the separate access policy).
+  // Googlebot's original race and evidence are documented in
   // `docs/seo/SEO_IMPLEMENTATION_REPORT.md` §64.
   htmlLimitedBots:
-    /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|Googlebot/i,
+    /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|Googlebot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User/i,
   allowedDevOrigins: (process.env.NEXT_ALLOWED_DEV_ORIGINS ?? "")
     .split(",")
     .map((origin) => origin.trim())
