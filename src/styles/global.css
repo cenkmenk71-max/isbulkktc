@@ -19825,6 +19825,14 @@ body:has(.pwa-update-toast) .support-widget {
 }
 
 @media (max-width: 740px) {
+  .home-page .hero-copy .eyebrow.hero-eyebrow,
+  .home-page .hero-copy h1 .hero-title-line,
+  .home-page .hero-copy h1 .hero-title-accent {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
   .home-page .hero-photo-image.home-hero-slide {
     animation: none;
     opacity: 0;
