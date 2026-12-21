@@ -100,6 +100,18 @@ test("mobile header logo is singular and stable; short landscape navigation rema
     "none",
   );
 
+  const isNativeMobileProject = ["chromium-mobile", "webkit-mobile"].includes(
+    test.info().project.name,
+  );
+  if (isNativeMobileProject) {
+    const pointerProfile = await page.evaluate(() => ({
+      hover: window.matchMedia("(hover: hover)").matches,
+      fine: window.matchMedia("(pointer: fine)").matches,
+      coarse: window.matchMedia("(pointer: coarse)").matches,
+    }));
+    expect(pointerProfile).toEqual({ hover: false, fine: false, coarse: true });
+  }
+
   const menuButton = page.locator(".mobile-menu-button");
   const mobileNavigation = page.locator("#mobile-primary-navigation");
   await expect(menuButton).toBeVisible();
@@ -110,6 +122,19 @@ test("mobile header logo is singular and stable; short landscape navigation rema
 
   await menuButton.click();
   await expect(mobileNavigation).toBeVisible();
+
+  if (isNativeMobileProject) {
+    // Let hydration and the lazy effect settle. Touch browsers should retain
+    // native scrolling and never download/activate the desktop motion layer.
+    await page.waitForTimeout(1200);
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.documentElement.classList.contains("motion-ready"),
+        ),
+      )
+      .toBe(false);
+  }
 
   // A phone held horizontally has little vertical space. The menu must become
   // its own scroll area, and the final registration/account links must remain
