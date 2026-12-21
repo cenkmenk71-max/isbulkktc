@@ -276,7 +276,7 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
     }
   }
   const upgradedLocalAssets = watcher.events.filter((event) =>
-    /https:\\/\\/localhost(?::\\d+)?\\//i.test(event),
+    /https:\/\/localhost(?::\d+)?\//i.test(event),
   );
   expect(
     upgradedLocalAssets,
