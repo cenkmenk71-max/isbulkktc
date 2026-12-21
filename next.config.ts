@@ -269,7 +269,7 @@ const nextConfig: NextConfig = {
         // header. Sending it from the local HTTP Playwright server teaches
         // WebKit/Chromium to upgrade every subsequent localhost CSS/image request
         // to HTTPS, where the test server has no TLS listener. Keep the full
-        // two-year policy on the real site and direct Vercel deployment hosts only.
+        // two-year policy as an origin fallback for direct Vercel aliases only; Cloudflare owns the public host.
         source: "/(.*)",
         has: [
           {
