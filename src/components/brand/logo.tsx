@@ -21,6 +21,7 @@ export function Logo({ className, tone = 'light', priority = false }: LogoProps)
     >
       <Image
         className="brand-waveform"
+        style={{ display: "block", flex: "0 0 auto" }}
         src={source}
         alt=""
         aria-hidden="true"
