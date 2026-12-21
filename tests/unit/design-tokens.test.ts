@@ -1021,7 +1021,7 @@ test("mobile navigation has legacy viewport fallback and compact hero is static"
   );
   assert.match(
     withoutComments,
-    /\.home-page\s+\.hero-photo-image\.home-hero-slide\[data-home-hero-photo="girne"\]\s*\{[^}]*opacity:\s*1;/,
+    /\.home-page\s+\.hero-photo-image\.home-hero-slide:first-of-type\s*\{[^}]*display:\s*block !important;[^}]*opacity:\s*1 !important;/,
     "the high-priority first hero image must remain visible",
   );
 });
