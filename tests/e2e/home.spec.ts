@@ -1168,3 +1168,17 @@ test("localized landing pages remain within narrow viewports", async ({
     }
   }
 });
+
+test("below-the-fold signature banner image is lazy loaded", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tr");
+
+  const image = page.locator(".signature-banner-image");
+  await expect(image).toHaveAttribute("loading", "lazy");
+
+  const position = await image.evaluate((element) => ({
+    top: element.getBoundingClientRect().top,
+    viewportHeight: window.innerHeight,
+  }));
+  expect(position.top).toBeGreaterThan(position.viewportHeight);
+});
