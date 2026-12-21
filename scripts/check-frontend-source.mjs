@@ -578,6 +578,16 @@ assert.match(
 );
 assert.match(signatureBanner, /homepage-metal-feature-strip\.png/);
 assert.match(signatureBanner, /useTranslations\('FeatureStrip'\)/);
+assert.match(
+  signatureBanner,
+  /loading="lazy"/,
+  "the below-the-fold signature banner image must not compete with the hero for initial bandwidth",
+);
+assert.doesNotMatch(
+  signatureBanner,
+  /loading="eager"/,
+  "the below-the-fold signature banner must not eagerly load",
+);
 assert.match(nextConfig, /qualities:\s*\[75,\s*85,\s*90,\s*95,\s*100\]/);
 assert.match(packagesPage, /src="\/images\/packages-hero\.webp"/);
 assert.doesNotMatch(packagesPage, /assets-src\/kyrenia-harbor/);

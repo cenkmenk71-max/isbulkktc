@@ -15,7 +15,7 @@ export function SignatureBanner() {
         fill
         sizes="100vw"
         quality={90}
-        loading="eager"
+        loading="lazy"
         className="signature-banner-image"
       />
       <ul className="signature-banner-inner" data-reveal>
