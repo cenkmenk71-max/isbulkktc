@@ -33,7 +33,7 @@ function flattenMessages(
 }
 
 function placeholders(message: string): string[] {
-  return [...message.matchAll(/\\{([a-zA-Z][\\w]*)(?:,|\\})/g)]
+  return [...message.matchAll(/\{([a-zA-Z][\w]*)(?:,|\})/g)]
     .map(([, name]) => name)
     .sort();
 }
@@ -130,7 +130,7 @@ test("Hebrew public SEO copy is translated and keeps its interpolation placehold
     );
     assert.match(
       hebrew[key],
-      /\\p{Script=Hebrew}/u,
+      /\p{Script=Hebrew}/u,
       `Hebrew public SEO message ${key} must contain Hebrew text`,
     );
     assert.deepEqual(
