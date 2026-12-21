@@ -12725,6 +12725,20 @@ main :where(p) {
   }
 }
 
+/* Compact mobile hero: show one static image only. Hidden district frames
+   must not paint, animate or trigger lazy image downloads on phone layouts. */
+@media (max-width: 740px) {
+  .home-page .hero-photo-image.home-hero-slide--primary {
+    display: block;
+    opacity: 1;
+    animation: none;
+  }
+  .home-page .hero-photo-image.home-hero-slide--secondary {
+    display: none;
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-page .hero-photo-image.home-hero-slide {
     animation: none;
