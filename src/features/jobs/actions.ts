@@ -8,7 +8,6 @@ import { getCurrentUser, getPlatformAdminMfaStatus } from "@/server/dal/user";
 import { redirectLocalized } from "@/i18n/redirect";
 import { getLocalePrefix } from "@/i18n/routing";
 import { dispatchApplicationNotifications } from "@/server/notifications/dispatch-application-notifications";
-import { createApplicationWhatsAppHandoffUrl } from "@/server/notifications/application-whatsapp-handoff";
 import {
   getApplicationForActor,
   getJobCompanyId,
@@ -30,7 +29,6 @@ import {
   jobReviewSchema,
   updatePublishedJobSchema,
   type ApplicationFormState,
-  type WhatsAppApplicationHandoffState,
   type JobFormState,
   type JobPackageActionState,
   type JobReviewFormState,
@@ -423,7 +421,6 @@ export async function applyToJob(
     jobId: formData.get("jobId"),
     coverLetter: formData.get("coverLetter") ?? "",
     resumeId: selectedResumeId,
-    allowWhatsAppDelivery: ["on", "true"].includes(String(formData.get("allowWhatsAppDelivery") ?? "")),
   });
   if (!result.success) {
     return { ...initialApplicationFormState, status: "error", message: "invalid" };
@@ -449,7 +446,8 @@ export async function applyToJob(
     _cover_letter: result.data.coverLetter,
     _share_contact_email: false,
     _resume_id: result.data.resumeId,
-    _allow_whatsapp_delivery: result.data.allowWhatsAppDelivery,
+    // Paid WhatsApp Business API is disabled; normal WhatsApp is a candidate-side manual handoff.
+    _allow_whatsapp_delivery: false,
   };
   const { data: applicationId, error } = await supabase.rpc("apply_to_job", rpcArgs);
   if (error) {
@@ -461,18 +459,15 @@ export async function applyToJob(
     }
     if (error.code === "22023") {
       const detail = typeof error.message === "string" ? error.message.toLowerCase() : "";
-      const whatsappConsentRequired = detail.includes("whatsapp consent is required");
       const deliveryNotConfigured =
         detail.includes("destination must be configured") ||
+        detail.includes("application e-mail or phone") ||
+        detail.includes("employer application e-mail address is invalid") ||
         detail.includes("delivery e-mail is configured");
       return {
         ...initialApplicationFormState,
         status: "error",
-        message: whatsappConsentRequired
-          ? "whatsappConsentRequired"
-          : deliveryNotConfigured
-            ? "deliveryNotConfigured"
-            : "applyFailed",
+        message: deliveryNotConfigured ? "deliveryNotConfigured" : "applyFailed",
       };
     }
     console.error("Job application failed.", { code: error.code });
@@ -515,54 +510,9 @@ export async function applyToJob(
   const outcome: ApplicationFormState = { status: "success", message: "applied" };
   if (typeof applicationId === "string") {
     outcome.applicationId = applicationId;
-    if (result.data.allowWhatsAppDelivery) {
-      try {
-        outcome.whatsappHandoffUrl = await createApplicationWhatsAppHandoffUrl(
-          applicationId,
-          user.id,
-        ) ?? undefined;
-      } catch (handoffError) {
-        // The application and any e-mail outbox are already committed. Keep
-        // that success truthful, and let the candidate retry the handoff from
-        // My Applications instead of losing the application.
-        outcome.whatsappHandoffUnavailable = true;
-        console.error("Candidate WhatsApp handoff preparation failed.", {
-          error: handoffError instanceof Error ? handoffError.message : "unknown",
-        });
-      }
-    }
   }
+  outcome.resumeId = result.data.resumeId;
   return outcome;
-}
-
-export async function prepareWhatsAppApplicationHandoff(
-  _previousState: WhatsAppApplicationHandoffState,
-  formData: FormData,
-): Promise<WhatsAppApplicationHandoffState> {
-  const user = await getCurrentUser();
-  if (!user || user.status !== "active") {
-    return { status: "error", message: "unauthorized" };
-  }
-
-  const applicationId = z.string().uuid().safeParse(formData.get("applicationId"));
-  if (!applicationId.success) {
-    return { status: "error", message: "unavailable" };
-  }
-
-  try {
-    const url = await createApplicationWhatsAppHandoffUrl(
-      applicationId.data,
-      user.id,
-    );
-    return url
-      ? { status: "success", url }
-      : { status: "error", message: "unavailable" };
-  } catch (handoffError) {
-    console.error("Candidate WhatsApp handoff retry failed.", {
-      error: handoffError instanceof Error ? handoffError.message : "unknown",
-    });
-    return { status: "error", message: "unavailable" };
-  }
 }
 
 export async function markApplicationViewed(formData: FormData): Promise<void> {

@@ -19827,3 +19827,27 @@ body:has(.pwa-update-toast) .support-widget {
   .job-detail-company-contact,
   .job-detail-company-card > p { font-size: 13px; }
 }
+
+
+/* Candidate-controlled WhatsApp handoff: the chat is not delivery until the
+   candidate attaches the downloaded PDF and presses Send in WhatsApp. */
+.candidate-application-handoff {
+  display: grid;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--color-status-warning) 28%, var(--border-medium));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-status-warning-bg) 52%, var(--surface));
+}
+.candidate-application-handoff .button {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+}
+.candidate-application-handoff p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.6;
+}

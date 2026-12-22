@@ -19,6 +19,7 @@ import { CandidateJobEmailPreferenceControl } from "@/components/email/candidate
 import { getCandidateJobEmailPreference } from "@/features/candidates/email-job-preferences";
 import { listMyResumes } from "@/server/dal/resumes";
 import { ApplicationResumeAttachmentForm } from "@/features/candidates/application-resume-attachment-form";
+import { buildWhatsAppApplicationUrl } from "@/features/jobs/whatsapp-application-handoff";
 import { WhatsAppApplicationHandoffButton } from "@/features/jobs/whatsapp-application-handoff-button";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ type MyApplication = {
   resume_id: string | null;
   employer_delivery_status: string;
   whatsapp_delivery_status: string;
+  whatsapp_handoff_phone?: string | null;
 };
 
 export default async function CandidateDashboardPage() {
@@ -70,6 +72,7 @@ export default async function CandidateDashboardPage() {
     delivered: "applicationWhatsappDeliveryStates.delivered",
     read: "applicationWhatsappDeliveryStates.read",
     failed: "applicationWhatsappDeliveryStates.failed",
+    candidate_action_required: "applicationWhatsappDeliveryStates.candidate_action_required",
   } as const;
 
   const dateTime = (value: string) =>
@@ -221,6 +224,29 @@ export default async function CandidateDashboardPage() {
                           <WhatsAppApplicationHandoffButton
                             applicationId={application.application_id}
                           />
+                        ) : null}
+                        {application.whatsapp_delivery_status === "candidate_action_required" &&
+                        application.resume_id &&
+                        application.whatsapp_handoff_phone ? (
+                          <div className="candidate-application-handoff">
+                            <a
+                              className="button button-outline"
+                              href={`/api/resumes/${encodeURIComponent(application.resume_id)}/download`}
+                            >
+                              {copy("applicationWhatsappDownload")}
+                            </a>
+                            {buildWhatsAppApplicationUrl(application.whatsapp_handoff_phone, application.job_title) ? (
+                              <a
+                                className="button button-primary"
+                                href={buildWhatsAppApplicationUrl(application.whatsapp_handoff_phone, application.job_title) ?? undefined}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {copy("applicationWhatsappOpen")}
+                              </a>
+                            ) : null}
+                            <p>{copy("applicationWhatsappHandoffHelp")}</p>
+                          </div>
                         ) : null}
                       </dd>
                     </div>
