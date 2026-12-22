@@ -59,21 +59,27 @@ export default async function CompaniesPage({ params }: CompaniesPageProps) {
 
   setRequestLocale(locale);
   await connection();
-  const candidateContact = await getActiveCandidateViewerContact().catch(() => null);
-  const canViewEmployerContacts = candidateContact !== null;
-  const [t, overrides, jobCompaniesResult, managedDirectory, verifiedCompanies] =
-    await Promise.all([
-      getTranslations("CompanyDirectory"),
-      getPublicCompanyDirectoryOverrides(),
-      getPublicJobCompanies()
-        .then((companies) => ({ status: "available" as const, companies }))
-        .catch((error: unknown) => {
-          if (!(error instanceof PublicJobDataUnavailableError)) throw error;
-          return { status: "unavailable" as const, companies: [] };
-        }),
-      getManagedDirectoryEntries(),
-      getAllVerifiedCompanies(),
+  const [
+    candidateContact,
+    t,
+    overrides,
+    jobCompaniesResult,
+    managedDirectory,
+    verifiedCompanies,
+  ] = await Promise.all([
+    getActiveCandidateViewerContact().catch(() => null),
+    getTranslations("CompanyDirectory"),
+    getPublicCompanyDirectoryOverrides(),
+    getPublicJobCompanies()
+      .then((companies) => ({ status: "available" as const, companies }))
+      .catch((error: unknown) => {
+        if (!(error instanceof PublicJobDataUnavailableError)) throw error;
+        return { status: "unavailable" as const, companies: [] };
+      }),
+    getManagedDirectoryEntries(),
+    getAllVerifiedCompanies(),
     ]);
+  const canViewEmployerContacts = candidateContact !== null;
   const jobCompanies = jobCompaniesResult.companies;
   const jobCompaniesUnavailable = jobCompaniesResult.status === "unavailable";
 

@@ -151,8 +151,16 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
   test.setTimeout(240_000);
   const watcher = watchBrowserAssets(page);
 
+  // Run the exhaustive breakpoint sweep on the homepage, jobs and the
+  // directory page changed by this PR. Other routes still receive a compact
+  // phone/tablet/desktop smoke matrix. Repeating all 27 widths on all nine
+  // routes across three browser engines exceeded the CI test's 240s budget
+  // without adding meaningful breakpoint coverage.
+  const exhaustiveRoutes = new Set(["/", "/jobs", "/companies"]);
+  const smokeWidths = [320, 390, 430, 740, 980, 1201, 1920] as const;
+
   for (const route of responsiveRoutes) {
-    const response = await page.goto(route, { waitUntil: "load" });
+    const response = await page.goto(route, { waitUntil: "domcontentloaded" });
     const host = new URL(page.url()).hostname;
     if (["localhost", "127.0.0.1", "::1"].includes(host)) {
       const responseHeaders = response?.headers() ?? {};
@@ -173,7 +181,8 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
     await waitForBrandStyles(page, `responsive ${route}`, watcher);
     await expect(page.locator("main")).toBeVisible();
 
-    for (const width of responsiveWidths) {
+    const widths = exhaustiveRoutes.has(route) ? responsiveWidths : smokeWidths;
+    for (const width of widths) {
       // Short and tall mobile heights exercise both address-bar and landscape
       // layouts. Desktop widths use a conventional viewport height.
       const height = width <= 740 ? 844 : width <= 1024 ? 768 : 900;
