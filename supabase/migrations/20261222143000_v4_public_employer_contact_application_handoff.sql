@@ -19,13 +19,13 @@ as $function$
       then digits ~ '^[1-9][0-9]{7,14}$'
         and digits !~ '^[1-9]0+$'
     when digits ~ '^00[1-9][0-9]{7,14}$'
-      then pg_catalog.substring(digits from 3) !~ '^[1-9]0+$'
+      then pg_catalog.substr(digits, 3) !~ '^[1-9]0+$'
     when digits ~ '^0[0-9]{10}$'
-      then pg_catalog.substring(digits from 2) !~ '^0+$'
+      then pg_catalog.substr(digits, 2) !~ '^0+$'
     when digits ~ '^[1-9][0-9]{9}$'
       then digits !~ '^[1-9]0+$'
     when digits ~ '^90[0-9]{10}$'
-      then pg_catalog.substring(digits from 3) !~ '^0+$'
+      then pg_catalog.substr(digits, 3) !~ '^0+$'
     else false
   end
   from normalized;
