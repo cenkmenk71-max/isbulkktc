@@ -297,9 +297,14 @@ export async function JobDetailExperience({
                       companyEmail
                     )}
                     whatsappPhone={
-                      job.email_application_available || applicationEmail || companyEmail
-                        ? null
-                        : applicationPhone || companyPhone
+                      job.whatsapp_application_available &&
+                      !(
+                        job.email_application_available ||
+                        applicationEmail ||
+                        companyEmail
+                      )
+                        ? applicationPhone || companyPhone
+                        : null
                     }
                   />
                 ) : null}
