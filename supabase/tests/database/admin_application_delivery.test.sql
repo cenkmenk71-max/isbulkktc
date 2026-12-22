@@ -1110,6 +1110,10 @@ select is(
   'the candidate handoff RPC returns only the public listing phone for the application owner'
 );
 
+-- Outbox relations must remain unreadable to candidates. Inspect queue side
+-- effects only after returning to the privileged test role.
+reset role;
+
 select is(
   (
     select count(*)::integer
