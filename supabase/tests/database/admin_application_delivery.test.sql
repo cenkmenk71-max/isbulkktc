@@ -77,10 +77,6 @@ values
   );
 
 update public.companies
-set public_email = 'public-company-contact@example.test'
-where id = 'b8100000-0000-4000-8000-000000000001';
-
-update public.companies
 set public_email = 'recruiting-public@example.test'
 where id = 'b8100000-0000-4000-8000-000000000003';
 
@@ -182,7 +178,7 @@ insert into public.jobs (
   ),
   (
     'b8200000-0000-4000-8000-000000000007',
-    'b8100000-0000-4000-8000-000000000001',
+    'b8100000-0000-4000-8000-000000000004',
     'b8000000-0000-4000-8000-000000000001',
     'WhatsApp Only Admin Role',
     'whatsapp-only-admin-role',
@@ -652,28 +648,25 @@ select is(
 );
 
 
-select throws_ok(
-  $$select public.apply_to_job(
+select lives_ok(
+  $select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000007',
-      'WhatsApp-only application without candidate consent.',
+      'Phone-only admin listing uses candidate-controlled WhatsApp.',
       false,
       'b8300000-0000-4000-8000-000000000001',
       false
-    )$$,
-  '22023',
-  null,
-  'WhatsApp-only applications are rejected until the candidate consents'
+    )$,
+  'a phone-only admin listing accepts the application without paid WhatsApp API consent'
 );
 
-select lives_ok(
-  $$select public.apply_to_job(
-      'b8200000-0000-4000-8000-000000000007',
-      'WhatsApp-only application with candidate consent.',
-      false,
-      'b8300000-0000-4000-8000-000000000001',
-      true
-    )$$,
-  'WhatsApp-only applications accept a CV after candidate consent'
+select is(
+  (
+    select whatsapp_delivery_status
+    from public.list_my_applications()
+    where job_id = 'b8200000-0000-4000-8000-000000000007'
+  ),
+  'candidate_action_required',
+  'phone-only application remains pending until the candidate finishes WhatsApp manually'
 );
 
 select is(
@@ -684,7 +677,7 @@ select is(
     where application.job_id = 'b8200000-0000-4000-8000-000000000007'
   ),
   0,
-  'a WhatsApp-only job creates no e-mail delivery record'
+  'a phone-only job never enters the e-mail outbox'
 );
 
 select is(
@@ -693,10 +686,9 @@ select is(
     from public.direct_application_whatsapp_outbox outbox
     join public.applications application on application.id = outbox.application_id
     where application.job_id = 'b8200000-0000-4000-8000-000000000007'
-      and outbox.recipient_phone = '+905339998877'
   ),
-  1,
-  'a WhatsApp-only job queues the CV to the employer-approved number'
+  0,
+  'candidate-controlled WhatsApp never enters the paid Meta outbox'
 );
 
 
@@ -794,8 +786,8 @@ select is(
 
 select is(
   (select count(*)::integer from public.claim_direct_application_whatsapp_outbox(20)),
-  2,
-  'the service worker claims only candidate-consented WhatsApp applications'
+  1,
+  'the service worker claims only the separately opted-in legacy provider message'
 );
 
 select set_config(

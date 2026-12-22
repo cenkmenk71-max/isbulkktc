@@ -1,6 +1,7 @@
 -- Public employer contacts are the default application destination for admin-managed listings.
 -- E-mail wins. If no e-mail exists, the candidate completes a normal WhatsApp handoff
--- from their own device; this migration never queues a Meta/Business API message.
+-- from their own device. The regular candidate flow never enables the paid Business API;
+-- the legacy, separately opted-in private-recipient provider lane remains compatibility-only.
 
 create or replace function public.apply_to_job(
   _job_id uuid,
