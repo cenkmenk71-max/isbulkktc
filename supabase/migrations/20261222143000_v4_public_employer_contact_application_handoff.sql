@@ -3,6 +3,32 @@
 -- from their own device. The regular candidate flow never enables the paid Business API;
 -- the legacy, separately opted-in private-recipient provider lane remains compatibility-only.
 
+create or replace function public.is_public_whatsapp_handoff_phone_valid(_phone text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $function$
+  with normalized as (
+    select nullif(btrim(coalesce(_phone, '')), '') as raw_phone,
+      pg_catalog.regexp_replace(coalesce(_phone, ''), '[^0-9]', '', 'g') as digits
+  )
+  select case
+    when raw_phone is null then false
+    when pg_catalog.left(raw_phone, 1) = '+'
+      then digits ~ '^[1-9][0-9]{7,14}$'
+    when digits ~ '^00[1-9][0-9]{7,14}$' then true
+    when digits ~ '^0[0-9]{10}$' then true
+    when digits ~ '^[1-9][0-9]{9}$' then true
+    when digits ~ '^90[0-9]{10}$' then true
+    else false
+  end
+  from normalized;
+$function$;
+
+revoke all on function public.is_public_whatsapp_handoff_phone_valid(text)
+  from public, anon, authenticated, service_role;
+
 create or replace function public.apply_to_job(
   _job_id uuid,
   _cover_letter text,
@@ -132,8 +158,7 @@ begin
         using errcode = '22023';
     end if;
 
-    if v_public_phone is not null
-       and char_length(regexp_replace(v_public_phone, '[^0-9]', '', 'g')) not between 8 and 15 then
+    if not public.is_public_whatsapp_handoff_phone_valid(v_public_phone) then
       v_public_phone := null;
     end if;
 
@@ -517,10 +542,12 @@ begin
             nullif(lower(btrim(j.application_contact_email)), ''),
             nullif(lower(btrim(c.public_email)), '')
           ) is null
-          and coalesce(
-            nullif(btrim(j.application_contact_phone), ''),
-            nullif(btrim(c.phone), '')
-          ) is not null
+          and public.is_public_whatsapp_handoff_phone_valid(
+            coalesce(
+              nullif(btrim(j.application_contact_phone), ''),
+              nullif(btrim(c.phone), '')
+            )
+          )
           then case when a.resume_id is null then 'resume_missing' else 'candidate_action_required' end
         when not a.whatsapp_delivery_consent then 'not_requested'
         when a.resume_id is null then 'resume_missing'
@@ -606,10 +633,12 @@ begin
       nullif(lower(btrim(j.application_contact_email)), ''),
       nullif(lower(btrim(c.public_email)), '')
     ) is null
-    and coalesce(
-      nullif(btrim(j.application_contact_phone), ''),
-      nullif(btrim(c.phone), '')
-    ) is not null
+    and public.is_public_whatsapp_handoff_phone_valid(
+      coalesce(
+        nullif(btrim(j.application_contact_phone), ''),
+        nullif(btrim(c.phone), '')
+      )
+    )
     and not exists (
       select 1
       from public.direct_application_email_outbox email
@@ -629,3 +658,120 @@ revoke all on function public.list_my_application_whatsapp_handoffs()
   from public, anon, authenticated, service_role;
 grant execute on function public.list_my_application_whatsapp_handoffs()
   to authenticated;
+
+
+-- Admin publication must accept the same free public-contact routes as the
+-- candidate application action. A public phone is sufficient without the
+-- paid WhatsApp Business/API provider.
+do $migration$
+declare
+  v_definition text;
+  v_old text;
+  v_new text;
+begin
+  v_definition := pg_catalog.pg_get_functiondef(
+    'public.admin_publish_approved_job(uuid)'::pg_catalog.regprocedure
+  );
+  v_old := $old_publication_gate$  if not exists (
+       select 1
+       from public.admin_job_application_recipients recipient
+       where recipient.job_id = _job_id
+         and recipient.recipient_email is not null
+     )
+     and not exists (
+       select 1
+       from public.admin_job_application_recipients recipient
+       where recipient.job_id = _job_id
+         and recipient.recipient_whatsapp_phone is not null
+         and recipient.whatsapp_opt_in_confirmed_at is not null
+         and recipient.whatsapp_opt_in_confirmed_by is not null
+         and public.is_whatsapp_application_delivery_enabled()
+     ) then
+    raise exception 'A valid e-mail or enabled, opted-in WhatsApp destination is required before admin publication.'
+      using errcode = '22023';
+  end if;$old_publication_gate$;
+  v_new := $new_publication_gate$  if not exists (
+       select 1
+       from public.admin_job_application_recipients recipient
+       where recipient.job_id = _job_id
+         and recipient.recipient_email is not null
+     )
+     and not exists (
+       select 1
+       from public.jobs job
+       join public.companies company on company.id = job.company_id
+       where job.id = _job_id
+         and coalesce(
+           nullif(lower(btrim(job.application_contact_email)), ''),
+           nullif(lower(btrim(company.public_email)), '')
+         ) ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
+     )
+     and not exists (
+       select 1
+       from public.jobs job
+       join public.companies company on company.id = job.company_id
+       where job.id = _job_id
+         and public.is_public_whatsapp_handoff_phone_valid(
+           coalesce(
+             nullif(btrim(job.application_contact_phone), ''),
+             nullif(btrim(company.phone), '')
+           )
+         )
+     ) then
+    raise exception 'A public application e-mail or valid public telephone number is required before admin publication.'
+      using errcode = '22023';
+  end if;$new_publication_gate$;
+  if pg_catalog.strpos(v_definition, v_new) = 0 then
+    if pg_catalog.strpos(v_definition, v_old) = 0 then
+      raise exception 'Could not update the admin publication delivery requirement.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old, v_new);
+    execute v_definition;
+  end if;
+end;
+$migration$;
+
+-- Public availability is consistent with the candidate-side phone normalizer.
+do $migration$
+declare
+  v_definition text;
+  v_old text;
+  v_new text;
+begin
+  v_definition := pg_catalog.pg_get_functiondef(
+    'public.get_public_job_details(text)'::pg_catalog.regprocedure
+  );
+  v_old := $old_phone$and coalesce(j.application_contact_phone, c.phone) is not null$old_phone$;
+  v_new := $new_phone$and public.is_public_whatsapp_handoff_phone_valid(
+        coalesce(
+          nullif(btrim(j.application_contact_phone), ''),
+          nullif(btrim(c.phone), '')
+        )
+      )$new_phone$;
+  if pg_catalog.strpos(v_definition, v_new) = 0 then
+    if pg_catalog.strpos(v_definition, v_old) = 0 then
+      raise exception 'Could not align public job detail WhatsApp availability with phone validation.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old, v_new);
+    execute v_definition;
+  end if;
+
+  v_definition := pg_catalog.pg_get_functiondef(
+    'public.search_public_jobs(text,text,text,text,integer)'::pg_catalog.regprocedure
+  );
+  v_old := $old_search_phone$and coalesce(p.application_contact_phone, p.company_phone) is not null$old_search_phone$;
+  v_new := $new_search_phone$and public.is_public_whatsapp_handoff_phone_valid(
+        coalesce(
+          nullif(btrim(p.application_contact_phone), ''),
+          nullif(btrim(p.company_phone), '')
+        )
+      )$new_search_phone$;
+  if pg_catalog.strpos(v_definition, v_new) = 0 then
+    if pg_catalog.strpos(v_definition, v_old) = 0 then
+      raise exception 'Could not align public job search WhatsApp availability with phone validation.';
+    end if;
+    v_definition := pg_catalog.replace(v_definition, v_old, v_new);
+    execute v_definition;
+  end if;
+end;
+$migration$;

@@ -1,6 +1,6 @@
 begin;
 
-select plan(76);
+select plan(82);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -210,10 +210,10 @@ insert into public.jobs (
     'public-phone-handoff-role',
     'A sufficiently detailed summary for a public phone WhatsApp handoff test.',
     'A sufficiently detailed description for a public phone WhatsApp handoff test.',
-    'full_time', 'remote', 'published', true, false,
+    'full_time', 'remote', 'approved', false, false,
     null,
     'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
-    pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
+    null, null
   );
 
 update public.jobs
@@ -996,6 +996,12 @@ set local "request.jwt.claims" =
   '{"sub":"b8000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 
 select public.admin_set_whatsapp_application_delivery_enabled(false, null, null);
+
+select lives_ok(
+  $$select public.admin_publish_approved_job('b8200000-0000-4000-8000-000000000009')$$,
+  'an MFA admin can publish a phone-only listing with its public phone while the paid WhatsApp provider is disabled'
+);
+
 reset role;
 
 set local role authenticated;
@@ -1021,7 +1027,7 @@ select lives_ok(
       false,
       'b8300000-0000-4000-8000-000000000002',
       false
-    )$,
+    )$$,
   'candidate can apply through company e-mail while paid WhatsApp is disabled'
 );
 
@@ -1125,5 +1131,30 @@ select is(
 );
 
 reset role;
+select ok(
+  public.is_public_whatsapp_handoff_phone_valid('+90 533 999 88 77'),
+  'valid E.164-style public phone numbers with formatting are accepted'
+);
+
+select ok(
+  public.is_public_whatsapp_handoff_phone_valid('0533 999 88 77'),
+  'local 11-digit mobile numbers normalize to a KKTC country-code phone'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('12345678'),
+  'short local strings cannot be advertised as a working WhatsApp handoff'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('call the employer'),
+  'non-numeric public phone contact text is rejected'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('00000000000'),
+  'invalid zero-only phone numbers are rejected'
+);
+
 select * from finish();
 rollback;
