@@ -128,8 +128,8 @@ export const adminManualJobSchema = z.object({
   jobType: z.enum(["full_time", "part_time", "contract", "temporary", "internship", "freelance"]),
   workplaceMode: z.enum(["on_site", "hybrid", "remote"]),
   district: z.enum(northernCyprusDistrictValues).nullable().default(null),
-  // Email is optional: admin-managed listings can use an explicitly opted-in
-  // WhatsApp Business destination when the employer has no application mailbox.
+  // E-mail is optional when the published listing/company has a public phone;
+  // candidates complete the regular WhatsApp send themselves.
   applicationContactEmail: z.string().trim().toLowerCase().email().max(254).or(z.literal("")).default(""),
 });
 

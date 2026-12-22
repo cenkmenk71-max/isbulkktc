@@ -20,6 +20,24 @@ type PlatformRole = Database["public"]["Enums"]["platform_role"];
 
 export type PublicJobListing = z.infer<typeof publicJobListingSchema>;
 
+type CandidateApplicationListRow = {
+  application_id: string;
+  job_id: string;
+  job_title: string;
+  job_slug: string;
+  application_status: string;
+  submitted_at: string;
+  first_viewed_at: string | null;
+  resume_id: string | null;
+  employer_delivery_status: string;
+  whatsapp_delivery_status: string;
+};
+
+type CandidateApplicationWhatsAppHandoffRow = {
+  application_id: string;
+  phone: string;
+};
+
 /**
  * A public catalogue outage is not an empty catalogue and must never be
  * translated into a successful empty state or a genuine not-found response.
@@ -775,15 +793,18 @@ export async function getMyApplications() {
       return { applications: applicationsResult.data ?? [], error: false };
     }
 
-    const handoffPhones = new Map(
-      (handoffsResult.data ?? []).map((handoff) => [
-        handoff.application_id,
-        handoff.phone,
-      ]),
+    const handoffPhones = new Map<string, string>(
+      (handoffsResult.data ?? []).map(
+        (handoff: CandidateApplicationWhatsAppHandoffRow) => [
+          handoff.application_id,
+          handoff.phone,
+        ],
+      ),
     );
+    const applicationRows = (applicationsResult.data ?? []) as CandidateApplicationListRow[];
 
     return {
-      applications: (applicationsResult.data ?? []).map((application) => ({
+      applications: applicationRows.map((application: CandidateApplicationListRow) => ({
         ...application,
         whatsapp_handoff_phone: handoffPhones.get(application.application_id) ?? null,
       })),
