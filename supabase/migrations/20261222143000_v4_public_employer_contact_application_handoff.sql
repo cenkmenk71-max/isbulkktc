@@ -17,10 +17,15 @@ as $function$
     when raw_phone is null then false
     when pg_catalog.left(raw_phone, 1) = '+'
       then digits ~ '^[1-9][0-9]{7,14}$'
-    when digits ~ '^00[1-9][0-9]{7,14}$' then true
-    when digits ~ '^0[0-9]{10}$' then true
-    when digits ~ '^[1-9][0-9]{9}$' then true
-    when digits ~ '^90[0-9]{10}$' then true
+        and digits !~ '^[1-9]0+$'
+    when digits ~ '^00[1-9][0-9]{7,14}$'
+      then pg_catalog.substring(digits from 3) !~ '^[1-9]0+$'
+    when digits ~ '^0[0-9]{10}$'
+      then pg_catalog.substring(digits from 2) !~ '^0+$'
+    when digits ~ '^[1-9][0-9]{9}$'
+      then digits !~ '^[1-9]0+$'
+    when digits ~ '^90[0-9]{10}$'
+      then pg_catalog.substring(digits from 3) !~ '^0+$'
     else false
   end
   from normalized;

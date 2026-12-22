@@ -649,13 +649,13 @@ select is(
 
 
 select lives_ok(
-  $select public.apply_to_job(
+  $$select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000007',
       'Phone-only admin listing uses candidate-controlled WhatsApp.',
       false,
       'b8300000-0000-4000-8000-000000000001',
       false
-    )$,
+    )$$,
   'a phone-only admin listing accepts the application without paid WhatsApp API consent'
 );
 

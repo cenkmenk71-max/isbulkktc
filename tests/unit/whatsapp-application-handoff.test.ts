@@ -15,6 +15,7 @@ test("normalizes a local mobile number using the KKTC marketplace country code",
 
 test("rejects incomplete or ambiguous phone numbers", () => {
   assert.equal(normalizeWhatsAppApplicationPhone("12345"), null);
+  assert.equal(normalizeWhatsAppApplicationPhone("00000000000"), null);
   assert.equal(normalizeWhatsAppApplicationPhone(null), null);
 });
 

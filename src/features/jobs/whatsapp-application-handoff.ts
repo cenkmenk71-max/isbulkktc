@@ -20,7 +20,9 @@ export function normalizeWhatsAppApplicationPhone(value: string | null | undefin
     return null;
   }
 
-  return /^[1-9][0-9]{7,14}$/.test(normalized) ? normalized : null;
+  return /^[1-9][0-9]{7,14}$/.test(normalized) && !/^[1-9]0+$/.test(normalized)
+    ? normalized
+    : null;
 }
 
 export function buildWhatsAppApplicationUrl(
