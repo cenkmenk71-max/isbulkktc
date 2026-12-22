@@ -71,7 +71,6 @@ export const applyToJobSchema = z.object({
   // A cover letter is optional; the CV is required for a valid application.
   coverLetter: z.string().trim().max(5000).default(""),
   resumeId: z.string().uuid(),
-  allowWhatsAppDelivery: z.boolean().default(false),
 });
 
 export const applicationTransitionSchema = z.object({
@@ -129,8 +128,8 @@ export const adminManualJobSchema = z.object({
   jobType: z.enum(["full_time", "part_time", "contract", "temporary", "internship", "freelance"]),
   workplaceMode: z.enum(["on_site", "hybrid", "remote"]),
   district: z.enum(northernCyprusDistrictValues).nullable().default(null),
-  // Email is optional: admin-managed listings can use an explicitly opted-in
-  // WhatsApp Business destination when the employer has no application mailbox.
+  // E-mail is optional when the published listing/company has a public phone;
+  // candidates complete the regular WhatsApp send themselves.
   applicationContactEmail: z.string().trim().toLowerCase().email().max(254).or(z.literal("")).default(""),
 });
 
@@ -330,7 +329,6 @@ export type ApplicationFormState = {
     | "unauthorized"
     | "resumeRequired"
     | "deliveryNotConfigured"
-    | "whatsappConsentRequired"
     | "applyFailed"
     | "applied"
     | "duplicate"
@@ -338,14 +336,7 @@ export type ApplicationFormState = {
     | "transitionFailed"
     | "updated";
   applicationId?: string;
-  whatsappHandoffUrl?: string;
-  whatsappHandoffUnavailable?: boolean;
-};
-
-export type WhatsAppApplicationHandoffState = {
-  status: "idle" | "success" | "error";
-  url?: string;
-  message?: "unauthorized" | "unavailable";
+  resumeId?: string;
 };
 
 export type JobReviewFormState = {

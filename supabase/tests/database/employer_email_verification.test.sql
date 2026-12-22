@@ -29,8 +29,8 @@ select ok(
 );
 
 select ok(
-  pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.admin_publish_approved_job(uuid)'::pg_catalog.regprocedure), 'public.is_whatsapp_application_delivery_enabled()') > 0,
-  'admin publication requires an enabled WhatsApp channel for phone-only delivery'
+  pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.admin_publish_approved_job(uuid)'::pg_catalog.regprocedure), 'public.is_public_whatsapp_handoff_phone_valid') > 0,
+  'admin publication accepts a valid public phone without enabling the paid WhatsApp provider'
 );
 
 select ok(

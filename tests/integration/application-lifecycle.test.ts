@@ -122,7 +122,7 @@ test("applyToJob does not block on unverified contact email", async () => {
     validApplicationForm({ resumeId: RESUME }),
   );
 
-  assert.deepEqual(state, { status: "success", message: "applied" });
+  assert.deepEqual(state, { status: "success", message: "applied", resumeId: RESUME });
   const calls = rpcCalls("apply_to_job");
   assert.equal(calls.length, 1);
 });
@@ -174,7 +174,7 @@ test("applyToJob sends the parsed form to the RPC and reports applied", async ()
     validApplicationForm({ coverLetter: "  Merhaba  ", resumeId: RESUME }),
   );
 
-  assert.deepEqual(state, { status: "success", message: "applied" });
+  assert.deepEqual(state, { status: "success", message: "applied", resumeId: RESUME });
   const calls = rpcCalls("apply_to_job");
   assert.equal(calls.length, 1);
   // `coverLetter` is trimmed by the schema.
@@ -188,7 +188,7 @@ test("applyToJob sends the parsed form to the RPC and reports applied", async ()
 });
 
 
-test("applyToJob persists an explicit WhatsApp delivery consent choice", async () => {
+test("applyToJob ignores forged requests to use the paid WhatsApp Business API", async () => {
   signedIn({
     tables: {
       profiles: { data: fakeProfileRow({ id: USER }), error: null },
@@ -222,7 +222,7 @@ test("applyToJob persists an explicit WhatsApp delivery consent choice", async (
     );
 
     assert.equal(state.status, "success");
-    assert.equal(rpcCalls("apply_to_job")[0].args._allow_whatsapp_delivery, true);
+    assert.equal(rpcCalls("apply_to_job")[0].args._allow_whatsapp_delivery, false);
   } finally {
     globalThis.fetch = previousFetch;
     restore();
@@ -278,6 +278,7 @@ test("a submitted CV is committed before the immediate secure email dispatch", a
       status: "success",
       message: "applied",
       applicationId: APPLICATION,
+      resumeId: RESUME,
     });
     assert.equal(rpcCalls("apply_to_job").length, 1);
     assert.equal(dispatchRequests.length, 1);
@@ -329,6 +330,7 @@ test("email provider downtime does not turn a committed application into a faile
       status: "success",
       message: "applied",
       applicationId: APPLICATION,
+      resumeId: RESUME,
     });
     assert.equal(rpcCalls("apply_to_job").length, 1);
   } finally {
@@ -371,7 +373,7 @@ test("applyToJob accepts an empty optional cover letter when a CV is attached", 
     validApplicationForm({ coverLetter: "", resumeId: RESUME }),
   );
 
-  assert.deepEqual(state, { status: "success", message: "applied" });
+  assert.deepEqual(state, { status: "success", message: "applied", resumeId: RESUME });
   assert.deepEqual(rpcCalls("apply_to_job")[0].args, {
     _job_id: JOB,
     _cover_letter: "",
@@ -396,7 +398,7 @@ test("applyToJob attaches a registered parsed resume to the application", async 
     validApplicationForm({ resumeId: RESUME }),
   );
 
-  assert.deepEqual(state, { status: "success", message: "applied" });
+  assert.deepEqual(state, { status: "success", message: "applied", resumeId: RESUME });
   const calls = rpcCalls("apply_to_job");
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0].args, {
@@ -417,12 +419,7 @@ test("applyToJob maps application and admin-recipient errors without leaking dat
     {
       code: "22023",
       expected: "deliveryNotConfigured",
-      message: "An e-mail or an opted-in WhatsApp destination must be configured for this listing.",
-    },
-    {
-      code: "22023",
-      expected: "whatsappConsentRequired",
-      message: "WhatsApp consent is required because this listing only accepts applications through WhatsApp.",
+      message: "A delivery destination must be configured: a public e-mail address or telephone number.",
     },
     { code: "XX000", expected: "applyFailed" },
   ];

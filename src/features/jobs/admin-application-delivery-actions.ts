@@ -6,22 +6,17 @@ import { getLocalePrefix } from "@/i18n/routing";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getCurrentUser, getPlatformAdminMfaStatus, hasAssignedPlatformRole } from "@/server/dal/user";
 import { dispatchApplicationNotifications } from "@/server/notifications/dispatch-application-notifications";
-import { resolveAdminApplicationDeliveryRecipients } from "./admin-application-delivery-utils";
 
 export type AdminApplicationDeliveryState = {
   status: "idle" | "error" | "success";
-  message: "idle" | "unauthorized" | "invalid" | "failed" | "saved" | "whatsappUnavailable";
+  message: "idle" | "unauthorized" | "invalid" | "failed" | "saved";
   queued?: number;
-  whatsappQueued?: number;
-  whatsappConfigured?: boolean;
   withoutResume?: number;
 };
 
 const inputSchema = z.object({
   jobId: z.string().uuid(),
   recipientEmail: z.string().trim().toLowerCase().email().max(254).or(z.literal("")),
-  recipientWhatsappPhone: z.string().trim().max(32),
-  whatsappOptIn: z.boolean(),
 });
 
 export async function updateAdminJobApplicationContact(
@@ -41,100 +36,51 @@ export async function updateAdminJobApplicationContact(
   const parsed = inputSchema.safeParse({
     jobId: formData.get("jobId"),
     recipientEmail: formData.get("recipientEmail") ?? "",
-    recipientWhatsappPhone: formData.get("recipientWhatsappPhone") ?? "",
-    whatsappOptIn: formData.get("whatsappOptIn") === "on",
   });
   if (!parsed.success) return { status: "error", message: "invalid" };
 
-  const whatsappProviderReady = Boolean(
-    process.env.META_WHATSAPP_ACCESS_TOKEN &&
-    process.env.META_WHATSAPP_PHONE_NUMBER_ID &&
-    process.env.META_WHATSAPP_APP_SECRET &&
-    process.env.META_WHATSAPP_VERIFY_TOKEN &&
-    process.env.META_WHATSAPP_TEMPLATE_APPROVED === "true" &&
-    process.env.META_WHATSAPP_APPLICATION_TEMPLATE_NAME &&
-    process.env.META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE
-  );
-  const recipients = resolveAdminApplicationDeliveryRecipients({
-    recipientEmail: parsed.data.recipientEmail,
-    recipientWhatsappPhone: parsed.data.recipientWhatsappPhone,
-    whatsappOptIn: parsed.data.whatsappOptIn,
-    whatsappProviderReady,
-  });
-  if (!recipients.ok) {
-    return { status: "error", message: recipients.reason };
-  }
-
   const supabase = await createSupabaseServerClient();
-  const { error: channelError } = await supabase.rpc(
-    "admin_set_whatsapp_application_delivery_enabled",
-    {
-      _enabled: whatsappProviderReady,
-      _template_name: whatsappProviderReady
-        ? process.env.META_WHATSAPP_APPLICATION_TEMPLATE_NAME
-        : null,
-      _template_language: whatsappProviderReady
-        ? process.env.META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE
-        : null,
-    },
-  );
-  if (channelError) {
-    console.error("WhatsApp application provider gate could not be updated.", {
-      code: channelError.code,
+  let queued = 0;
+  let withoutResume = 0;
+
+  // A private HR address is an optional override. When left blank, the
+  // application pipeline uses the public e-mail attached to the job/company.
+  if (parsed.data.recipientEmail) {
+    const { data, error } = await supabase.rpc("admin_update_job_application_contact", {
+      _job_id: parsed.data.jobId,
+      _recipient_email: parsed.data.recipientEmail,
+      _recipient_whatsapp_phone: null,
+      _whatsapp_opt_in: false,
     });
-    return { status: "error", message: "failed" };
-  }
 
-  const { data, error } = await supabase.rpc("admin_update_job_application_contact", {
-    _job_id: parsed.data.jobId,
-    _recipient_email: recipients.recipientEmail,
-    _recipient_whatsapp_phone: recipients.recipientWhatsappPhone,
-    _whatsapp_opt_in: Boolean(recipients.recipientWhatsappPhone),
-  });
-
-  if (error) {
-    if (error.code === "42501") return { status: "error", message: "unauthorized" };
-    if (error.code === "22023") {
-      const detail = typeof error.message === "string" ? error.message.toLowerCase() : "";
-      return {
-        status: "error",
-        message: detail.includes("whatsapp application delivery is not configured")
-          ? "whatsappUnavailable"
-          : "invalid",
-      };
+    if (error) {
+      if (error.code === "42501") return { status: "error", message: "unauthorized" };
+      if (error.code === "22023") return { status: "error", message: "invalid" };
+      console.error("Admin application e-mail recipient update failed.", { code: error.code });
+      return { status: "error", message: "failed" };
     }
-    console.error("Admin application delivery recipient update failed.", { code: error.code });
-    return { status: "error", message: "failed" };
+
+    const result = data as { queued?: unknown; withoutResume?: unknown } | null;
+    if (
+      !result ||
+      typeof result.queued !== "number" ||
+      typeof result.withoutResume !== "number" ||
+      !Number.isSafeInteger(result.queued) ||
+      !Number.isSafeInteger(result.withoutResume)
+    ) {
+      return { status: "error", message: "failed" };
+    }
+    queued = result.queued;
+    withoutResume = result.withoutResume;
   }
 
-  const result = data as {
-    queued?: unknown;
-    whatsappQueued?: unknown;
-    withoutResume?: unknown;
-  } | null;
-  if (
-    !result ||
-    typeof result.queued !== "number" ||
-    typeof result.whatsappQueued !== "number" ||
-    typeof result.withoutResume !== "number" ||
-    !Number.isSafeInteger(result.queued) ||
-    !Number.isSafeInteger(result.whatsappQueued) ||
-    !Number.isSafeInteger(result.withoutResume)
-  ) {
-    return { status: "error", message: "failed" };
-  }
-
-  // E-mail and WhatsApp workers are independent. If Meta is not configured or
-  // is temporarily unavailable, its durable queue remains pending while the
-  // e-mail queue is still drained normally.
+  // This dispatcher sends only e-mail. Normal WhatsApp remains a candidate-side
+  // wa.me handoff and never enters a paid provider queue.
   const delivery = await dispatchApplicationNotifications({ batchSize: 50, timeoutMs: 12_000 });
   if (!delivery.ok) {
-    console.warn("Admin-configured application CVs remain in a durable delivery retry queue.", {
+    console.warn("Admin-configured application CV e-mails remain in the durable retry queue.", {
       directClaimed: delivery.directClaimed,
       directFailed: delivery.directFailed,
-      whatsappConfigured: delivery.whatsappConfigured,
-      whatsappClaimed: delivery.whatsappClaimed,
-      whatsappFailed: delivery.whatsappFailed,
       status: delivery.status,
     });
   }
@@ -146,9 +92,7 @@ export async function updateAdminJobApplicationContact(
   return {
     status: "success",
     message: "saved",
-    queued: result.queued,
-    whatsappQueued: result.whatsappQueued,
-    whatsappConfigured: whatsappProviderReady,
-    withoutResume: result.withoutResume,
+    queued,
+    withoutResume,
   };
 }

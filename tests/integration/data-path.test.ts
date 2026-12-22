@@ -291,7 +291,7 @@ test("the employer action module does not expose publication before duration ter
 //    feed. A notification outage must never erase a successfully loaded list.
 // ---------------------------------------------------------------------------
 
-test("candidate applications load even when the unused notification RPC fails", async () => {
+test("candidate application history remains available when the optional WhatsApp handoff RPC fails", async () => {
   resetBoundary({
     user: fakeAuthUser({ id: ID }),
     tables: {
@@ -316,6 +316,10 @@ test("candidate applications load even when the unused notification RPC fails", 
         data: null,
         error: { code: "XX000", message: "notification feed unavailable" },
       },
+      list_my_application_whatsapp_handoffs: {
+        data: null,
+        error: { code: "XX000", message: "handoff lookup unavailable" },
+      },
     },
   });
 
@@ -327,8 +331,8 @@ test("candidate applications load even when the unused notification RPC fails", 
   assert.equal(result.applications[0].job_title, "Backend Developer");
   assert.deepEqual(
     rpcNames(),
-    ["list_my_applications"],
-    "the dashboard must not query an unused notification feed",
+    ["list_my_applications", "list_my_application_whatsapp_handoffs"],
+    "the dashboard loads the application history and optional candidate-owned phone handoff only",
   );
 });
 

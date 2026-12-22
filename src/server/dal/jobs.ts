@@ -20,6 +20,24 @@ type PlatformRole = Database["public"]["Enums"]["platform_role"];
 
 export type PublicJobListing = z.infer<typeof publicJobListingSchema>;
 
+type CandidateApplicationListRow = {
+  application_id: string;
+  job_id: string;
+  job_title: string;
+  job_slug: string;
+  application_status: string;
+  submitted_at: string;
+  first_viewed_at: string | null;
+  resume_id: string | null;
+  employer_delivery_status: string;
+  whatsapp_delivery_status: string;
+};
+
+type CandidateApplicationWhatsAppHandoffRow = {
+  application_id: string;
+  phone: string;
+};
+
 /**
  * A public catalogue outage is not an empty catalogue and must never be
  * translated into a successful empty state or a genuine not-found response.
@@ -754,16 +772,44 @@ export async function getMyApplications() {
 
   try {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.rpc("list_my_applications");
+    const [applicationsResult, handoffsResult] = await Promise.all([
+      supabase.rpc("list_my_applications"),
+      supabase.rpc("list_my_application_whatsapp_handoffs"),
+    ]);
 
-    if (error) {
+    if (applicationsResult.error) {
       console.error("Candidate applications could not be loaded.", {
-        code: error.code,
+        code: applicationsResult.error.code,
       });
       return { applications: [], error: true };
     }
 
-    return { applications: data ?? [], error: false };
+    if (handoffsResult.error) {
+      // A database-first rollout may temporarily omit this optional RPC.
+      // Keep the application list available and suppress only the extra action.
+      console.warn("Candidate WhatsApp handoffs could not be loaded.", {
+        code: handoffsResult.error.code,
+      });
+      return { applications: applicationsResult.data ?? [], error: false };
+    }
+
+    const handoffPhones = new Map<string, string>(
+      (handoffsResult.data ?? []).map(
+        (handoff: CandidateApplicationWhatsAppHandoffRow) => [
+          handoff.application_id,
+          handoff.phone,
+        ],
+      ),
+    );
+    const applicationRows = (applicationsResult.data ?? []) as CandidateApplicationListRow[];
+
+    return {
+      applications: applicationRows.map((application: CandidateApplicationListRow) => ({
+        ...application,
+        whatsapp_handoff_phone: handoffPhones.get(application.application_id) ?? null,
+      })),
+      error: false,
+    };
   } catch (caughtError) {
     console.error("Candidate applications lookup failed.", {
       error:

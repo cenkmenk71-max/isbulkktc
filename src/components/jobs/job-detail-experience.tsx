@@ -291,8 +291,21 @@ export async function JobDetailExperience({
                     jobTitle={job.title}
                     companyName={job.company.name}
                     resumes={resumes}
-                    emailApplicationAvailable={job.email_application_available}
-                    whatsappApplicationAvailable={job.whatsapp_application_available}
+                    emailApplicationAvailable={Boolean(
+                      job.email_application_available ||
+                      applicationEmail ||
+                      companyEmail
+                    )}
+                    whatsappPhone={
+                      job.whatsapp_application_available &&
+                      !(
+                        job.email_application_available ||
+                        applicationEmail ||
+                        companyEmail
+                      )
+                        ? applicationPhone || companyPhone
+                        : null
+                    }
                   />
                 ) : null}
                 {hasPublicApplicationContact ? (
