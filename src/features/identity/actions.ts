@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
@@ -15,9 +15,11 @@ import {
 } from "./schemas";
 import { parseEnabledOAuthProviders, resolveEnabledOAuthProviders } from "./oauth-providers";
 import { messageForAuthErrorCode } from "./auth-errors";
+import { inspectPkceVerifierCookies } from "./pkce-cookie-diagnostics";
 import { isAccountBlocked } from "./account-status";
 import {
   callbackAudienceParam,
+  parsePkceFlowId,
   resolveAccountBlockedPath,
   resolveAuthDestination,
 } from "./auth-routing";
@@ -138,6 +140,51 @@ export async function startOAuthSignIn(
     });
     return { status: "error", message: "oauthStartFailed" };
   }
+
+  // Record only non-sensitive OAuth diagnostics. This lets us distinguish
+  // a verifier that was never persisted from a cookie lost between provider
+  // redirect and callback, without logging e-mail addresses, tokens, or secrets.
+  let callbackHost = new URL(redirectTo).host;
+  let flowId: string | undefined;
+  try {
+    const authorizeUrl = new URL(data.url);
+    const providerRedirectTo = authorizeUrl.searchParams.get("redirect_to");
+    if (providerRedirectTo) {
+      const providerCallbackUrl = new URL(providerRedirectTo);
+      callbackHost = providerCallbackUrl.host;
+      flowId = parsePkceFlowId(
+        providerCallbackUrl.searchParams.get("sb_flow_id"),
+      );
+    }
+  } catch {
+    // The trusted redirectTo above remains the diagnostic fallback.
+  }
+
+  let hasFlowVerifierCookie: boolean | null = null;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (flowId && supabaseUrl) {
+    try {
+      const projectRef = new URL(supabaseUrl).hostname.split(".")[0];
+      if (projectRef) {
+        hasFlowVerifierCookie = inspectPkceVerifierCookies(
+          cookieStore.getAll().map(({ name }) => name),
+          `sb-${projectRef}-auth-token`,
+          flowId,
+        ).hasFlowVerifierCookie;
+      }
+    } catch {
+      // Keep diagnostics best-effort; do not interrupt a valid OAuth start.
+    }
+  }
+
+  const requestHost = (await headers()).get("host")?.toLowerCase() ?? null;
+  console.info("Supabase OAuth flow initialized.", {
+    provider: result.data.provider,
+    requestHost,
+    callbackHost,
+    hasFlowId: Boolean(flowId),
+    hasFlowVerifierCookie,
+  });
 
   if (result.data.intent === "signup") {
     cookieStore.set(
@@ -264,7 +311,14 @@ export async function signIn(
   });
 
   if (error) {
-    console.error("Supabase sign-in failed.", { code: error.code });
+    // Invalid credentials are an expected authentication rejection (for
+    // example, a mistyped password), not a runtime/service failure. Keep the
+    // response generic and never log the submitted identity or password.
+    if (error.code === "invalid_credentials") {
+      console.warn("Supabase sign-in rejected.", { code: error.code });
+    } else {
+      console.error("Supabase sign-in failed.", { code: error.code });
+    }
 
     // Supabase returns `email_not_confirmed` when confirmations are enabled and
     // the address has not been verified yet; the generic message would mislead.
