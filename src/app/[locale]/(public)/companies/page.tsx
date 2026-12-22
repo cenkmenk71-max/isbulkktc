@@ -69,15 +69,15 @@ export default async function CompaniesPage({ params }: CompaniesPageProps) {
   ] = await Promise.all([
     getActiveCandidateViewerContact().catch(() => null),
     getTranslations("CompanyDirectory"),
-      getPublicCompanyDirectoryOverrides(),
-      getPublicJobCompanies()
-        .then((companies) => ({ status: "available" as const, companies }))
-        .catch((error: unknown) => {
-          if (!(error instanceof PublicJobDataUnavailableError)) throw error;
-          return { status: "unavailable" as const, companies: [] };
-        }),
-      getManagedDirectoryEntries(),
-      getAllVerifiedCompanies(),
+    getPublicCompanyDirectoryOverrides(),
+    getPublicJobCompanies()
+      .then((companies) => ({ status: "available" as const, companies }))
+      .catch((error: unknown) => {
+        if (!(error instanceof PublicJobDataUnavailableError)) throw error;
+        return { status: "unavailable" as const, companies: [] };
+      }),
+    getManagedDirectoryEntries(),
+    getAllVerifiedCompanies(),
     ]);
   const canViewEmployerContacts = candidateContact !== null;
   const jobCompanies = jobCompaniesResult.companies;
