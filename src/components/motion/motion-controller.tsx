@@ -10,8 +10,10 @@ import { useEffect } from "react";
  * catch below removes the `motion-ready` class and the page stays as a plain
  * static document, so motion can never make content unreachable.
  *
- * The whole layer is skipped under `prefers-reduced-motion: reduce`, which the
- * accessibility suite asserts on every route and locale.
+ * The whole layer is skipped under `prefers-reduced-motion: reduce` and on
+ * coarse-pointer/touch devices. Touch users keep native scrolling; the reveal,
+ * parallax and tilt effects are progressive desktop enhancements, not content
+ * dependencies. The accessibility suite covers both static and enhanced states.
  */
 
 const REVEAL_SELECTOR = "[data-reveal]";
@@ -40,7 +42,13 @@ function isNestedScrollContainer(node: HTMLElement): boolean {
 
 export function MotionController() {
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    // Touch devices do not benefit from Lenis or pointer-tracked card tilt.
+    // Avoid importing GSAP/ScrollTrigger/Lenis entirely there: native scrolling
+    // stays in control and every data-reveal element remains fully visible.
+    const supportsFinePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
+    if (prefersReducedMotion() || !supportsFinePointer) return;
 
     let cleanup: (() => void) | undefined;
     let cancelled = false;

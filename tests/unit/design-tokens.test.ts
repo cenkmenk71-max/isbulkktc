@@ -979,3 +979,54 @@ test("package WhatsApp and Email buy buttons have distinct labels", () => {
     );
   }
 });
+
+
+test("brand lockup stays static to prevent duplicate compositor frames", () => {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(
+    withoutComments,
+    /@keyframes\s+brand-lockup-enter\b/,
+    "brand lockup must not use a translate entrance animation",
+  );
+  const lockupRules = [...withoutComments.matchAll(/\.brand-lockup\s*\{([^}]*)\}/g)];
+  assert.ok(lockupRules.length > 0, "brand lockup base styles must remain present");
+  assert.ok(
+    lockupRules.every((match) => !/\banimation(?:-name)?\s*:/.test(match[1])),
+    "brand lockup must stay static while the translucent sticky header is painted",
+  );
+});
+
+test("mobile navigation has legacy viewport fallback and compact hero is static", () => {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const mobileNavRules = [
+    ...withoutComments.matchAll(/\.mobile-nav\s*\{([^}]*)\}/g),
+  ];
+  const finalMobileNavRule = mobileNavRules.at(-1)?.[1] ?? "";
+
+  assert.match(
+    finalMobileNavRule,
+    /max-height:\s*calc\(100vh\s*-\s*90px\)/,
+    "mobile menu needs a legacy 100vh fallback",
+  );
+  assert.match(
+    finalMobileNavRule,
+    /max-height:\s*calc\(100dvh\s*-\s*90px\)/,
+    "mobile menu should use the dynamic viewport height where supported",
+  );
+
+  assert.match(
+    withoutComments,
+    /@media\s*\(max-width:\s*740px\)[\s\S]*?\.home-page\s+\.hero-photo-image\.home-hero-slide\s*\{[^}]*animation:\s*none;/,
+    "compact mobile hero should not animate its background slides",
+  );
+  assert.match(
+    withoutComments,
+    /\.home-page\s+\.hero-photo-image\.home-hero-slide--primary\s*\{[^}]*display:\s*block !important;[^}]*opacity:\s*1 !important;/,
+    "the explicitly marked primary hero image must remain visible",
+  );
+  assert.match(
+    withoutComments,
+    /\.home-page\s+\.hero-photo-image\.home-hero-slide--secondary\s*\{[^}]*display:\s*none !important;[^}]*visibility:\s*hidden !important;/,
+    "secondary hero images must never paint on compact screens",
+  );
+});

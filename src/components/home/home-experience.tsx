@@ -255,11 +255,11 @@ export async function HomeExperience({
                 src={slide.src}
                 alt=""
                 fill
-                loading={slide.district === "girne" || slide.district === "gazimagusa" ? "eager" : "lazy"}
+                loading={slide.district === "girne" ? "eager" : "lazy"}
                 fetchPriority={slide.district === "girne" ? "high" : "low"}
                 sizes="100vw"
                 quality={90}
-                className="hero-photo-image home-hero-slide"
+                className={`hero-photo-image home-hero-slide ${slide.district === "girne" ? "home-hero-slide--primary" : "home-hero-slide--secondary"}`}
                 data-home-hero-photo={slide.district}
                 data-home-hero-source={slide.asset}
               />

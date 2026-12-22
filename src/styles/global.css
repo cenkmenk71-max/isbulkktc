@@ -1659,21 +1659,10 @@ a {
 .brand-lockup--light {
   color: var(--ink);
 }
-/* The lockup sits on the header's dark gradient, so its wordmark is an
-   AA-fragile label: a fade would drop it below the contrast floor mid-flight.
-   The entrance therefore moves on the transform axis only, and the global
-   reduced-motion reset collapses it straight to the settled state. */
-@keyframes brand-lockup-enter {
-  from {
-    transform: translateY(-12px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-.brand-lockup {
-  animation: brand-lockup-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
+/* Brand marks are identity anchors, not reveal content. Keep the lockup static:
+   its parent header uses backdrop-filter, and translating this child during a
+   mobile route paint can leave a stale composited frame that looks like a
+   second logo on Android Chrome. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .brand-lockup .brand-waveform {
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -12736,6 +12725,23 @@ main :where(p) {
   }
 }
 
+/* Compact mobile hero: show one static image only. Hidden district frames
+   must not paint, animate or trigger lazy image downloads on phone layouts. */
+@media (max-width: 740px) {
+  .home-page .hero-photo-image.home-hero-slide--primary {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .home-page .hero-photo-image.home-hero-slide--secondary {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-page .hero-photo-image.home-hero-slide {
     animation: none;
@@ -19826,4 +19832,64 @@ body:has(.pwa-update-toast) .support-widget {
   .job-application-contact-detail,
   .job-detail-company-contact,
   .job-detail-company-card > p { font-size: 13px; }
+}
+
+/* Mobile browser hardening: keep short-viewport navigation scrollable on older
+   engines, and avoid animating/loading off-screen hero slides on compact screens. */
+.mobile-nav {
+  max-height: calc(100vh - 90px);
+  max-height: calc(100dvh - 90px);
+}
+
+@media (max-width: 740px) {
+  .home-page .hero-copy .eyebrow.hero-eyebrow,
+  .home-page .hero-copy h1 .hero-title-line,
+  .home-page .hero-copy h1 .hero-title-accent {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .home-page .hero-photo-image.home-hero-slide--secondary {
+    display: none !important;
+    animation: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+  .home-page .hero-photo-image.home-hero-slide--primary {
+    display: block !important;
+    animation: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
+/* At 360–379px the registration CTA competes with the wordmark, language
+   control and 44px menu target. Registration remains in the mobile menu. */
+@media (min-width: 360px) and (max-width: 379px) {
+  .header-post {
+    display: none;
+  }
+}
+
+/* Final compact-header override: the 360–740px touch-target rule below older
+   breakpoint blocks was re-showing the sign-in/sign-out CTA at 390px. Keep
+   those actions in the accessible mobile menu until the header has enough
+   width; retain the language picker and 44px menu target. */
+@media (max-width: 430px) {
+  .site-header .header-actions > .header-post,
+  .site-header .header-actions > form.header-signout,
+  .site-header .header-actions > a.header-post {
+    display: none !important;
+  }
+
+  .site-header .header-inner {
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .site-header .header-actions {
+    gap: 6px;
+    min-width: 0;
+  }
 }

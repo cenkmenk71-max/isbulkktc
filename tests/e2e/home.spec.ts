@@ -187,7 +187,7 @@ test("homepage cycles through local district photos with an animated light-ray l
       quality: "90",
       source: expect.stringMatching(/^\/_next\/static\/media\/.+\.webp$/),
       objectPosition: "50% 78%",
-      loading: "eager",
+      loading: "lazy",
       fetchPriority: "low",
       animationDelay: "7.5s",
       transform: "none",
@@ -289,57 +289,82 @@ test("mobile homepage hero photos all decode and stay inside the mobile transfer
 
   const slides = page.locator(".home-hero-slide");
   await expect(slides).toHaveCount(6);
+  const firstSlide = slides.first();
   await expect
     .poll(
       () =>
-        slides.evaluateAll((images: HTMLImageElement[]) =>
-          images.every((image) => image.complete && image.naturalWidth > 0),
+        firstSlide.evaluate((image: HTMLImageElement) =>
+          image.complete && image.naturalWidth > 0,
         ),
-      { timeout: 20_000, message: "every mobile hero slide image must decode" },
+      { timeout: 20_000, message: "the visible mobile hero image must decode" },
     )
     .toBe(true);
 
-  // Byte counts come from Resource Timing on each slide's own `currentSrc`. The
-  // optimizer rewrites `url=` to a hashed `/_next/static/media/*` path, so the
-  // response URL cannot be matched back to a district by name; the element's
-  // `currentSrc` can. This measures what the mobile visitor actually downloads.
-  const transfers = await slides.evaluateAll(
+  // Compact screens intentionally render one hero frame. The other five
+  // images stay lazy and hidden so the browser does not download assets it
+  // cannot display; desktop retains the full six-frame rotation.
+  const slideStates = await slides.evaluateAll(
     (images: HTMLImageElement[]) => {
       const entries = performance.getEntriesByType(
         "resource",
       ) as PerformanceResourceTiming[];
-      return images.map((image) => {
-        const entry = entries.find((r) => r.name === image.currentSrc);
-        return {
-          district: image.dataset.homeHeroPhoto ?? "",
-          requestedWidth: Number(
-            new URL(image.currentSrc).searchParams.get("w"),
-          ),
-          encodedBodySize: entry?.encodedBodySize ?? 0,
-        };
-      });
+      return images.map((image) => ({
+        district: image.dataset.homeHeroPhoto ?? "",
+        display: getComputedStyle(image).display,
+        loading: image.loading,
+        complete: image.complete,
+        naturalWidth: image.naturalWidth,
+        currentSrc: image.currentSrc,
+        requested: entries.some((entry) => entry.name === image.currentSrc),
+        encodedBodySize:
+          entries.find((entry) => entry.name === image.currentSrc)?.encodedBodySize ?? 0,
+        requestedWidth: image.currentSrc
+          ? Number(new URL(image.currentSrc).searchParams.get("w"))
+          : 0,
+      }));
     },
   );
 
-  // Non-vacuous: a decoding guard says nothing about bytes. Require every one of
-  // the six slides to have reported a positive encoded size for its own request.
-  expect(transfers).toHaveLength(6);
-  for (const { district, requestedWidth, encodedBodySize } of transfers) {
-    expect(requestedWidth, `${district} optimizer width`).toBeLessThanOrEqual(
-      750,
-    );
-    expect(encodedBodySize, `${district} transfer bytes`).toBeGreaterThan(0);
+  const visibleSlides = slideStates.filter((slide) => slide.display !== "none");
+  expect(visibleSlides, "exactly one hero slide is visible on mobile").toHaveLength(1);
+  expect(visibleSlides[0]).toMatchObject({
+    district: "girne",
+    loading: "eager",
+    complete: true,
+  });
+  expect(visibleSlides[0].naturalWidth).toBeGreaterThan(0);
+  expect(
+    visibleSlides[0].requestedWidth,
+    "visible mobile hero optimizer width",
+  ).toBeLessThanOrEqual(750);
+  expect(
+    visibleSlides[0].encodedBodySize,
+    "visible mobile hero transfer bytes",
+  ).toBeGreaterThan(0);
+
+  const hiddenSlides = slideStates.filter((slide) => slide.display === "none");
+  expect(hiddenSlides).toHaveLength(5);
+  for (const slide of hiddenSlides) {
+    expect(slide.loading, `${slide.district} remains lazy on mobile`).toBe("lazy");
+    expect(
+      slide.requested,
+      `${slide.district} must not download while hidden from mobile visitors`,
+    ).toBe(false);
   }
 
+  // Resource Timing measures only the one frame mobile visitors actually see.
+  const transfers = visibleSlides.map((slide) => ({
+    district: slide.district,
+    requestedWidth: slide.requestedWidth,
+    encodedBodySize: slide.encodedBodySize,
+  }));
   const totalBytes = transfers.reduce(
     (sum, { encodedBodySize }) => sum + encodedBodySize,
     0,
   );
-  // Mobile (375px, DPR 1) hero budget. `docs/performance-budget.md` measures the
-  // whole homepage (6 hero + 4 sector photos) at ~3.1 MB for DPR 1; the hero
-  // slice on a phone is a fraction of that. 1.5 MB leaves headroom for encoder
-  // jitter while still failing loudly if the optimizer starts shipping the
-  // originals (490 KB x 6 ~= 2.9 MB) to mobile visitors.
+  // Mobile (375px, DPR 1) hero budget. With only the visible first frame
+  // requested, the transfer should remain comfortably below 1.5 MB. This still
+  // fails loudly if the optimizer starts shipping the unoptimized original.
   expect(totalBytes, "mobile hero transfer budget").toBeLessThan(1_500_000);
 });
 

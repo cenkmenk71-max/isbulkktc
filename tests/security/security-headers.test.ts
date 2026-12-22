@@ -44,18 +44,27 @@ const groups = await config.headers();
 const globalGroup = groups.find((group) => group.source === "/(.*)" && !group.has);
 assert.ok(globalGroup, "the global header group (source '/(.*)', no `has`) is missing");
 
-const headerValue = (key: string): string | undefined =>
-  globalGroup!.headers.find((header) => header.key.toLowerCase() === key.toLowerCase())?.value;
+const productionCspGroup = groups.find(
+  (group) =>
+    group.source === "/(.*)" &&
+    group.has?.some(
+      (matcher) => matcher.type === "host" && matcher.value.includes("isbulkktc") && matcher.value.includes("vercel"),
+    ) &&
+    group.headers.some((header) => header.key.toLowerCase() === "content-security-policy"),
+);
+assert.ok(productionCspGroup, "the production-host-only CSP group is missing");
+
+const headerValue = (key: string): string | undefined => {
+  const group =
+    key.toLowerCase() === "content-security-policy" ? productionCspGroup : globalGroup;
+  return group?.headers.find((header) => header.key.toLowerCase() === key.toLowerCase())?.value;
+};
 
 test("the global group sends the full defensive header set", () => {
   const required: Record<string, RegExp> = {
     "x-content-type-options": /^nosniff$/i,
     "x-frame-options": /^(sameorigin|deny)$/i,
     "referrer-policy": /strict-origin-when-cross-origin/i,
-    // The full HSTS policy, not just a max-age: dropping `includeSubDomains`
-    // re-exposes subdomains to downgrade and `preload` removes the domain from
-    // the browser preload list. Both are easy to lose in a value edit.
-    "strict-transport-security": /max-age=\d{6,}[^;]*;\s*includeSubDomains[^;]*;\s*preload/i,
     "content-security-policy": /default-src/i,
     "cross-origin-opener-policy": /^same-origin$/i,
     "cross-origin-resource-policy": /^same-origin$/i,
@@ -75,6 +84,76 @@ test("the global group sends the full defensive header set", () => {
   assert.deepEqual(missing, [], `header controls that regressed: ${missing.join("; ")}`);
 });
 
+const hstsGroup = groups.find(
+  (group) =>
+    group.source === "/(.*)" &&
+    group.has?.some((matcher) => matcher.type === "host") &&
+    group.headers.some((header) => header.key.toLowerCase() === "strict-transport-security"),
+);
+assert.ok(hstsGroup, "the production-host-only HSTS group is missing");
+
+test("origin HSTS is limited to direct Vercel aliases; Cloudflare owns the public host", () => {
+  const hsts = hstsGroup!.headers.find(
+    (header) => header.key.toLowerCase() === "strict-transport-security",
+  );
+  assert.ok(hsts, "the production host group no longer sends HSTS");
+  assert.match(
+    hsts!.value,
+    /^max-age=63072000;\s*includeSubDomains;\s*preload$/i,
+    "production HSTS must retain its two-year includeSubDomains preload policy",
+  );
+
+  const hostPattern = hstsGroup!.has!.find((matcher) => matcher.type === "host")!.value;
+  const matches = new RegExp(hostPattern);
+  for (const host of ["preview-123.vercel.app", "isbulkktc-px7v8qjq2-is-bulkktc.vercel.app"]) {
+    assert.equal(matches.test(host), true, host + " must receive the origin HSTS fallback");
+  }
+  for (const host of ["isbulkktc.com", "www.isbulkktc.com", "hooks.isbulkktc.com", "localhost", "localhost:3000", "127.0.0.1", "127.0.0.1:3000", "[::1]", "[::1]:3000", "example.com", "not-vercel.app"]) {
+    assert.equal(matches.test(host), false, host + " must not receive the origin HSTS fallback");
+  }
+
+  assert.equal(
+    headerValue("strict-transport-security"),
+    undefined,
+    "HSTS must not be part of the unconditional global header set",
+  );
+});
+
+test("CSP mixed-content upgrading is enabled only on production HTTPS hosts", () => {
+  const matcher = productionCspGroup!.has!.find((item) => item.type === "host")!.value;
+  const matches = new RegExp(matcher);
+  for (const host of [
+    "isbulkktc.com",
+    "www.isbulkktc.com",
+    "hooks.isbulkktc.com",
+    "preview-123.vercel.app",
+  ]) {
+    assert.equal(matches.test(host), true, host + " must receive the production CSP");
+  }
+  for (const host of [
+    "localhost",
+    "127.0.0.1",
+    "[::1]",
+    "example.com",
+    "not-vercel.app",
+  ]) {
+    assert.equal(matches.test(host), false, host + " must not receive production CSP");
+  }
+  assert.match(
+    headerValue("content-security-policy") ?? "",
+    /(?:^|;\s*)upgrade-insecure-requests(?:\s*;|\s*$)/i,
+    "production CSP must preserve the mixed-content protection directive",
+  );
+  const baselineCsp = globalGroup!.headers.find(
+    (header) => header.key.toLowerCase() === "content-security-policy",
+  )?.value;
+  assert.ok(baselineCsp, "the baseline defensive CSP must remain enabled on every host");
+  assert.doesNotMatch(
+    baselineCsp,
+    /(?:^|;\s*)upgrade-insecure-requests(?:\s*;|\s*$)/i,
+    "the global CSP must not upgrade local HTTP resources",
+  );
+});
 test("the CSP locks down the high-value directives", () => {
   const csp = headerValue("content-security-policy");
   assert.ok(csp, "Content-Security-Policy is missing");
@@ -199,8 +278,10 @@ test("the framework does not advertise itself", () => {
 });
 
 test("the Vercel alias group keeps the app out of search indexes", () => {
-  const aliasGroup = groups.find((group) =>
-    group.has?.some((matcher) => matcher.type === "host" && matcher.value.includes("vercel")),
+  const aliasGroup = groups.find(
+    (group) =>
+      group.has?.some((matcher) => matcher.type === "host" && matcher.value.includes("vercel")) &&
+      group.headers.some((header) => header.key.toLowerCase() === "x-robots-tag"),
   );
   assert.ok(aliasGroup, "the Vercel-alias host group is missing");
   const robots = aliasGroup!.headers.find((header) => header.key.toLowerCase() === "x-robots-tag");

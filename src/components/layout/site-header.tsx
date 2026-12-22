@@ -127,7 +127,7 @@ export function SiteHeader() {
       <header className="site-header">
         <div className="page-container header-inner">
           <Link href="/#top" aria-label={navCopy('homeLabel')} className="header-brand" onClick={closeMenu}>
-            <Logo tone="dark" />
+            <Logo tone="dark" priority />
           </Link>
           <nav className="desktop-nav" aria-label={navCopy('primaryNavigation')}>
             {navigation.map(({ href, label, icon: Icon }) => {

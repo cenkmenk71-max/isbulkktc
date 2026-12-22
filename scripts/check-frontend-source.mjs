@@ -28,6 +28,7 @@ const sectorCard = await read("src/components/home/sector-card.tsx");
 const sectorExplorer = await read("src/components/home/sector-explorer.tsx");
 const signatureBanner = await read("src/components/home/signature-banner.tsx");
 const header = await read("src/components/layout/site-header.tsx");
+const logo = await read("src/components/brand/logo.tsx");
 const footer = await read("src/components/layout/site-footer.tsx");
 const freelance = await read(
   "src/components/freelance/freelance-experience.tsx",
@@ -318,7 +319,7 @@ assert.match(css, /font-family:\s*var\(--font-display\)/);
 assert.doesNotMatch(css, /-webkit-font-smoothing:\s*antialiased/);
 assert.match(
   home,
-  /loading=\{slide\.district === "girne" \|\| slide\.district === "gazimagusa" \? "eager" : "lazy"\}/,
+  /loading=\{slide\.district === "girne" \? "eager" : "lazy"\}/,
 );
 assert.match(home, /sizes="100vw"/);
 assert.match(home, new RegExp(`quality=\\{${homepageImageQuality}\\}`));
@@ -1052,6 +1053,58 @@ assert.match(
   /prefers-reduced-motion:\s*reduce/,
   "the motion layer must opt out under prefers-reduced-motion",
 );
+assert.match(
+  motionController,
+  /prefersReducedMotion\(\)\s*\|\|\s*!supportsFinePointer/,
+  "the desktop motion engine must not load on coarse-pointer touch devices",
+);
+assert.match(
+  motionController,
+  /supportsFinePointer[\s\S]{0,180}?\(hover: hover\) and \(pointer: fine\)/,
+  "desktop motion must be gated by a real fine-pointer hover device",
+);
+
+assert.match(
+  header,
+  /<Logo\s+tone="dark"\s+priority\s*\/>/,
+  "the visible header logo must be requested eagerly rather than lazy-loaded",
+);
+assert.match(
+  logo,
+  /loading=\{priority \? 'eager' : 'lazy'\}/,
+  "only the above-the-fold brand mark should opt into eager loading",
+);
+assert.match(
+  logo,
+  /fetchPriority=\{priority \? 'high' : 'auto'\}/,
+  "the header's single brand mark must receive high fetch priority",
+);
+assert.match(
+  home,
+  /home-hero-slide--primary/,
+  "homepage hero images must declare an explicit primary role",
+);
+assert.match(
+  home,
+  /home-hero-slide--secondary/,
+  "homepage hero images must declare an explicit secondary role",
+);
+assert.match(
+  css,
+  /\.home-page \.hero-photo-image\.home-hero-slide--secondary\s*\{[^}]*display:\s*none !important;[^}]*visibility:\s*hidden !important;/,
+  "compact screens must keep every secondary hero slide out of paint and layout",
+);
+assert.match(
+  css,
+  /\.home-page \.hero-photo-image\.home-hero-slide--primary\s*\{[^}]*display:\s*block !important;[^}]*opacity:\s*1 !important;/,
+  "compact screens must show the explicitly marked primary hero slide",
+);
+assert.match(
+  css,
+  /@media \(max-width: 430px\)[\s\S]*?\.site-header \.header-actions > form\.header-signout[\s\S]*?display: none !important;/,
+  "compact headers must move sign-out and registration actions into the mobile menu",
+);
+
 // The preference can flip while the page is open. If the layer only checks it
 // at mount, a later switch to `reduce` leaves the tilt's inline transform on
 // the cards, which is both an a11y regression and what broke home.spec.ts.

@@ -21,8 +21,12 @@ const contentSecurityPolicy = [
   "manifest-src 'self'",
   "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com https://cloudflareinsights.com https://challenges.cloudflare.com https://*.challenges.cloudflare.com",
   "frame-src https://challenges.cloudflare.com https://*.challenges.cloudflare.com",
-  "upgrade-insecure-requests",
 ].join("; ");
+
+const productionHostMatcher =
+  "^(?:(?:[a-z0-9-]+\\.)*isbulkktc\\.com|[a-z0-9-]+\\.vercel\\.app)\\.?$";
+const vercelAliasHostMatcher = "^[a-z0-9-]+\\.vercel\\.app\\.?$";
+const productionContentSecurityPolicy = `${contentSecurityPolicy}; upgrade-insecure-requests`;
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -32,12 +36,6 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value:
       "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
-  },
-  {
-    key: "Strict-Transport-Security",
-    // Cloudflare owns the public HSTS value for proxied hosts. Keep this origin
-    // fallback explicit for direct Vercel aliases until those aliases are retired.
-    value: "max-age=63072000; includeSubDomains; preload",
   },
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
@@ -273,6 +271,41 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        // HSTS is an origin-scoped transport policy, not a universal response
+        // header. Sending it from the local HTTP Playwright server teaches
+        // WebKit/Chromium to upgrade every subsequent localhost CSS/image request
+        // to HTTPS, where the test server has no TLS listener. Keep the full
+        // two-year policy as an origin fallback for direct Vercel aliases only; Cloudflare owns the public host.
+        source: "/(.*)",
+        has: [
+          {
+            type: "host",
+            value: "^[a-z0-9-]+\\.vercel\\.app\\.?$",
+          },
+        ],
+        headers: [
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
+        ],
+      },
+      {
+        // Mixed-content upgrading is a production HTTPS policy. When this is
+        // sent by the local HTTP Playwright server, WebKit upgrades every
+        // relative CSS/image URL to https://localhost even without HSTS, where
+        // the test server has no TLS listener. Keep the directive on canonical
+        // production hosts and direct Vercel aliases only.
+        source: "/(.*)",
+        has: [{ type: "host", value: productionHostMatcher }],
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: productionContentSecurityPolicy,
+          },
+        ],
       },
       {
         // The dedicated DNS-only mail-ingress hostname must never be indexed or
