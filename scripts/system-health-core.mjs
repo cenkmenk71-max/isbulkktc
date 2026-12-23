@@ -698,117 +698,205 @@ export function classifyCronFreshness(minutes, cadence = CRON_CADENCE_MINUTES) {
  * @param {{files?: string[], ledgerIds?: string[]}} [input]
  * @returns {{repoOnly: string[], ledgerOnly: string[], checked: number}}
  */
-export function migrationLedgerDrift({ files, ledgerIds } = {}) {
-  const fileSet = new Set((files ?? []).filter((name) => typeof name === 'string'));
-  const ledgerSet = new Set((ledgerIds ?? []).filter((name) => typeof name === 'string'));
-  const repoOnly = [...fileSet].filter((name) => !ledgerSet.has(name)).sort();
-  const ledgerOnly = [...ledgerSet].filter((name) => !fileSet.has(name)).sort();
-  return { repoOnly, ledgerOnly, checked: fileSet.size };
+/**
+ * The production project has two migration registries with different identity
+ * schemes: an exact filename ledger and Supabase CLI version/name history.
+ * A missing exact filename can still be represented in CLI history under an
+ * alternate version or a renamed migration name. Never infer pending SQL from
+ * one registry in isolation.
+ */
+const migrationHistoryNameAliases = new Map([
+  // The CLI history row predates the final v4_ filename and uses the
+  // admin_get_ prefix for the same moderation-context migration.
+  ["admin_get_job_moderation_context_20261216150100", "v4_admin_job_moderation_context"],
+]);
+
+function migrationNameCandidates(value) {
+  if (typeof value !== "string") return [];
+  const raw = value.replace(/\.sql$/, "");
+  const withoutLeadingVersion = raw.replace(/^\d{14}_/, "");
+  const withoutTrailingVersion = withoutLeadingVersion.replace(/_\d{14}$/, "");
+  return [
+    ...new Set(
+      [
+        raw,
+        withoutLeadingVersion,
+        withoutTrailingVersion,
+        migrationHistoryNameAliases.get(raw),
+        migrationHistoryNameAliases.get(withoutLeadingVersion),
+        migrationHistoryNameAliases.get(withoutTrailingVersion),
+      ].filter((candidate) => typeof candidate === "string" && candidate.length > 0),
+    ),
+  ];
 }
 
 /**
- * Turn a migration-ledger observation into a finding, or `null` when the caller
- * gave no observation to report.
+ * Compare repository files with both production histories without attempting
+ * to infer whether SQL ran. The CLI history's version is canonical; name
+ * aliases are used when versions differ because a migration was renamed or
+ * reconciled under another timestamp.
+ */
+export function migrationRegistryAudit({ files, legacyLedgerIds, cliMigrations } = {}) {
+  const fileSet = new Set((files ?? []).filter((name) => typeof name === "string"));
+  const legacySet = new Set(
+    (legacyLedgerIds ?? []).filter((name) => typeof name === "string"),
+  );
+  const historyRows = (cliMigrations ?? []).filter(
+    (row) => row && typeof row.version === "string" && typeof row.name === "string",
+  );
+  const historyVersions = new Set(historyRows.map((row) => row.version));
+  const historyNames = new Set(historyRows.flatMap((row) => migrationNameCandidates(row.name)));
+
+  const matchesCliHistory = (file) => {
+    const version = file.match(/^(\d{14})_/u)?.[1];
+    if (version && historyVersions.has(version)) return true;
+
+    const stem = file.replace(/^\d{14}_/u, "").replace(/\.sql$/u, "");
+    return migrationNameCandidates(stem).some((name) => historyNames.has(name));
+  };
+
+  const cliMatchedFiles = [...fileSet].filter(matchesCliHistory).sort();
+  const legacyMissing = [...fileSet].filter((file) => !legacySet.has(file)).sort();
+  const legacyMissingButCliMapped = legacyMissing.filter(matchesCliHistory);
+  const missingFromBoth = legacyMissing.filter((file) => !matchesCliHistory(file));
+  const legacyOnly = [...legacySet].filter((id) => !fileSet.has(id)).sort();
+  const cliOnlyHistory = historyRows.filter(
+    (row) =>
+      ![...fileSet].some((file) => {
+        const version = file.match(/^(\d{14})_/u)?.[1];
+        if (version && version === row.version) return true;
+        const stem = file.replace(/^\d{14}_/u, "").replace(/\.sql$/u, "");
+        const rowNames = new Set(migrationNameCandidates(row.name));
+        return migrationNameCandidates(stem).some((name) => rowNames.has(name));
+      }),
+  );
+
+  return {
+    repoCount: fileSet.size,
+    legacyCount: legacySet.size,
+    cliHistoryCount: historyRows.length,
+    cliMatchedFiles,
+    legacyMissing,
+    legacyMissingButCliMapped,
+    missingFromBoth,
+    legacyOnly,
+    cliOnlyHistory,
+  };
+}
+
+/**
+ * Report registry differences, not migration execution conclusions.
+ * Any file absent from both histories must be checked against its declared SQL
+ * effects before it can be called pending, already applied, superseded or
+ * intentionally removed.
  *
- * A warning, never a failure: a missing ledger row does not by itself break
- * production — the migration's objects are usually already live (idempotent
- * `create or replace`) — but it is exactly the state that makes the *next*
- * deploy unsafe, so it must be visible. An in-sync ledger returns an `ok` row so
- * the check proves it actually looked.
- *
- * `null` is reserved for the two states that carry no evidence: no `files` array
- * (caller misuse) and no `ledgerIds` array (no usable token here — the same
- * reason the scheduled run cannot read the ledger). Returning `ok` for a missing
- * ledger read would be a green light from a look that never happened, the very
- * "the indicator reads its own silence as health" family this check exists to
- * close. A read that *failed* (`repoError`/`ledgerError`) or a repo read that
- * came back empty is a `warn`, because each means the check could not confirm
- * agreement and silence would hide that.
- *
- * @param {{files?: string[], ledgerIds?: string[], repoError?: string, ledgerError?: string}} [observation]
+ * @param {{
+ *   files?: string[],
+ *   legacyLedgerIds?: string[],
+ *   cliMigrations?: Array<{version?: string, name?: string}>,
+ *   repoError?: string,
+ *   legacyLedgerError?: string,
+ *   cliHistoryError?: string
+ * }} [observation]
  * @returns {{level: 'ok'|'warn', area: 'migrations', detail: string}|null}
  */
-export function migrationLedgerFinding({ files, ledgerIds, repoError, ledgerError } = {}) {
+export function migrationRegistryFinding({
+  files,
+  legacyLedgerIds,
+  cliMigrations,
+  repoError,
+  legacyLedgerError,
+  cliHistoryError,
+} = {}) {
   if (repoError) {
     return {
-      level: 'warn',
-      area: 'migrations',
+      level: "warn",
+      area: "migrations",
       detail: `could not list the repo's migrations (${repoError})`,
     };
   }
-  if (ledgerError) {
-    return {
-      level: 'warn',
-      area: 'migrations',
-      detail: `could not read the migration ledger (${ledgerError})`,
-    };
-  }
-  // No file list is caller misuse, not an observation — say nothing.
   if (!Array.isArray(files)) return null;
-  // An empty list is a broken read, not an empty repository: never go green on
-  // it, because "the repo has no migrations" would be a fabricated pass.
   if (files.length === 0) {
     return {
-      level: 'warn',
-      area: 'migrations',
-      detail: 'found no migration files to compare against the ledger',
+      level: "warn",
+      area: "migrations",
+      detail: "found no migration files to compare against Production histories",
     };
   }
-  // No ledger read at all (no usable token here): not evidence of agreement.
-  if (!Array.isArray(ledgerIds)) return null;
-  const { repoOnly, ledgerOnly, checked } = migrationLedgerDrift({ files, ledgerIds });
-  if (repoOnly.length === 0 && ledgerOnly.length === 0) {
+  if (legacyLedgerError) {
     return {
-      level: 'ok',
-      area: 'migrations',
-      detail: `ledger matches the repo (${checked} migration${checked === 1 ? '' : 's'})`,
+      level: "warn",
+      area: "migrations",
+      detail: `could not read the legacy filename ledger (${legacyLedgerError})`,
     };
   }
-  const parts = [];
-  if (repoOnly.length > 0) {
+  if (!Array.isArray(legacyLedgerIds)) {
+    return {
+      level: "warn",
+      area: "migrations",
+      detail: "the legacy filename ledger was not read; registry agreement is unverified",
+    };
+  }
+  if (cliHistoryError) {
+    return {
+      level: "warn",
+      area: "migrations",
+      detail: `could not read Supabase CLI migration history (${cliHistoryError}); legacy filename differences are not proof that SQL is pending`,
+    };
+  }
+  if (!Array.isArray(cliMigrations)) {
+    return {
+      level: "warn",
+      area: "migrations",
+      detail: "Supabase CLI migration history was not read; registry agreement is unverified",
+    };
+  }
+
+  const audit = migrationRegistryAudit({ files, legacyLedgerIds, cliMigrations });
+  const consistent =
+    audit.legacyMissing.length === 0 &&
+    audit.missingFromBoth.length === 0 &&
+    audit.legacyOnly.length === 0 &&
+    audit.cliOnlyHistory.length === 0;
+
+  if (consistent) {
+    return {
+      level: "ok",
+      area: "migrations",
+      detail: `both Production registries cover the repo (${audit.repoCount} migration files; ${audit.legacyCount} exact filenames; ${audit.cliHistoryCount} CLI history rows)`,
+    };
+  }
+
+  const parts = [
+    `repo ${audit.repoCount}`,
+    `legacy exact-filename ledger ${audit.legacyCount}`,
+    `Supabase CLI history ${audit.cliHistoryCount}`,
+  ];
+  if (audit.legacyMissing.length > 0) {
+    parts.push(`${audit.legacyMissing.length} repo filenames absent from the legacy ledger`);
+  }
+  if (audit.legacyMissingButCliMapped.length > 0) {
+    parts.push(`${audit.legacyMissingButCliMapped.length} of those are mapped by CLI version/name`);
+  }
+  if (audit.missingFromBoth.length > 0) {
     parts.push(
-      `${repoOnly.length} in the repo but not the ledger (${newestFirst(repoOnly)}) — the next deploy treats them as pending`,
+      `${audit.missingFromBoth.length} files are not represented in either registry (${audit.missingFromBoth.join(", ")})`,
     );
   }
-  if (ledgerOnly.length > 0) {
-    parts.push(
-      `${ledgerOnly.length} in the ledger but not the repo (${newestFirst(ledgerOnly)})`,
-    );
+  if (audit.legacyOnly.length > 0) {
+    parts.push(`${audit.legacyOnly.length} legacy entries have no repository file`);
   }
-  return { level: 'warn', area: 'migrations', detail: `drift: ${parts.join('; ')}` };
+  if (audit.cliOnlyHistory.length > 0) {
+    parts.push(`${audit.cliOnlyHistory.length} CLI history rows have no repository file/name match`);
+  }
+
+  return {
+    level: "warn",
+    area: "migrations",
+    detail: `registry audit: ${parts.join("; ")}. Registry gaps alone do not prove that SQL is unapplied; verify live SQL effects before classifying or repairing history.`,
+  };
 }
 
-/** Up to three names, newest (highest timestamp) first, for a one-line detail. */
-function newestFirst(names) {
-  return names.slice(-3).reverse().join(', ');
-}
-
-/**
- * Turn a duplicate-constraint observation into a finding, or `null` when the
- * caller gave no observation to report.
- *
- * `public.push_subscriptions` carried two check constraints with the identical
- * definition — `push_subscriptions_endpoint_host_allowed` and an auto-named twin
- * `push_subscriptions_endpoint_host_check`. The twin was created by an *earlier
- * revision* of a migration that added the check inline; the revision was
- * rewritten to name the constraint explicitly and to re-add it behind
- * `drop constraint if exists push_subscriptions_endpoint_host_allowed`, so on a
- * database that already held the auto-named version the drop matched nothing and
- * the twin survived. A fresh rebuild never runs the earlier revision, so the
- * repository's own pgTAP suite — which builds from migrations — cannot see it.
- * That is exactly why this check reads Production rather than the repo: the
- * pgTAP ratchet guards a rebuilt schema, and only a live read catches drift that
- * exists solely in Production.
- *
- * The cost is small but real — the predicate is evaluated twice per write, and
- * the schema silently diverges from a rebuild — so it is a warning, not a
- * failure. `null` is reserved for the states that carry no evidence: no `rows`
- * array (caller misuse) and a `readError` (the Management API could not be read,
- * so the check proves nothing and must stay silent rather than green).
- *
- * @param {{rows?: Array<{table?: string, definition?: string, copies?: number}>, readError?: string}} [observation]
- * @returns {{level: 'ok'|'warn', area: 'schema', detail: string}|null}
- */
 export function duplicateConstraintFinding({ rows, readError } = {}) {
   if (readError) return null;
   if (!Array.isArray(rows)) return null;

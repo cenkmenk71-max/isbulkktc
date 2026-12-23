@@ -100,6 +100,34 @@ have been renamed, reconciled under alternate version identifiers, or applied
 out of band; therefore a filename missing from either ledger is not by itself
 proof that its SQL is pending.
 
+**Read-only follow-up audit, 2026-12-23:** `main` contained 154 migration
+files, `public._applied_migrations` contained 69 exact filenames, and
+`supabase_migrations.schema_migrations` contained 141 version/name rows. Of
+the 85 repository filenames absent from the exact-filename ledger, 79 were
+represented in Supabase CLI history by version or reconciled migration name.
+Six files had no match in either history and were isolated for live
+SQL-effect review. This is a registry audit, not a pending-migration list:
+none of these six may be applied or marked applied until each file's schema
+and data effects, dependencies, and deployment history are reviewed.
+
+**Per-file classification from the 2026-12-23 read-only review**
+
+| Migration file | Observed Production state | Classification / safe next action |
+|---|---|---|
+| `20261214103000_v4_admin_payment_console.sql` | Three functions from the older console exist; `admin_list_payment_review_queue()` does not. Current admin UI/tests explicitly do not call the retired review-queue RPC. | Superseded/partially represented. Do not re-run the whole file just to recreate the unused queue function. Keep current admin payment flows and privilege tests as the authority. |
+| `20261215165000_v4_remove_suspended_company_member_contact_bypass.sql` | The targeted `companies_read_member_or_admin` policy is absent in Production. | Intended security effect is already present. Do not re-run a policy drop. |
+| `20261216104936_job_image_intake_20261216.sql` | All 32 job slugs are present. 18 of 20 original placeholder company slugs remain; two source companies no longer use those slugs and the corresponding jobs are associated with current company records. | Data was renamed/reassigned after the source intake. Do not re-run: it could recreate duplicate/unverified placeholder companies. Preserve the current company/job associations and review the two renamed mappings separately. |
+| `20261216121600_source_contact_review_followups.sql` | Some intended follow-up data is present, but the exact company rename/phone change is not present and several old internal-review strings remain in candidate-facing `application_instructions`. | Partially superseded/incomplete. PR #933 prepares exact-value-guarded content cleanup for three affected jobs. The company identity/phone update remains unperformed until its source attribution is re-confirmed. |
+| `20261216150000_v4_defer_job_publication_until_per_listing_terms.sql` | Legacy `publish_approved_job(uuid)` has no execute privilege for anon, authenticated or service_role, and carries the retired-RPC comment. | Intended safety effect is already present. Keep the current admin-specific publication path; do not restore the retired RPC. |
+| `20261216193000_archive_stale_current_jobs.sql` | All 10 targeted job IDs exist and have `status='expired'`; none is published. | Intended archive effect is already present. Do not re-run the archive update. |
+
+The health job intentionally continues to warn about files absent from both
+registries. That warning is now an operator review queue, not a command to
+apply SQL or to repair history. PR #933's guarded correction is still a
+review-only change until its CI passes and the Production migration is
+explicitly authorized through the deployment runbook.
+
+
 **Do not run `supabase db push` against Production.** The two histories do not
 currently agree, and the migration set contains non-idempotent operations such
 as unguarded `create trigger`, `create policy`, or `add constraint`.
