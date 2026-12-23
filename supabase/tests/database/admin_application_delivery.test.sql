@@ -1,6 +1,6 @@
 begin;
 
-select plan(84);
+select plan(86);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -1168,6 +1168,16 @@ select ok(
 select ok(
   not public.is_public_whatsapp_handoff_phone_valid('0090 000 00 00 00'),
   'international phone numbers with an all-zero subscriber part are rejected'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('0044 0000000000'),
+  '00-prefixed international numbers with a zero-only subscriber are rejected for multi-digit country codes'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('+44 0000000000'),
+  'plus-prefixed international numbers with a zero-only subscriber are rejected for multi-digit country codes'
 );
 
 select * from finish();
