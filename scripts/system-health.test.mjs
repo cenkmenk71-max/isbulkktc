@@ -20,8 +20,8 @@ import {
   isDeploymentDisabled,
   isRedCheck,
   isUnresolvedMergeState,
-  migrationLedgerDrift,
-  migrationLedgerFinding,
+  migrationRegistryAudit,
+  migrationRegistryFinding,
   newestRunPerWorkflow,
   queueGlobalGates,
   redPullRequests,
@@ -1016,116 +1016,163 @@ test("any other unmeasurable case stays a warning, never a silent drop", () => {
   assert.equal(deployEvidenceFinding({ httpCommit: null }).level, "warn");
 });
 
-// The drift this guards (#636): `origin/main` had 56 migration files but the live
-// `public._applied_migrations` ledger held 55 rows. The runbook's step 5 (record
-// the applied filename) was skipped for one file, so the *next* deploy computed
-// its pending set from the ledger and would re-run that migration. Nothing looked
-// at both sides at once, so the gap was invisible until a human counted by hand.
+// Both production histories must be read together. A filename absent from
+// the legacy exact-filename ledger may still be represented by an alternate
+// version or name in Supabase CLI history.
 
-test("migration drift names files present in the repo but missing from the ledger", () => {
-  const { repoOnly, ledgerOnly, checked } = migrationLedgerDrift({
-    files: ["20260101000000_a.sql", "20260102000000_b.sql"],
-    ledgerIds: ["20260101000000_a.sql"],
+test("migration registry audit recognizes exact versions and renamed CLI names", () => {
+  const audit = migrationRegistryAudit({
+    files: [
+      "20260101000000_alpha.sql",
+      "20260102000000_beta.sql",
+      "20260103000000_v4_admin_job_moderation_context.sql",
+      "20260104000000_untracked.sql",
+    ],
+    legacyLedgerIds: ["20260101000000_alpha.sql"],
+    cliMigrations: [
+      { version: "20260101000000", name: "alpha" },
+      { version: "20260102000099", name: "beta" },
+      { version: "20260103100000", name: "admin_get_job_moderation_context_20260103000000" },
+    ],
   });
-  assert.deepEqual(repoOnly, ["20260102000000_b.sql"]);
-  assert.deepEqual(ledgerOnly, []);
-  assert.equal(checked, 2);
+
+  assert.deepEqual(audit.cliMatchedFiles, [
+    "20260101000000_alpha.sql",
+    "20260102000000_beta.sql",
+    "20260103000000_v4_admin_job_moderation_context.sql",
+  ]);
+  assert.deepEqual(audit.legacyMissing, [
+    "20260102000000_beta.sql",
+    "20260103000000_v4_admin_job_moderation_context.sql",
+    "20260104000000_untracked.sql",
+  ]);
+  assert.deepEqual(audit.legacyMissingButCliMapped, [
+    "20260102000000_beta.sql",
+    "20260103000000_v4_admin_job_moderation_context.sql",
+  ]);
+  assert.deepEqual(audit.missingFromBoth, ["20260104000000_untracked.sql"]);
+  assert.deepEqual(audit.legacyOnly, []);
+  assert.equal(audit.cliHistoryCount, 3);
 });
 
-test("migration drift names files present in the ledger but missing from the repo", () => {
-  const { repoOnly, ledgerOnly } = migrationLedgerDrift({
-    files: ["20260101000000_a.sql"],
-    ledgerIds: ["20260101000000_a.sql", "20260102000000_b.sql"],
+test("migration registry audit identifies histories with no repository file", () => {
+  const audit = migrationRegistryAudit({
+    files: ["20260101000000_alpha.sql"],
+    legacyLedgerIds: ["20260101000000_alpha.sql", "20260102000000_removed.sql"],
+    cliMigrations: [
+      { version: "20260101000000", name: "alpha" },
+      { version: "20260102000000", name: "removed" },
+    ],
   });
-  assert.deepEqual(repoOnly, []);
-  assert.deepEqual(ledgerOnly, ["20260102000000_b.sql"]);
+
+  assert.deepEqual(audit.legacyOnly, ["20260102000000_removed.sql"]);
+  assert.equal(audit.cliOnlyHistory.length, 1);
+  assert.equal(audit.cliOnlyHistory[0].version, "20260102000000");
 });
 
-test("migration drift ignores duplicates and non-string entries", () => {
-  const { repoOnly, ledgerOnly, checked } = migrationLedgerDrift({
-    files: ["a.sql", "a.sql", null, 7],
-    ledgerIds: ["a.sql", undefined],
+test("legacy-ledger gaps mapped by CLI history are not described as unapplied SQL", () => {
+  const finding = migrationRegistryFinding({
+    files: ["20260101000000_alpha.sql", "20260102000000_beta.sql"],
+    legacyLedgerIds: ["20260101000000_alpha.sql"],
+    cliMigrations: [
+      { version: "20260101000000", name: "alpha" },
+      { version: "20260101999999", name: "beta" },
+    ],
   });
-  assert.deepEqual(repoOnly, []);
-  assert.deepEqual(ledgerOnly, []);
-  assert.equal(checked, 1);
+
+  assert.equal(finding.level, "warn");
+  assert.equal(finding.area, "migrations");
+  assert.match(finding.detail, /1 repo filenames absent from the legacy ledger/);
+  assert.match(finding.detail, /1 of those are mapped by CLI version\/name/);
+  assert.match(finding.detail, /Registry gaps alone do not prove that SQL is unapplied/);
+  assert.doesNotMatch(finding.detail, /next deploy treats them as pending/);
 });
 
-test("migration drift sorts each side so the message is deterministic", () => {
-  const { repoOnly } = migrationLedgerDrift({
-    files: ["c.sql", "a.sql", "b.sql"],
-    ledgerIds: [],
+test("files absent from both registries are named for live SQL-effect review", () => {
+  const finding = migrationRegistryFinding({
+    files: ["20260101000000_alpha.sql", "20260102000000_untracked.sql"],
+    legacyLedgerIds: ["20260101000000_alpha.sql"],
+    cliMigrations: [{ version: "20260101000000", name: "alpha" }],
   });
-  assert.deepEqual(repoOnly, ["a.sql", "b.sql", "c.sql"]);
+
+  assert.equal(finding.level, "warn");
+  assert.match(finding.detail, /1 files are not represented in either registry/);
+  assert.match(finding.detail, /20260102000000_untracked\.sql/);
+  assert.match(finding.detail, /verify live SQL effects before classifying or repairing history/);
 });
 
-test("an in-sync ledger is an ok row that proves the check looked", () => {
-  const finding = migrationLedgerFinding({
-    files: ["20260101000000_a.sql"],
-    ledgerIds: ["20260101000000_a.sql"],
+test("an entirely synchronized pair of registries is an ok row", () => {
+  const finding = migrationRegistryFinding({
+    files: ["20260101000000_alpha.sql"],
+    legacyLedgerIds: ["20260101000000_alpha.sql"],
+    cliMigrations: [{ version: "20260101000000", name: "alpha" }],
   });
   assert.equal(finding.level, "ok");
   assert.equal(finding.area, "migrations");
-  assert.match(finding.detail, /matches the repo \(1 migration\)/);
-});
-
-test("drift is a warning, never a failure, and says what the next deploy will do", () => {
-  const finding = migrationLedgerFinding({
-    files: ["20260101000000_a.sql", "20260102000000_b.sql"],
-    ledgerIds: ["20260101000000_a.sql"],
-  });
-  assert.equal(finding.level, "warn");
-  assert.equal(finding.area, "migrations");
-  assert.match(finding.detail, /1 in the repo but not the ledger/);
-  assert.match(finding.detail, /20260102000000_b\.sql/);
-  assert.match(finding.detail, /next deploy treats them as pending/);
-});
-
-test("a ledger-only entry is reported too, since the repo no longer has the file", () => {
-  const finding = migrationLedgerFinding({
-    files: ["20260101000000_a.sql"],
-    ledgerIds: ["20260101000000_a.sql", "20260102000000_b.sql"],
-  });
-  assert.equal(finding.level, "warn");
-  assert.match(finding.detail, /1 in the ledger but not the repo/);
-  assert.match(finding.detail, /20260102000000_b\.sql/);
+  assert.match(finding.detail, /both Production registries cover the repo/);
 });
 
 test("no repo file list is caller misuse and stays silent", () => {
-  assert.equal(migrationLedgerFinding({ ledgerIds: ["a.sql"] }), null);
-});
-
-test("an empty repo file list is a broken read, not an empty repository", () => {
-  const finding = migrationLedgerFinding({ files: [], ledgerIds: [] });
-  assert.equal(finding.level, "warn");
-  assert.match(finding.detail, /found no migration files/);
-});
-
-test("no usable token means no ledger read: silence, not a fabricated ok", () => {
-  // The scheduled run has no SUPABASE_ACCESS_TOKEN, so `ledgerIds` is absent.
-  // Reporting `ok` here would be a green light from a look that never happened.
   assert.equal(
-    migrationLedgerFinding({ files: ["20260101000000_a.sql"] }),
+    migrationRegistryFinding({
+      legacyLedgerIds: ["20260101000000_alpha.sql"],
+      cliMigrations: [{ version: "20260101000000", name: "alpha" }],
+    }),
     null,
   );
 });
 
+test("an empty repo file list is a broken read, not an empty repository", () => {
+  const finding = migrationRegistryFinding({
+    files: [],
+    legacyLedgerIds: [],
+    cliMigrations: [],
+  });
+  assert.equal(finding.level, "warn");
+  assert.match(finding.detail, /found no migration files/);
+});
+
 test("a failed repo read is a warning that says it could not confirm agreement", () => {
-  const finding = migrationLedgerFinding({ files: ["a.sql"], repoError: "ENOENT" });
+  const finding = migrationRegistryFinding({
+    files: [],
+    repoError: "ENOENT",
+    legacyLedgerIds: [],
+    cliMigrations: [],
+  });
   assert.equal(finding.level, "warn");
   assert.match(finding.detail, /could not list the repo's migrations \(ENOENT\)/);
 });
 
-test("a failed ledger read is a warning, not a silent pass", () => {
-  const finding = migrationLedgerFinding({
+test("a failed legacy ledger read is a warning, not a silent pass", () => {
+  const finding = migrationRegistryFinding({
     files: ["a.sql"],
-    ledgerError: "401 Unauthorized",
+    legacyLedgerError: "401 Unauthorized",
+    cliMigrations: [],
   });
   assert.equal(finding.level, "warn");
-  assert.match(finding.detail, /could not read the migration ledger \(401 Unauthorized\)/);
+  assert.match(finding.detail, /could not read the legacy filename ledger \(401 Unauthorized\)/);
 });
 
-// ---------------------------------------------------------------------------
+test("a failed CLI history read is reported without inferring pending SQL", () => {
+  const finding = migrationRegistryFinding({
+    files: ["a.sql"],
+    legacyLedgerIds: [],
+    cliHistoryError: "permission denied",
+  });
+  assert.equal(finding.level, "warn");
+  assert.match(finding.detail, /could not read Supabase CLI migration history \(permission denied\)/);
+  assert.match(finding.detail, /not proof that SQL is pending/);
+});
+
+test("a missing CLI history observation is not a fabricated ok", () => {
+  const finding = migrationRegistryFinding({
+    files: ["a.sql"],
+    legacyLedgerIds: [],
+  });
+  assert.equal(finding.level, "warn");
+  assert.match(finding.detail, /Supabase CLI migration history was not read/);
+});
+
 // 7. Duplicate constraints. Production held two check constraints on
 // `push_subscriptions` with the identical definition, because a migration was
 // rewritten after it first ran: the committed version drops a *differently
