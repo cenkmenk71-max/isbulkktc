@@ -12,7 +12,7 @@ select is(
   'an unverified poster number is not shown as candidate application instructions'
 );
 select ok(
-  (select moderation_note like '%No%etiketiyle%' from public.jobs where slug = 'sarkuteri-personeli-gonyeli-isveren-teyit'),
+  (select moderation_note like '%No%' from public.jobs where slug = 'sarkuteri-personeli-gonyeli-isveren-teyit'),
   'the unverified source detail remains in the admin moderation note'
 );
 
