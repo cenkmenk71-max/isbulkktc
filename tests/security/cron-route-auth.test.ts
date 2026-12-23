@@ -126,7 +126,7 @@ for (const route of routes) {
   });
 
   test(`${route.file} fails closed when no cron secret is configured`, () => {
-    if (route.secrets.length === 1) {
+    if (!route.code.includes("acceptedSecrets")) {
       // Single-secret cron routes retain the simple direct guard.
       assert.match(
         route.code,
@@ -240,19 +240,17 @@ test("both known cron routes are discovered, not listed (self-test)", () => {
   }
 });
 
-test("Vercel-scheduled routes prefer CRON_SECRET and retain their legacy fallback", () => {
-  const routes = [
-    [
-      "src/app/api/cron/send-application-notifications/route.ts",
-      "NOTIFICATION_CRON_SECRET",
-    ],
-    ["src/app/api/push/dispatch/route.ts", "PUSH_CRON_SECRET"],
-  ] as const;
+test("Vercel-scheduled routes accept their production and legacy cron credentials", () => {
+  const notificationRoute = source("src/app/api/cron/send-application-notifications/route.ts");
+  assert.ok(
+    notificationRoute.includes("process.env.CRON_SECRET ?? process.env.NOTIFICATION_CRON_SECRET"),
+    "the application notification worker must retain Vercel Cron and its legacy fallback",
+  );
 
-  for (const [file, fallback] of routes) {
-    assert.ok(
-      source(file).includes(`process.env.CRON_SECRET ?? process.env.${fallback}`),
-      `${file} must accept Vercel's CRON_SECRET before its legacy env fallback`,
-    );
-  }
+  const pushRoute = source("src/app/api/push/dispatch/route.ts");
+  assert.match(
+    pushRoute,
+    /\[\s*process\.env\.CRON_SECRET\s*,\s*process\.env\.PUSH_CRON_SECRET\s*\]/,
+    "the push worker must accept both Vercel Cron and the dedicated GitHub dispatcher secret",
+  );
 });
