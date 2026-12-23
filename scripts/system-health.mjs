@@ -17,7 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 
-import { classifyCronFreshness, classifyProductionProbe, classifyRedRuns, classifyTokenProbe, cronRetentionFinding, deployEvidenceFinding, duplicateConstraintFinding, migrationLedgerFinding, queueGlobalGates, redPullRequests, redRunsOnMain, stuckPullRequests, supabaseTokenProblem } from './system-health-core.mjs';
+import { classifyCronFreshness, classifyProductionProbe, classifyRedRuns, classifyTokenProbe, cronRetentionFinding, deployEvidenceFinding, duplicateConstraintFinding, migrationRegistryFinding, queueGlobalGates, redPullRequests, redRunsOnMain, stuckPullRequests, supabaseTokenProblem } from './system-health-core.mjs';
 
 const REPO = 'cenkmenk71-max/isbulkktc';
 const SUPABASE_PROJECT_REF = process.env.SUPABASE_PROJECT_REF ?? 'uwmhquvzbilbfzdrlxmb';
@@ -308,6 +308,43 @@ async function readMigrationLedger(token, projectRef) {
     const rows = await response.json();
     if (!Array.isArray(rows)) return { error: 'Management API returned no rows array' };
     return { ledgerIds: rows.map((row) => row?.id).filter((id) => typeof id === 'string') };
+  } catch (error) {
+    return { error: String(error?.message ?? error) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Read Supabase CLI's canonical version/name history alongside the legacy
+ * exact-filename ledger. The read-only role has SELECT on this schema; this
+ * query is read-only and never invokes migration repair or db push.
+ */
+async function readSupabaseMigrationHistory(token, projectRef) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(
+      `https://api.supabase.com/v1/projects/${projectRef}/database/query/read-only`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          query: 'select version, name from supabase_migrations.schema_migrations order by version',
+        }),
+        signal: controller.signal,
+      },
+    );
+    if (!response.ok) {
+      return { error: `Management API answered HTTP ${response.status}` };
+    }
+    const rows = await response.json();
+    if (!Array.isArray(rows)) return { error: 'Management API returned no rows array' };
+    return {
+      migrations: rows
+        .filter((row) => typeof row?.version === 'string' && typeof row?.name === 'string')
+        .map((row) => ({ version: row.version, name: row.name })),
+    };
   } catch (error) {
     return { error: String(error?.message ?? error) };
   } finally {
@@ -612,22 +649,26 @@ if (tokenProblem) {
   }
 }
 
-// 6. Migration ledger integrity: every migration file in the repo must have a
-//    ledger row in Production. The runbook's own step 5 requires each applied
-//    file to be recorded, but nothing enforced it, so a deployer that skipped the
-//    ledger insert (#636) left a migration applied with no row — invisible until
-//    the next deploy's pending set re-runs it. Gated on a token the API already
-//    accepted, so a rejected token does not also produce a second, misleading
-//    warning about the ledger. WARN, never FAIL — a missing row does not break
-//    production by itself; it makes the *next* deploy unsafe.
+// 6. Migration registry audit. Production has two distinct histories:
+//    - public._applied_migrations: exact repository filenames (legacy deploy ledger)
+//    - supabase_migrations.schema_migrations: Supabase CLI version/name history
+//    A file missing from the first can still be represented by an alternate
+//    version/name in the second. Neither difference alone proves SQL is pending.
+//    Read both in parallel and report unresolved files for manual SQL-effect
+//    verification; this step never writes either registry or applies migrations.
 if (tokenAuthenticated) {
   const repo = readMigrationFiles();
-  const ledger = await readMigrationLedger(process.env.SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF);
-  const finding = migrationLedgerFinding({
+  const [legacyLedger, cliHistory] = await Promise.all([
+    readMigrationLedger(process.env.SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF),
+    readSupabaseMigrationHistory(process.env.SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF),
+  ]);
+  const finding = migrationRegistryFinding({
     files: repo.files,
     repoError: repo.error,
-    ledgerIds: ledger.ledgerIds,
-    ledgerError: ledger.error,
+    legacyLedgerIds: legacyLedger.ledgerIds,
+    legacyLedgerError: legacyLedger.error,
+    cliMigrations: cliHistory.migrations,
+    cliHistoryError: cliHistory.error,
   });
   if (finding) note(finding.level, finding.area, finding.detail);
 }
