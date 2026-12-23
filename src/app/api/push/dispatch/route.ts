@@ -48,8 +48,18 @@ type TargetRow = {
 };
 
 export async function POST(request: Request) {
-  const secret = process.env.CRON_SECRET ?? process.env.PUSH_CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  // Vercel Cron and the GitHub fallback use separate credentials. Accept
+  // either configured secret; nullish-coalescing here would silently ignore
+  // PUSH_CRON_SECRET whenever CRON_SECRET is also present.
+  const authorization = request.headers.get("authorization");
+  const acceptedSecrets = [process.env.CRON_SECRET, process.env.PUSH_CRON_SECRET].filter(
+    (secret): secret is string => typeof secret === "string" && secret.length > 0,
+  );
+  const isAuthorized =
+    authorization !== null &&
+    acceptedSecrets.some((secret) => authorization === `Bearer ${secret}`);
+
+  if (!isAuthorized) {
     return jsonNoStore({ message: "Unauthorized" }, { status: 401 });
   }
 

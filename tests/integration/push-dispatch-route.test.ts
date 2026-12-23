@@ -198,6 +198,52 @@ test("Vercel CRON_SECRET authorizes the scheduled push route", async () => {
   }
 });
 
+test("the dedicated push secret remains valid when the email cron secret is also configured", async () => {
+  const pushSecret = "integration-dedicated-push-secret";
+  resetBoundary({}, serviceScript([]));
+  resetSendState();
+  const restore = withEnv({
+    CRON_SECRET: "integration-distinct-email-cron-secret",
+    PUSH_CRON_SECRET: pushSecret,
+  });
+  try {
+    const { POST } = await dispatchRoute();
+    const response = await POST(request(`Bearer ${pushSecret}`));
+
+    assert.equal(response.status, 200);
+    assertNoStore(response);
+    assert.deepEqual(await response.json(), {
+      message: "Push dispatch complete",
+      claimed: 0,
+      delivered: 0,
+      failed: 0,
+      skipped: 0,
+    });
+    assert.equal(rpcCalls("claim_application_push_notifications").length, 1);
+  } finally {
+    restore();
+  }
+});
+
+test("an unknown bearer is rejected when both cron secrets are configured", async () => {
+  resetBoundary({}, { rpcs: {} });
+  resetSendState();
+  const restore = withEnv({
+    CRON_SECRET: "integration-email-cron-secret",
+    PUSH_CRON_SECRET: "integration-push-cron-secret",
+  });
+  try {
+    const { POST } = await dispatchRoute();
+    const response = await POST(request("Bearer not-a-configured-secret"));
+
+    assert.equal(response.status, 401);
+    assertNoStore(response);
+    assert.deepEqual(recorded.supabase, [], "the auth guard must run before service access");
+  } finally {
+    restore();
+  }
+});
+
 test("Vercel Cron GET authorizes the scheduled push dispatcher", async () => {
   resetBoundary({}, serviceScript([]));
   resetSendState();
