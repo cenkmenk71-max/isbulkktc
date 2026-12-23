@@ -25,7 +25,6 @@ import {
   getJobTypeMessageKey,
   getWorkplaceModeMessageKey,
 } from "../../src/features/jobs/presentation";
-import { buildWhatsAppApplicationHandoffUrl } from "../../src/features/jobs/whatsapp-handoff";
 
 const validJob = {
   jobId: null,
@@ -174,14 +173,16 @@ test("application input requires a CV and keeps the cover letter optional", () =
   const parsedWithoutCoverLetter = applyToJobSchema.parse({ jobId, resumeId });
   assert.equal(parsedWithoutCoverLetter.resumeId, resumeId);
   assert.equal(parsedWithoutCoverLetter.coverLetter, "");
-  assert.equal(parsedWithoutCoverLetter.allowWhatsAppDelivery, false);
-
-  const withWhatsAppConsent = applyToJobSchema.parse({
+  const withLegacyPaidWhatsAppFlag = applyToJobSchema.parse({
     jobId,
     resumeId,
     allowWhatsAppDelivery: true,
   });
-  assert.equal(withWhatsAppConsent.allowWhatsAppDelivery, true);
+  assert.equal(
+    "allowWhatsAppDelivery" in withLegacyPaidWhatsAppFlag,
+    false,
+    "the candidate application schema never accepts paid WhatsApp Business API consent",
+  );
 
   assert.equal(
     applyToJobSchema.safeParse({
@@ -677,38 +678,4 @@ test("company package assignments accept explicit finite or indefinite terms", (
 });
 
 
-test("WhatsApp CV handoff links validate the destination and preserve a short-lived HTTPS CV URL", () => {
-  const url = buildWhatsAppApplicationHandoffUrl({
-    phone: "+90 (533) 111 22 33",
-    companyName: "Example Company",
-    jobTitle: "Office Assistant",
-    signedResumeUrl: "https://storage.example.test/object/sign/private-resumes/cv.pdf?token=short-lived",
-    applicationId: "30000000-0000-4000-8000-000000000001",
-  });
 
-  assert.ok(url);
-  const parsed = new URL(url);
-  assert.equal(parsed.hostname, "wa.me");
-  assert.equal(parsed.pathname, "/905331112233");
-  const message = parsed.searchParams.get("text") ?? "";
-  assert.match(message, /Example Company/);
-  assert.match(message, /Office Assistant/);
-  assert.match(message, /https:\/\/storage\.example\.test/);
-  assert.match(message, /30000000-0000-4000-8000-000000000001/);
-
-  assert.equal(buildWhatsAppApplicationHandoffUrl({
-    phone: "call the company",
-    companyName: "Example Company",
-    jobTitle: "Office Assistant",
-    signedResumeUrl: "https://storage.example.test/cv.pdf",
-    applicationId: "30000000-0000-4000-8000-000000000001",
-  }), null);
-
-  assert.equal(buildWhatsAppApplicationHandoffUrl({
-    phone: "+905331112233",
-    companyName: "Example Company",
-    jobTitle: "Office Assistant",
-    signedResumeUrl: "http://storage.example.test/cv.pdf",
-    applicationId: "30000000-0000-4000-8000-000000000001",
-  }), null);
-});

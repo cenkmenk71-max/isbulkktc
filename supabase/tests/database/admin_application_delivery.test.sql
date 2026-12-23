@@ -1,6 +1,6 @@
 begin;
 
-select plan(71);
+select plan(86);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -68,7 +68,21 @@ values
     'Verified Company Without Owner',
     'verified-company-without-owner-delivery',
     'verified'
+  ),
+  (
+    'b8100000-0000-4000-8000-000000000004',
+    'Public Phone Only Company',
+    'public-phone-only-company',
+    'pending'
   );
+
+update public.companies
+set public_email = 'recruiting-public@example.test'
+where id = 'b8100000-0000-4000-8000-000000000003';
+
+update public.companies
+set phone = '+90 533 999 88 77'
+where id = 'b8100000-0000-4000-8000-000000000004';
 
 insert into public.company_members (
   company_id, user_id, membership_role, status
@@ -164,7 +178,7 @@ insert into public.jobs (
   ),
   (
     'b8200000-0000-4000-8000-000000000007',
-    'b8100000-0000-4000-8000-000000000001',
+    'b8100000-0000-4000-8000-000000000004',
     'b8000000-0000-4000-8000-000000000001',
     'WhatsApp Only Admin Role',
     'whatsapp-only-admin-role',
@@ -174,7 +188,37 @@ insert into public.jobs (
     null,
     'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
     pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
+  ),
+  (
+    'b8200000-0000-4000-8000-000000000008',
+    'b8100000-0000-4000-8000-000000000003',
+    'b8000000-0000-4000-8000-000000000001',
+    'Public Email Fallback Role',
+    'public-email-fallback-role',
+    'A sufficiently detailed summary for a public email fallback test.',
+    'A sufficiently detailed description for a public email fallback test.',
+    'full_time', 'remote', 'published', true, false,
+    null,
+    'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
+    pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '30 days'
+  ),
+  (
+    'b8200000-0000-4000-8000-000000000009',
+    'b8100000-0000-4000-8000-000000000004',
+    'b8000000-0000-4000-8000-000000000001',
+    'Public Phone Handoff Role',
+    'public-phone-handoff-role',
+    'A sufficiently detailed summary for a public phone WhatsApp handoff test.',
+    'A sufficiently detailed description for a public phone WhatsApp handoff test.',
+    'full_time', 'remote', 'approved', false, false,
+    null,
+    'b8000000-0000-4000-8000-000000000001', pg_catalog.now(),
+    null, null
   );
+
+update public.jobs
+set application_contact_phone = '+90 533 999 88 77'
+where id = 'b8200000-0000-4000-8000-000000000009';
 
 insert into public.admin_job_application_recipients (
   job_id, recipient_email, recipient_whatsapp_phone,
@@ -495,6 +539,34 @@ select is(
 );
 
 set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"b8000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
+
+select set_config(
+  'test.public_email_application_id',
+  public.apply_to_job(
+    'b8200000-0000-4000-8000-000000000008',
+    'Application routed to the company public e-mail.',
+    false,
+    'b8300000-0000-4000-8000-000000000001',
+    false
+  )::text,
+  true
+);
+
+reset role;
+
+select is(
+  (
+    select recipient_email
+    from public.direct_application_email_outbox
+    where application_id = current_setting('test.public_email_application_id')::uuid
+  ),
+  'recruiting-public@example.test',
+  'admin-managed applications use the company public e-mail when no private override exists'
+);
+
+set local role authenticated;
 
 select throws_ok(
   $$select public.attach_resume_to_application(
@@ -576,28 +648,25 @@ select is(
 );
 
 
-select throws_ok(
+select lives_ok(
   $$select public.apply_to_job(
       'b8200000-0000-4000-8000-000000000007',
-      'WhatsApp-only application without candidate consent.',
+      'Phone-only admin listing uses candidate-controlled WhatsApp.',
       false,
       'b8300000-0000-4000-8000-000000000001',
       false
     )$$,
-  '22023',
-  null,
-  'WhatsApp-only applications are rejected until the candidate consents'
+  'a phone-only admin listing accepts the application without paid WhatsApp API consent'
 );
 
-select lives_ok(
-  $$select public.apply_to_job(
-      'b8200000-0000-4000-8000-000000000007',
-      'WhatsApp-only application with candidate consent.',
-      false,
-      'b8300000-0000-4000-8000-000000000001',
-      true
-    )$$,
-  'WhatsApp-only applications accept a CV after candidate consent'
+select is(
+  (
+    select whatsapp_delivery_status
+    from public.list_my_applications()
+    where job_id = 'b8200000-0000-4000-8000-000000000007'
+  ),
+  'candidate_action_required',
+  'phone-only application remains pending until the candidate finishes WhatsApp manually'
 );
 
 select is(
@@ -608,7 +677,7 @@ select is(
     where application.job_id = 'b8200000-0000-4000-8000-000000000007'
   ),
   0,
-  'a WhatsApp-only job creates no e-mail delivery record'
+  'a phone-only job never enters the e-mail outbox'
 );
 
 select is(
@@ -617,10 +686,9 @@ select is(
     from public.direct_application_whatsapp_outbox outbox
     join public.applications application on application.id = outbox.application_id
     where application.job_id = 'b8200000-0000-4000-8000-000000000007'
-      and outbox.recipient_phone = '+905339998877'
   ),
-  1,
-  'a WhatsApp-only job queues the CV to the employer-approved number'
+  0,
+  'candidate-controlled WhatsApp never enters the paid Meta outbox'
 );
 
 
@@ -712,14 +780,14 @@ set local role service_role;
 
 select is(
   (select count(*)::integer from public.claim_direct_application_email_outbox(20)),
-  2,
-  'the service worker claims only the two CV-bearing direct employer messages'
+  3,
+  'the service worker claims private overrides and public company-email fallback messages'
 );
 
 select is(
   (select count(*)::integer from public.claim_direct_application_whatsapp_outbox(20)),
-  2,
-  'the service worker claims only candidate-consented WhatsApp applications'
+  1,
+  'the service worker claims only the separately opted-in legacy provider message'
 );
 
 select set_config(
@@ -928,6 +996,12 @@ set local "request.jwt.claims" =
   '{"sub":"b8000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 
 select public.admin_set_whatsapp_application_delivery_enabled(false, null, null);
+
+select lives_ok(
+  $$select public.admin_publish_approved_job('b8200000-0000-4000-8000-000000000009')$$,
+  'an MFA admin can publish a phone-only listing with its public phone while the paid WhatsApp provider is disabled'
+);
+
 reset role;
 
 set local role authenticated;
@@ -952,9 +1026,9 @@ select lives_ok(
       'I agree to send my CV to the listed company contact channels.',
       false,
       'b8300000-0000-4000-8000-000000000002',
-      true
+      false
     )$$,
-  'candidate can apply through company e-mail plus candidate-initiated WhatsApp when Meta is disabled'
+  'candidate can apply through company e-mail while paid WhatsApp is disabled'
 );
 
 reset role;
@@ -994,10 +1068,117 @@ select is(
     from public.list_my_applications()
     where job_id = 'b8200000-0000-4000-8000-000000000002'
   ),
-  'handoff_required',
-  'candidate dashboard reports that the applicant must finish the WhatsApp send step'
+  'not_requested',
+  'the e-mail destination takes precedence over a redundant manual WhatsApp handoff'
 );
 
 reset role;
+
+set local role authenticated;
+set local "request.jwt.claims" =
+  '{"sub":"b8000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+
+select set_config(
+  'test.public_phone_application_id',
+  public.apply_to_job(
+    'b8200000-0000-4000-8000-000000000009',
+    'Application routed to candidate-side WhatsApp handoff.',
+    false,
+    'b8300000-0000-4000-8000-000000000002',
+    false
+  )::text,
+  true
+);
+
+select is(
+  (
+    select whatsapp_delivery_status
+    from public.list_my_applications()
+    where application_id = current_setting('test.public_phone_application_id')::uuid
+  ),
+  'candidate_action_required',
+  'phone-only applications remain pending until the candidate completes WhatsApp manually'
+);
+
+select is(
+  (
+    select phone
+    from public.list_my_application_whatsapp_handoffs()
+    where application_id = current_setting('test.public_phone_application_id')::uuid
+  ),
+  '+90 533 999 88 77',
+  'the candidate handoff RPC returns only the public listing phone for the application owner'
+);
+
+-- Outbox relations must remain unreadable to candidates. Inspect queue side
+-- effects only after returning to the privileged test role.
+reset role;
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_email_outbox
+    where application_id = current_setting('test.public_phone_application_id')::uuid
+  ),
+  0,
+  'phone-only manual handoff does not enqueue a paid e-mail delivery'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.direct_application_whatsapp_outbox
+    where application_id = current_setting('test.public_phone_application_id')::uuid
+  ),
+  0,
+  'normal WhatsApp handoff never creates a paid WhatsApp Business API outbox message'
+);
+
+reset role;
+select ok(
+  public.is_public_whatsapp_handoff_phone_valid('+90 533 999 88 77'),
+  'valid E.164-style public phone numbers with formatting are accepted'
+);
+
+select ok(
+  public.is_public_whatsapp_handoff_phone_valid('0533 999 88 77'),
+  'local 11-digit mobile numbers normalize to a KKTC country-code phone'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('12345678'),
+  'short local strings cannot be advertised as a working WhatsApp handoff'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('call the employer'),
+  'non-numeric public phone contact text is rejected'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('00000000000'),
+  'invalid zero-only phone numbers are rejected'
+);
+
+select ok(
+  public.is_public_whatsapp_handoff_phone_valid('0044 20 7946 0958'),
+  '00-prefixed international phone numbers pass the public handoff validator'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('0090 000 00 00 00'),
+  'international phone numbers with an all-zero subscriber part are rejected'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('0044 0000000000'),
+  '00-prefixed international numbers with a zero-only subscriber are rejected for multi-digit country codes'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('+44 0000000000'),
+  'plus-prefixed international numbers with a zero-only subscriber are rejected for multi-digit country codes'
+);
+
 select * from finish();
 rollback;

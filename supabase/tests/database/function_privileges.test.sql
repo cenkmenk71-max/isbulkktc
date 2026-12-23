@@ -16,7 +16,7 @@ begin;
 -- function that forgets to revoke `anon`/`authenticated` fails CI instead of
 -- shipping.
 
-select plan(48);
+select plan(51);
 
 -- ---------------------------------------------------------------------------
 -- The two engagement RPCs are service-role-only.
@@ -454,6 +454,33 @@ select ok(
 -- The comparison uses full signatures, not bare names, so a *new overload* of an
 -- already-reviewed function (a fresh entry point with its own grant) cannot slip
 -- through by sharing a whitelisted name.
+select ok(
+  has_function_privilege(
+    'authenticated',
+    'public.list_my_application_whatsapp_handoffs()',
+    'EXECUTE'
+  ),
+  'authenticated candidates can read only their own public WhatsApp handoff destinations'
+);
+
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.list_my_application_whatsapp_handoffs()',
+    'EXECUTE'
+  ),
+  'anonymous visitors cannot read candidate WhatsApp handoff destinations'
+);
+
+select ok(
+  not has_function_privilege(
+    'service_role',
+    'public.list_my_application_whatsapp_handoffs()',
+    'EXECUTE'
+  ),
+  'service role cannot use the candidate-facing WhatsApp handoff RPC'
+);
+
 select is(
   (
     select pg_catalog.array_agg(
@@ -558,6 +585,7 @@ select is(
     'list_company_applications(_company_id uuid)',
     'list_company_talent_pool(_company_id uuid, _search text, _location text, _skill text, _language text, _education text, _license text, _limit integer, _offset integer)',
     'list_my_application_notifications()',
+    'list_my_application_whatsapp_handoffs()',
     'list_my_applications()',
     'list_my_push_subscriptions()',
     'mark_application_viewed(_application_id uuid)',

@@ -1441,6 +1441,13 @@ export type Database = {
           whatsapp_delivery_status: string;
         }[];
       };
+      list_my_application_whatsapp_handoffs: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          application_id: string;
+          phone: string;
+        }[];
+      };
       list_company_applications: {
         Args: { _company_id: string };
         Returns: {
