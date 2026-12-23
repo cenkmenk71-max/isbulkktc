@@ -713,9 +713,9 @@ const migrationHistoryNameAliases = new Map([
 
 function migrationNameCandidates(value) {
   if (typeof value !== "string") return [];
-  const raw = value.replace(/\\.sql$/, "");
-  const withoutLeadingVersion = raw.replace(/^\\d{14}_/, "");
-  const withoutTrailingVersion = withoutLeadingVersion.replace(/_\\d{14}$/, "");
+  const raw = value.replace(/\.sql$/, "");
+  const withoutLeadingVersion = raw.replace(/^\d{14}_/, "");
+  const withoutTrailingVersion = withoutLeadingVersion.replace(/_\d{14}$/, "");
   return [
     ...new Set(
       [
@@ -748,10 +748,10 @@ export function migrationRegistryAudit({ files, legacyLedgerIds, cliMigrations }
   const historyNames = new Set(historyRows.flatMap((row) => migrationNameCandidates(row.name)));
 
   const matchesCliHistory = (file) => {
-    const version = file.match(/^(\\d{14})_/u)?.[1];
+    const version = file.match(/^(\d{14})_/u)?.[1];
     if (version && historyVersions.has(version)) return true;
 
-    const stem = file.replace(/^\\d{14}_/u, "").replace(/\\.sql$/u, "");
+    const stem = file.replace(/^\d{14}_/u, "").replace(/\.sql$/u, "");
     return migrationNameCandidates(stem).some((name) => historyNames.has(name));
   };
 
@@ -763,9 +763,9 @@ export function migrationRegistryAudit({ files, legacyLedgerIds, cliMigrations }
   const cliOnlyHistory = historyRows.filter(
     (row) =>
       ![...fileSet].some((file) => {
-        const version = file.match(/^(\\d{14})_/u)?.[1];
+        const version = file.match(/^(\d{14})_/u)?.[1];
         if (version && version === row.version) return true;
-        const stem = file.replace(/^\\d{14}_/u, "").replace(/\\.sql$/u, "");
+        const stem = file.replace(/^\d{14}_/u, "").replace(/\.sql$/u, "");
         const rowNames = new Set(migrationNameCandidates(row.name));
         return migrationNameCandidates(stem).some((name) => rowNames.has(name));
       }),
