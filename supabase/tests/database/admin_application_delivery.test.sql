@@ -1,6 +1,6 @@
 begin;
 
-select plan(82);
+select plan(84);
 
 insert into auth.users (
   id, email, email_confirmed_at, raw_user_meta_data
@@ -1158,6 +1158,16 @@ select ok(
 select ok(
   not public.is_public_whatsapp_handoff_phone_valid('00000000000'),
   'invalid zero-only phone numbers are rejected'
+);
+
+select ok(
+  public.is_public_whatsapp_handoff_phone_valid('0044 20 7946 0958'),
+  '00-prefixed international phone numbers pass the public handoff validator'
+);
+
+select ok(
+  not public.is_public_whatsapp_handoff_phone_valid('0090 000 00 00 00'),
+  'international phone numbers with an all-zero subscriber part are rejected'
 );
 
 select * from finish();
