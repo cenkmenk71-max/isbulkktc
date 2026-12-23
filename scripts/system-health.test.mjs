@@ -1025,30 +1025,30 @@ test("migration registry audit recognizes exact versions and renamed CLI names",
     files: [
       "20260101000000_alpha.sql",
       "20260102000000_beta.sql",
-      "20260103000000_v4_admin_job_moderation_context.sql",
+      "20261216150100_v4_admin_job_moderation_context.sql",
       "20260104000000_untracked.sql",
     ],
     legacyLedgerIds: ["20260101000000_alpha.sql"],
     cliMigrations: [
       { version: "20260101000000", name: "alpha" },
       { version: "20260102000099", name: "beta" },
-      { version: "20260103100000", name: "admin_get_job_moderation_context_20260103000000" },
+      { version: "20261216162829", name: "admin_get_job_moderation_context_20261216150100" },
     ],
   });
 
   assert.deepEqual(audit.cliMatchedFiles, [
     "20260101000000_alpha.sql",
     "20260102000000_beta.sql",
-    "20260103000000_v4_admin_job_moderation_context.sql",
+    "20261216150100_v4_admin_job_moderation_context.sql",
   ]);
   assert.deepEqual(audit.legacyMissing, [
     "20260102000000_beta.sql",
-    "20260103000000_v4_admin_job_moderation_context.sql",
+    "20261216150100_v4_admin_job_moderation_context.sql",
     "20260104000000_untracked.sql",
   ]);
   assert.deepEqual(audit.legacyMissingButCliMapped, [
     "20260102000000_beta.sql",
-    "20260103000000_v4_admin_job_moderation_context.sql",
+    "20261216150100_v4_admin_job_moderation_context.sql",
   ]);
   assert.deepEqual(audit.missingFromBoth, ["20260104000000_untracked.sql"]);
   assert.deepEqual(audit.legacyOnly, []);
