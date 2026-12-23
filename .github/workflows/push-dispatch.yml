@@ -4,15 +4,15 @@ name: Dispatch web push
 # recorded. The route is idempotent — it claims a batch, sends, and marks each
 # row — so a missed or repeated run is safe.
 #
-# Requires two repository secrets: the production origin and the shared cron
-# secret the route checks. Until both exist the job stays green and warns, so
-# the Actions tab only shows red for genuine breakage (same contract as the
-# source-job refresh).
+# Requires the PUSH_CRON_SECRET repository secret. The Vercel deployment alias
+# is configured by PUSH_DISPATCH_ORIGIN, with a production alias fallback.
+# Missing credentials skip the worker with a warning; HTTP failures from a
+# configured dispatcher remain visible as failed runs.
 on:
   schedule:
     # Every ten minutes. Application-status pushes are the only category wired
-    # to the outbox today, and a short interval keeps them feeling live without
-    # exceeding the free Actions minutes budget.
+    # to the outbox today, and a short interval keeps them feeling live while
+    # the database claim RPC makes concurrent Vercel/GitHub runs idempotent.
     - cron: "*/10 * * * *"
   workflow_dispatch:
 
