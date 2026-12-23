@@ -880,7 +880,7 @@ export function migrationRegistryFinding({
   }
   if (audit.missingFromBoth.length > 0) {
     parts.push(
-      `${audit.missingFromBoth.length} files are not represented in either registry (${audit.missingFromBoth.slice(-3).reverse().join(", ")})`,
+      `${audit.missingFromBoth.length} files are not represented in either registry (${audit.missingFromBoth.join(", ")})`,
     );
   }
   if (audit.legacyOnly.length > 0) {
