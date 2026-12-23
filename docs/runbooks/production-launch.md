@@ -100,6 +100,16 @@ have been renamed, reconciled under alternate version identifiers, or applied
 out of band; therefore a filename missing from either ledger is not by itself
 proof that its SQL is pending.
 
+**Read-only follow-up audit, 2026-12-23:** `main` contained 154 migration
+files, `public._applied_migrations` contained 69 exact filenames, and
+`supabase_migrations.schema_migrations` contained 141 version/name rows. Of
+the 85 repository filenames absent from the exact-filename ledger, 79 were
+represented in Supabase CLI history by version or reconciled migration name.
+Six files had no match in either history and were isolated for live
+SQL-effect review. This is a registry audit, not a pending-migration list:
+none of these six may be applied or marked applied until each file's schema
+and data effects, dependencies, and deployment history are reviewed.
+
 **Do not run `supabase db push` against Production.** The two histories do not
 currently agree, and the migration set contains non-idempotent operations such
 as unguarded `create trigger`, `create policy`, or `add constraint`.
