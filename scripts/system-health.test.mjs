@@ -1043,8 +1043,8 @@ test("migration registry audit recognizes exact versions and renamed CLI names",
   ]);
   assert.deepEqual(audit.legacyMissing, [
     "20260102000000_beta.sql",
-    "20261216150100_v4_admin_job_moderation_context.sql",
     "20260104000000_untracked.sql",
+    "20261216150100_v4_admin_job_moderation_context.sql",
   ]);
   assert.deepEqual(audit.legacyMissingButCliMapped, [
     "20260102000000_beta.sql",
