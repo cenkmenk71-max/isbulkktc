@@ -97,20 +97,21 @@ const configProbes = ["createSupabaseServiceClient(", "isUnsubscribeSigningConfi
 
 const routes = bearerGuardedRoutes().map((file) => {
   const code = source(file);
-  const secret = cronSecretNames(code)[0];
+  const secrets = cronSecretNames(code);
   const probeIndex = configProbes
     .map((probe) => code.indexOf(probe))
     .filter((index) => index > -1)
     .sort((a, b) => a - b)[0];
-  return { file, secret, code, probeIndex };
+  return { file, secrets, code, probeIndex };
 });
 
 for (const route of routes) {
-  test(`${route.file} reads its cron secret from the environment`, () => {
-    assert.ok(
-      envReadNames(route.code).includes(route.secret),
-      `the route no longer reads ${route.secret}`,
-    );
+  test(`${route.file} reads every configured cron secret from the environment`, () => {
+    const reads = envReadNames(route.code);
+    assert.ok(route.secrets.length > 0, "the route must have at least one private bearer secret");
+    for (const secret of route.secrets) {
+      assert.ok(reads.includes(secret), `the route no longer reads ${secret}`);
+    }
   });
 
   test(`${route.file} authenticates before it inspects its configuration`, () => {
@@ -124,16 +125,25 @@ for (const route of routes) {
     );
   });
 
-  test(`${route.file} fails closed when the secret is unset`, () => {
-    // The guard must reject when no secret is configured, not skip the
-    // comparison — `!secret || … !== \`Bearer ${secret}\`` is the fail-closed
-    // shape. The variable name is back-referenced so a rename cannot make the
-    // check vacuous (it would otherwise match any `!x ||` guard).
-    assert.match(
-      route.code,
-      /!\s*(\w+)\s*\|\|\s*(?:request\.)?headers\s*(?:\.\s*get\(\s*|\[\s*)["']authorization["']\s*[)\]]\s*!==\s*`Bearer \$\{\1\}`/i,
-      "the guard must reject when the secret is missing, not skip the comparison",
-    );
+  test(`${route.file} fails closed when no cron secret is configured`, () => {
+    if (route.secrets.length === 1) {
+      // Single-secret cron routes retain the simple direct guard.
+      assert.match(
+        route.code,
+        /!\s*(\w+)\s*\|\|\s*(?:request\.)?headers\s*(?:\.\s*get\(\s*|\[\s*)["']authorization["']\s*[)\]]\s*!==\s*`Bearer \$\{\1\}`/i,
+        "the guard must reject when the secret is missing, not skip the comparison",
+      );
+      return;
+    }
+
+    // Multi-secret workers must fail closed for an empty list and compare the
+    // same bearer header against each explicitly configured secret. Array#some
+    // returns false for an empty list; !isAuthorized therefore rejects when
+    // neither secret is configured or a caller supplies an unknown token.
+    assert.match(route.code, /acceptedSecrets\s*=\s*\[[\s\S]*?\]\.filter\(/);
+    assert.match(route.code, /acceptedSecrets\.some\(/);
+    assert.match(route.code, /authorization\s*===\s*`Bearer \$\{secret\}`/);
+    assert.match(route.code, /if\s*\(\s*!isAuthorized\s*\)/);
   });
 
   test(`${route.file} never reflects the secret or the service client to the caller`, () => {
