@@ -119,6 +119,14 @@ jobs:
           set -o pipefail
           bunx cf deploy --dry-run 2>&1 | tee cf-dry-run.log
 
+          # The deployment package must contain only static assets and Images.
+          if grep -Eiq 'env\.(CACHE|R2|KV)|Durable Object|R2 bucket|KV Namespace|kv_namespaces' cf-dry-run.log; then
+            echo "::error::The dry-run package unexpectedly contains a persistent-storage resource."
+            exit 1
+          fi
+          grep -q 'env.ASSETS' cf-dry-run.log
+          grep -q 'env.IMAGES' cf-dry-run.log
+
       - name: Preview built Worker locally without deploying
         shell: bash
         run: |
@@ -181,6 +189,24 @@ jobs:
             }
             process.stdout.write("Localized SSR smoke passed: /en/about\\n");
           '
+
+          # Exercise the actual Next Image URL on the Worker preview, not only its build config.
+          node --input-type=module <<'NODE'
+          const origin = "http://127.0.0.1:4173";
+          const page = await fetch(origin + "/");
+          if (!page.ok) throw new Error(`Homepage returned HTTP ${page.status}`);
+          const html = await page.text();
+          const match = html.match(/src=["']([^"']*\\/_next\\/image\\?[^"']*)["']/);
+          if (!match) throw new Error("Homepage did not render a local optimized image URL");
+          const imageUrl = match[1].replaceAll("&amp;", "&");
+          const image = await fetch(new URL(imageUrl, origin));
+          const contentType = image.headers.get("content-type") ?? "";
+          const bytes = await image.arrayBuffer();
+          if (!image.ok || !contentType.startsWith("image/") || bytes.byteLength < 100) {
+            throw new Error(`Image optimization failed: HTTP ${image.status}, ${contentType}, ${bytes.byteLength} bytes`);
+          }
+          process.stdout.write(`Cloudflare Images local smoke passed: HTTP ${image.status}, ${contentType}, ${bytes.byteLength} bytes\\n`);
+          NODE
 
           whatsapp_status="$(curl --silent --show-error --output /tmp/isbulkktc-whatsapp.json \
             --write-out "%{http_code}" --max-time 20 \
