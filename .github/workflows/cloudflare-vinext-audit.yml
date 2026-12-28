@@ -48,13 +48,13 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          npx --yes vinext@1.4.9 check 2>&1 | tee vinext-check.log
+          bunx vinext@1.4.9 check 2>&1 | tee vinext-check.log
 
       - name: Generate a non-deployed Cloudflare migration preview
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes vinext@1.4.9 init \
+          bunx vinext@1.4.9 init \
             --platform=cloudflare \
             --name=isbulkktc-qa \
             --cdn-cache=response-store \
