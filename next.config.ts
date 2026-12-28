@@ -48,7 +48,14 @@ const nextConfig: NextConfig = {
   // Vercel's native Skew Protection pins supported Next.js client requests to
   // their originating deployment. Do not override that system-managed ID:
   // custom IDs are for prebuilt deployments and use a separate ID namespace.
-  output: "standalone",
+  // Cloudflare's vinext Worker build uses the Cloudflare Build Output format,
+  // not Node's standalone server bundle. Keep standalone output for the
+  // existing Vercel/Node build, and disable it only for the isolated Worker
+  // compatibility build.
+  output:
+    process.env.ISBULKKTC_CLOUDFLARE_WORKER_BUILD === "1"
+      ? undefined
+      : "standalone",
   // PDF.js resolves its Node worker relative to its own package entry point.
   // Keep the package external to Next's SSR bundle and trace its matching
   // worker into the standalone/Vercel server output.
