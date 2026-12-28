@@ -196,7 +196,7 @@ jobs:
           const page = await fetch(origin + "/");
           if (!page.ok) throw new Error(`Homepage returned HTTP ${page.status}`);
           const html = await page.text();
-          const match = html.match(/src=["']([^"']*\\/_next\\/image\\?[^"']*)["']/);
+          const match = html.match(/src=["']([^"']*\/_next\/image\?[^"']*)["']/);
           if (!match) throw new Error("Homepage did not render a local optimized image URL");
           const imageUrl = match[1].replaceAll("&amp;", "&");
           const image = await fetch(new URL(imageUrl, origin));
