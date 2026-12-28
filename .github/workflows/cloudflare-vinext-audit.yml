@@ -57,8 +57,7 @@ jobs:
           bunx vinext@1.4.9 init \
             --platform=cloudflare \
             --name=isbulkktc-qa \
-            --cdn-cache=response-store \
-            --response-store-mode=self-contained \
+            --cdn-cache=none \
             --data-cache=none \
             --image-optimization=cloudflare-images \
             --no-prerender \
@@ -68,6 +67,13 @@ jobs:
           test -f vite.config.ts
           test -f cloudflare.config.ts
           test ! -e wrangler.jsonc
+
+          # Strict $0 migration profile: no R2, Durable Objects, or KV bindings.
+          if grep -Eiq 'responseStoreAdapter|createWorkersResponseStore|CACHE_METADATA|CACHE_BODIES|R2Bucket|kv_namespaces|DurableObject' cloudflare.config.ts; then
+            echo "::error::The no-storage migration profile unexpectedly generated a billable persistent-storage binding."
+            exit 1
+          fi
+          grep -q 'IMAGES' cloudflare.config.ts
 
           git status --short > vinext-init-status.txt
           git diff --binary > vinext-init.patch
