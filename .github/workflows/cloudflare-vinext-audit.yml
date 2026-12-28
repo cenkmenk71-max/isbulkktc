@@ -143,6 +143,35 @@ jobs:
             sed -n '1,200p' vite.config.ts
           } > vinext-init-summary.md
 
+      - name: Declare public Supabase runtime bindings
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${NEXT_PUBLIC_SUPABASE_URL:-}"
+          test -n "${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}"
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+
+          const path = "cloudflare.config.ts";
+          let config = await readFile(path, "utf8");
+          const oldBlock = [
+            "      ASSETS: bindings.assets(),",
+            "      IMAGES: bindings.images(),",
+          ].join("\n");
+          const newBlock = [
+            "      ASSETS: bindings.assets(),",
+            "      IMAGES: bindings.images(),",
+            "      NEXT_PUBLIC_SUPABASE_URL: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_URL!),",
+            "      NEXT_PUBLIC_SUPABASE_ANON_KEY: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!),",
+          ].join("\n");
+          if (!config.includes(oldBlock)) throw new Error("Generated config bindings block not found");
+          config = config.replace(oldBlock, newBlock);
+          await writeFile(path, config);
+          NODE
+
+          grep -q 'NEXT_PUBLIC_SUPABASE_URL: bindings.text' cloudflare.config.ts
+          grep -q 'NEXT_PUBLIC_SUPABASE_ANON_KEY: bindings.text' cloudflare.config.ts
+
       - name: Build Cloudflare Worker without deploying
         shell: bash
         env:
@@ -168,6 +197,8 @@ jobs:
           fi
           grep -q 'env.ASSETS' cf-dry-run.log
           grep -q 'env.IMAGES' cf-dry-run.log
+          grep -q 'NEXT_PUBLIC_SUPABASE_URL' cf-dry-run.log
+          grep -q 'NEXT_PUBLIC_SUPABASE_ANON_KEY' cf-dry-run.log
 
       - name: Preview built Worker locally without deploying
         shell: bash
