@@ -482,7 +482,7 @@ test("every local pattern is a narrow directory-and-extension allowlist (self-te
   // and terminate in one explicit image extension. Extglobs such as
   // @(png|webp) are not portable to vinext's Worker matcher.
   const allowed = new Set(
-    ...["webp", "png", "jpg", "jpeg", "avif", "svg"].flatMap((extension) => [
+    ["webp", "png", "jpg", "jpeg", "avif", "svg"].flatMap((extension) => [
       `/images/**/*.${extension}`,
       `/logos/**/*.${extension}`,
     ]),
