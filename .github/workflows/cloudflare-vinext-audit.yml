@@ -158,7 +158,7 @@ jobs:
           printf '%s' "$html_response" | node --input-type=module -e '
             let input = "";
             for await (const chunk of process.stdin) input += chunk;
-            if (!input.includes("lang=\\\"en\\\"")) {
+            if (!input.includes("lang=\"en\"")) {
               throw new Error("Localized SSR route did not render the expected English html lang attribute");
             }
             if (!input.includes("About")) {
