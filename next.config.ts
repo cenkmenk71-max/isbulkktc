@@ -112,8 +112,18 @@ const nextConfig: NextConfig = {
     // route ends in an image extension, so gating on the extension rejects every
     // encoded traversal while keeping the images this app actually serves.
     localPatterns: [
-      { pathname: "/images/**/*.@(webp|png|jpg|jpeg|avif|svg)", search: "" },
-      { pathname: "/logos/**/*.@(webp|png|jpg|jpeg|avif|svg)", search: "" },
+      { pathname: "/images/**/*.webp", search: "" },
+      { pathname: "/logos/**/*.webp", search: "" },
+      { pathname: "/images/**/*.png", search: "" },
+      { pathname: "/logos/**/*.png", search: "" },
+      { pathname: "/images/**/*.jpg", search: "" },
+      { pathname: "/logos/**/*.jpg", search: "" },
+      { pathname: "/images/**/*.jpeg", search: "" },
+      { pathname: "/logos/**/*.jpeg", search: "" },
+      { pathname: "/images/**/*.avif", search: "" },
+      { pathname: "/logos/**/*.avif", search: "" },
+      { pathname: "/images/**/*.svg", search: "" },
+      { pathname: "/logos/**/*.svg", search: "" },
     ],
     remotePatterns: [
       {
