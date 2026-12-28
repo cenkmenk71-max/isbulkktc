@@ -90,16 +90,20 @@ export default defineConfig({
     },
     ...mobileBrowserProjects,
   ],
-  webServer: {
-    command: process.env.CI ? "node .next/standalone/server.js" : "bun run dev",
-    url: readinessURL,
-    env: {
-      NEXT_PUBLIC_APP_URL: baseURL,
-      AUTH_OAUTH_PROVIDERS: process.env.PLAYWRIGHT_AUTH_OAUTH_PROVIDERS ?? "",
-      ...(process.env.CI ? {} : { NEXT_DIST_DIR: ".next-playwright" }),
-      PORT: port,
-    },
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  ...(process.env.PLAYWRIGHT_EXTERNAL_SERVER === "1"
+    ? {}
+    : {
+        webServer: {
+        command: process.env.CI ? "node .next/standalone/server.js" : "bun run dev",
+        url: readinessURL,
+        env: {
+          NEXT_PUBLIC_APP_URL: baseURL,
+          AUTH_OAUTH_PROVIDERS: process.env.PLAYWRIGHT_AUTH_OAUTH_PROVIDERS ?? "",
+          ...(process.env.CI ? {} : { NEXT_DIST_DIR: ".next-playwright" }),
+          PORT: port,
+        },
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+        },
+      }),
 });
