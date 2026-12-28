@@ -84,6 +84,8 @@ jobs:
             printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$ANON_KEY"
             printf 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$publishable_key"
             printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SERVICE_ROLE_KEY"
+            printf 'APP_URL=https://isbulkktc.com\n'
+            printf 'PUSH_CRON_SECRET=isbulkktc-worker-audit-push-secret\n'
           } >> "$GITHUB_ENV"
 
       - name: Run pinned vinext compatibility scan
@@ -143,12 +145,15 @@ jobs:
             sed -n '1,200p' vite.config.ts
           } > vinext-init-summary.md
 
-      - name: Declare public Supabase runtime bindings
+      - name: Declare public and server-only runtime bindings
         shell: bash
         run: |
           set -euo pipefail
           test -n "${NEXT_PUBLIC_SUPABASE_URL:-}"
           test -n "${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}"
+          test -n "${SUPABASE_SERVICE_ROLE_KEY:-}"
+          test -n "${APP_URL:-}"
+          test -n "${PUSH_CRON_SECRET:-}"
           node --input-type=module <<'NODE'
           import { readFile, writeFile } from "node:fs/promises";
 
@@ -163,6 +168,9 @@ jobs:
             "      IMAGES: bindings.images(),",
             "      NEXT_PUBLIC_SUPABASE_URL: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_URL!),",
             "      NEXT_PUBLIC_SUPABASE_ANON_KEY: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!),",
+            "      APP_URL: bindings.text(process.env.APP_URL!),",
+            "      SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),",
+            "      PUSH_CRON_SECRET: bindings.secret(),",
           ].join("\n");
           if (!config.includes(oldBlock)) throw new Error("Generated config bindings block not found");
           config = config.replace(oldBlock, newBlock);
@@ -171,12 +179,15 @@ jobs:
 
           grep -q 'NEXT_PUBLIC_SUPABASE_URL: bindings.text' cloudflare.config.ts
           grep -q 'NEXT_PUBLIC_SUPABASE_ANON_KEY: bindings.text' cloudflare.config.ts
+          grep -q 'APP_URL: bindings.text' cloudflare.config.ts
+          grep -q 'SUPABASE_SERVICE_ROLE_KEY: bindings.secret()' cloudflare.config.ts
+          grep -q 'PUSH_CRON_SECRET: bindings.secret()' cloudflare.config.ts
 
       - name: Build Cloudflare Worker without deploying
         shell: bash
         env:
           ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
-          NEXT_PUBLIC_APP_URL: "http://localhost:4173"
+          NEXT_PUBLIC_APP_URL: "https://isbulkktc.com"
         run: |
           set -o pipefail
           bun run build:vinext 2>&1 | tee vinext-build.log
@@ -199,6 +210,9 @@ jobs:
           grep -q 'env.IMAGES' cf-dry-run.log
           grep -q 'NEXT_PUBLIC_SUPABASE_URL' cf-dry-run.log
           grep -q 'NEXT_PUBLIC_SUPABASE_ANON_KEY' cf-dry-run.log
+          grep -q 'env.APP_URL' cf-dry-run.log
+          grep -q 'env.SUPABASE_SERVICE_ROLE_KEY' cf-dry-run.log
+          grep -q 'env.PUSH_CRON_SECRET' cf-dry-run.log
 
       - name: Preview built Worker locally without deploying
         shell: bash
@@ -316,7 +330,24 @@ jobs:
             exit 1
           fi
 
-          echo "Runtime compatibility smoke passed: WhatsApp webhook 503; push dispatcher 401."
+          push_authorized_status="$(curl --silent --show-error --output /tmp/isbulkktc-push-authorized.json
+            --write-out "%{http_code}" --max-time 20
+            -H "Authorization: Bearer $PUSH_CRON_SECRET"
+            -X POST http://127.0.0.1:4173/api/push/dispatch)"
+          if [ "$push_authorized_status" != "200" ]; then
+            cat /tmp/isbulkktc-push-authorized.json
+            echo "::error::Push dispatcher could not complete its authenticated local-Supabase cycle (got $push_authorized_status)."
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const body = JSON.parse(await readFile("/tmp/isbulkktc-push-authorized.json", "utf8"));
+          if (body.message !== "Push dispatch complete" || typeof body.claimed !== "number") {
+            throw new Error("Authenticated push dispatch returned an unexpected response contract");
+          }
+          NODE
+
+          echo "Runtime compatibility smoke passed: public content, local image transform, WhatsApp fail-closed, unauthenticated push 401, authenticated push dispatch 200."
 
       - name: Stop isolated local Supabase stack
         if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
