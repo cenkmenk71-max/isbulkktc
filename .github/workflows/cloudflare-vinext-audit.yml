@@ -106,6 +106,9 @@ jobs:
 
       - name: Validate Cloudflare deployment package without uploading
         shell: bash
+        env:
+          ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
+          NEXT_PUBLIC_APP_URL: "http://localhost:4173"
         run: |
           set -o pipefail
           bunx cf deploy --dry-run 2>&1 | tee cf-dry-run.log
