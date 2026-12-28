@@ -61,6 +61,8 @@ jobs:
             --response-store-mode=self-contained \
             --data-cache=none \
             --image-optimization=cloudflare-images \
+            --no-prerender \
+            --no-warm-cache \
             2>&1 | tee vinext-init.log
 
           test -f vite.config.ts
@@ -93,6 +95,12 @@ jobs:
             sed -n '1,200p' vite.config.ts
           } > vinext-init-summary.md
 
+      - name: Build Cloudflare Worker without deploying
+        shell: bash
+        run: |
+          set -o pipefail
+          bun run build:vinext 2>&1 | tee vinext-build.log
+
       - name: Upload compatibility and initialization reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -101,6 +109,7 @@ jobs:
           path: |
             vinext-check.log
             vinext-init.log
+            vinext-build.log
             vinext-init-status.txt
             vinext-init.patch
             vinext-init-untracked.tar.gz
