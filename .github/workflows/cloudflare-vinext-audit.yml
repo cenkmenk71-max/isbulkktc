@@ -86,6 +86,8 @@ jobs:
             printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SERVICE_ROLE_KEY"
             printf 'APP_URL=https://isbulkktc.com\n'
             printf 'PUSH_CRON_SECRET=isbulkktc-worker-audit-push-secret\n'
+            printf 'BUILD_COMMIT_SHA=%s\n' "$(git rev-parse HEAD)"
+            printf 'BUILD_ENVIRONMENT=production\n'
           } >> "$GITHUB_ENV"
 
       - name: Run pinned vinext compatibility scan
@@ -151,7 +153,10 @@ jobs:
           set -euo pipefail
           test -n "${NEXT_PUBLIC_SUPABASE_URL:-}"
           test -n "${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}"
+          test -n "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}"
           test -n "${SUPABASE_SERVICE_ROLE_KEY:-}"
+          test -n "${BUILD_COMMIT_SHA:-}"
+          test -n "${BUILD_ENVIRONMENT:-}"
           test -n "${APP_URL:-}"
           test -n "${PUSH_CRON_SECRET:-}"
           node --input-type=module <<'NODE'
@@ -168,7 +173,10 @@ jobs:
             "      IMAGES: bindings.images(),",
             "      NEXT_PUBLIC_SUPABASE_URL: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_URL!),",
             "      NEXT_PUBLIC_SUPABASE_ANON_KEY: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!),",
+            "      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!),",
             "      APP_URL: bindings.text(process.env.APP_URL!),",
+            "      BUILD_COMMIT_SHA: bindings.text(process.env.BUILD_COMMIT_SHA!),",
+            "      BUILD_ENVIRONMENT: bindings.text(process.env.BUILD_ENVIRONMENT!),",
             "      SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),",
             "      PUSH_CRON_SECRET: bindings.secret(),",
           ].join("\n");
@@ -179,6 +187,9 @@ jobs:
 
           grep -q 'NEXT_PUBLIC_SUPABASE_URL: bindings.text' cloudflare.config.ts
           grep -q 'NEXT_PUBLIC_SUPABASE_ANON_KEY: bindings.text' cloudflare.config.ts
+          grep -q 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: bindings.text' cloudflare.config.ts
+          grep -q 'BUILD_COMMIT_SHA: bindings.text' cloudflare.config.ts
+          grep -q 'BUILD_ENVIRONMENT: bindings.text' cloudflare.config.ts
           grep -q 'APP_URL: bindings.text' cloudflare.config.ts
           grep -q 'SUPABASE_SERVICE_ROLE_KEY: bindings.secret()' cloudflare.config.ts
           grep -q 'PUSH_CRON_SECRET: bindings.secret()' cloudflare.config.ts
@@ -229,6 +240,9 @@ jobs:
           grep -q 'env.IMAGES' cf-dry-run.log
           grep -q 'NEXT_PUBLIC_SUPABASE_URL' cf-dry-run.log
           grep -q 'NEXT_PUBLIC_SUPABASE_ANON_KEY' cf-dry-run.log
+          grep -q 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' cf-dry-run.log
+          grep -q 'BUILD_COMMIT_SHA' cf-dry-run.log
+          grep -q 'BUILD_ENVIRONMENT' cf-dry-run.log
           grep -q 'env.APP_URL' cf-dry-run.log
           # Secret values are intentionally redacted from dry-run output.
           # Their declarations are asserted against the source config above.
@@ -276,6 +290,12 @@ jobs:
             const data = JSON.parse(input);
             if (typeof data.commit !== "string" || typeof data.environment !== "string") {
               throw new Error("Unexpected /api/build-info response shape");
+            }
+            if (data.commit !== process.env.BUILD_COMMIT_SHA) {
+              throw new Error(`Build identity commit mismatch: ${data.commit} !== ${process.env.BUILD_COMMIT_SHA}`);
+            }
+            if (data.environment !== "production") {
+              throw new Error(`Worker build environment mismatch: ${data.environment}`);
             }
             process.stdout.write(JSON.stringify({
               route: "/api/build-info",
