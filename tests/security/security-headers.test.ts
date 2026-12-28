@@ -502,7 +502,7 @@ test("every local pattern is a narrow directory-and-extension allowlist (self-te
     );
     assert.match(
       pattern.pathname ?? "",
-      /^\/(?:images|logos)\/\*\*\/\*\.(?:webp|png|jpg|jpeg|avif|svg)$/ ,
+      /^\/(?:images|logos)\/\*\*\/\*\.(?:webp|png|jpg|jpeg|avif|svg)$/,
       `the local pattern ${JSON.stringify(pattern.pathname)} must use a supported glob and explicit image extension`,
     );
   }
