@@ -167,6 +167,26 @@ jobs:
             process.stdout.write("Localized SSR smoke passed: /en/about\\n");
           '
 
+          whatsapp_status="$(curl --silent --show-error --output /tmp/isbulkktc-whatsapp.json \
+            --write-out "%{http_code}" --max-time 20 \
+            http://127.0.0.1:4173/api/whatsapp/webhook)"
+          if [ "$whatsapp_status" != "503" ]; then
+            cat /tmp/isbulkktc-whatsapp.json
+            echo "::error::WhatsApp webhook did not return its expected unconfigured 503 response (got $whatsapp_status)."
+            exit 1
+          fi
+
+          push_status="$(curl --silent --show-error --output /tmp/isbulkktc-push.json \
+            --write-out "%{http_code}" --max-time 20 \
+            http://127.0.0.1:4173/api/push/dispatch)"
+          if [ "$push_status" != "401" ]; then
+            cat /tmp/isbulkktc-push.json
+            echo "::error::Push dispatcher did not reject an unauthenticated request (got $push_status)."
+            exit 1
+          fi
+
+          echo "Runtime compatibility smoke passed: WhatsApp webhook 503; push dispatcher 401."
+
       - name: Upload compatibility and initialization reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -177,6 +197,8 @@ jobs:
             vinext-init.log
             vinext-build.log
             /tmp/isbulkktc-vinext-preview.log
+            /tmp/isbulkktc-whatsapp.json
+            /tmp/isbulkktc-push.json
             vinext-init-status.txt
             vinext-init.patch
             vinext-init-untracked.tar.gz
