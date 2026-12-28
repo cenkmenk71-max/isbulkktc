@@ -23,9 +23,9 @@ concurrency:
 
 jobs:
   compatibility:
-    name: vinext compatibility scan
+    name: vinext compatibility scan and init preview
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -50,11 +50,60 @@ jobs:
           set -o pipefail
           npx --yes vinext@1.4.9 check 2>&1 | tee vinext-check.log
 
-      - name: Upload compatibility report
+      - name: Generate a non-deployed Cloudflare migration preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes vinext@1.4.9 init \
+            --platform=cloudflare \
+            --name=isbulkktc-qa \
+            --cdn-cache=response-store \
+            --response-store-mode=self-contained \
+            --data-cache=none \
+            --image-optimization=cloudflare-images \
+            2>&1 | tee vinext-init.log
+
+          test -f vite.config.ts
+          test -f cloudflare.config.ts
+          test ! -e wrangler.jsonc
+
+          git status --short > vinext-init-status.txt
+          git diff --binary > vinext-init.patch
+
+          mkdir -p vinext-init-files
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            case "$file" in
+              node_modules/*|.git/*|.env|.env.*) continue ;;
+            esac
+            mkdir -p "vinext-init-files/$(dirname "$file")"
+            cp -a "$file" "vinext-init-files/$file"
+          done < <(git ls-files --others --exclude-standard)
+
+          tar -czf vinext-init-untracked.tar.gz vinext-init-files
+          {
+            echo "## Generated configuration"
+            echo
+            cat vinext-init-status.txt
+            echo
+            echo "## Worker configuration"
+            sed -n '1,240p' cloudflare.config.ts
+            echo
+            echo "## Vite configuration"
+            sed -n '1,200p' vite.config.ts
+          } > vinext-init-summary.md
+
+      - name: Upload compatibility and initialization reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: vinext-compatibility-report
-          path: vinext-check.log
+          name: vinext-migration-preview
+          path: |
+            vinext-check.log
+            vinext-init.log
+            vinext-init-status.txt
+            vinext-init.patch
+            vinext-init-untracked.tar.gz
+            vinext-init-summary.md
           if-no-files-found: ignore
           retention-days: 7
