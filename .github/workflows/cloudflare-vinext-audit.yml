@@ -196,7 +196,7 @@ jobs:
         shell: bash
         env:
           ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
-          NEXT_PUBLIC_APP_URL: "http://localhost:4173"
+          NEXT_PUBLIC_APP_URL: "https://isbulkktc.com"
         run: |
           set -o pipefail
           bunx cf deploy --dry-run 2>&1 | tee cf-dry-run.log
@@ -211,8 +211,10 @@ jobs:
           grep -q 'NEXT_PUBLIC_SUPABASE_URL' cf-dry-run.log
           grep -q 'NEXT_PUBLIC_SUPABASE_ANON_KEY' cf-dry-run.log
           grep -q 'env.APP_URL' cf-dry-run.log
-          grep -q 'env.SUPABASE_SERVICE_ROLE_KEY' cf-dry-run.log
-          grep -q 'env.PUSH_CRON_SECRET' cf-dry-run.log
+          # Secret values are intentionally redacted from dry-run output.
+          # Their declarations are asserted against the source config above.
+          grep -q 'SUPABASE_SERVICE_ROLE_KEY: bindings.secret()' cloudflare.config.ts
+          grep -q 'PUSH_CRON_SECRET: bindings.secret()' cloudflare.config.ts
 
       - name: Preview built Worker locally without deploying
         shell: bash
