@@ -103,6 +103,55 @@ jobs:
           set -o pipefail
           bun run build:vinext 2>&1 | tee vinext-build.log
 
+      - name: Preview built Worker locally without deploying
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          bun run start:vinext -- --host 127.0.0.1 --port 4173 --strictPort \
+            > /tmp/isbulkktc-vinext-preview.log 2>&1 &
+          preview_pid=$!
+
+          cleanup() {
+            kill "$preview_pid" 2>/dev/null || true
+            wait "$preview_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          response=""
+          for attempt in $(seq 1 30); do
+            if response="$(curl --silent --show-error --fail \
+              --max-time 5 http://127.0.0.1:4173/api/build-info 2>/dev/null)"; then
+              break
+            fi
+            if ! kill -0 "$preview_pid" 2>/dev/null; then
+              cat /tmp/isbulkktc-vinext-preview.log
+              echo "::error::Local Worker preview exited before becoming ready."
+              exit 1
+            fi
+            sleep 2
+          done
+
+          if [ -z "$response" ]; then
+            cat /tmp/isbulkktc-vinext-preview.log
+            echo "::error::Local Worker preview did not become ready."
+            exit 1
+          fi
+
+          printf '%s' "$response" | node --input-type=module -e '
+            let input = "";
+            for await (const chunk of process.stdin) input += chunk;
+            const data = JSON.parse(input);
+            if (typeof data.commit !== "string" || typeof data.environment !== "string") {
+              throw new Error("Unexpected /api/build-info response shape");
+            }
+            process.stdout.write(JSON.stringify({
+              route: "/api/build-info",
+              commit: data.commit,
+              environment: data.environment
+            }) + "\\n");
+          '
+
       - name: Upload compatibility and initialization reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -112,6 +161,7 @@ jobs:
             vinext-check.log
             vinext-init.log
             vinext-build.log
+            /tmp/isbulkktc-vinext-preview.log
             vinext-init-status.txt
             vinext-init.patch
             vinext-init-untracked.tar.gz
