@@ -286,6 +286,7 @@ jobs:
             if [ "$locale" != "tr" ]; then prefix="/$locale"; fi
             for route in / /about /jobs /companies /packages /blog /contact /freelance /privacy /terms /cookies; do
               path="${prefix}${route}"
+              if [ "$route" = "/" ] && [ -n "$prefix" ]; then path="$prefix"; fi
               status="$(curl --silent --show-error --output /tmp/isbulkktc-public-route.html \
                 --write-out "%{http_code}" --max-time 20 "http://127.0.0.1:4173$path")"
               if [ "$status" != "200" ]; then
