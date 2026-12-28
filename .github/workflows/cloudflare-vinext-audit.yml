@@ -88,6 +88,11 @@ jobs:
             printf 'PUSH_CRON_SECRET=isbulkktc-worker-audit-push-secret\n'
             printf 'BUILD_COMMIT_SHA=%s\n' "$(git rev-parse HEAD)"
             printf 'BUILD_ENVIRONMENT=production\n'
+            printf 'NEXT_PUBLIC_GA_MEASUREMENT_ID=G-CITEST0000\n'
+            printf 'NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA\n'
+            printf 'VAPID_PUBLIC_KEY=BDTiN9dfiTCTvoBonY7CUAOLWTbh7MSYlWOmIcQOINtoS7ym9_mHxMyTJd-eYL-r1-GujGHw25SDGtgMDunR5cQ\n'
+            printf 'VAPID_PRIVATE_KEY=jlSWLkluvBHoQ74Fdjyjw9lgxX0prWhjLmW4R2hi8L0\n'
+            printf 'VAPID_SUBJECT=mailto:ci@example.com\n'
           } >> "$GITHUB_ENV"
 
       - name: Run pinned vinext compatibility scan
@@ -249,6 +254,21 @@ jobs:
           grep -q 'SUPABASE_SERVICE_ROLE_KEY: bindings.secret()' cloudflare.config.ts
           grep -q 'PUSH_CRON_SECRET: bindings.secret()' cloudflare.config.ts
 
+      - name: Install Playwright system dependencies for Worker E2E
+        run: bunx playwright install-deps chrome
+
+      - name: Install pinned Google Chrome Stable for Worker E2E
+        shell: bash
+        run: |
+          set -euo pipefail
+          chrome_version="159.0.8154.58"
+          package="$RUNNER_TEMP/google-chrome-stable_${chrome_version}-1_amd64.deb"
+          curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 \\
+            "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${chrome_version}-1_amd64.deb" \\
+            -o "$package"
+          sudo apt-get install -y --allow-downgrades "$package"
+          test "$(google-chrome --version | sed -E 's/[[:space:]]+$//')" = "Google Chrome $chrome_version"
+
       - name: Preview built Worker locally without deploying
         shell: bash
         run: |
@@ -401,6 +421,12 @@ jobs:
           NODE
 
           echo "Runtime compatibility smoke passed: public content, local image transform, WhatsApp fail-closed, unauthenticated push 401, authenticated push dispatch 200."
+
+          # Reuse the production E2E suite against the actual Workerd-backed preview.
+          # PLAYWRIGHT_EXTERNAL_SERVER prevents Playwright from starting the Next.js server.
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \\
+          PLAYWRIGHT_EXTERNAL_SERVER=1 \\
+            bun run test:e2e -- --project=chromium
 
       - name: Stop isolated local Supabase stack
         if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
