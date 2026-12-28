@@ -330,9 +330,9 @@ jobs:
             exit 1
           fi
 
-          push_authorized_status="$(curl --silent --show-error --output /tmp/isbulkktc-push-authorized.json
-            --write-out "%{http_code}" --max-time 20
-            -H "Authorization: Bearer $PUSH_CRON_SECRET"
+          push_authorized_status="$(curl --silent --show-error --output /tmp/isbulkktc-push-authorized.json \
+            --write-out "%{http_code}" --max-time 20 \
+            -H "Authorization: Bearer $PUSH_CRON_SECRET" \
             -X POST http://127.0.0.1:4173/api/push/dispatch)"
           if [ "$push_authorized_status" != "200" ]; then
             cat /tmp/isbulkktc-push-authorized.json
