@@ -192,14 +192,33 @@ jobs:
           set -o pipefail
           bun run build:vinext 2>&1 | tee vinext-build.log
 
-      - name: Validate Cloudflare deployment package without uploading
+      - name: Validate Cloudflare first-deploy secrets and package without uploading
         shell: bash
         env:
           ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
           NEXT_PUBLIC_APP_URL: "https://isbulkktc.com"
         run: |
-          set -o pipefail
-          bunx cf deploy --dry-run 2>&1 | tee cf-dry-run.log
+          set -euo pipefail
+
+          # A first vinext deployment requires a secrets file because secret
+          # bindings do not yet exist on the remote Worker. Use isolated synthetic
+          # values here; never place production credentials in this audit artifact.
+          node --input-type=module <<'NODE'
+          import { writeFile } from "node:fs/promises";
+          const secrets = {
+            SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+            PUSH_CRON_SECRET: process.env.PUSH_CRON_SECRET,
+          };
+          for (const [name, value] of Object.entries(secrets)) {
+            if (typeof value !== "string" || value.length < 16) {
+              throw new Error(`Missing/invalid audit secret: ${name}`);
+            }
+          }
+          await writeFile(".cf-audit-secrets.json", JSON.stringify(secrets), { mode: 0o600 });
+          NODE
+          trap 'rm -f .cf-audit-secrets.json' EXIT
+
+          bunx cf deploy --dry-run --secrets-file .cf-audit-secrets.json 2>&1 | tee cf-dry-run.log
 
           # The deployment package must contain only static assets and Images.
           if grep -Eiq 'env\.(CACHE|R2|KV)|Durable Object|R2 bucket|KV Namespace|kv_namespaces' cf-dry-run.log; then
