@@ -99,6 +99,7 @@ jobs:
         shell: bash
         env:
           ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
+          NEXT_PUBLIC_APP_URL: "http://localhost:4173"
         run: |
           set -o pipefail
           bun run build:vinext 2>&1 | tee vinext-build.log
@@ -150,6 +151,20 @@ jobs:
               commit: data.commit,
               environment: data.environment
             }) + "\\n");
+          '
+
+          html_response="$(curl --silent --show-error --fail --max-time 20 \
+            http://127.0.0.1:4173/en/about)"
+          printf '%s' "$html_response" | node --input-type=module -e '
+            let input = "";
+            for await (const chunk of process.stdin) input += chunk;
+            if (!/<html[^>]*\\blang=["\\'\''"]en["\\'\''"]/i.test(input)) {
+              throw new Error("Localized SSR route did not render the expected English html lang attribute");
+            }
+            if (!input.includes("About")) {
+              throw new Error("Localized SSR route did not include the English About content");
+            }
+            process.stdout.write("Localized SSR smoke passed: /en/about\\n");
           '
 
       - name: Upload compatibility and initialization reports
