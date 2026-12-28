@@ -279,16 +279,27 @@ jobs:
             process.stdout.write("Localized SSR smoke passed: /en/about\\n");
           '
 
-          # Exercise all four managed public-content RPC loaders against the seeded local database.
-          for route in /en/packages /en/companies /en/privacy; do
-            status="$(curl --silent --show-error --output /tmp/isbulkktc-public-route.html \
-              --write-out "%{http_code}" --max-time 20 "http://127.0.0.1:4173$route")"
-            if [ "$status" != "200" ]; then
-              echo "::error::Public data route $route returned HTTP $status."
-              cat /tmp/isbulkktc-public-route.html
-              exit 1
-            fi
+          # Smoke all seven real locales against the seeded local DB-backed Worker.
+          # The default Turkish locale uses unprefixed paths; all others are prefixed.
+          for locale in tr en ru el fa de he; do
+            prefix=""
+            if [ "$locale" != "tr" ]; then prefix="/$locale"; fi
+            for route in / /about /jobs /companies /packages /blog /contact /freelance /privacy /terms /cookies; do
+              path="${prefix}${route}"
+              status="$(curl --silent --show-error --output /tmp/isbulkktc-public-route.html \
+                --write-out "%{http_code}" --max-time 20 "http://127.0.0.1:4173$path")"
+              if [ "$status" != "200" ]; then
+                echo "::error::Localized public route $path ($locale) returned HTTP $status."
+                cat /tmp/isbulkktc-public-route.html
+                exit 1
+              fi
+              if ! grep -Fq "lang=\"$locale\"" /tmp/isbulkktc-public-route.html; then
+                echo "::error::Localized public route $path did not render html lang=$locale."
+                exit 1
+              fi
+            done
           done
+          echo "Seven-locale SSR smoke passed: 77 localized public route responses."
 
           if grep -Eiq 'Managed (FAQ|listing plans|directory|legal content) could not be read' /tmp/isbulkktc-vinext-preview.log; then
             cat /tmp/isbulkktc-vinext-preview.log
