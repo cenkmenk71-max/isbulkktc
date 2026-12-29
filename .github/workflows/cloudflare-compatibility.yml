@@ -42,19 +42,11 @@ jobs:
       - name: Install locked application dependencies
         run: bun install --frozen-lockfile
 
-      # Pin the scanner so a future upstream release cannot silently change
-      # the compatibility gate.
       - name: Scan Next.js compatibility
         run: bunx vinext@1.4.9 check
 
-      # Initialize vinext only inside this disposable CI checkout. The command
-      # preserves the normal Next.js toolchain and does not commit its generated
-      # config or dependencies back to the repository.
-      #
-      # Response Store is required by this app's existing unstable_cache,
-      # revalidateTag, and revalidatePath usage. Image transformations are
-      # enabled for existing next/image raster/remote images; the Cloudflare
-      # Images Free plan includes 5,000 unique transforms/month.
+      # Initialize vinext only inside this disposable CI checkout. No generated
+      # adapter files or dependency changes are committed by this workflow.
       - name: Initialize isolated Cloudflare adapter
         run: >
           bunx vinext@1.4.9 init
@@ -65,5 +57,31 @@ jobs:
           --data-cache=none
           --image-optimization=cloudflare-images
 
+      # The repository's standalone output is specifically for Node/Vercel
+      # self-hosting. Cloudflare Workers use the Workerd bundle emitted by the
+      # Cloudflare Vite plugin, not dist/standalone. This CI-only override tests
+      # the Workers target without changing the app's committed Next.js config.
+      - name: Exclude Node standalone packaging for Workers target
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from "node:fs";
+          const path = "next.config.ts";
+          const source = readFileSync(path, "utf8");
+          const pattern = /^\s*output:\s*["']standalone["'],?\s*\r?\n/m;
+          if (!pattern.test(source)) {
+            throw new Error("Expected exactly the existing Next.js standalone output setting");
+          }
+          const updated = source.replace(pattern, "");
+          if (updated === source || pattern.test(updated)) {
+            throw new Error("Could not isolate Node standalone packaging for the Workers build");
+          }
+          writeFileSync(path, updated);
+          NODE
+
       - name: Build Cloudflare-targeted application
         run: bun run build:vinext
+
+      - name: Verify Cloudflare Worker bundle exists
+        run: |
+          test -d .cloudflare/output
+          find .cloudflare/output -maxdepth 5 -type f -name 'index.js' -o -name 'index.mjs' | head -20
