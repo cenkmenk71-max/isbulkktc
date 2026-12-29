@@ -1,0 +1,49 @@
+name: Cloudflare compatibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "app/**"
+      - "pages/**"
+      - "next.config.*"
+      - "package.json"
+      - "bun.lock"
+      - "tsconfig.json"
+      - ".github/workflows/cloudflare-compatibility.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-compatibility-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vinext-check:
+    name: Pinned vinext compatibility scan
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4
+
+      - name: Install locked application dependencies
+        run: bun install --frozen-lockfile
+
+      # Pin the scanner so a future upstream release cannot silently change
+      # the compatibility gate. This is diagnostic only: it does not initialize
+      # vinext, modify application files, or deploy a Worker.
+      - name: Scan Next.js compatibility
+        run: bunx vinext@1.4.9 check
