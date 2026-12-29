@@ -80,6 +80,11 @@ jobs:
           NEXT_PUBLIC_APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
         run: bun run scripts/prepare-cloudflare-build.mjs
 
+      # The Next.js prebuild lifecycle does not run for build:vinext, so
+      # copy the PDF.js worker explicitly into the public asset tree.
+      - name: Copy PDF.js browser worker
+        run: bun run scripts/copy-pdf-worker.mjs
+
       - name: Build Cloudflare-targeted application
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://ihvbtzadkvchgafzaoqm.supabase.co
@@ -89,7 +94,10 @@ jobs:
           NEXT_PUBLIC_APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
         run: bun run build:vinext
 
-      - name: Verify Cloudflare Worker bundle exists
+      - name: Verify Cloudflare Worker bundle and PDF.js asset
         run: |
           test -d .cloudflare/output
-          find .cloudflare/output -maxdepth 5 -type f -name 'index.js' -o -name 'index.mjs' | head -20
+          find .cloudflare/output -maxdepth 5 -type f \( -name 'index.js' -o -name 'index.mjs' \) | head -20
+          pdf_worker="$(find .cloudflare/output -type f -name 'pdf.worker.min.mjs' -print -quit)"
+          test -n "$pdf_worker"
+          echo "PDF.js Worker asset included: $pdf_worker"
