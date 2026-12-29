@@ -11,6 +11,7 @@ on:
       - "package.json"
       - "bun.lock"
       - "tsconfig.json"
+      - "scripts/prepare-cloudflare-build.mjs"
       - ".github/workflows/cloudflare-compatibility.yml"
 
 permissions:
@@ -66,26 +67,17 @@ jobs:
           echo "=== generated scripts ==="
           node --input-type=module -e 'import p from "./package.json" with { type: "json" }; console.log(JSON.stringify(Object.fromEntries(Object.entries(p.scripts).filter(([k]) => k.includes("vinext"))), null, 2))'
 
-      # The repository's standalone output is specifically for Node/Vercel
-      # self-hosting. Cloudflare Workers use the Workerd bundle emitted by the
-      # Cloudflare Vite plugin, not dist/standalone. This CI-only override tests
-      # the Workers target without changing the app's committed Next.js config.
-      - name: Exclude Node standalone packaging for Workers target
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync, writeFileSync } from "node:fs";
-          const path = "next.config.ts";
-          const source = readFileSync(path, "utf8");
-          const pattern = /^\s*output:\s*["']standalone["'],?\s*\r?\n/m;
-          if (!pattern.test(source)) {
-            throw new Error("Expected exactly the existing Next.js standalone output setting");
-          }
-          const updated = source.replace(pattern, "");
-          if (updated === source || pattern.test(updated)) {
-            throw new Error("Could not isolate Node standalone packaging for the Workers build");
-          }
-          writeFileSync(path, updated);
-          NODE
+      # The helper enforces the QA-only Supabase and workers.dev origins,
+      # binds only public runtime values, verifies that outbound-service and
+      # service-role secrets are absent, adds nodejs_compat, and excludes the
+      # Node/Vercel standalone packager only in this disposable CI checkout.
+      - name: Prepare isolated Cloudflare QA configuration
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ihvbtzadkvchgafzaoqm.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_a8WE5hF5hplfDUjBxwCOfQ_pLNs1_2l
+          APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
+          NEXT_PUBLIC_APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
+        run: bun run scripts/prepare-cloudflare-build.mjs
 
       - name: Build Cloudflare-targeted application
         run: bun run build:vinext
