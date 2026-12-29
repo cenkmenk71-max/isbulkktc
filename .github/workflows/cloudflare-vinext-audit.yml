@@ -424,8 +424,8 @@ jobs:
 
           # Reuse the production E2E suite against the actual Workerd-backed preview.
           # PLAYWRIGHT_EXTERNAL_SERVER prevents Playwright from starting the Next.js server.
-          PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \\
-          PLAYWRIGHT_EXTERNAL_SERVER=1 \\
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
+          PLAYWRIGHT_EXTERNAL_SERVER=1 \
             bun run test:e2e -- --project=chromium
 
       - name: Stop isolated local Supabase stack
