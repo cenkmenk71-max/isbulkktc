@@ -263,8 +263,8 @@ jobs:
           set -euo pipefail
           chrome_version="159.0.8154.58"
           package="$RUNNER_TEMP/google-chrome-stable_${chrome_version}-1_amd64.deb"
-          curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 \\
-            "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${chrome_version}-1_amd64.deb" \\
+          curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 \
+            "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${chrome_version}-1_amd64.deb" \
             -o "$package"
           sudo apt-get install -y --allow-downgrades "$package"
           test "$(google-chrome --version | sed -E 's/[[:space:]]+$//')" = "Google Chrome $chrome_version"
