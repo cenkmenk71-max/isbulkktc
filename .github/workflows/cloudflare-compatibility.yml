@@ -1,0 +1,103 @@
+name: Cloudflare compatibility
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "app/**"
+      - "pages/**"
+      - "next.config.*"
+      - "package.json"
+      - "bun.lock"
+      - "tsconfig.json"
+      - "scripts/prepare-cloudflare-build.mjs"
+      - ".github/workflows/cloudflare-compatibility.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-compatibility-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vinext-check:
+    name: Pinned vinext compatibility and build
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4
+
+      - name: Install locked application dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Scan Next.js compatibility
+        run: bunx vinext@1.4.9 check
+
+      # Initialize vinext only inside this disposable CI checkout. No generated
+      # adapter files or dependency changes are committed by this workflow.
+      - name: Initialize isolated Cloudflare adapter
+        run: >
+          bunx vinext@1.4.9 init
+          --platform=cloudflare
+          --name=isbulkktc-qa
+          --cdn-cache=response-store
+          --response-store-mode=self-contained
+          --data-cache=none
+          --image-optimization=cloudflare-images
+
+      - name: Inspect generated Cloudflare configuration
+        run: |
+          echo "=== vite.config.ts ==="
+          sed -n '1,240p' vite.config.ts
+          echo "=== cloudflare.config.ts ==="
+          sed -n '1,240p' cloudflare.config.ts
+          echo "=== generated scripts ==="
+          node --input-type=module -e 'import p from "./package.json" with { type: "json" }; console.log(JSON.stringify(Object.fromEntries(Object.entries(p.scripts).filter(([k]) => k.includes("vinext"))), null, 2))'
+
+      # The helper enforces the QA-only Supabase and workers.dev origins,
+      # binds only public runtime values, verifies that outbound-service and
+      # service-role secrets are absent, adds nodejs_compat, and excludes the
+      # Node/Vercel standalone packager only in this disposable CI checkout.
+      - name: Prepare isolated Cloudflare QA configuration
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ihvbtzadkvchgafzaoqm.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_a8WE5hF5hplfDUjBxwCOfQ_pLNs1_2l
+          CLOUDFLARE_ACCOUNT_ID: 3c5da834cbce438ed52c44ae6aade4cf
+          APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
+          NEXT_PUBLIC_APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
+        run: bun run scripts/prepare-cloudflare-build.mjs
+
+      # The Next.js prebuild lifecycle does not run for build:vinext, so
+      # copy the PDF.js worker explicitly into the public asset tree.
+      - name: Copy PDF.js browser worker
+        run: bun run scripts/copy-pdf-worker.mjs
+
+      - name: Build Cloudflare-targeted application
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ihvbtzadkvchgafzaoqm.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_a8WE5hF5hplfDUjBxwCOfQ_pLNs1_2l
+          CLOUDFLARE_ACCOUNT_ID: 3c5da834cbce438ed52c44ae6aade4cf
+          APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
+          NEXT_PUBLIC_APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
+        run: bun run build:vinext
+
+      - name: Verify Cloudflare Worker bundle and PDF.js asset
+        run: |
+          test -d .cloudflare/output
+          find .cloudflare/output -maxdepth 5 -type f \( -name 'index.js' -o -name 'index.mjs' \) | head -20
+          pdf_worker="$(find .cloudflare/output -type f -name 'pdf.worker.min.mjs' -print -quit)"
+          test -n "$pdf_worker"
+          echo "PDF.js Worker asset included: $pdf_worker"
