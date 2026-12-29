@@ -142,7 +142,7 @@ jobs:
             exit 1
           }
 
-          require_literal 'name: "isbulkktc-qa"' cloudflare.config.ts
+          require_literal 'const workerName = "isbulkktc-qa";' cloudflare.config.ts
           require_literal 'entrypoint: "vinext/server/fetch-handler"' cloudflare.config.ts
           require_literal 'ASSETS: bindings.assets()' cloudflare.config.ts
           require_literal 'IMAGES: bindings.images()' cloudflare.config.ts
