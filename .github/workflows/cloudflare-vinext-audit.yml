@@ -198,8 +198,11 @@ jobs:
         shell: bash
         env:
           ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
-          APP_URL: "https://isbulkktc-qa.muhammedali-kahraman.workers.dev"
-          NEXT_PUBLIC_APP_URL: "https://isbulkktc-qa.muhammedali-kahraman.workers.dev"
+          # This build is served only by the local Playwright preview below.
+          # Its canonical origin must match the browser's loopback origin; the
+          # actual Cloudflare Workers Build uses its own QA workers.dev origin.
+          APP_URL: "http://127.0.0.1:4173"
+          NEXT_PUBLIC_APP_URL: "http://127.0.0.1:4173"
           BUILD_ENVIRONMENT: "staging"
         run: |
           set -o pipefail
@@ -209,8 +212,11 @@ jobs:
         shell: bash
         env:
           ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
-          APP_URL: "https://isbulkktc-qa.muhammedali-kahraman.workers.dev"
-          NEXT_PUBLIC_APP_URL: "https://isbulkktc-qa.muhammedali-kahraman.workers.dev"
+          # This build is served only by the local Playwright preview below.
+          # Its canonical origin must match the browser's loopback origin; the
+          # actual Cloudflare Workers Build uses its own QA workers.dev origin.
+          APP_URL: "http://127.0.0.1:4173"
+          NEXT_PUBLIC_APP_URL: "http://127.0.0.1:4173"
           BUILD_ENVIRONMENT: "staging"
           CF_DRY_RUN: "1"
         run: |
