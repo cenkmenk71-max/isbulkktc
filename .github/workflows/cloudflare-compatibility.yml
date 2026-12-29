@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   vinext-check:
-    name: Pinned vinext compatibility scan
+    name: Pinned vinext compatibility and build
     runs-on: ubuntu-26.04
     steps:
       - name: Check out source
@@ -43,7 +43,27 @@ jobs:
         run: bun install --frozen-lockfile
 
       # Pin the scanner so a future upstream release cannot silently change
-      # the compatibility gate. This is diagnostic only: it does not initialize
-      # vinext, modify application files, or deploy a Worker.
+      # the compatibility gate.
       - name: Scan Next.js compatibility
         run: bunx vinext@1.4.9 check
+
+      # Initialize vinext only inside this disposable CI checkout. The command
+      # preserves the normal Next.js toolchain and does not commit its generated
+      # config or dependencies back to the repository.
+      #
+      # Response Store is required by this app's existing unstable_cache,
+      # revalidateTag, and revalidatePath usage. Image transformations are
+      # enabled for existing next/image raster/remote images; the Cloudflare
+      # Images Free plan includes 5,000 unique transforms/month.
+      - name: Initialize isolated Cloudflare adapter
+        run: >
+          bunx vinext@1.4.9 init
+          --platform=cloudflare
+          --name=isbulkktc-qa
+          --cdn-cache=response-store
+          --response-store-mode=self-contained
+          --data-cache=none
+          --image-optimization=cloudflare-images
+
+      - name: Build Cloudflare-targeted application
+        run: bun run build:vinext
