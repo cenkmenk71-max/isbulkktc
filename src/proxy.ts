@@ -17,8 +17,9 @@ export async function proxy(request: NextRequest) {
   // The DNS-only mail-ingress hostname bypasses Cloudflare by design, and
   // Vercel custom domains are excluded from deployment SSO. Keep this alternate
   // origin narrow: only the exact cron POST routes may reach their Bearer-guarded handlers.
-  // This host-specific matcher also runs for /api and static paths, unlike the
-  // normal application matcher below.
+  // The host-specific allowlist also runs for /api and static paths, unlike
+  // the normal application matcher below. The Resend handler verifies Svix
+  // signatures; the two campaign routes independently require Bearer secrets.
   if (isMailIngressHost(request.nextUrl.hostname)) {
     if (!isAllowedMailIngressRequest(request.method, pathname)) {
       return new NextResponse(null, {

@@ -28,13 +28,13 @@ test("the dedicated mail host is noindex and uncacheable", () => {
   assert.ok(nextConfigSource.includes('{ key: "Cache-Control", value: "no-store" }'));
 });
 
-test("the live Proxy guard rejects pages, unrelated APIs, the Resend webhook and non-POST methods", async () => {
+test("the live Proxy guard rejects pages, unrelated APIs and non-POST Resend webhook requests", async () => {
   const requests = [
     new NextRequest("https://hooks.isbulkktc.com/"),
     new NextRequest("https://hooks.isbulkktc.com/login"),
     new NextRequest("https://hooks.isbulkktc.com/api/push/dispatch", { method: "POST" }),
     new NextRequest("https://hooks.isbulkktc.com/api/email/resend-webhook", { method: "GET" }),
-    new NextRequest("https://hooks.isbulkktc.com/api/email/resend-webhook", { method: "POST" }),
+    new NextRequest("https://hooks.isbulkktc.com/api/email/resend-webhook/", { method: "POST" }),
   ];
 
   for (const request of requests) {
@@ -44,11 +44,17 @@ test("the live Proxy guard rejects pages, unrelated APIs, the Resend webhook and
   }
 });
 
-test("the live Proxy guard forwards an allowlisted POST to its authenticated route handler", async () => {
-  const response = await proxy(
-    new NextRequest("https://hooks.isbulkktc.com/api/email/acquisition-campaign", { method: "POST" }),
-  );
+test("the live Proxy guard forwards allowlisted campaign and signed webhook POSTs", async () => {
+  for (const pathname of [
+    "/api/email/acquisition-campaign",
+    "/api/email/engagement-digest",
+    "/api/email/resend-webhook",
+  ]) {
+    const response = await proxy(
+      new NextRequest(`https://hooks.isbulkktc.com${pathname}`, { method: "POST" }),
+    );
 
-  assert.equal(response.status, 200);
-  assert.equal(response.headers.get("x-middleware-next"), "1");
+    assert.equal(response.status, 200, pathname);
+    assert.equal(response.headers.get("x-middleware-next"), "1", pathname);
+  }
 });

@@ -17,10 +17,11 @@ test("the mail ingress hostname is an exact, case-insensitive host match", () =>
   assert.equal(isMailIngressHost("isbulkktc-prod.vercel.app"), false);
 });
 
-test("only the two authenticated cron POST routes are allowed", () => {
+test("only the two authenticated cron routes and the signed Resend webhook are allowed", () => {
   const allowed = [
     "/api/email/acquisition-campaign",
     "/api/email/engagement-digest",
+    "/api/email/resend-webhook",
   ];
 
   for (const pathname of allowed) {
@@ -36,7 +37,6 @@ test("the mail ingress rejects every other route and path variant", () => {
     "/login",
     "/api/auth/callback",
     "/api/push/dispatch",
-    "/api/email/resend-webhook",
     "/api/email/resend-webhook/",
     "/api/email/resend-webhook/extra",
     "/api%2Femail/resend-webhook",
