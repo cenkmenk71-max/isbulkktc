@@ -15,6 +15,7 @@ const requiredValues = {
   NEXT_PUBLIC_SUPABASE_URL: expectedProjectUrl,
   NEXT_PUBLIC_APP_URL: expectedAppUrl,
   APP_URL: expectedAppUrl,
+  CLOUDFLARE_ACCOUNT_ID: "3c5da834cbce438ed52c44ae6aade4cf",
 };
 
 for (const [key, expected] of Object.entries(requiredValues)) {
