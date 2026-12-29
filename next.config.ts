@@ -92,6 +92,10 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // The production Worker build keeps Cloudflare Images optimization enabled.
+    // The browser E2E build uses original static assets so hundreds of parallel
+    // image transformations do not dominate navigation time in local workerd.
+    unoptimized: process.env.ISBULKKTC_CLOUDFLARE_E2E === "1",
     qualities: [75, 85, 90, 95, 100],
     formats: ["image/webp"],
     // The optimizer fetches `?url=` on the server, so without an allowlist a

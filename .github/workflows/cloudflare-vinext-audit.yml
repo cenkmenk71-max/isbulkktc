@@ -401,6 +401,58 @@ jobs:
 
           # Reuse the production E2E suite against the actual Workerd-backed preview.
           # PLAYWRIGHT_EXTERNAL_SERVER prevents Playwright from starting the Next.js server.
+          # The optimized production-like preview above has already exercised
+          # /_next/image with the real Worker image binding. Build a second,
+          # test-only variant using original static images so the 411 browser
+          # assertions measure UI behavior instead of hundreds of transforms.
+          # This flag is read only by next.config.ts and is never enabled in
+          # Workers Builds or production deployments.
+          kill "$preview_pid" 2>/dev/null || true
+          wait "$preview_pid" 2>/dev/null || true
+
+          ISBULKKTC_CLOUDFLARE_E2E=1 bun run build:cloudflare 2>&1 | tee vinext-e2e-build.log
+
+          bun run start:vinext -- --host 127.0.0.1 --port 4173 --strictPort \
+            >> /tmp/isbulkktc-vinext-preview.log 2>&1 &
+          preview_pid=$!
+
+          response=""
+          for attempt in $(seq 1 30); do
+            if response="$(curl --silent --show-error --fail \
+              --max-time 5 http://127.0.0.1:4173/api/build-info 2>/dev/null)"; then
+              break
+            fi
+            if ! kill -0 "$preview_pid" 2>/dev/null; then
+              cat /tmp/isbulkktc-vinext-preview.log
+              echo "::error::E2E Worker preview exited before becoming ready."
+              exit 1
+            fi
+            sleep 2
+          done
+
+          if [ -z "$response" ]; then
+            cat /tmp/isbulkktc-vinext-preview.log
+            echo "::error::E2E Worker preview did not become ready."
+            exit 1
+          fi
+
+          node --input-type=module <<'NODE'
+          const origin = "http://127.0.0.1:4173";
+          const html = await (await fetch(origin + "/")).text();
+          if (html.includes("/_next/image?")) {
+            throw new Error("E2E profile unexpectedly requested transformed images");
+          }
+          const match = html.match(/src=["'](\/images\/[^"'?]+\.(?:webp|png|jpe?g|avif))["']/i);
+          if (!match) throw new Error("E2E profile did not render a direct local image URL");
+          const image = await fetch(new URL(match[1], origin));
+          const contentType = image.headers.get("content-type") ?? "";
+          const bytes = await image.arrayBuffer();
+          if (!image.ok || !contentType.startsWith("image/") || bytes.byteLength < 100) {
+            throw new Error(`Static image smoke failed: HTTP ${image.status}, ${contentType}, ${bytes.byteLength} bytes`);
+          }
+          process.stdout.write(`E2E static image smoke passed: HTTP ${image.status}, ${contentType}, ${bytes.byteLength} bytes\\n`);
+          NODE
+
           PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
           PLAYWRIGHT_EXTERNAL_SERVER=1 \
             bun run test:e2e -- --project=chromium
