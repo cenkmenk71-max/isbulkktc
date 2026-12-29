@@ -84,5 +84,5 @@ await writeFile(cloudflareConfigPath, cloudflareConfig);
 console.log("Prepared isolated Cloudflare QA build configuration.");
 console.log("Verified QA Supabase origin and QA workers.dev application origin.");
 console.log("Bound only public Supabase configuration at runtime.");
-console.log("Verified service-role, mail, cron, and VAPID secrets are absent.");
+console.log("Verified production-only credentials are absent from this QA build.");
 console.log("Excluded Node standalone packaging for the Workers target only.");
