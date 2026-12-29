@@ -75,6 +75,7 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://ihvbtzadkvchgafzaoqm.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_a8WE5hF5hplfDUjBxwCOfQ_pLNs1_2l
+          CLOUDFLARE_ACCOUNT_ID: 3c5da834cbce438ed52c44ae6aade4cf
           APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
           NEXT_PUBLIC_APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
         run: bun run scripts/prepare-cloudflare-build.mjs
@@ -83,6 +84,7 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://ihvbtzadkvchgafzaoqm.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_a8WE5hF5hplfDUjBxwCOfQ_pLNs1_2l
+          CLOUDFLARE_ACCOUNT_ID: 3c5da834cbce438ed52c44ae6aade4cf
           APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
           NEXT_PUBLIC_APP_URL: https://isbulkktc-qa.muhammedali-kahraman.workers.dev
         run: bun run build:vinext
