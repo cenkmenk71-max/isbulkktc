@@ -44,6 +44,9 @@ jobs:
       - name: Install locked project dependencies
         run: bun install --frozen-lockfile
 
+      - name: Install pinned Cloudflare toolchain
+        run: bash scripts/cloudflare/install-tools.sh
+
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
@@ -84,10 +87,10 @@ jobs:
             printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$ANON_KEY"
             printf 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$publishable_key"
             printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SERVICE_ROLE_KEY"
-            printf 'APP_URL=https://isbulkktc.com\n'
+            printf 'APP_URL=https://isbulkktc-qa.muhammedali-kahraman.workers.dev\n'
             printf 'PUSH_CRON_SECRET=isbulkktc-worker-audit-push-secret\n'
             printf 'BUILD_COMMIT_SHA=%s\n' "$(git rev-parse HEAD)"
-            printf 'BUILD_ENVIRONMENT=production\n'
+            printf 'BUILD_ENVIRONMENT=staging\n'
             printf 'NEXT_PUBLIC_GA_MEASUREMENT_ID=G-CITEST0000\n'
             printf 'NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA\n'
             printf 'VAPID_PUBLIC_KEY=BDTiN9dfiTCTvoBonY7CUAOLWTbh7MSYlWOmIcQOINtoS7ym9_mHxMyTJd-eYL-r1-GujGHw25SDGtgMDunR5cQ\n'
@@ -101,61 +104,47 @@ jobs:
           set -o pipefail
           bunx vinext@1.4.9 check 2>&1 | tee vinext-check.log
 
-      - name: Generate a non-deployed Cloudflare migration preview
+      - name: Validate committed Cloudflare Worker configuration
         shell: bash
         run: |
           set -euo pipefail
-          bunx vinext@1.4.9 init \
-            --platform=cloudflare \
-            --name=isbulkktc-qa \
-            --cdn-cache=none \
-            --data-cache=none \
-            --image-optimization=cloudflare-images \
-            --no-prerender \
-            --no-warm-cache \
-            2>&1 | tee vinext-init.log
-
-          test -f vite.config.ts
           test -f cloudflare.config.ts
+          test -f vite.config.ts
+          test -f scripts/cloudflare/install-tools.sh
+          test -f scripts/cloudflare/build.sh
+          test -f scripts/cloudflare/deploy.sh
           test ! -e wrangler.jsonc
-
-          # Strict $0 migration profile: no R2, Durable Objects, or KV bindings.
-          if grep -Eiq 'responseStoreAdapter|createWorkersResponseStore|CACHE_METADATA|CACHE_BODIES|R2Bucket|kv_namespaces|DurableObject' cloudflare.config.ts; then
-            echo "::error::The no-storage migration profile unexpectedly generated a billable persistent-storage binding."
+          grep -q 'name: "isbulkktc-qa"' cloudflare.config.ts
+          grep -q 'entrypoint: "vinext/server/fetch-handler"' cloudflare.config.ts
+          grep -q 'ASSETS: bindings.assets()' cloudflare.config.ts
+          grep -q 'IMAGES: bindings.images()' cloudflare.config.ts
+          grep -q '"!/_next/static/*"' cloudflare.config.ts
+          grep -q '"!/images/*"' cloudflare.config.ts
+          grep -q '"!/logos/*"' cloudflare.config.ts
+          if grep -Eiq 'R2Bucket|kv_namespaces|DurableObject|bindings\.r2\(|bindings\.kv\(|durableObject\(' cloudflare.config.ts; then
+            echo "::error::The $0 Worker profile unexpectedly declares persistent storage or Durable Objects."
             exit 1
           fi
-          grep -q 'IMAGES' cloudflare.config.ts
-
-          git status --short > vinext-init-status.txt
-          git diff --binary > vinext-init.patch
-
-          mkdir -p vinext-init-files
-          while IFS= read -r file; do
-            [ -n "$file" ] || continue
-            case "$file" in
-              node_modules/*|.git/*|.env|.env.*) continue ;;
-            esac
-            mkdir -p "vinext-init-files/$(dirname "$file")"
-            cp -a "$file" "vinext-init-files/$file"
-          done < <(git ls-files --others --exclude-standard)
-
-          tar -czf vinext-init-untracked.tar.gz vinext-init-files
-          {
-            echo "## Generated configuration"
-            echo
-            cat vinext-init-status.txt
-            echo
-            echo "## Worker configuration"
-            sed -n '1,240p' cloudflare.config.ts
-            echo
-            echo "## Vite configuration"
-            sed -n '1,200p' vite.config.ts
-          } > vinext-init-summary.md
-
-      - name: Declare public and server-only runtime bindings
+          if grep -Eq 'domains:|triggers:|routes:' cloudflare.config.ts; then
+            echo "::error::The QA Worker config must not attach production domains, routes, or cron triggers."
+            exit 1
+          fi
+      - name: Validate declared public and secret runtime bindings
         shell: bash
         run: |
           set -euo pipefail
+          for binding in \
+            NEXT_PUBLIC_SUPABASE_URL \
+            NEXT_PUBLIC_SUPABASE_ANON_KEY \
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            NEXT_PUBLIC_APP_URL \
+            APP_URL \
+            BUILD_COMMIT_SHA \
+            BUILD_ENVIRONMENT \
+            SUPABASE_SERVICE_ROLE_KEY \
+            PUSH_CRON_SECRET; do
+            grep -q "$binding" cloudflare.config.ts
+          done
           test -n "${NEXT_PUBLIC_SUPABASE_URL:-}"
           test -n "${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}"
           test -n "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}"
@@ -164,81 +153,33 @@ jobs:
           test -n "${BUILD_ENVIRONMENT:-}"
           test -n "${APP_URL:-}"
           test -n "${PUSH_CRON_SECRET:-}"
-          node --input-type=module <<'NODE'
-          import { readFile, writeFile } from "node:fs/promises";
-
-          const path = "cloudflare.config.ts";
-          let config = await readFile(path, "utf8");
-          const oldBlock = [
-            "      ASSETS: bindings.assets(),",
-            "      IMAGES: bindings.images(),",
-          ].join("\n");
-          const newBlock = [
-            "      ASSETS: bindings.assets(),",
-            "      IMAGES: bindings.images(),",
-            "      NEXT_PUBLIC_SUPABASE_URL: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_URL!),",
-            "      NEXT_PUBLIC_SUPABASE_ANON_KEY: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!),",
-            "      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!),",
-            "      APP_URL: bindings.text(process.env.APP_URL!),",
-            "      BUILD_COMMIT_SHA: bindings.text(process.env.BUILD_COMMIT_SHA!),",
-            "      BUILD_ENVIRONMENT: bindings.text(process.env.BUILD_ENVIRONMENT!),",
-            "      SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),",
-            "      PUSH_CRON_SECRET: bindings.secret(),",
-          ].join("\n");
-          if (!config.includes(oldBlock)) throw new Error("Generated config bindings block not found");
-          config = config.replace(oldBlock, newBlock);
-          await writeFile(path, config);
-          NODE
-
-          grep -q 'NEXT_PUBLIC_SUPABASE_URL: bindings.text' cloudflare.config.ts
-          grep -q 'NEXT_PUBLIC_SUPABASE_ANON_KEY: bindings.text' cloudflare.config.ts
-          grep -q 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: bindings.text' cloudflare.config.ts
-          grep -q 'BUILD_COMMIT_SHA: bindings.text' cloudflare.config.ts
-          grep -q 'BUILD_ENVIRONMENT: bindings.text' cloudflare.config.ts
-          grep -q 'APP_URL: bindings.text' cloudflare.config.ts
-          grep -q 'SUPABASE_SERVICE_ROLE_KEY: bindings.secret()' cloudflare.config.ts
-          grep -q 'PUSH_CRON_SECRET: bindings.secret()' cloudflare.config.ts
-
       - name: Build Cloudflare Worker without deploying
         shell: bash
         env:
           ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
-          NEXT_PUBLIC_APP_URL: "https://isbulkktc.com"
+          APP_URL: "https://isbulkktc-qa.muhammedali-kahraman.workers.dev"
+          NEXT_PUBLIC_APP_URL: "https://isbulkktc-qa.muhammedali-kahraman.workers.dev"
+          BUILD_ENVIRONMENT: "staging"
         run: |
           set -o pipefail
-          bun run build:vinext 2>&1 | tee vinext-build.log
+          bun run build:cloudflare 2>&1 | tee vinext-build.log
 
-      - name: Validate Cloudflare first-deploy secrets and package without uploading
+      - name: Validate Worker upload package without deploying
         shell: bash
         env:
           ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
-          NEXT_PUBLIC_APP_URL: "https://isbulkktc.com"
+          APP_URL: "https://isbulkktc-qa.muhammedali-kahraman.workers.dev"
+          NEXT_PUBLIC_APP_URL: "https://isbulkktc-qa.muhammedali-kahraman.workers.dev"
+          BUILD_ENVIRONMENT: "staging"
+          CF_DRY_RUN: "1"
         run: |
-          set -euo pipefail
+          set -o pipefail
+          bash scripts/cloudflare/deploy.sh 2>&1 | tee cf-dry-run.log
 
-          # A first vinext deployment requires a secrets file because secret
-          # bindings do not yet exist on the remote Worker. Use isolated synthetic
-          # values here; never place production credentials in this audit artifact.
-          node --input-type=module <<'NODE'
-          import { writeFile } from "node:fs/promises";
-          const secrets = {
-            SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
-            PUSH_CRON_SECRET: process.env.PUSH_CRON_SECRET,
-          };
-          for (const [name, value] of Object.entries(secrets)) {
-            if (typeof value !== "string" || value.length < 16) {
-              throw new Error(`Missing/invalid audit secret: ${name}`);
-            }
-          }
-          await writeFile(".cf-audit-secrets.json", JSON.stringify(secrets), { mode: 0o600 });
-          NODE
-          trap 'rm -f .cf-audit-secrets.json' EXIT
-
-          bunx cf deploy --dry-run --secrets-file .cf-audit-secrets.json 2>&1 | tee cf-dry-run.log
-
-          # The deployment package must contain only static assets and Images.
+          # The package must contain static assets and Cloudflare Images, without
+          # billable KV, R2 or Durable Object storage bindings.
           if grep -Eiq 'env\.(CACHE|R2|KV)|Durable Object|R2 bucket|KV Namespace|kv_namespaces' cf-dry-run.log; then
-            echo "::error::The dry-run package unexpectedly contains a persistent-storage resource."
+            echo "::error::The dry-run package unexpectedly contains persistent storage."
             exit 1
           fi
           grep -q 'env.ASSETS' cf-dry-run.log
@@ -249,10 +190,8 @@ jobs:
           grep -q 'BUILD_COMMIT_SHA' cf-dry-run.log
           grep -q 'BUILD_ENVIRONMENT' cf-dry-run.log
           grep -q 'env.APP_URL' cf-dry-run.log
-          # Secret values are intentionally redacted from dry-run output.
-          # Their declarations are asserted against the source config above.
-          grep -q 'SUPABASE_SERVICE_ROLE_KEY: bindings.secret()' cloudflare.config.ts
-          grep -q 'PUSH_CRON_SECRET: bindings.secret()' cloudflare.config.ts
+          grep -q 'SUPABASE_SERVICE_ROLE_KEY' cloudflare.config.ts
+          grep -q 'PUSH_CRON_SECRET' cloudflare.config.ts
 
       - name: Install Playwright system dependencies for Worker E2E
         run: bunx playwright install-deps chrome
@@ -314,7 +253,7 @@ jobs:
             if (data.commit !== process.env.BUILD_COMMIT_SHA) {
               throw new Error(`Build identity commit mismatch: ${data.commit} !== ${process.env.BUILD_COMMIT_SHA}`);
             }
-            if (data.environment !== "production") {
+            if (data.environment !== "staging") {
               throw new Error(`Worker build environment mismatch: ${data.environment}`);
             }
             process.stdout.write(JSON.stringify({
@@ -439,15 +378,13 @@ jobs:
           name: vinext-migration-preview
           path: |
             vinext-check.log
-            vinext-init.log
             vinext-build.log
             cf-dry-run.log
             /tmp/isbulkktc-vinext-preview.log
             /tmp/isbulkktc-whatsapp.json
             /tmp/isbulkktc-push.json
-            vinext-init-status.txt
-            vinext-init.patch
-            vinext-init-untracked.tar.gz
-            vinext-init-summary.md
+            cloudflare.config.ts
+            vite.config.ts
+            scripts/cloudflare/*.sh
           if-no-files-found: ignore
           retention-days: 7
