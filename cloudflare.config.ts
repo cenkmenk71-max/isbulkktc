@@ -18,9 +18,6 @@ const buildEnvironment =
   process.env.BUILD_ENVIRONMENT ??
   (buildBranch === "main" ? "production" : "staging");
 
-const optionalSecret = (value: string | undefined) =>
-  value ? bindings.secret() : undefined;
-
 const workerEnv = {
   ASSETS: bindings.assets(),
   IMAGES: bindings.images(),
@@ -132,47 +129,47 @@ const workerEnv = {
   // Optional credentials are declared only when supplied by the isolated
   // staging build. cf deploy transfers these from its temporary secrets file
   // as encrypted Worker secrets; no credential is stored in this source file.
-  ...(optionalSecret(process.env.SUPABASE_SERVICE_ROLE_KEY)
-    ? { SUPABASE_SERVICE_ROLE_KEY: optionalSecret(process.env.SUPABASE_SERVICE_ROLE_KEY) }
+  ...(process.env.SUPABASE_SERVICE_ROLE_KEY
+    ? { SUPABASE_SERVICE_ROLE_KEY: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.PUSH_CRON_SECRET)
-    ? { PUSH_CRON_SECRET: optionalSecret(process.env.PUSH_CRON_SECRET) }
+  ...(process.env.PUSH_CRON_SECRET
+    ? { PUSH_CRON_SECRET: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.RESEND_API_KEY)
-    ? { RESEND_API_KEY: optionalSecret(process.env.RESEND_API_KEY) }
+  ...(process.env.RESEND_API_KEY
+    ? { RESEND_API_KEY: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.RESEND_WEBHOOK_SECRET)
-    ? { RESEND_WEBHOOK_SECRET: optionalSecret(process.env.RESEND_WEBHOOK_SECRET) }
+  ...(process.env.RESEND_WEBHOOK_SECRET
+    ? { RESEND_WEBHOOK_SECRET: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.ENGAGEMENT_CRON_SECRET)
-    ? { ENGAGEMENT_CRON_SECRET: optionalSecret(process.env.ENGAGEMENT_CRON_SECRET) }
+  ...(process.env.ENGAGEMENT_CRON_SECRET
+    ? { ENGAGEMENT_CRON_SECRET: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.MARKETING_CRON_SECRET)
-    ? { MARKETING_CRON_SECRET: optionalSecret(process.env.MARKETING_CRON_SECRET) }
+  ...(process.env.MARKETING_CRON_SECRET
+    ? { MARKETING_CRON_SECRET: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.ENGAGEMENT_UNSUBSCRIBE_SECRET)
-    ? { ENGAGEMENT_UNSUBSCRIBE_SECRET: optionalSecret(process.env.ENGAGEMENT_UNSUBSCRIBE_SECRET) }
+  ...(process.env.ENGAGEMENT_UNSUBSCRIBE_SECRET
+    ? { ENGAGEMENT_UNSUBSCRIBE_SECRET: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.SUPPORT_AI_API_KEY)
-    ? { SUPPORT_AI_API_KEY: optionalSecret(process.env.SUPPORT_AI_API_KEY) }
+  ...(process.env.SUPPORT_AI_API_KEY
+    ? { SUPPORT_AI_API_KEY: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.GEMINI_API_KEY)
-    ? { GEMINI_API_KEY: optionalSecret(process.env.GEMINI_API_KEY) }
+  ...(process.env.GEMINI_API_KEY
+    ? { GEMINI_API_KEY: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.GROQ_API_KEY)
-    ? { GROQ_API_KEY: optionalSecret(process.env.GROQ_API_KEY) }
+  ...(process.env.GROQ_API_KEY
+    ? { GROQ_API_KEY: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.VAPID_PRIVATE_KEY)
-    ? { VAPID_PRIVATE_KEY: optionalSecret(process.env.VAPID_PRIVATE_KEY) }
+  ...(process.env.VAPID_PRIVATE_KEY
+    ? { VAPID_PRIVATE_KEY: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.META_WHATSAPP_ACCESS_TOKEN)
-    ? { META_WHATSAPP_ACCESS_TOKEN: optionalSecret(process.env.META_WHATSAPP_ACCESS_TOKEN) }
+  ...(process.env.META_WHATSAPP_ACCESS_TOKEN
+    ? { META_WHATSAPP_ACCESS_TOKEN: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.META_WHATSAPP_APP_SECRET)
-    ? { META_WHATSAPP_APP_SECRET: optionalSecret(process.env.META_WHATSAPP_APP_SECRET) }
+  ...(process.env.META_WHATSAPP_APP_SECRET
+    ? { META_WHATSAPP_APP_SECRET: bindings.secret() }
     : {}),
-  ...(optionalSecret(process.env.META_WHATSAPP_VERIFY_TOKEN)
-    ? { META_WHATSAPP_VERIFY_TOKEN: optionalSecret(process.env.META_WHATSAPP_VERIFY_TOKEN) }
+  ...(process.env.META_WHATSAPP_VERIFY_TOKEN
+    ? { META_WHATSAPP_VERIFY_TOKEN: bindings.secret() }
     : {}),
 };
 
