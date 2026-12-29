@@ -176,6 +176,9 @@ jobs:
             BUILD_COMMIT_SHA \
             BUILD_ENVIRONMENT \
             SUPABASE_SERVICE_ROLE_KEY \
+            CRON_SECRET \
+            NOTIFICATION_CRON_SECRET \
+            CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET \
             PUSH_CRON_SECRET; do
             grep -Fq "$binding" cloudflare.config.ts
           done
@@ -218,7 +221,7 @@ jobs:
             exit 1
           fi
           grep -Fq 'createWorkersResponseStoreSelfContainedConfig' cloudflare.config.ts
-          grep -Fq 'bucket: "isbulkktc-next-cache"' cloudflare.config.ts
+          grep -Fq 'bucket: "isbulkktc-qa-cache"' cloudflare.config.ts
           grep -Fq 'responseStoreAdapter' vite.config.ts
           grep -Fq 'env.ASSETS' cf-dry-run.log
           grep -Fq 'env.IMAGES' cf-dry-run.log
@@ -229,6 +232,9 @@ jobs:
           grep -Fq 'BUILD_ENVIRONMENT' cf-dry-run.log
           grep -Fq 'env.APP_URL' cf-dry-run.log
           grep -Fq 'SUPABASE_SERVICE_ROLE_KEY' cloudflare.config.ts
+          grep -Fq 'CRON_SECRET' cloudflare.config.ts
+          grep -Fq 'CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET' cloudflare.config.ts
+          grep -Fq 'CANDIDATE_JOB_ANNOUNCEMENTS_READY' cloudflare.config.ts
           grep -Fq 'PUSH_CRON_SECRET' cloudflare.config.ts
 
       - name: Install Playwright system dependencies for Worker E2E

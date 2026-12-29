@@ -4,7 +4,7 @@ import { createWorkersResponseStoreSelfContainedConfig } from "@vinext/cloudflar
 const workerName = "isbulkktc-qa";
 const responseStore = await createWorkersResponseStoreSelfContainedConfig({
   worker: workerName,
-  bucket: "isbulkktc-next-cache",
+  bucket: "isbulkktc-qa-cache",
 });
 const appUrl =
   process.env.APP_URL ??
@@ -81,6 +81,9 @@ const workerEnv = {
   SALES_CONTACT_EMAIL: bindings.text(
     process.env.SALES_CONTACT_EMAIL ?? "",
   ),
+  COMPANY_REVIEW_INBOX_EMAIL: bindings.text(
+    process.env.COMPANY_REVIEW_INBOX_EMAIL ?? "",
+  ),
   FEEDBACK_INBOX_EMAIL: bindings.text(
     process.env.FEEDBACK_INBOX_EMAIL ?? "",
   ),
@@ -127,6 +130,9 @@ const workerEnv = {
   MARKETING_CAMPAIGN_CONSENT_READY: bindings.text(
     process.env.MARKETING_CAMPAIGN_CONSENT_READY ?? "false",
   ),
+  CANDIDATE_JOB_ANNOUNCEMENTS_READY: bindings.text(
+    process.env.CANDIDATE_JOB_ANNOUNCEMENTS_READY ?? "false",
+  ),
 
   BUILD_COMMIT_SHA: bindings.text(buildCommit),
   BUILD_ENVIRONMENT: bindings.text(buildEnvironment),
@@ -136,6 +142,15 @@ const workerEnv = {
   // as encrypted Worker secrets; no credential is stored in this source file.
   ...(process.env.SUPABASE_SERVICE_ROLE_KEY
     ? { SUPABASE_SERVICE_ROLE_KEY: bindings.secret() }
+    : {}),
+  ...(process.env.CRON_SECRET
+    ? { CRON_SECRET: bindings.secret() }
+    : {}),
+  ...(process.env.NOTIFICATION_CRON_SECRET
+    ? { NOTIFICATION_CRON_SECRET: bindings.secret() }
+    : {}),
+  ...(process.env.CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET
+    ? { CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET: bindings.secret() }
     : {}),
   ...(process.env.PUSH_CRON_SECRET
     ? { PUSH_CRON_SECRET: bindings.secret() }

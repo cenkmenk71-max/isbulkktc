@@ -28,6 +28,9 @@ import { writeFile } from "node:fs/promises";
 const [, , path] = process.argv;
 const names = [
   "SUPABASE_SERVICE_ROLE_KEY",
+  "CRON_SECRET",
+  "NOTIFICATION_CRON_SECRET",
+  "CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET",
   "PUSH_CRON_SECRET",
   "RESEND_API_KEY",
   "RESEND_WEBHOOK_SECRET",
