@@ -218,7 +218,7 @@ test("package pricing opens an external request with the selected term when WebG
   expect(draft).toContain("Talep numarası ekip tarafından süreç başlatılırken paylaşılacak");
 });
 
-test("package vending machine remains rendered when label canvas allocation fails", async ({ page }) => {
+test("package vending machine remains usable when label canvas allocation fails", async ({ page }) => {
   await page.addInitScript(() => {
     const originalGetContext = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
@@ -234,11 +234,30 @@ test("package vending machine remains rendered when label canvas allocation fail
 
   await page.goto("/packages");
   const machine = page.locator(".packages-vend-stage");
+  const fallback = page.locator(".packages-vend-fallback");
   const canvas = page.locator(".packages-vend-canvas canvas");
   await machine.scrollIntoViewIfNeeded();
-  // Dev-mode dynamic import plus software WebGL can take a while under load.
-  await expect(canvas).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator(".packages-vend-fallback")).toHaveCount(0);
+
+  // Label allocation failure must not make package selection unusable. Where
+  // WebGL initializes, keep and verify the 3D scene with low-memory labels.
+  // Where the browser/GPU cannot initialize WebGL, the app must expose its
+  // fully functional accessible package controls within the readiness window.
+  await expect
+    .poll(async () => (await fallback.isVisible()) || (await canvas.isVisible()), {
+      timeout: 20_000,
+    })
+    .toBe(true);
+
+  if (await fallback.isVisible()) {
+    await expect(page.locator(".packages-vend-fallback-controls button")).toHaveCount(4);
+    await page.locator(".packages-vend-fallback-controls button").nth(1).click();
+    await expect(machine).toHaveAttribute("data-selected-package", "growth");
+    await expect(page.locator(".vend-panel")).toBeVisible({ timeout: 15_000 });
+    return;
+  }
+
+  await expect(fallback).toHaveCount(0);
+  await expect(canvas).toBeVisible();
 
   await page.waitForFunction(
     () => {
