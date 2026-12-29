@@ -8,6 +8,41 @@ function replaceExactly(source, pattern, replacement, label) {
   return source.replace(pattern, replacement);
 }
 
+const expectedProjectUrl = "https://ihvbtzadkvchgafzaoqm.supabase.co";
+const expectedAppUrl = "https://isbulkktc-qa.muhammedali-kahraman.workers.dev";
+
+const requiredValues = {
+  NEXT_PUBLIC_SUPABASE_URL: expectedProjectUrl,
+  NEXT_PUBLIC_APP_URL: expectedAppUrl,
+  APP_URL: expectedAppUrl,
+};
+
+for (const [key, expected] of Object.entries(requiredValues)) {
+  if (process.env[key] !== expected) {
+    throw new Error(`${key} must target the isolated İşBul QA environment.`);
+  }
+}
+
+const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+if (!publishableKey.startsWith("sb_publishable_")) {
+  throw new Error("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be the QA publishable key.");
+}
+
+const forbiddenRuntimeSecrets = [
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "RESEND_API_KEY",
+  "RESEND_WEBHOOK_SECRET",
+  "ENGAGEMENT_CRON_SECRET",
+  "MARKETING_CRON_SECRET",
+  "PUSH_CRON_SECRET",
+  "VAPID_PRIVATE_KEY",
+];
+for (const key of forbiddenRuntimeSecrets) {
+  if (process.env[key]) {
+    throw new Error(`${key} must not be provided to the Cloudflare QA build.`);
+  }
+}
+
 const nextConfigPath = "next.config.ts";
 const cloudflareConfigPath = "cloudflare.config.ts";
 
@@ -16,18 +51,17 @@ nextConfig = replaceExactly(
   nextConfig,
   /^[\t ]*output:\s*["']standalone["'],[\t ]*\r?\n/gm,
   "",
-  'Next.js Node standalone output setting',
+  "Next.js Node standalone output setting",
 );
 await writeFile(nextConfigPath, nextConfig);
 
 let cloudflareConfig = await readFile(cloudflareConfigPath, "utf8");
-const imageBinding = '      IMAGES: bindings.images(),';
 const runtimeBindings = [
-  imageBinding,
-  '      NEXT_PUBLIC_SUPABASE_URL: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""),',
-  '      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""),',
-  '      APP_URL: bindings.text(process.env.APP_URL ?? ""),',
-  '      NEXT_PUBLIC_APP_URL: bindings.text(process.env.NEXT_PUBLIC_APP_URL ?? ""),',
+  "      IMAGES: bindings.images(),",
+  '      NEXT_PUBLIC_SUPABASE_URL: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_URL),',
+  '      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),',
+  '      APP_URL: bindings.text(process.env.APP_URL),',
+  '      NEXT_PUBLIC_APP_URL: bindings.text(process.env.NEXT_PUBLIC_APP_URL),',
 ].join("\n");
 
 cloudflareConfig = replaceExactly(
@@ -46,12 +80,8 @@ cloudflareConfig = replaceExactly(
 
 await writeFile(cloudflareConfigPath, cloudflareConfig);
 
-const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-if (projectUrl && projectUrl !== "https://ihvbtzadkvchgafzaoqm.supabase.co") {
-  throw new Error("Cloudflare QA builds must target the isolated isbulkktc QA Supabase project.");
-}
-
 console.log("Prepared isolated Cloudflare QA build configuration.");
-console.log(`QA Supabase URL configured: ${Boolean(projectUrl)}`);
-console.log("Runtime secret bindings intentionally excluded: service role, Resend, cron, and VAPID.");
-console.log("Node standalone packaging excluded for the Workers target only.");
+console.log("Verified QA Supabase origin and QA workers.dev application origin.");
+console.log("Bound only public Supabase configuration at runtime.");
+console.log("Verified service-role, mail, cron, and VAPID secrets are absent.");
+console.log("Excluded Node standalone packaging for the Workers target only.");
