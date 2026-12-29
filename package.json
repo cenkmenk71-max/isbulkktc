@@ -58,7 +58,8 @@
     "build:vinext": "vite build",
     "start:vinext": "vite preview",
     "build:cloudflare": "bash scripts/cloudflare/build.sh",
-    "deploy:cloudflare": "bash scripts/cloudflare/deploy.sh"
+    "deploy:cloudflare": "bash scripts/cloudflare/deploy.sh",
+    "typecheck:cloudflare": "tsc --noEmit -p tsconfig.cloudflare.json"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
