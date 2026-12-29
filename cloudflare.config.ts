@@ -1,27 +1,32 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
 import { createWorkersResponseStoreSelfContainedConfig } from "@vinext/cloudflare/cache/config";
 
-const workerName = "isbulkktc-qa";
+const buildBranch =
+  process.env.WORKERS_CI_BRANCH ??
+  process.env.GITHUB_REF_NAME ??
+  "staging";
+const buildEnvironment =
+  process.env.BUILD_ENVIRONMENT ??
+  (buildBranch === "main" ? "production" : "staging");
+const isProductionBuild = buildEnvironment === "production";
+const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";
+const responseStoreBucket = isProductionBuild
+  ? "isbulkktc-next-cache"
+  : "isbulkktc-qa-cache";
 const responseStore = await createWorkersResponseStoreSelfContainedConfig({
   worker: workerName,
-  bucket: "isbulkktc-qa-cache",
+  bucket: responseStoreBucket,
 });
 const appUrl =
   process.env.APP_URL ??
-  `https://${workerName}.muhammedali-kahraman.workers.dev`;
+  (isProductionBuild
+    ? "https://isbulkktc.com"
+    : `https://${workerName}.muhammedali-kahraman.workers.dev`);
 const buildCommit =
   process.env.WORKERS_CI_COMMIT_SHA ??
   process.env.GITHUB_SHA ??
   process.env.BUILD_COMMIT_SHA ??
   "local";
-const buildBranch =
-  process.env.WORKERS_CI_BRANCH ??
-  process.env.GITHUB_REF_NAME ??
-  process.env.BUILD_ENVIRONMENT ??
-  "staging";
-const buildEnvironment =
-  process.env.BUILD_ENVIRONMENT ??
-  (buildBranch === "main" ? "production" : "staging");
 
 const workerEnv = {
   ASSETS: bindings.assets(),
@@ -200,7 +205,7 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-29",
     compatibilityFlags: ["nodejs_compat"],
-    workersDev: true,
+    workersDev: !isProductionBuild,
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",

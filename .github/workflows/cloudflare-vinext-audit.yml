@@ -142,7 +142,11 @@ jobs:
             exit 1
           }
 
-          require_literal 'const workerName = "isbulkktc-qa";' cloudflare.config.ts
+          require_literal 'const isProductionBuild = buildEnvironment === "production";' cloudflare.config.ts
+          require_literal 'const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";' cloudflare.config.ts
+          require_literal '"isbulkktc-next-cache"' cloudflare.config.ts
+          require_literal '"isbulkktc-qa-cache"' cloudflare.config.ts
+          require_literal 'workersDev: !isProductionBuild' cloudflare.config.ts
           require_literal 'entrypoint: "vinext/server/fetch-handler"' cloudflare.config.ts
           require_literal 'ASSETS: bindings.assets()' cloudflare.config.ts
           require_literal 'IMAGES: bindings.images()' cloudflare.config.ts
@@ -221,7 +225,7 @@ jobs:
             exit 1
           fi
           grep -Fq 'createWorkersResponseStoreSelfContainedConfig' cloudflare.config.ts
-          grep -Fq 'bucket: "isbulkktc-qa-cache"' cloudflare.config.ts
+          grep -Fq 'const responseStoreBucket = isProductionBuild' cloudflare.config.ts
           grep -Fq 'responseStoreAdapter' vite.config.ts
           grep -Fq 'env.ASSETS' cf-dry-run.log
           grep -Fq 'env.IMAGES' cf-dry-run.log

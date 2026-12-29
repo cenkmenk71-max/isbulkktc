@@ -14,8 +14,21 @@ if [[ ! -x node_modules/.bin/cf ]]; then
   exit 1
 fi
 
-# This Worker must never be attached to production hostnames or routes.
-# Cloudflare config deliberately publishes only isbulkktc-qa on workers.dev.
+build_environment="${BUILD_ENVIRONMENT:-staging}"
+if [[ "$build_environment" == "production" && "${CF_DRY_RUN:-0}" != "1" ]]; then
+  if [[ "${CF_ALLOW_PRODUCTION_DEPLOY:-0}" != "1" ]]; then
+    echo "Production deploy is blocked. Set CF_ALLOW_PRODUCTION_DEPLOY=1 only after the release gates and rollback checks are approved." >&2
+    exit 1
+  fi
+  if [[ "${APP_URL:-}" != "https://isbulkktc.com" || "${NEXT_PUBLIC_APP_URL:-}" != "https://isbulkktc.com" ]]; then
+    echo "Production deploy requires APP_URL and NEXT_PUBLIC_APP_URL to equal https://isbulkktc.com." >&2
+    exit 1
+  fi
+fi
+
+# The Cloudflare config selects separate Worker names and R2 buckets by
+# BUILD_ENVIRONMENT. QA remains on isbulkktc-qa/isbulkktc-qa-cache; production
+# is isolated on isbulkktc/isbulkktc-next-cache and needs an explicit deploy gate.
 secret_file="$(mktemp "$ROOT_DIR/.cf-deploy-secrets.XXXXXX.json")"
 cleanup() {
   rm -f "$secret_file"
