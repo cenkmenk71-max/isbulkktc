@@ -18,9 +18,14 @@ const buildEnvironment =
   process.env.BUILD_ENVIRONMENT ??
   (buildBranch === "main" ? "production" : "staging");
 
+const optionalSecret = (value: string | undefined) =>
+  value ? bindings.secret() : undefined;
+
 const workerEnv = {
   ASSETS: bindings.assets(),
   IMAGES: bindings.images(),
+
+  // Supabase public client/auth configuration.
   NEXT_PUBLIC_SUPABASE_URL: bindings.text(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   ),
@@ -32,14 +37,142 @@ const workerEnv = {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
       "",
   ),
+
+  // Public application configuration (also supplied at build time for Next.js).
+  NEXT_PUBLIC_APP_URL: bindings.text(
+    process.env.NEXT_PUBLIC_APP_URL ?? appUrl,
+  ),
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: bindings.text(
+    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "",
+  ),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: bindings.text(
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "",
+  ),
+  NEXT_PUBLIC_SOCIAL_INSTAGRAM_URL: bindings.text(
+    process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM_URL ?? "",
+  ),
+  NEXT_PUBLIC_SOCIAL_FACEBOOK_URL: bindings.text(
+    process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK_URL ?? "",
+  ),
+  NEXT_PUBLIC_SOCIAL_LINKEDIN_URL: bindings.text(
+    process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN_URL ?? "",
+  ),
+  NEXT_PUBLIC_SOCIAL_YOUTUBE_URL: bindings.text(
+    process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE_URL ?? "",
+  ),
+  NEXT_PUBLIC_SOCIAL_X_URL: bindings.text(
+    process.env.NEXT_PUBLIC_SOCIAL_X_URL ?? "",
+  ),
+  NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: bindings.text(
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? "",
+  ),
+  NEXT_PUBLIC_BING_SITE_VERIFICATION: bindings.text(
+    process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ?? "",
+  ),
+  NEXT_PUBLIC_YANDEX_SITE_VERIFICATION: bindings.text(
+    process.env.NEXT_PUBLIC_YANDEX_SITE_VERIFICATION ?? "",
+  ),
+
+  // Non-secret server configuration.
   APP_URL: bindings.text(appUrl),
+  RESEND_FROM_EMAIL: bindings.text(process.env.RESEND_FROM_EMAIL ?? ""),
+  SALES_CONTACT_EMAIL: bindings.text(
+    process.env.SALES_CONTACT_EMAIL ?? "",
+  ),
+  FEEDBACK_INBOX_EMAIL: bindings.text(
+    process.env.FEEDBACK_INBOX_EMAIL ?? "",
+  ),
+  SALES_INBOX_EMAIL: bindings.text(process.env.SALES_INBOX_EMAIL ?? ""),
+  AUTH_OAUTH_PROVIDERS: bindings.text(
+    process.env.AUTH_OAUTH_PROVIDERS ?? "",
+  ),
+  SUPPORT_AI_PROVIDER: bindings.text(
+    process.env.SUPPORT_AI_PROVIDER ?? "gemini",
+  ),
+  SUPPORT_AI_MODEL: bindings.text(process.env.SUPPORT_AI_MODEL ?? ""),
+  SUPPORT_AI_BASE_URL: bindings.text(process.env.SUPPORT_AI_BASE_URL ?? ""),
+  GEMINI_CV_MODEL: bindings.text(
+    process.env.GEMINI_CV_MODEL ?? "gemini-3.8-flash",
+  ),
+  GEMINI_CV_FALLBACK_MODEL: bindings.text(
+    process.env.GEMINI_CV_FALLBACK_MODEL ?? "gemini-3.6-flash",
+  ),
+  GROQ_CV_MODEL: bindings.text(
+    process.env.GROQ_CV_MODEL ?? "openai/gpt-oss-20b",
+  ),
+  GROQ_CV_VISION_MODEL: bindings.text(
+    process.env.GROQ_CV_VISION_MODEL ?? "qwen/qwen3.8-27b",
+  ),
+  VAPID_PUBLIC_KEY: bindings.text(process.env.VAPID_PUBLIC_KEY ?? ""),
+  VAPID_SUBJECT: bindings.text(
+    process.env.VAPID_SUBJECT ?? "mailto:info@isbulkktc.com",
+  ),
+  META_WHATSAPP_PHONE_NUMBER_ID: bindings.text(
+    process.env.META_WHATSAPP_PHONE_NUMBER_ID ?? "",
+  ),
+  META_WHATSAPP_API_VERSION: bindings.text(
+    process.env.META_WHATSAPP_API_VERSION ?? "v27.0",
+  ),
+  META_WHATSAPP_APPLICATION_TEMPLATE_NAME: bindings.text(
+    process.env.META_WHATSAPP_APPLICATION_TEMPLATE_NAME ?? "",
+  ),
+  META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE: bindings.text(
+    process.env.META_WHATSAPP_APPLICATION_TEMPLATE_LANGUAGE ?? "tr",
+  ),
+  META_WHATSAPP_TEMPLATE_APPROVED: bindings.text(
+    process.env.META_WHATSAPP_TEMPLATE_APPROVED ?? "false",
+  ),
+  MARKETING_CAMPAIGN_CONSENT_READY: bindings.text(
+    process.env.MARKETING_CAMPAIGN_CONSENT_READY ?? "false",
+  ),
+
   BUILD_COMMIT_SHA: bindings.text(buildCommit),
   BUILD_ENVIRONMENT: bindings.text(buildEnvironment),
-  ...(process.env.SUPABASE_SERVICE_ROLE_KEY
-    ? { SUPABASE_SERVICE_ROLE_KEY: bindings.secret() }
+
+  // Optional credentials are declared only when supplied by the isolated
+  // staging build. cf deploy transfers these from its temporary secrets file
+  // as encrypted Worker secrets; no credential is stored in this source file.
+  ...(optionalSecret(process.env.SUPABASE_SERVICE_ROLE_KEY)
+    ? { SUPABASE_SERVICE_ROLE_KEY: optionalSecret(process.env.SUPABASE_SERVICE_ROLE_KEY) }
     : {}),
-  ...(process.env.PUSH_CRON_SECRET
-    ? { PUSH_CRON_SECRET: bindings.secret() }
+  ...(optionalSecret(process.env.PUSH_CRON_SECRET)
+    ? { PUSH_CRON_SECRET: optionalSecret(process.env.PUSH_CRON_SECRET) }
+    : {}),
+  ...(optionalSecret(process.env.RESEND_API_KEY)
+    ? { RESEND_API_KEY: optionalSecret(process.env.RESEND_API_KEY) }
+    : {}),
+  ...(optionalSecret(process.env.RESEND_WEBHOOK_SECRET)
+    ? { RESEND_WEBHOOK_SECRET: optionalSecret(process.env.RESEND_WEBHOOK_SECRET) }
+    : {}),
+  ...(optionalSecret(process.env.ENGAGEMENT_CRON_SECRET)
+    ? { ENGAGEMENT_CRON_SECRET: optionalSecret(process.env.ENGAGEMENT_CRON_SECRET) }
+    : {}),
+  ...(optionalSecret(process.env.MARKETING_CRON_SECRET)
+    ? { MARKETING_CRON_SECRET: optionalSecret(process.env.MARKETING_CRON_SECRET) }
+    : {}),
+  ...(optionalSecret(process.env.ENGAGEMENT_UNSUBSCRIBE_SECRET)
+    ? { ENGAGEMENT_UNSUBSCRIBE_SECRET: optionalSecret(process.env.ENGAGEMENT_UNSUBSCRIBE_SECRET) }
+    : {}),
+  ...(optionalSecret(process.env.SUPPORT_AI_API_KEY)
+    ? { SUPPORT_AI_API_KEY: optionalSecret(process.env.SUPPORT_AI_API_KEY) }
+    : {}),
+  ...(optionalSecret(process.env.GEMINI_API_KEY)
+    ? { GEMINI_API_KEY: optionalSecret(process.env.GEMINI_API_KEY) }
+    : {}),
+  ...(optionalSecret(process.env.GROQ_API_KEY)
+    ? { GROQ_API_KEY: optionalSecret(process.env.GROQ_API_KEY) }
+    : {}),
+  ...(optionalSecret(process.env.VAPID_PRIVATE_KEY)
+    ? { VAPID_PRIVATE_KEY: optionalSecret(process.env.VAPID_PRIVATE_KEY) }
+    : {}),
+  ...(optionalSecret(process.env.META_WHATSAPP_ACCESS_TOKEN)
+    ? { META_WHATSAPP_ACCESS_TOKEN: optionalSecret(process.env.META_WHATSAPP_ACCESS_TOKEN) }
+    : {}),
+  ...(optionalSecret(process.env.META_WHATSAPP_APP_SECRET)
+    ? { META_WHATSAPP_APP_SECRET: optionalSecret(process.env.META_WHATSAPP_APP_SECRET) }
+    : {}),
+  ...(optionalSecret(process.env.META_WHATSAPP_VERIFY_TOKEN)
+    ? { META_WHATSAPP_VERIFY_TOKEN: optionalSecret(process.env.META_WHATSAPP_VERIFY_TOKEN) }
     : {}),
 };
 
