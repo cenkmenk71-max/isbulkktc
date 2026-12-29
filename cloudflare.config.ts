@@ -1,6 +1,11 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
+import { createWorkersResponseStoreSelfContainedConfig } from "@vinext/cloudflare/cache/config";
 
 const workerName = "isbulkktc-qa";
+const responseStore = await createWorkersResponseStoreSelfContainedConfig({
+  worker: workerName,
+  bucket: "isbulkktc-next-cache",
+});
 const appUrl =
   process.env.APP_URL ??
   `https://${workerName}.muhammedali-kahraman.workers.dev`;
@@ -175,6 +180,7 @@ const workerEnv = {
 
 export default defineConfig({
   worker: defineWorker({
+    ...responseStore,
     name: workerName,
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-29",
@@ -204,6 +210,27 @@ export default defineConfig({
         "!/isbulkktcada1d9ce6917a3363df4ff8fccc7629a.txt",
       ],
     },
-    env: workerEnv,
+    env: {
+      ...workerEnv,
+      ...responseStore.env,
+    },
+    exports: {
+      ...responseStore.exports,
+    },
+    observability: {
+      enabled: true,
+      redactQueryString: true,
+      logs: {
+        enabled: true,
+        headSamplingRate: 0.1,
+        invocationLogs: true,
+        persist: true,
+      },
+      traces: {
+        enabled: true,
+        headSamplingRate: 0.05,
+        persist: true,
+      },
+    },
   }),
 });

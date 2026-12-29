@@ -151,12 +151,8 @@ jobs:
           require_literal '"!/logos/*"' cloudflare.config.ts
 
           forbidden=(
-            "R2Bucket"
             "kv_namespaces"
-            "DurableObject"
-            "bindings.r2("
             "bindings.kv("
-            "durableObject("
             "domains:"
             "triggers:"
             "routes:"
@@ -214,12 +210,16 @@ jobs:
           set -o pipefail
           bash scripts/cloudflare/deploy.sh 2>&1 | tee cf-dry-run.log
 
-          # The package must contain static assets and Cloudflare Images, without
-          # billable KV, R2 or Durable Object storage bindings.
-          if grep -Eiq 'env\.(CACHE|R2|KV)|Durable Object|R2 bucket|KV Namespace|kv_namespaces' cf-dry-run.log; then
-            echo "::error::The dry-run package unexpectedly contains persistent storage."
+          # The package must contain static assets, Cloudflare Images, and the
+          # approved R2-backed Response Store with its SQLite Durable Object.
+          # KV is deliberately not enabled.
+          if grep -Eiq 'KV Namespace|kv_namespaces' cf-dry-run.log; then
+            echo "::error::The dry-run package unexpectedly contains a KV binding."
             exit 1
           fi
+          grep -Fq 'createWorkersResponseStoreSelfContainedConfig' cloudflare.config.ts
+          grep -Fq 'bucket: "isbulkktc-next-cache"' cloudflare.config.ts
+          grep -Fq 'responseStoreAdapter' vite.config.ts
           grep -Fq 'env.ASSETS' cf-dry-run.log
           grep -Fq 'env.IMAGES' cf-dry-run.log
           grep -Fq 'NEXT_PUBLIC_SUPABASE_URL' cf-dry-run.log
