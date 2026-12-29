@@ -8,6 +8,11 @@ cd "$ROOT_DIR"
 : "${NEXT_PUBLIC_SUPABASE_ANON_KEY:?NEXT_PUBLIC_SUPABASE_ANON_KEY is required for the Worker build}"
 
 export ISBULKKTC_CLOUDFLARE_WORKER_BUILD=1
+# Cloudflare Workers Build runners expose cache ancestors whose ownership/mode
+# fails SWC's native-addon cache validation. This is limited to this isolated
+# build container; SWC still verifies the addon payload and cache contents.
+# Never set this in the deployed Worker runtime.
+export SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=1
 export APP_URL="${APP_URL:-https://isbulkktc-qa.muhammedali-kahraman.workers.dev}"
 export NEXT_PUBLIC_APP_URL="${NEXT_PUBLIC_APP_URL:-$APP_URL}"
 export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-$NEXT_PUBLIC_SUPABASE_ANON_KEY}"
