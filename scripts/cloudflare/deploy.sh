@@ -10,13 +10,12 @@ if [[ ! -d .cloudflare/output/v1 ]]; then
 fi
 
 if [[ ! -x node_modules/.bin/cf ]]; then
-  echo "The pinned Cloudflare CLI is missing. Run scripts/cloudflare/build.sh first." >&2
+  echo "The pinned Cloudflare CLI is missing. Run scripts/cloudflare/install-tools.sh first." >&2
   exit 1
 fi
 
-# cf reads secret values from a local JSON file. Build secrets are injected
-# by Workers Builds, copied into a mode-0600 temporary file, and never logged
-# or committed. Files are removed even when deployment fails.
+# This Worker must never be attached to production hostnames or routes.
+# Cloudflare config deliberately publishes only isbulkktc-qa on workers.dev.
 secret_file="$(mktemp "$ROOT_DIR/.cf-deploy-secrets.XXXXXX.json")"
 cleanup() {
   rm -f "$secret_file"
@@ -30,12 +29,6 @@ const [, , path] = process.argv;
 const names = [
   "SUPABASE_SERVICE_ROLE_KEY",
   "PUSH_CRON_SECRET",
-  "RESEND_API_KEY",
-  "VAPID_PRIVATE_KEY",
-  "WHATSAPP_ACCESS_TOKEN",
-  "WHATSAPP_APP_SECRET",
-  "TURNSTILE_SECRET_KEY",
-  "STRIPE_SECRET_KEY",
 ];
 const secrets = {};
 for (const name of names) {
@@ -55,8 +48,12 @@ process.stdout.write(String(Object.keys(values).length));
 NODE
 )"
 
-if [[ "$secret_count" -gt 0 ]]; then
-  node_modules/.bin/cf deploy --prebuilt --secrets-file "$secret_file"
-else
-  node_modules/.bin/cf deploy --prebuilt
+args=(deploy --prebuilt)
+if [[ "${CF_DRY_RUN:-0}" == "1" ]]; then
+  args+=(--dry-run)
 fi
+if [[ "$secret_count" -gt 0 ]]; then
+  args+=(--secrets-file "$secret_file")
+fi
+
+node_modules/.bin/cf "${args[@]}"
