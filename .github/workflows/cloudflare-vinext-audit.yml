@@ -421,6 +421,14 @@ jobs:
 
           echo "Runtime compatibility smoke passed: public content, local image transform, WhatsApp fail-closed, unauthenticated push 401, authenticated push dispatch 200."
 
+          # Keep image-optimization contract tests on the production-like Worker
+          # build above. The test-only build below deliberately sets
+          # images.unoptimized=true to avoid hundreds of local transforms; the
+          # same optimizer assertions must not run against that different profile.
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
+          PLAYWRIGHT_EXTERNAL_SERVER=1 \
+            bun run test:e2e -- --project=chromium --grep "homepage cycles through local district photos|homepage requests hero image variants for high-density screens|every page hero uses its own uploaded photo|sector cards use the matching optimized photos in both locales"
+
           # Reuse the production E2E suite against the actual Workerd-backed preview.
           # PLAYWRIGHT_EXTERNAL_SERVER prevents Playwright from starting the Next.js server.
           # The optimized production-like preview above has already exercised
@@ -477,7 +485,7 @@ jobs:
 
           PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
           PLAYWRIGHT_EXTERNAL_SERVER=1 \
-            bun run test:e2e -- --project=chromium
+            bun run test:e2e -- --project=chromium --grep-invert "homepage cycles through local district photos|homepage requests hero image variants for high-density screens|every page hero uses its own uploaded photo|sector cards use the matching optimized photos in both locales"
 
       - name: Stop isolated local Supabase stack
         if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
