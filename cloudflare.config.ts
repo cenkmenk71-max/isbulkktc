@@ -205,7 +205,7 @@ export default defineConfig({
   worker: defineWorker({
     ...responseStore,
     name: workerName,
-    entrypoint: "worker/index.ts",
+    entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-12-29",
     compatibilityFlags: ["nodejs_compat"],
     workersDev: !isProductionBuild,
