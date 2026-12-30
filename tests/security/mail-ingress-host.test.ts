@@ -23,7 +23,8 @@ test("the dedicated mail host runs Proxy on every path, including API and static
   assert.ok(proxySource.includes('source: "/:path*"'));
   assert.ok(proxySource.includes("locale: false"));
   assert.ok(proxySource.includes(escapedHostMatcher));
-  assert.ok(proxySource.includes("isMailIngressHost(request.nextUrl.hostname)"));
+  assert.ok(proxySource.includes("const hostname = request.nextUrl.hostname;"));
+  assert.ok(proxySource.includes("isMailIngressHost(hostname)"));
   assert.ok(proxySource.includes("isAllowedMailIngressRequest(request.method, pathname)"));
 });
 
