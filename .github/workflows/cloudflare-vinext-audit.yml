@@ -157,7 +157,6 @@ jobs:
           require_literal 'process.env.CLOUDFLARE_CRON_ENABLED === "true"' cloudflare.config.ts
           require_literal 'isProductionBuild && enableProductionCron' cloudflare.config.ts
           require_literal 'triggers.scheduled({ schedule: "*/5 * * * *" })' cloudflare.config.ts
-          require_literal 'triggers.scheduled({ schedule: "*/5 * * * *" })' cloudflare.config.ts
           require_literal 'triggers: workerTriggers' cloudflare.config.ts
           require_literal 'createScheduledHandler' worker/index.ts
           require_literal '/api/push/dispatch' worker/cron.ts
