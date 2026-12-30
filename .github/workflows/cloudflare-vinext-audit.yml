@@ -151,7 +151,12 @@ jobs:
           require_literal 'const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";' cloudflare.config.ts
           require_literal '"isbulkktc-next-cache"' cloudflare.config.ts
           require_literal '"isbulkktc-qa-cache"' cloudflare.config.ts
-          require_literal 'workersDev: !isProductionBuild' cloudflare.config.ts
+          require_literal 'workersDev: true' cloudflare.config.ts
+          require_literal 'MAIL_INGRESS_WORKERS_DEV_HOST: bindings.text(' cloudflare.config.ts
+          require_literal '"isbulkktc.muhammedali-kahraman.workers.dev"' cloudflare.config.ts
+          require_literal 'isAllowedWorkersDevIngressRequest' worker/index.ts
+          require_literal 'if (!expectedIngressHost)' worker/index.ts
+          require_literal 'isWorkersDevMailIngressHost' worker/index.ts
           require_literal 'entrypoint: "./worker/index.ts"' cloudflare.config.ts
           require_literal 'const enableProductionCron =' cloudflare.config.ts
           require_literal 'process.env.CLOUDFLARE_CRON_ENABLED === "true"' cloudflare.config.ts
@@ -195,7 +200,8 @@ jobs:
             CRON_SECRET \
             NOTIFICATION_CRON_SECRET \
             CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET \
-            PUSH_CRON_SECRET; do
+            PUSH_CRON_SECRET \
+            MAIL_INGRESS_WORKERS_DEV_HOST; do
             grep -Fq "$binding" cloudflare.config.ts
           done
           test -n "${NEXT_PUBLIC_SUPABASE_URL:-}"
