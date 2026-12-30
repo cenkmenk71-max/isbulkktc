@@ -408,11 +408,10 @@ test("a target-lookup error leaves the row unmarked so it is retried", async () 
     const body = await res.json();
 
     assert.equal(body.failed, 1);
-    assert.deepEqual(
-      rpcCalls("finish_application_push_notification"),
-      [],
-      "an unmarked row is claimed again on the next run",
-    );
+    const releases = rpcCalls("finish_application_push_notification");
+    assert.equal(releases.length, 1, "the failed lookup must release its durable lease");
+    assert.equal(releases[0].args._notification_id, row.notification_id);
+    assert.equal(releases[0].args._delivered, false);
     assert.deepEqual(sentPayloads, []);
   } finally {
     restore();
