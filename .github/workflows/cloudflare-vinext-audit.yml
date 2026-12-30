@@ -267,6 +267,12 @@ jobs:
         run: |
           set -euo pipefail
 
+          # The vinext preview is bound to loopback, so SSR canonical URLs,
+          # sitemap entries, auth redirects and image URLs must use the same
+          # origin. The earlier GITHUB_ENV values target the remote QA Worker.
+          export APP_URL="http://127.0.0.1:4173"
+          export NEXT_PUBLIC_APP_URL="$APP_URL"
+
           bun run start:vinext -- --host 127.0.0.1 --port 4173 --strictPort \
             > /tmp/isbulkktc-vinext-preview.log 2>&1 &
           preview_pid=$!
