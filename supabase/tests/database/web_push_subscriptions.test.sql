@@ -6,7 +6,7 @@ begin;
 delete from public.notification_email_outbox;
 delete from public.notifications;
 
-select plan(72);
+select plan(73);
 
 -- Web Push tables are capability storage: an endpoint plus its two keys is
 -- enough to deliver a notification to a device. The whole client surface is
