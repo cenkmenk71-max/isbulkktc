@@ -6,8 +6,15 @@ export const revalidate = 0;
 export const maxDuration = 60;
 
 async function dispatch(request: Request) {
-  const secret = process.env.CRON_SECRET ?? process.env.NOTIFICATION_CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  const authorization = request.headers.get("authorization");
+  const acceptedSecrets = [
+    process.env.CRON_SECRET,
+    process.env.NOTIFICATION_CRON_SECRET,
+  ].filter((secret): secret is string => Boolean(secret));
+  if (
+    !authorization ||
+    !acceptedSecrets.some((secret) => authorization === `Bearer ${secret}`)
+  ) {
     return jsonNoStore({ message: "Unauthorized" }, { status: 401 });
   }
 
