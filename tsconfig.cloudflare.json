@@ -3,11 +3,15 @@
   "compilerOptions": {
     "incremental": false,
     "plugins": [],
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "cloudflare.config.ts",
-    "vite.config.ts"
+    "vite.config.ts",
+    "worker/index.ts",
+    "worker/cron.ts"
   ],
   "exclude": [
     "node_modules"
