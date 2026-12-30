@@ -152,7 +152,7 @@ jobs:
           require_literal '"isbulkktc-next-cache"' cloudflare.config.ts
           require_literal '"isbulkktc-qa-cache"' cloudflare.config.ts
           require_literal 'workersDev: !isProductionBuild' cloudflare.config.ts
-          require_literal 'entrypoint: "worker/index.ts"' cloudflare.config.ts
+          require_literal 'entrypoint: "./worker/index.ts"' cloudflare.config.ts
           require_literal 'const workerTriggers = isProductionBuild' cloudflare.config.ts
           require_literal 'triggers.scheduled({ schedule: "*/5 * * * *" })' cloudflare.config.ts
           require_literal 'triggers: workerTriggers' cloudflare.config.ts
