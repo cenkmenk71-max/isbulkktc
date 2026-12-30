@@ -177,5 +177,18 @@ export const config = {
       locale: false,
       has: [{ type: "host", value: "^hooks\\.isbulkktc\\.com\\.?$" }],
     },
+    {
+      // The production workers.dev hostname is a restricted machine-ingress
+      // endpoint, not a second public website. Match all paths so Proxy can
+      // return 404 for every route outside its exact POST allowlist.
+      source: "/:path*",
+      locale: false,
+      has: [
+        {
+          type: "host",
+          value: "^isbulkktc\\.muhammedali-kahraman\\.workers\\.dev\\.?$",
+        },
+      ],
+    },
   ],
 };
