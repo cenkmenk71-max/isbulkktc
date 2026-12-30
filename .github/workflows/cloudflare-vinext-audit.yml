@@ -374,14 +374,33 @@ jobs:
           const html = await page.text();
           const match = html.match(/src=["']([^"']*\/_next\/image\?[^"']*)["']/);
           if (!match) throw new Error("Homepage did not render a local optimized image URL");
-          const imageUrl = match[1].replaceAll("&amp;", "&");
-          const image = await fetch(new URL(imageUrl, origin));
+          const imageUrl = new URL(match[1].replaceAll("&amp;", "&"), origin);
+          const source = imageUrl.searchParams.get("url") ?? "";
+          const quality = imageUrl.searchParams.get("q");
+          const width = Number(imageUrl.searchParams.get("w"));
+          if (
+            imageUrl.pathname !== "/_next/image" ||
+            !source.startsWith("/_next/static/media/") ||
+            quality !== "90" ||
+            !Number.isInteger(width) ||
+            width <= 0
+          ) {
+            throw new Error("Worker image URL does not preserve the expected source, quality=90 and responsive width contract");
+          }
+          const image = await fetch(imageUrl, {
+            headers: { Accept: "image/avif,image/webp,*/*" }
+          });
           const contentType = image.headers.get("content-type") ?? "";
           const bytes = await image.arrayBuffer();
-          if (!image.ok || !contentType.startsWith("image/") || bytes.byteLength < 100) {
+          if (
+            !image.ok ||
+            !/^image\/(?:avif|webp)$/.test(contentType) ||
+            bytes.byteLength < 100 ||
+            bytes.byteLength > 2_500_000
+          ) {
             throw new Error(`Image optimization failed: HTTP ${image.status}, ${contentType}, ${bytes.byteLength} bytes`);
           }
-          process.stdout.write(`Cloudflare Images local smoke passed: HTTP ${image.status}, ${contentType}, ${bytes.byteLength} bytes\\n`);
+          process.stdout.write(`Cloudflare Images single-transform smoke passed: HTTP ${image.status}, ${contentType}, width=${width}, quality=${quality}, ${bytes.byteLength} bytes\\n`);
           NODE
 
           whatsapp_status="$(curl --silent --show-error --output /tmp/isbulkktc-whatsapp.json \
@@ -421,13 +440,10 @@ jobs:
 
           echo "Runtime compatibility smoke passed: public content, local image transform, WhatsApp fail-closed, unauthenticated push 401, authenticated push dispatch 200."
 
-          # Keep image-optimization contract tests on the production-like Worker
-          # build above. The test-only build below deliberately sets
-          # images.unoptimized=true to avoid hundreds of local transforms; the
-          # same optimizer assertions must not run against that different profile.
-          PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
-          PLAYWRIGHT_EXTERNAL_SERVER=1 \
-            bun run test:e2e -- --project=chromium --workers=1 --grep "homepage cycles through local district photos|homepage requests hero image variants for high-density screens|every page hero uses its own uploaded photo|sector cards use the matching optimized photos in both locales"
+          # Keep the optimized Worker profile bounded to one transformation.
+          # Cloudflare's offline Images simulator is intentionally low-fidelity;
+          # the full image mapping and UI checks run below against the original
+          # static assets, while normal Next.js CI retains the browser optimizer suite.
 
           # Reuse the production E2E suite against the actual Workerd-backed preview.
           # PLAYWRIGHT_EXTERNAL_SERVER prevents Playwright from starting the Next.js server.
@@ -483,9 +499,10 @@ jobs:
           process.stdout.write(`E2E static image smoke passed: HTTP ${image.status}, ${contentType}, ${bytes.byteLength} bytes\\n`);
           NODE
 
+          ISBULKKTC_CLOUDFLARE_E2E=1 \
           PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
           PLAYWRIGHT_EXTERNAL_SERVER=1 \
-            bun run test:e2e -- --project=chromium --grep-invert "homepage cycles through local district photos|homepage requests hero image variants for high-density screens|every page hero uses its own uploaded photo|sector cards use the matching optimized photos in both locales"
+            bun run test:e2e -- --project=chromium
 
       - name: Stop isolated local Supabase stack
         if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
