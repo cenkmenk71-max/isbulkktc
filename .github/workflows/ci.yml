@@ -131,7 +131,7 @@ jobs:
           # Remove any leftover Supabase containers from a previous run.
           docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
           # Kill any process still holding the Supabase ports.
-          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 2>/dev/null || true
+          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 54324/tcp 2>/dev/null || true
 
       # Studio (web UI) and imgproxy (image resizing) are used by no test, but
       # every job pulls them — the largest images and the fastest way to hit the
@@ -238,7 +238,7 @@ jobs:
           # Remove any leftover Supabase containers from a previous run.
           docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
           # Kill any process still holding the Supabase ports.
-          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 2>/dev/null || true
+          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 54324/tcp 2>/dev/null || true
 
       - name: Start the seeded local Supabase stack
         id: supabase_start
