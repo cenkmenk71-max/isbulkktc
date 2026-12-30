@@ -21,30 +21,43 @@ Move the two production delivery schedules from Vercel Cron to the custom Cloudf
 5. The production Worker is deployed with cron disabled and the HTTP app is validated before public routing.
 6. Confirm the actual Workers plan and per-request/Cron CPU limits before enabling traffic. Cloudflare documents a 10 ms CPU limit on Workers Free and 5 minutes by default on Workers Paid; scheduled invocations have a 15-minute wall-time ceiling. Measure representative SSR, image and cron workloads on the actual plan rather than assuming `usage_model: standard` establishes the account tier. The connected Cloudflare grant currently cannot read billing (`billing:read`), so plan/usage and the first Response Store provisioning costs still require owner-side verification. Document rollback and cost/usage approval.
 
-## Domain cutover
+## Domain and machine-ingress cutover
 
-The daily `.github/workflows/candidate-job-announcements.yml` remains a separate GitHub Actions workflow and posts to `hooks.isbulkktc.com/api/email/engagement-digest`. Keep its dedicated bearer secret and consent gate independent from the five-minute Worker cron. `CANDIDATE_JOB_ANNOUNCEMENTS_READY` is currently `false`; do not enable it until the consent schema, recipient RPC and unsubscribe behavior are verified against the correct İşBul database.
+The production Worker has two distinct entry surfaces:
 
+1. Public application hosts use Cloudflare Worker Custom Domains:
+   - `isbulkktc.com` — public production origin.
+   - `www.isbulkktc.com` — canonical redirect host; the existing Next redirect must issue a permanent redirect to the apex.
+2. Server-to-server callbacks use the exact production workers.dev host:
+   - `isbulkktc.muhammedali-kahraman.workers.dev`
 
-The production Worker must receive four application hostnames after the application artifact is deployed and verified:
+The production workers.dev host is **not a second public website**. `workersDev` is enabled, but `worker/index.ts` and `src/proxy.ts` fail closed and allow only exact POST requests to:
+- `/api/email/acquisition-campaign` — Bearer-protected acquisition dispatch.
+- `/api/email/engagement-digest` — Bearer-protected candidate campaign dispatch.
+- `/api/email/resend-webhook` — Svix-signed Resend webhook.
+- `/api/push/dispatch` — Bearer-protected Web Push dispatch.
 
-- `isbulkktc.com` — public production origin.
-- `www.isbulkktc.com` — canonical-host redirect path to the apex.
-- `hooks.isbulkktc.com` — mail-ingress origin; `src/proxy.ts` allows only the exact authenticated POST routes on this host.
-- `mta-sts.isbulkktc.com` — serves `/.well-known/mta-sts.txt` for RFC 8461.
+Every other workers.dev path, method, page, API, asset, or unknown host is rejected with a private no-store 404. The worker entrypoint also returns 503 in Production if the expected ingress hostname binding is missing. QA's workers.dev preview remains the isolated full QA application and has no separate production ingress hostname.
 
-Use Cloudflare **Worker Custom Domains** for these exact hostnames after the Production Worker is READY. Cloudflare creates the necessary DNS records and TLS certificates for a Custom Domain. Do not attach these hosts to the placeholder Worker. Verify the apex and `www` public pages, the two allowlisted `hooks` POST handlers, and the MTA-STS policy response on the dedicated host. MTA-STS must remain `mode: testing` until reports justify enforcement, and its `mx:` line must continue to match the live inbound MX host `receive-euw1.forge.rmta.net`.
+**Do not attach `hooks.isbulkktc.com` as a Worker Custom Domain in this cutover.** The current `hooks` CNAME is DNS-only by design so GitHub/Resend machine calls bypass the zone's Bot Fight Mode. A read-only live API check confirms Bot Fight Mode is enabled. Cloudflare's Bot Fight Mode cannot be exempted with a custom WAF Skip rule; making `hooks` a proxied Custom Domain could challenge machine clients. Keep the existing hooks DNS record unchanged until all callers are migrated and verified against the restricted workers.dev host. Then update the Resend webhook destination and the candidate-job-announcements GitHub workflow to the workers.dev host; retain each endpoint's existing signature/Bearer and consent checks. Do not turn off Bot Fight Mode to make hooks work.
 
-Preserve the mail DNS records: apex MX, SPF, DKIM, DMARC, `send`, `rsend`, and the `_mta-sts` TXT identifier. The only existing mail-adjacent CNAMEs that change origin in this cutover are `hooks` and `mta-sts`; verify their resulting records and HTTPS behavior individually. Do not bulk-replace zone records.
+The daily `.github/workflows/candidate-job-announcements.yml` remains a separate GitHub Actions workflow. It must use the restricted workers.dev `/api/email/engagement-digest` endpoint when migrated. Keep its dedicated bearer secret and consent gate independent from the five-minute Worker cron. `CANDIDATE_JOB_ANNOUNCEMENTS_READY` is currently `false`; do not enable it until the consent schema, recipient RPC and unsubscribe behavior are verified against the correct İşBul database.
+
+### MTA-STS is a separate mail-origin gate
+
+`mta-sts.isbulkktc.com` currently has a DNS-only CNAME to the Vercel origin. Do not treat it like the callback ingress and do not bulk-move it. A Worker Custom Domain may replace that CNAME only after the actual policy response is tested over public HTTPS with mail-client-compatible requests and confirmed not to receive a Cloudflare challenge. Keep MTA-STS `mode: testing` until reports justify enforcement; its `mx:` line must continue to match the live inbound MX host `receive-euw1.forge.rmta.net`. If Bot Fight Mode challenges compliant policy fetches, do not disable zonewide protection; resolve the origin/plan design before migrating this hostname.
+
+Preserve all other mail DNS records: apex MX, SPF, DKIM, DMARC, `send`, `rsend`, and the `_mta-sts` TXT identifier. Existing CNAME records conflict with Custom Domain attachment at the same hostname; inventory and change each individual name only in the approved cutover. Never bulk-replace zone records.
 
 ## Cutover order
 
-1. Deploy the Production Worker app with cron disabled (`CLOUDFLARE_CRON_ENABLED` unset or `false`) and verify its deployed version and runtime bindings.
-2. Attach the four Worker Custom Domains above, then validate all public routes, canonical redirects, `hooks` auth, MTA-STS and unchanged mail DNS.
-3. In the approved production cutover commit, remove the two Vercel Cron entries from `vercel.json`. Set the GitHub repository variable `CLOUDFLARE_PUSH_CRON_ACTIVE=true` to skip the existing GitHub push fallback. Keep both switches unset until this exact cutover is ready; queued notification rows remain in the database during the handoff.
-4. Deploy the Production Worker with `CLOUDFLARE_CRON_ENABLED=true`. This is the only supported way to create the Cloudflare production five-minute schedule.
-5. Verify the Cloudflare Worker configuration shows exactly one `*/5 * * * *` trigger and check its first scheduled execution/observability logs. Confirm both endpoints complete using synthetic QA/test recipients and there is no duplicate Vercel/GitHub dispatch.
-6. Keep `CLOUDFLARE_CRON_ENABLED` absent/false in every QA and preview build. Keep `CLOUDFLARE_PUSH_CRON_ACTIVE` unset until Cloudflare is actually running the production trigger.
+1. Deploy the Production Worker app with cron disabled (`CLOUDFLARE_CRON_ENABLED` unset or `false`) and verify its deployed version and encrypted runtime bindings.
+2. Verify the production workers.dev host returns 404 for `/`, `/login`, unlisted APIs and non-POST methods, while the four allowlisted POST endpoints reach their own existing authentication/signature checks. Update GitHub callback origins and the Resend webhook URL only after this verification; keep `hooks` DNS-only and unchanged.
+3. Attach only the public apex and `www` Worker Custom Domains after the Production Worker is READY. Verify the apex, permanent `www` redirect, all locales, auth callbacks and public SSR. Keep `mta-sts` separate until its mail-client HTTPS test passes.
+4. In the approved production cutover commit, remove the two Vercel Cron entries from `vercel.json`. Keep the GitHub push fallback active and point `PUSH_DISPATCH_ORIGIN` to the verified restricted workers.dev origin. Queued notification rows remain in the database during the handoff.
+5. Deploy the Production Worker with `CLOUDFLARE_CRON_ENABLED=true`. This creates the Cloudflare production five-minute schedule. Verify exactly one trigger and its first successful scheduled execution.
+6. Only after Cloudflare Cron is confirmed healthy, set the GitHub repository variable `CLOUDFLARE_PUSH_CRON_ACTIVE=true` to skip the 10-minute GitHub push fallback. Never disable the fallback before the replacement schedule is running.
+7. Keep `CLOUDFLARE_CRON_ENABLED` absent/false in every QA and preview build. Keep candidate-job announcements disabled until the separate consent release gate passes.
 
 ## Rollback
 
