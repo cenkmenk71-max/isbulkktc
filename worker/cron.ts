@@ -1,6 +1,8 @@
 export interface CronRuntimeEnv {
   APP_URL?: string;
   NEXT_PUBLIC_APP_URL?: string;
+  BUILD_ENVIRONMENT?: string;
+  MAIL_INGRESS_WORKERS_DEV_HOST?: string;
   CRON_SECRET?: string;
   NOTIFICATION_CRON_SECRET?: string;
   PUSH_CRON_SECRET?: string;
