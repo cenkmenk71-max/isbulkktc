@@ -38,14 +38,20 @@ export default {
     ctx: WorkerContext,
   ): Promise<Response> {
     if (env.BUILD_ENVIRONMENT === "production") {
-      const expectedIngressHost = env.MAIL_INGRESS_WORKERS_DEV_HOST;
-      if (!expectedIngressHost) {
-        console.error("Production Worker machine-ingress hostname is not configured.");
-        return deniedIngressResponse(503);
-      }
-
       const url = new URL(request.url);
-      if (isWorkersDevMailIngressHost(url.hostname, expectedIngressHost)) {
+      // Version/deployment workers.dev URLs may be reachable independently of
+      // the canonical script hostname. Do not let any such hostname fall
+      // through to the full application: only the configured production
+      // machine-ingress hostname may reach its exact POST allowlist.
+      if (url.hostname.endsWith(".workers.dev")) {
+        const expectedIngressHost = env.MAIL_INGRESS_WORKERS_DEV_HOST;
+        if (!expectedIngressHost) {
+          console.error("Production Worker machine-ingress hostname is not configured.");
+          return deniedIngressResponse(503);
+        }
+        if (!isWorkersDevMailIngressHost(url.hostname, expectedIngressHost)) {
+          return deniedIngressResponse(404);
+        }
         if (!isAllowedWorkersDevIngressRequest(request.method, url.pathname)) {
           return deniedIngressResponse(404);
         }
