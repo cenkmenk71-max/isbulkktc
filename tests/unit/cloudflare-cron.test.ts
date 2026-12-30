@@ -113,7 +113,7 @@ test("scheduled dispatch fails closed when an endpoint has no bearer secret", as
   assert.equal(harness.calls.length, 0);
   await assert.rejects(
     harness.waitUntilPromises[0],
-    /Scheduled dispatch failed for:/,
+    /Cloudflare scheduled dispatch failed for:/,
   );
 });
 
