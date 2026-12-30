@@ -33,7 +33,9 @@ test("the restricted workers.dev ingress is matched on every path and fail-close
   assert.ok(proxySource.includes("isAllowedWorkersDevIngressRequest("));
   assert.ok(proxySource.includes(escapedWorkersDevHostMatcher));
   assert.ok(workerSource.includes('env.BUILD_ENVIRONMENT === "production"'));
+  assert.ok(workerSource.includes('url.hostname.endsWith(".workers.dev")'));
   assert.ok(workerSource.includes("if (!expectedIngressHost)"));
+  assert.ok(workerSource.includes("if (!isWorkersDevMailIngressHost(url.hostname, expectedIngressHost))"));
   assert.ok(workerSource.includes("isAllowedWorkersDevIngressRequest(request.method, url.pathname)"));
 });
 
