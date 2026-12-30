@@ -1,5 +1,30 @@
 # Cloudflare denetimi — isbulkktc.com
 
+## Güncel canlı DNS / Worker-route doğrulaması — 30 Aralık 2026
+
+Aşağıdaki değerler Cloudflare DNS API'sinden 30 Aralık 2026 tarihinde salt-okunur olarak yeniden sorgulanmıştır. Belgenin altındaki eski tur kayıtları tarihsel bulgudur; bu bölüm güncel DNS durumunun otoritesidir.
+
+| Host / kayıt | Güncel değer | Proxy | Değerlendirme |
+|---|---|---:|---|
+| `isbulkktc.com` A | `76.76.21.21` | açık | DNS hâlâ Vercel origin IP'sine gider; Worker Route henüz yok |
+| `www.isbulkktc.com` CNAME | `cname.vercel-dns.com` | açık | Mevcut proxied kayıt korunmalı; Worker Route ile cutover edilebilir |
+| `hooks.isbulkktc.com` CNAME | `0f691768b96a9a6c.vercel-dns-017.com` | kapalı | Makine callback'leri için bilinçli DNS-only; ilk cutover'da değiştirilmemeli |
+| `mta-sts.isbulkktc.com` CNAME | `cname.vercel-dns.com` | kapalı | MTA-STS policy hostu hâlâ Vercel origin'e gider; ayrı mail-origin kapısı |
+| `_mta-sts.isbulkktc.com` TXT | `v=STSv1; id=20261112000000` | — | **Mevcut**; eski E-08 “yok” satırı güncel değil |
+| `_smtp._tls.isbulkktc.com` TXT | `v=TLSRPTv1; rua=mailto:tlsrpt@isbulkktc.com` | — | **Mevcut**; eski E-09 “yok” satırı güncel değil |
+| `_dmarc.isbulkktc.com` TXT | `v=DMARC1; p=reject; rua=mailto:dmarc@isbulkktc.com; fo=1` | — | Mevcut, `p=reject` |
+| Apex MX | `receive-euw1.forge.rmta.net` (priority 10) | — | Mevcut; değiştirilmemeli |
+| Apex SPF | `v=spf1 include:_spf.mx.cloudflare.net include:_spf.resend.com ~all` | — | Mevcut |
+| `send.isbulkktc.com` CNAME | `send.forge.rmta.net` | kapalı | Resend return-path; koru |
+| `rsend.isbulkktc.com` CNAME | `rsend-euw1.forge.rmta.net` | kapalı | Return-path; koru |
+
+Cloudflare Zone Workers Routes API şu anda **boş liste** döndürüyor. İlk public cutover için mevcut proxied apex ve www kayıtlarının üzerine, üretim Worker'ı `isbulkktc` için yalnızca `isbulkktc.com/*` ve `www.isbulkktc.com/*` Worker Routes tanımlanacaktır. Bu işlem DNS kayıtlarını değiştirmez. Route'lar `cloudflare.config.ts` içinde yalnızca `CLOUDFLARE_ENABLE_PUBLIC_ROUTES=true` olduğunda oluşturulur; QA ve ilk production deploy varsayılan olarak kapalıdır.
+
+**MTA-STS ayrımı:** TXT kayıtlarının mevcut olması, policy hostunun çalıştığını kanıtlamaz. `mta-sts.isbulkktc.com` CNAME'i hâlâ DNS-only Vercel'e bağlı ve Vercel origin'i `402 DEPLOYMENT_DISABLED` dönmektedir. Policy URL'sinin ( `/.well-known/mta-sts.txt` ) herkese açık HTTPS üzerinden HTTP 200 ve challenge olmadan servis edildiği ayrıca doğrulanana kadar bu hostname üzerinde DNS/Worker değişikliği yapılmayacaktır. MTA-STS `mode: testing` olarak kalmalıdır.
+
+---
+
+
 ## Güncel hesap/API doğrulaması — 20 Kasım 2026 (read-only)
 
 Cloudflare, Vercel ve Resend hesapları salt-okunur incelendi. Bu denetim
