@@ -75,7 +75,7 @@ jobs:
       - name: Free Supabase ports from previous runs
         run: |
           docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
-          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 2>/dev/null || true
+          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 54324/tcp 2>/dev/null || true
 
       - name: Start seeded local Supabase for Worker runtime tests
         id: supabase_start
