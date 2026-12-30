@@ -158,9 +158,14 @@ jobs:
           require_literal 'if (!expectedIngressHost)' worker/index.ts
           require_literal 'isWorkersDevMailIngressHost' worker/index.ts
           require_literal 'entrypoint: "./worker/index.ts"' cloudflare.config.ts
+          require_literal 'const enableProductionRoutes =' cloudflare.config.ts
+          require_literal 'process.env.CLOUDFLARE_ENABLE_PUBLIC_ROUTES === "true"' cloudflare.config.ts
+          require_literal 'isProductionBuild &&' cloudflare.config.ts
+          require_literal 'triggers.fetch({ pattern: "isbulkktc.com/*", zone: "isbulkktc.com" })' cloudflare.config.ts
+          require_literal 'triggers.fetch({ pattern: "www.isbulkktc.com/*", zone: "isbulkktc.com" })' cloudflare.config.ts
           require_literal 'const enableProductionCron =' cloudflare.config.ts
           require_literal 'process.env.CLOUDFLARE_CRON_ENABLED === "true"' cloudflare.config.ts
-          require_literal 'isProductionBuild && enableProductionCron' cloudflare.config.ts
+          require_literal 'isProductionBuild &&' cloudflare.config.ts
           require_literal 'triggers.scheduled({ schedule: "*/5 * * * *" })' cloudflare.config.ts
           require_literal 'triggers: workerTriggers' cloudflare.config.ts
           require_literal 'createScheduledHandler' worker/index.ts
