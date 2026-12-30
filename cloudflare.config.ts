@@ -9,16 +9,25 @@ const buildEnvironment =
   process.env.BUILD_ENVIRONMENT ??
   (buildBranch === "main" ? "production" : "staging");
 const isProductionBuild = buildEnvironment === "production";
-// Do not activate scheduled dispatch merely because a production Worker is
-// deployed: Vercel's existing crons remain configured until the DNS cutover.
-// Enable this only in the final cutover after the Vercel cron entries are
-// disabled, preventing duplicate email/push dispatch during the transition.
+// Public routes and Cron are separate, explicit production cutover switches.
+// The first production Worker release can be prepared without taking public
+// traffic or overlapping Vercel's still-active Cron jobs.
+const enableProductionRoutes =
+  isProductionBuild &&
+  process.env.CLOUDFLARE_ENABLE_PUBLIC_ROUTES === "true";
 const enableProductionCron =
+  isProductionBuild &&
   process.env.CLOUDFLARE_CRON_ENABLED === "true";
-const workerTriggers =
-  isProductionBuild && enableProductionCron
-    ? [triggers.scheduled({ schedule: "*/5 * * * *" })]
-    : [];
+const publicRouteTriggers = enableProductionRoutes
+  ? [
+      triggers.fetch({ pattern: "isbulkktc.com/*", zone: "isbulkktc.com" }),
+      triggers.fetch({ pattern: "www.isbulkktc.com/*", zone: "isbulkktc.com" }),
+    ]
+  : [];
+const cronTriggers = enableProductionCron
+  ? [triggers.scheduled({ schedule: "*/5 * * * *" })]
+  : [];
+const workerTriggers = [...publicRouteTriggers, ...cronTriggers];
 const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";
 const responseStoreBucket = isProductionBuild
   ? "isbulkktc-next-cache"
