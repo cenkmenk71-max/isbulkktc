@@ -198,6 +198,26 @@ test("Vercel CRON_SECRET authorizes the scheduled push route", async () => {
   }
 });
 
+test("dedicated PUSH_CRON_SECRET authorizes even when CRON_SECRET is different", async () => {
+  resetBoundary({}, serviceScript([]));
+  resetSendState();
+  const restore = withEnv({
+    CRON_SECRET: "different-shared-cron-secret",
+    PUSH_CRON_SECRET: CRON_SECRET,
+  });
+  try {
+    const { POST } = await dispatchRoute();
+    const response = await POST(request(`Bearer ${CRON_SECRET}`));
+
+    assert.equal(response.status, 200);
+    assertNoStore(response);
+    assert.equal(rpcCalls("claim_application_push_notifications").length, 1);
+  } finally {
+    restore();
+  }
+});
+
+
 test("Vercel Cron GET authorizes the scheduled push dispatcher", async () => {
   resetBoundary({}, serviceScript([]));
   resetSendState();
