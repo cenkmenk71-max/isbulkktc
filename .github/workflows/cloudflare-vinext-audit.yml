@@ -382,8 +382,14 @@ jobs:
           const page = await fetch(origin + "/");
           if (!page.ok) throw new Error(`Homepage returned HTTP ${page.status}`);
           const html = await page.text();
-          const match = html.match(/src=["']([^"']*\/_next\/image\?[^"']*)["']/);
-          if (!match) throw new Error("Homepage did not render a local optimized image URL");
+          // The header logo is also a next/image asset, but it uses the public
+          // /images path and the default quality. Select the statically imported
+          // Girne hero by its semantic data attribute so this contract verifies
+          // the production hero configuration rather than the header logo.
+          const heroTag = html.match(/<img\b(?=[^>]*data-home-hero-photo="girne")[^>]*>/);
+          if (!heroTag) throw new Error("Homepage did not render the Girne hero image element");
+          const match = heroTag[0].match(/\bsrc=["']([^"']*\/_next\/image\?[^"']*)["']/);
+          if (!match) throw new Error("Girne hero did not render a local optimized image URL");
           const imageUrl = new URL(match[1].replaceAll("&amp;", "&"), origin);
           const source = imageUrl.searchParams.get("url") ?? "";
           const quality = imageUrl.searchParams.get("q");
