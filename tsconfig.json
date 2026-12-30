@@ -57,6 +57,7 @@
     "assets-src",
     "supabase/functions",
     "cloudflare.config.ts",
-    "vite.config.ts"
+    "vite.config.ts",
+    "worker/index.ts"
   ]
 }
