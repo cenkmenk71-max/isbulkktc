@@ -9,9 +9,16 @@ const buildEnvironment =
   process.env.BUILD_ENVIRONMENT ??
   (buildBranch === "main" ? "production" : "staging");
 const isProductionBuild = buildEnvironment === "production";
-const workerTriggers = isProductionBuild
-  ? [triggers.scheduled({ schedule: "*/5 * * * *" })]
-  : [];
+// Do not activate scheduled dispatch merely because a production Worker is
+// deployed: Vercel's existing crons remain configured until the DNS cutover.
+// Enable this only in the final cutover after the Vercel cron entries are
+// disabled, preventing duplicate email/push dispatch during the transition.
+const enableProductionCron =
+  process.env.CLOUDFLARE_CRON_ENABLED === "true";
+const workerTriggers =
+  isProductionBuild && enableProductionCron
+    ? [triggers.scheduled({ schedule: "*/5 * * * *" })]
+    : [];
 const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";
 const responseStoreBucket = isProductionBuild
   ? "isbulkktc-next-cache"
