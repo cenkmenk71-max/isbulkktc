@@ -1016,6 +1016,9 @@ export type Database = {
           application_event_id: string;
           created_at: string;
           read_at: string | null;
+          push_sent_at: string | null;
+          push_attempt_count: number;
+          push_claimed_at: string | null;
         },
         {
           id?: string;
@@ -1023,9 +1026,15 @@ export type Database = {
           application_event_id: string;
           created_at?: string;
           read_at?: string | null;
+          push_sent_at?: string | null;
+          push_attempt_count?: number;
+          push_claimed_at?: string | null;
         },
         {
           read_at?: string | null;
+          push_sent_at?: string | null;
+          push_attempt_count?: number;
+          push_claimed_at?: string | null;
         }
       >;
       sales_leads: Table<
