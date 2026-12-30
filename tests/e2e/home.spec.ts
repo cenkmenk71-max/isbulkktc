@@ -65,6 +65,10 @@ test("homepage typography keeps an editorial hierarchy and readable controls acr
 test("homepage cycles through local district photos with an animated light-ray layer", async ({
   page,
 }) => {
+  // The Cloudflare Images binding transforms six hero assets during this
+  // production-like Worker test. Give Workerd enough time without weakening
+  // the image decode assertions.
+  test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/tr?district=invalid");
 
@@ -86,12 +90,17 @@ test("homepage cycles through local district photos with an animated light-ray l
     )
     .toBeGreaterThan(0.9);
   await expect
-    .poll(() =>
-      page
-        .locator(".home-hero-slide")
-        .evaluateAll((images: HTMLImageElement[]) =>
-          images.every((image) => image.complete && image.naturalWidth > 0),
-        ),
+    .poll(
+      () =>
+        page
+          .locator(".home-hero-slide")
+          .evaluateAll((images: HTMLImageElement[]) =>
+            images.every((image) => image.complete && image.naturalWidth > 0),
+          ),
+      {
+        timeout: 60_000,
+        message: "all six optimized homepage hero images must decode",
+      },
     )
     .toBe(true);
   await expect(page.locator(".hero-light-layer--readability")).toHaveCount(1);
@@ -137,7 +146,12 @@ test("homepage cycles through local district photos with an animated light-ray l
     headers: { Accept: "image/avif,image/webp,*/*" },
   });
   expect(optimizedGirnePhoto.ok()).toBe(true);
-  expect(optimizedGirnePhoto.headers()["content-type"]).toContain("image/webp");
+  // vinext negotiates AVIF before WebP from the Accept header. Both are valid
+  // optimized output formats; pin the supported set rather than requiring
+  // Next.js-only WebP behavior from the Cloudflare adapter.
+  expect(["image/avif", "image/webp"]).toContain(
+    optimizedGirnePhoto.headers()["content-type"],
+  );
   expect((await optimizedGirnePhoto.body()).length).toBeLessThan(2_500_000);
 
   const devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
@@ -371,6 +385,7 @@ test("mobile homepage hero photos all decode and stay inside the mobile transfer
 test("homepage requests hero image variants for high-density screens", async ({
   browser,
 }) => {
+  test.setTimeout(180_000);
   const context = await browser.newContext({
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
     deviceScaleFactor: 2,
@@ -383,10 +398,15 @@ test("homepage requests hero image variants for high-density screens", async ({
     const photos = page.locator(".home-hero-slide");
     await expect(photos).toHaveCount(6);
     await expect
-      .poll(() =>
-        photos.evaluateAll((images: HTMLImageElement[]) =>
-          images.every((image) => image.complete && image.naturalWidth > 0),
-        ),
+      .poll(
+        () =>
+          photos.evaluateAll((images: HTMLImageElement[]) =>
+            images.every((image) => image.complete && image.naturalWidth > 0),
+          ),
+        {
+          timeout: 60_000,
+          message: "all six DPR=2 hero variants must decode",
+        },
       )
       .toBe(true);
 
@@ -723,12 +743,10 @@ test("sector cards animate on hover only when motion is allowed", async ({
 });
 
 test("every page hero uses its own uploaded photo", async ({ page }) => {
-  // Seven full-page loads, each followed by a decode poll. Measured at ~34s on an
-  // idle machine, which leaves under 2x headroom against Playwright's 60s
-  // default — and `seo.spec.ts` already budgets its comparable multi-navigation
-  // tests at 120-180s. Without this the test is the first to fall over on a
-  // loaded runner, and the failure reads as a timeout rather than "which hero".
-  test.setTimeout(120_000);
+  // Seven full-page loads, each followed by a decode poll. The optimized
+  // Cloudflare Worker performs image transforms in the local Workerd runtime;
+  // serialize this migration audit's image tests to avoid CPU contention.
+  test.setTimeout(180_000);
   const heroImages = [
     [
       "/companies",
@@ -865,7 +883,9 @@ test("sector cards use the matching optimized photos in both locales", async ({
         headers: { Accept: "image/avif,image/webp,*/*" },
       });
       expect(response.ok()).toBe(true);
-      expect(response.headers()["content-type"]).toContain("image/webp");
+      expect(["image/avif", "image/webp"]).toContain(
+        response.headers()["content-type"],
+      );
       expect((await response.body()).length).toBeLessThan(600_000);
     }
   }
