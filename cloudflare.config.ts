@@ -92,6 +92,14 @@ const workerEnv = {
 
   // Non-secret server configuration.
   APP_URL: bindings.text(appUrl),
+  // Production workers.dev is exposed only as a machine-ingress origin.
+  // worker/index.ts enforces an exact POST allowlist; QA keeps its normal
+  // workers.dev preview host and has no separate ingress alias.
+  MAIL_INGRESS_WORKERS_DEV_HOST: bindings.text(
+    isProductionBuild
+      ? "isbulkktc.muhammedali-kahraman.workers.dev"
+      : "",
+  ),
   RESEND_FROM_EMAIL: bindings.text(process.env.RESEND_FROM_EMAIL ?? ""),
   SALES_CONTACT_EMAIL: bindings.text(
     process.env.SALES_CONTACT_EMAIL ?? "",
@@ -215,7 +223,7 @@ export default defineConfig({
     entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-12-29",
     compatibilityFlags: ["nodejs_compat"],
-    workersDev: !isProductionBuild,
+    workersDev: true,
     triggers: workerTriggers,
     assets: {
       htmlHandling: "none",
