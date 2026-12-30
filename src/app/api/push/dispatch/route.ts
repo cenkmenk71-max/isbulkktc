@@ -19,10 +19,11 @@ const BATCH_SIZE = 25;
  *     https://<origin>/api/push/dispatch
  *
  * It reuses the existing application-notification feed rather than adding a
- * second event source: `notifications` already deduplicates one row per
- * (user, application event), so a push can be claimed exactly once and cannot
- * double-send. Delivery state lives on the row (`push_sent_at`,
- * `push_attempt_count`), which makes the worker idempotent across retries.
+ * second event source. The database atomically assigns a durable
+ * `push_claimed_at` lease (20 minutes) before this handler starts network
+ * delivery, so concurrent schedulers cannot claim the same active row. A
+ * completed attempt releases the lease; delivered rows are marked with
+ * `push_sent_at`, and an abandoned lease becomes retryable after expiry.
  *
  * The route never trusts the caller for *what* to send: it sends only rows it
  * claimed, and it reads each recipient's locale and preferences from the
@@ -81,8 +82,21 @@ export async function POST(request: Request) {
 
     if (targetError) {
       failed += 1;
-      // Leave `push_sent_at` unset so the row is retried on the next run; the
-      // attempt ceiling in the claim RPC stops it from retrying forever.
+      // Release the durable claim immediately so a transient target lookup
+      // error can be retried on the next scheduled run. If this release also
+      // fails, the database lease expires automatically after 20 minutes.
+      const { error: releaseError } = await supabase.rpc(
+        "finish_application_push_notification",
+        {
+          _notification_id: row.notification_id,
+          _delivered: false,
+        },
+      );
+      if (releaseError) {
+        console.error("Push claim could not be released after target lookup failed.", {
+          code: releaseError.code,
+        });
+      }
       continue;
     }
 
