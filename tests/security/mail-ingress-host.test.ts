@@ -12,7 +12,12 @@ const nextConfigSource = readFileSync(
   new URL("../../next.config.ts", import.meta.url),
   "utf8",
 );
+const workerSource = readFileSync(
+  new URL("../../worker/index.ts", import.meta.url),
+  "utf8",
+);
 const escapedHostMatcher = String.raw`value: "^hooks\\.isbulkktc\\.com\\.?$"`;
+const escapedWorkersDevHostMatcher = String.raw`value: "^isbulkktc\\.muhammedali-kahraman\\.workers\\.dev\\.?$"`;
 
 test("the dedicated mail host runs Proxy on every path, including API and static paths", () => {
   assert.ok(proxySource.includes('source: "/:path*"'));
@@ -20,6 +25,47 @@ test("the dedicated mail host runs Proxy on every path, including API and static
   assert.ok(proxySource.includes(escapedHostMatcher));
   assert.ok(proxySource.includes("isMailIngressHost(request.nextUrl.hostname)"));
   assert.ok(proxySource.includes("isAllowedMailIngressRequest(request.method, pathname)"));
+});
+
+test("the restricted workers.dev ingress is matched on every path and fail-closed in the Worker", () => {
+  assert.ok(proxySource.includes("isWorkersDevMailIngressHost("));
+  assert.ok(proxySource.includes("isAllowedWorkersDevIngressRequest("));
+  assert.ok(proxySource.includes(escapedWorkersDevHostMatcher));
+  assert.ok(workerSource.includes('env.BUILD_ENVIRONMENT === "production"'));
+  assert.ok(workerSource.includes("if (!expectedIngressHost)"));
+  assert.ok(workerSource.includes("isAllowedWorkersDevIngressRequest(request.method, url.pathname)"));
+});
+
+test("the live Proxy guard restricts workers.dev to authenticated machine POST routes", async () => {
+  const variable = "MAIL_INGRESS_WORKERS_DEV_HOST";
+  const previous = process.env[variable];
+  process.env[variable] = "isbulkktc.muhammedali-kahraman.workers.dev";
+
+  try {
+    for (const request of [
+      new NextRequest("https://isbulkktc.muhammedali-kahraman.workers.dev/"),
+      new NextRequest("https://isbulkktc.muhammedali-kahraman.workers.dev/login"),
+      new NextRequest("https://isbulkktc.muhammedali-kahraman.workers.dev/api/push/dispatch", { method: "GET" }),
+      new NextRequest("https://isbulkktc.muhammedali-kahraman.workers.dev/api/admin/users", { method: "POST" }),
+    ]) {
+      const response = await proxy(request);
+      assert.equal(response.status, 404);
+      assert.equal(response.headers.get("cache-control"), "private, no-store, max-age=0, must-revalidate");
+      assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+    }
+
+    const allowed = await proxy(
+      new NextRequest(
+        "https://isbulkktc.muhammedali-kahraman.workers.dev/api/push/dispatch",
+        { method: "POST" },
+      ),
+    );
+    assert.equal(allowed.status, 200);
+    assert.equal(allowed.headers.get("x-middleware-next"), "1");
+  } finally {
+    if (previous === undefined) delete process.env[variable];
+    else process.env[variable] = previous;
+  }
 });
 
 test("the dedicated mail host is noindex and uncacheable", () => {
