@@ -21,13 +21,27 @@ Move the two production delivery schedules from Vercel Cron to the custom Cloudf
 5. The production Worker is deployed with cron disabled and the HTTP app is validated before public routing.
 6. Rollback and account cost/usage approvals are documented.
 
+## Domain cutover
+
+The production Worker must receive four application hostnames after the application artifact is deployed and verified:
+
+- `isbulkktc.com` — public production origin.
+- `www.isbulkktc.com` — canonical-host redirect path to the apex.
+- `hooks.isbulkktc.com` — mail-ingress origin; `src/proxy.ts` allows only the exact authenticated POST routes on this host.
+- `mta-sts.isbulkktc.com` — serves `/.well-known/mta-sts.txt` for RFC 8461.
+
+Use Cloudflare **Worker Custom Domains** for these exact hostnames after the Production Worker is READY. Cloudflare creates the necessary DNS records and TLS certificates for a Custom Domain. Do not attach these hosts to the placeholder Worker. Verify the apex and `www` public pages, the two allowlisted `hooks` POST handlers, and the MTA-STS policy response on the dedicated host. MTA-STS must remain `mode: testing` until reports justify enforcement, and its `mx:` line must continue to match the live inbound MX host `receive-euw1.forge.rmta.net`.
+
+Preserve the mail DNS records: apex MX, SPF, DKIM, DMARC, `send`, `rsend`, and the `_mta-sts` TXT identifier. The only existing mail-adjacent CNAMEs that change origin in this cutover are `hooks` and `mta-sts`; verify their resulting records and HTTPS behavior individually. Do not bulk-replace zone records.
+
 ## Cutover order
 
-1. Confirm the production Worker application is READY and its HTTP route/DNS cutover is approved separately.
-2. Disable the Vercel Cron entries in `vercel.json` in the production cutover commit and ensure the old Vercel project cannot continue dispatching. Do not rely solely on a paused web deployment: confirm the Cron configuration is no longer active.
-3. Deploy the production Worker with `CLOUDFLARE_CRON_ENABLED=true`. This is the only supported way to create the production five-minute schedule.
-4. Verify the Cloudflare Worker configuration shows exactly one `*/5 * * * *` trigger and check its first scheduled execution/observability logs. Confirm both endpoints complete without duplicate claims or duplicate sends.
-5. Keep `CLOUDFLARE_CRON_ENABLED` absent/false in all QA and preview builds.
+1. Deploy the Production Worker app with cron disabled (`CLOUDFLARE_CRON_ENABLED` unset or `false`) and verify its deployed version and runtime bindings.
+2. Attach the four Worker Custom Domains above, then validate all public routes, canonical redirects, `hooks` auth, MTA-STS and unchanged mail DNS.
+3. In the approved production cutover commit, remove the two Vercel Cron entries from `vercel.json`. Set the GitHub repository variable `CLOUDFLARE_PUSH_CRON_ACTIVE=true` to skip the existing GitHub push fallback. Keep both switches unset until this exact cutover is ready; queued notification rows remain in the database during the handoff.
+4. Deploy the Production Worker with `CLOUDFLARE_CRON_ENABLED=true`. This is the only supported way to create the Cloudflare production five-minute schedule.
+5. Verify the Cloudflare Worker configuration shows exactly one `*/5 * * * *` trigger and check its first scheduled execution/observability logs. Confirm both endpoints complete using synthetic QA/test recipients and there is no duplicate Vercel/GitHub dispatch.
+6. Keep `CLOUDFLARE_CRON_ENABLED` absent/false in every QA and preview build. Keep `CLOUDFLARE_PUSH_CRON_ACTIVE` unset until Cloudflare is actually running the production trigger.
 
 ## Rollback
 
