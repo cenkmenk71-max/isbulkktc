@@ -25,11 +25,15 @@ Move the two production delivery schedules from Vercel Cron to the custom Cloudf
 
 The production Worker has two distinct entry surfaces:
 
-1. Public application hosts use Cloudflare Worker Custom Domains:
-   - `isbulkktc.com` — public production origin.
-   - `www.isbulkktc.com` — canonical redirect host; the existing Next redirect must issue a permanent redirect to the apex.
+1. Public application hosts use Cloudflare **Worker Routes** over the zone's existing proxied DNS records:
+   - `isbulkktc.com/*` — public production origin.
+   - `www.isbulkktc.com/*` — same Worker; the app must issue a permanent redirect to the apex.
 2. Server-to-server callbacks use the exact production workers.dev host:
    - `isbulkktc.muhammedali-kahraman.workers.dev`
+
+This is deliberately route-based, not a Custom Domain attachment. The live zone already has proxied orange-cloud DNS for the apex A record and the `www` CNAME, and the Workers Routes API currently returns an empty route list. Cloudflare documents that a Worker Route runs on an existing proxied hostname; this lets the Worker serve the app without deleting/changing the Vercel origin DNS records during the initial cutover. It also avoids a Custom Domain conflict with the existing `www` CNAME. The app Worker handles the request itself; it must not forward public requests to Vercel.
+
+At cutover, create only these exact route patterns for Worker script `isbulkktc`: `isbulkktc.com/*` and `www.isbulkktc.com/*`. Verify they are the only new public routes and are attached to the expected Worker. Preserve all existing DNS records. Keep the route IDs for rollback; deleting these two Worker Routes returns traffic to the current proxied origin without DNS edits (the current Vercel origin is independently 402-disabled, so route removal is not a viable service rollback until Vercel has recovered).
 
 The production workers.dev host is **not a second public website**. `workersDev` is enabled, but `worker/index.ts` and `src/proxy.ts` fail closed and allow only exact POST requests to:
 - `/api/email/acquisition-campaign` — Bearer-protected acquisition dispatch.
@@ -45,15 +49,15 @@ The daily `.github/workflows/candidate-job-announcements.yml` remains a separate
 
 ### MTA-STS is a separate mail-origin gate
 
-`mta-sts.isbulkktc.com` currently has a DNS-only CNAME to the Vercel origin. Do not treat it like the callback ingress and do not bulk-move it. A Worker Custom Domain may replace that CNAME only after the actual policy response is tested over public HTTPS with mail-client-compatible requests and confirmed not to receive a Cloudflare challenge. Keep MTA-STS `mode: testing` until reports justify enforcement; its `mx:` line must continue to match the live inbound MX host `receive-euw1.forge.rmta.net`. If Bot Fight Mode challenges compliant policy fetches, do not disable zonewide protection; resolve the origin/plan design before migrating this hostname.
+`mta-sts.isbulkktc.com` currently has a DNS-only CNAME to the Vercel origin. The live `_mta-sts` TXT record (`v=STSv1; id=20261112000000`) and `_smtp._tls` TLS-RPT TXT record are present; do not describe them as missing. Do not treat MTA-STS like the callback ingress and do not bulk-move it. A Worker Route does not intercept its existing DNS-only hostname. Change it only after the actual policy response is tested over public HTTPS with mail-client-compatible requests and confirmed to receive HTTP 200 without a challenge. Keep MTA-STS `mode: testing` until reports justify enforcement; its `mx:` line must continue to match the live inbound MX host `receive-euw1.forge.rmta.net`. If Bot Fight Mode challenges compliant policy fetches, do not disable zonewide protection; resolve the origin/plan design before migrating this hostname.
 
-Preserve all other mail DNS records: apex MX, SPF, DKIM, DMARC, `send`, `rsend`, and the `_mta-sts` TXT identifier. Existing CNAME records conflict with Custom Domain attachment at the same hostname; inventory and change each individual name only in the approved cutover. Never bulk-replace zone records.
+Preserve all other mail DNS records: apex MX, SPF, DKIM, DMARC, `send`, `rsend`, `_mta-sts` and `_smtp._tls` TXT. The current `hooks` and `mta-sts` CNAMEs are DNS-only and must stay unchanged in the initial app-route cutover. Never bulk-replace zone records.
 
 ## Cutover order
 
 1. Deploy the Production Worker app with cron disabled (`CLOUDFLARE_CRON_ENABLED` unset or `false`) and verify its deployed version and encrypted runtime bindings.
 2. Verify the production workers.dev host returns 404 for `/`, `/login`, unlisted APIs and non-POST methods, while the four allowlisted POST endpoints reach their own existing authentication/signature checks. Update GitHub callback origins and the Resend webhook URL only after this verification; keep `hooks` DNS-only and unchanged.
-3. Attach only the public apex and `www` Worker Custom Domains after the Production Worker is READY. Verify the apex, permanent `www` redirect, all locales, auth callbacks and public SSR. Keep `mta-sts` separate until its mail-client HTTPS test passes.
+3. After the Production Worker is READY and all public checks pass on a staging Worker, create the two zone Worker Routes `isbulkktc.com/*` and `www.isbulkktc.com/*` for script `isbulkktc`. Do not modify DNS records or attach Custom Domains. Verify the apex, permanent `www` redirect, all locales, auth callbacks and public SSR. Keep `mta-sts` separate until its mail-client HTTPS test passes.
 4. In the approved production cutover commit, remove the two Vercel Cron entries from `vercel.json`. Keep the GitHub push fallback active and point `PUSH_DISPATCH_ORIGIN` to the verified restricted workers.dev origin. Queued notification rows remain in the database during the handoff.
 5. Deploy the Production Worker with `CLOUDFLARE_CRON_ENABLED=true`. This creates the Cloudflare production five-minute schedule. Verify exactly one trigger and its first successful scheduled execution.
 6. Only after Cloudflare Cron is confirmed healthy, set the GitHub repository variable `CLOUDFLARE_PUSH_CRON_ACTIVE=true` to skip the 10-minute GitHub push fallback. Never disable the fallback before the replacement schedule is running.
