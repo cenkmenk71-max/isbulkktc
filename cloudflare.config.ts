@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 import { createWorkersResponseStoreSelfContainedConfig } from "@vinext/cloudflare/cache/config";
 
 const buildBranch =
@@ -9,6 +9,9 @@ const buildEnvironment =
   process.env.BUILD_ENVIRONMENT ??
   (buildBranch === "main" ? "production" : "staging");
 const isProductionBuild = buildEnvironment === "production";
+const workerTriggers = isProductionBuild
+  ? [triggers.scheduled({ schedule: "*/5 * * * *" })]
+  : [];
 const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";
 const responseStoreBucket = isProductionBuild
   ? "isbulkktc-next-cache"
@@ -202,10 +205,11 @@ export default defineConfig({
   worker: defineWorker({
     ...responseStore,
     name: workerName,
-    entrypoint: "vinext/server/fetch-handler",
+    entrypoint: "worker/index.ts",
     compatibilityDate: "2026-12-29",
     compatibilityFlags: ["nodejs_compat"],
     workersDev: !isProductionBuild,
+    triggers: workerTriggers,
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
