@@ -6,7 +6,7 @@ begin;
 delete from public.notification_email_outbox;
 delete from public.notifications;
 
-select plan(63);
+select plan(72);
 
 -- Web Push tables are capability storage: an endpoint plus its two keys is
 -- enough to deliver a notification to a device. The whole client surface is
@@ -823,16 +823,131 @@ select is(
   'claiming a notification increments its attempt count'
 );
 
+select ok(
+  (
+    select push_claimed_at is not null
+    from public.notifications
+    where id = '8b000000-0000-4000-8000-000000000001'
+  ),
+  'claiming a notification stores a durable delivery lease'
+);
+
+set local "request.jwt.claims" = '{"role":"service_role","iss":"supabase"}';
+set local role service_role;
+
+select is(
+  (
+    select count(*)::integer
+    from public.claim_application_push_notifications(20)
+  ),
+  0,
+  'a second scheduler cannot claim a notification while its lease is active'
+);
+
+select lives_ok(
+  $select public.finish_application_push_notification(
+      '8b000000-0000-4000-8000-000000000001',
+      false
+    )$,
+  'a failed delivery attempt releases its lease for retry'
+);
+
+reset role;
+
+select ok(
+  (
+    select push_claimed_at is null
+    from public.notifications
+    where id = '8b000000-0000-4000-8000-000000000001'
+  ),
+  'finishing a failed attempt clears the lease'
+);
+
+set local "request.jwt.claims" = '{"role":"service_role","iss":"supabase"}';
+set local role service_role;
+
+select is(
+  (
+    select count(*)::integer
+    from public.claim_application_push_notifications(20)
+  ),
+  1,
+  'a released failed attempt can be claimed by the next scheduler'
+);
+
+reset role;
+
+select is(
+  (
+    select push_attempt_count
+    from public.notifications
+    where id = '8b000000-0000-4000-8000-000000000001'
+  ),
+  2,
+  'a retry claim increments the attempt count exactly once'
+);
+
+update public.notifications
+set push_claimed_at = pg_catalog.now() - interval '21 minutes'
+where id = '8b000000-0000-4000-8000-000000000001';
+
+set local "request.jwt.claims" = '{"role":"service_role","iss":"supabase"}';
+set local role service_role;
+
+select is(
+  (
+    select count(*)::integer
+    from public.claim_application_push_notifications(20)
+  ),
+  1,
+  'a crashed worker lease is reclaimable after its 20-minute expiry'
+);
+
+reset role;
+
+select is(
+  (
+    select push_attempt_count
+    from public.notifications
+    where id = '8b000000-0000-4000-8000-000000000001'
+  ),
+  3,
+  'reclaiming an expired lease increments the attempt count'
+);
+
 set local "request.jwt.claims" = '{"role":"service_role","iss":"supabase"}';
 set local role service_role;
 
 select lives_ok(
-  $$select public.finish_application_push_notification(
+  $select public.finish_application_push_notification(
       '8b000000-0000-4000-8000-000000000001',
       true
-    )$$,
+    )$,
   'the worker can mark a notification as pushed'
 );
+
+reset role;
+
+select ok(
+  (
+    select push_sent_at is not null
+    from public.notifications
+    where id = '8b000000-0000-4000-8000-000000000001'
+  ),
+  'a delivered notification records its completion timestamp'
+);
+
+select ok(
+  (
+    select push_claimed_at is null
+    from public.notifications
+    where id = '8b000000-0000-4000-8000-000000000001'
+  ),
+  'a delivered notification releases its lease'
+);
+
+set local "request.jwt.claims" = '{"role":"service_role","iss":"supabase"}';
+set local role service_role;
 
 select is(
   (
