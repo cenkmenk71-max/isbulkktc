@@ -427,7 +427,7 @@ jobs:
           # same optimizer assertions must not run against that different profile.
           PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
           PLAYWRIGHT_EXTERNAL_SERVER=1 \
-            bun run test:e2e -- --project=chromium --grep "homepage cycles through local district photos|homepage requests hero image variants for high-density screens|every page hero uses its own uploaded photo|sector cards use the matching optimized photos in both locales"
+            bun run test:e2e -- --project=chromium --workers=1 --grep "homepage cycles through local district photos|homepage requests hero image variants for high-density screens|every page hero uses its own uploaded photo|sector cards use the matching optimized photos in both locales"
 
           # Reuse the production E2E suite against the actual Workerd-backed preview.
           # PLAYWRIGHT_EXTERNAL_SERVER prevents Playwright from starting the Next.js server.
