@@ -6,7 +6,9 @@ import type { Database } from "@/types/database";
 import { isCorruptedSupabaseAuthError } from "@/server/auth/supabase-guards";
 import {
   isAllowedMailIngressRequest,
+  isAllowedWorkersDevIngressRequest,
   isMailIngressHost,
+  isWorkersDevMailIngressHost,
 } from "@/server/email/mail-ingress-host";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -14,14 +16,23 @@ const handleI18nRouting = createMiddleware(routing);
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
-  // The DNS-only mail-ingress hostname bypasses Cloudflare by design, and
-  // Vercel custom domains are excluded from deployment SSO. Keep this alternate
-  // origin narrow: only the exact cron POST routes may reach their Bearer-guarded handlers.
-  // The host-specific allowlist also runs for /api and static paths, unlike
-  // the normal application matcher below. The Resend handler verifies Svix
-  // signatures; the two campaign routes independently require Bearer secrets.
-  if (isMailIngressHost(request.nextUrl.hostname)) {
-    if (!isAllowedMailIngressRequest(request.method, pathname)) {
+  // The legacy DNS-only hooks host is narrowly allowlisted. The production
+  // workers.dev host is a second, isolated machine-ingress origin used to avoid
+  // Cloudflare Bot Fight Mode challenges on DNS-only webhooks. Its own Worker
+  // entrypoint enforces the same exact host/path/method boundary before this
+  // proxy executes; keep this check here as defence in depth.
+  const hostname = request.nextUrl.hostname;
+  const isLegacyMailIngress = isMailIngressHost(hostname);
+  const isWorkerDevIngress = isWorkersDevMailIngressHost(
+    hostname,
+    process.env.MAIL_INGRESS_WORKERS_DEV_HOST,
+  );
+
+  if (isLegacyMailIngress || isWorkerDevIngress) {
+    const allowed = isLegacyMailIngress
+      ? isAllowedMailIngressRequest(request.method, pathname)
+      : isAllowedWorkersDevIngressRequest(request.method, pathname);
+    if (!allowed) {
       return new NextResponse(null, {
         status: 404,
         headers: {
