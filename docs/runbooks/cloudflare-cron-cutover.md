@@ -15,13 +15,16 @@ Move the two production delivery schedules from Vercel Cron to the custom Cloudf
 ## Pre-cutover gates
 
 1. QA Worker is deployed from reviewed code and its exact İşBul QA Supabase project.
-2. Runtime bindings are verified, including `CRON_SECRET` (or both dedicated fallback secrets), the QA/production Supabase service role as appropriate, and email/push provider credentials.
-3. The in-process scheduled handler passes its unit tests and manual QA dispatch tests. Verify both endpoints return their expected success contract using test inboxes/subscriptions; do not contact production users.
+2. Runtime bindings are verified, including `CRON_SECRET` (or both dedicated fallback secrets), the correct İşBul QA/production Supabase service role, `RESEND_API_KEY`, and `VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` for Web Push. The VAPID public key must match existing device subscriptions. Do not generate or rotate the pair until current production subscriptions have been inventoried; a new public key requires affected clients to subscribe again.
+3. The in-process scheduled handler passes its unit tests and manual QA dispatch tests. Verify both endpoints return their expected success contract using synthetic QA inboxes and subscriptions; confirm the VAPID pair works with a synthetic QA browser. Do not contact production users.
 4. Database claim/finish RPCs are confirmed idempotent and safe under concurrent invocation.
 5. The production Worker is deployed with cron disabled and the HTTP app is validated before public routing.
-6. Rollback and account cost/usage approvals are documented.
+6. Confirm the actual Workers plan and per-request/Cron CPU limits before enabling traffic. Cloudflare documents a 10 ms CPU limit on Workers Free and 5 minutes by default on Workers Paid; scheduled invocations have a 15-minute wall-time ceiling. Measure representative SSR, image and cron workloads on the actual plan rather than assuming `usage_model: standard` establishes the account tier. The connected Cloudflare grant currently cannot read billing (`billing:read`), so plan/usage and the first Response Store provisioning costs still require owner-side verification. Document rollback and cost/usage approval.
 
 ## Domain cutover
+
+The daily `.github/workflows/candidate-job-announcements.yml` remains a separate GitHub Actions workflow and posts to `hooks.isbulkktc.com/api/email/engagement-digest`. Keep its dedicated bearer secret and consent gate independent from the five-minute Worker cron. `CANDIDATE_JOB_ANNOUNCEMENTS_READY` is currently `false`; do not enable it until the consent schema, recipient RPC and unsubscribe behavior are verified against the correct İşBul database.
+
 
 The production Worker must receive four application hostnames after the application artifact is deployed and verified:
 
