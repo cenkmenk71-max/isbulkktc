@@ -18,7 +18,7 @@ fi
 echo "::warning::Supabase did not start on the first attempt; cleaning its local containers and ports before one retry."
 
 docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
-sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 2>/dev/null || true
+sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 54324/tcp 2>/dev/null || true
 sleep 2
 
 start_stack
