@@ -124,18 +124,26 @@ for (const route of routes) {
     );
   });
 
-  test(`${route.file} fails closed when the secret is unset`, () => {
-    // The guard must reject when no secret is configured, not skip the
-    // comparison — `!secret || … !== \`Bearer ${secret}\`` is the fail-closed
-    // shape. The variable name is back-referenced so a rename cannot make the
-    // check vacuous (it would otherwise match any `!x ||` guard).
-    assert.match(
-      route.code,
-      /!\s*(\w+)\s*\|\|\s*(?:request\.)?headers\s*(?:\.\s*get\(\s*|\[\s*)["']authorization["']\s*[)\]]\s*!==\s*`Bearer \$\{\1\}`/i,
-      "the guard must reject when the secret is missing, not skip the comparison",
+  test(`${route.file} fails closed when no cron secret is configured`, () => {
+    // Both the legacy single-secret guard and the newer multi-secret guard
+    // must reject an absent Authorization header. An empty environment must
+    // never turn into an accepted token.
+    const singleSecretGuard =
+      /!\\s*(\\w+)\\s*\\|\\|\\s*(?:request\\.)?headers\\s*(?:\\.\\s*get\\(\\s*|\\[\\s*)[\"']authorization[\"']\\s*[)\\]]\\s*!==\\s*`Bearer \\$\\{\\1\\}`/i;
+    const multiSecretGuard =
+      /!\\s*authorization\\s*\\|\\|\\s*!acceptedSecrets\\.some\\(\\s*\\(secret\\)\\s*=>\\s*authorization\\s*===\\s*`Bearer \\$\\{secret\\}`\\s*\\)\\s*\\)/s;
+    assert.ok(
+      singleSecretGuard.test(route.code) || multiSecretGuard.test(route.code),
+      \"the guard must reject missing authorization and compare only against configured Bearer secrets\",
     );
+    if (multiSecretGuard.test(route.code)) {
+      assert.match(
+        route.code,
+        /acceptedSecrets\\s*=\\s*\\[[\\s\\S]*?\\]\\.filter\\(\\(secret\\):\\s*secret\\s+is\\s+string\\s*=>\\s*Boolean\\(secret\\)\\)/,
+        \"undefined or empty secrets must not enter the accepted list\",
+      );
+    }
   });
-
   test(`${route.file} never reflects the secret or the service client to the caller`, () => {
     // Every response body is a fixed string; the secret must not appear in one.
     assert.ok(
@@ -230,7 +238,7 @@ test("both known cron routes are discovered, not listed (self-test)", () => {
   }
 });
 
-test("Vercel-scheduled routes prefer CRON_SECRET and retain their legacy fallback", () => {
+test("Vercel-scheduled routes accept the shared and dedicated cron secrets", () => {
   const routes = [
     [
       "src/app/api/cron/send-application-notifications/route.ts",
@@ -240,9 +248,11 @@ test("Vercel-scheduled routes prefer CRON_SECRET and retain their legacy fallbac
   ] as const;
 
   for (const [file, fallback] of routes) {
-    assert.ok(
-      source(file).includes(`process.env.CRON_SECRET ?? process.env.${fallback}`),
-      `${file} must accept Vercel's CRON_SECRET before its legacy env fallback`,
-    );
+    const code = source(file);
+    const secretList = code.match(/const acceptedSecrets\\s*=\\s*\\[([\\s\\S]*?)\\]/)?.[1] ?? \"\";
+    assert.match(secretList, /process\\.env\\.CRON_SECRET/, `${file} must include Vercel's shared CRON_SECRET`);
+    assert.ok(secretList.includes(`process.env.${fallback}`), `${file} must include its dedicated fallback secret`);
+    assert.match(code, /acceptedSecrets\\.some\\(\\s*\\(secret\\)\\s*=>\\s*authorization\\s*===\\s*`Bearer \\$\\{secret\\}`\\s*\\)/, `${file} must compare against every accepted Bearer secret`);
+    assert.match(code, /!\\s*authorization\\s*\\|\\|\\s*!acceptedSecrets\\.some/, `${file} must fail closed when no Bearer secret matches`);
   }
 });
