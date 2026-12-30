@@ -845,10 +845,10 @@ select is(
 );
 
 select lives_ok(
-  $select public.finish_application_push_notification(
+  $q$select public.finish_application_push_notification(
       '8b000000-0000-4000-8000-000000000001',
       false
-    )$,
+    )$q$,
   'a failed delivery attempt releases its lease for retry'
 );
 
@@ -919,10 +919,10 @@ set local "request.jwt.claims" = '{"role":"service_role","iss":"supabase"}';
 set local role service_role;
 
 select lives_ok(
-  $select public.finish_application_push_notification(
+  $q$select public.finish_application_push_notification(
       '8b000000-0000-4000-8000-000000000001',
       true
-    )$,
+    )$q$,
   'the worker can mark a notification as pushed'
 );
 
