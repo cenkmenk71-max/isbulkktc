@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+// The Cloudflare audit has a production-like optimized Worker smoke profile
+// and a separate fast UI profile that deliberately serves original assets.
+const isCloudflareE2E = process.env.ISBULKKTC_CLOUDFLARE_E2E === "1";
+
 test("homepage typography keeps an editorial hierarchy and readable controls across viewports", async ({
   page,
 }) => {
@@ -134,7 +138,7 @@ test("homepage cycles through local district photos with an animated light-ray l
   expect(girnePhoto).toMatchObject({
     loaded: true,
     source: expect.stringMatching(/^\/_next\/static\/media\/.+\.webp$/),
-    quality: "90",
+    quality: isCloudflareE2E ? null : "90",
     loading: "eager",
     fetchPriority: "high",
     animationDelay: "-0.5s",
@@ -154,10 +158,12 @@ test("homepage cycles through local district photos with an animated light-ray l
   );
   expect((await optimizedGirnePhoto.body()).length).toBeLessThan(2_500_000);
 
-  const devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
-  expect(girnePhoto.requestedWidth).toBeGreaterThanOrEqual(
-    girnePhoto.renderedWidth * devicePixelRatio,
-  );
+  if (!isCloudflareE2E) {
+    const devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
+    expect(girnePhoto.requestedWidth).toBeGreaterThanOrEqual(
+      girnePhoto.renderedWidth * devicePixelRatio,
+    );
+  }
 
   const slides = await page
     .locator(".home-hero-slide")
@@ -184,8 +190,8 @@ test("homepage cycles through local district photos with an animated light-ray l
       district: "girne",
       asset: "/images/Girne.webp",
       loaded: true,
-      optimized: true,
-      quality: "90",
+      optimized: !isCloudflareE2E,
+      quality: isCloudflareE2E ? null : "90",
       source: expect.stringMatching(/^\/_next\/static\/media\/.+\.webp$/),
       objectPosition: "53% 57%",
       loading: "eager",
@@ -197,8 +203,8 @@ test("homepage cycles through local district photos with an animated light-ray l
       district: "gazimagusa",
       asset: "/images/Gazimağusa.webp",
       loaded: true,
-      optimized: true,
-      quality: "90",
+      optimized: !isCloudflareE2E,
+      quality: isCloudflareE2E ? null : "90",
       source: expect.stringMatching(/^\/_next\/static\/media\/.+\.webp$/),
       objectPosition: "50% 78%",
       loading: "lazy",
@@ -210,8 +216,8 @@ test("homepage cycles through local district photos with an animated light-ray l
       district: "guzelyurt",
       asset: "/images/güzelyurt.jpg",
       loaded: true,
-      optimized: true,
-      quality: "90",
+      optimized: !isCloudflareE2E,
+      quality: isCloudflareE2E ? null : "90",
       source: expect.stringMatching(/^\/_next\/static\/media\/.+\.jpg$/),
       objectPosition: "49% 55%",
       loading: "lazy",
@@ -223,8 +229,8 @@ test("homepage cycles through local district photos with an animated light-ray l
       district: "iskele",
       asset: "/images/iskele.jpg",
       loaded: true,
-      optimized: true,
-      quality: "90",
+      optimized: !isCloudflareE2E,
+      quality: isCloudflareE2E ? null : "90",
       source: expect.stringMatching(/^\/_next\/static\/media\/.+\.jpg$/),
       objectPosition: "50% 52%",
       loading: "lazy",
@@ -236,8 +242,8 @@ test("homepage cycles through local district photos with an animated light-ray l
       district: "lefkosa",
       asset: "/images/lefkoşa.jpeg",
       loaded: true,
-      optimized: true,
-      quality: "90",
+      optimized: !isCloudflareE2E,
+      quality: isCloudflareE2E ? null : "90",
       source: expect.stringMatching(/^\/_next\/static\/media\/.+\.jpeg$/),
       objectPosition: "50% 83%",
       loading: "lazy",
@@ -249,8 +255,8 @@ test("homepage cycles through local district photos with an animated light-ray l
       district: "lefke",
       asset: "/images/lefke.jpg",
       loaded: true,
-      optimized: true,
-      quality: "90",
+      optimized: !isCloudflareE2E,
+      quality: isCloudflareE2E ? null : "90",
       source: expect.stringMatching(/^\/_next\/static\/media\/.+\.jpg$/),
       objectPosition: "50% 79%",
       loading: "lazy",
@@ -385,6 +391,10 @@ test("mobile homepage hero photos all decode and stay inside the mobile transfer
 test("homepage requests hero image variants for high-density screens", async ({
   browser,
 }) => {
+  test.skip(
+    isCloudflareE2E,
+    "The Cloudflare Worker smoke validates one optimized image request; this profile deliberately tests UI with original static assets.",
+  );
   test.setTimeout(180_000);
   const context = await browser.newContext({
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
@@ -771,9 +781,10 @@ test("every page hero uses its own uploaded photo", async ({ page }) => {
         () =>
           image.evaluate((element) => {
             const photo = element as HTMLImageElement;
+            const imageUrl = new URL(photo.currentSrc || photo.src);
             return {
               loaded: photo.complete && photo.naturalWidth > 0,
-              path: photo.src ? new URL(photo.src).searchParams.get("url") : null,
+              path: imageUrl.searchParams.get("url") ?? imageUrl.pathname,
             };
           }),
         // Seven full-page loads plus a decode each. The 5 s default was too
@@ -863,30 +874,36 @@ test("sector cards use the matching optimized photos in both locales", async ({
             return {
               loaded: element.complete && element.naturalWidth > 0,
               optimized: source.pathname === "/_next/image",
-              source: source.searchParams.get("url"),
+              source: source.searchParams.get("url") ?? source.pathname,
               naturalWidth: element.naturalWidth,
               naturalHeight: element.naturalHeight,
             };
           }),
         )
-        .toMatchObject({ loaded: true, optimized: true });
+        .toMatchObject({ loaded: true, optimized: !isCloudflareE2E });
 
       const currentSrc = await card
         .locator("img")
         .evaluate((element: HTMLImageElement) => element.currentSrc);
-      const optimizedUrl = new URL(currentSrc);
-      expect(optimizedUrl.searchParams.get("url")).toMatch(
-        originalAssetPattern,
-      );
-      expect(optimizedUrl.searchParams.get("q")).toBe("90");
+      const imageUrl = new URL(currentSrc);
+      const imageSource = imageUrl.searchParams.get("url") ?? imageUrl.pathname;
+      expect(imageSource).toMatch(originalAssetPattern);
+
       const response = await page.request.get(currentSrc, {
         headers: { Accept: "image/avif,image/webp,*/*" },
       });
       expect(response.ok()).toBe(true);
-      expect(["image/avif", "image/webp"]).toContain(
-        response.headers()["content-type"],
-      );
-      expect((await response.body()).length).toBeLessThan(600_000);
+      const contentType = response.headers()["content-type"];
+      if (isCloudflareE2E) {
+        // This profile serves original imported assets; the optimized Worker
+        // profile validates AVIF/WebP output with a separate bounded smoke.
+        expect(contentType).toContain("image/jpeg");
+        expect((await response.body()).length).toBeLessThan(9_000_000);
+      } else {
+        expect(imageUrl.searchParams.get("q")).toBe("90");
+        expect(["image/avif", "image/webp"]).toContain(contentType);
+        expect((await response.body()).length).toBeLessThan(600_000);
+      }
     }
   }
 });
