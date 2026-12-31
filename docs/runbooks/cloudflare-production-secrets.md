@@ -27,16 +27,19 @@ Add these as **Secret** bindings to Worker `isbulkktc` only. Never copy Producti
 | `RESEND_WEBHOOK_SECRET` | Resend webhook signing-secret settings | Verify signed Resend webhook callbacks |
 | `ENGAGEMENT_CRON_SECRET` | Vercel Production environment / existing candidate-engagement scheduler | Engagement digest machine-ingress endpoint |
 | `MARKETING_CRON_SECRET` | Vercel Production environment / acquisition campaign scheduler | Acquisition campaign machine-ingress endpoint |
-| `SUPPORT_AI_API_KEY` | Actual provider used by `SUPPORT_AI_PROVIDER` / `SUPPORT_AI_MODEL` | Support AI endpoint |
+
+### Optional feature secrets
+
+- `SUPPORT_AI_API_KEY`: enables the Support AI feature. Per `.env.example`, leaving it blank intentionally disables that feature; it is not required for the core site to boot.
+- `GEMINI_API_KEY` / `GROQ_API_KEY`: optional CV/document AI providers. Source code documents Gemini → Groq → local-rules fallback, so the core application can boot without them; AI-assisted CV/document suggestions will be degraded to local rules.
+- `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`: optional Web Push identity. If the matching pair is absent, `src/server/push/vapid.ts` returns no VAPID configuration and Push remains unavailable without breaking the rest of the app. Do not generate a replacement pair blindly because existing browser subscriptions are bound to the old public key.
 
 ### Additional provider / feature secrets not currently readable
 
 - `GEMINI_API_KEY`: Vercel marks it `sensitive`; the API does not reveal the value. Obtain it from the correct Google AI project.
 - `GROQ_API_KEY`: Vercel marks it `sensitive`; the API does not reveal the value. Obtain it from the correct Groq project.
 - `PUSH_CRON_SECRET`: Vercel marks it `sensitive`. Cloudflare's own scheduled handler already uses the verified shared `CRON_SECRET`; this dedicated key is not required for Cloudflare's scheduled invocation. Do not route the GitHub fallback to workers.dev until a matching `PUSH_CRON_SECRET` is installed and tested.
-- `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`: neither production nor preview Vercel configuration contains these names. The only repository values are explicitly fake CI test values. **Do not use the CI pair and do not generate a replacement pair blindly**: existing browser push subscriptions are bound to the original public key. Recover the matching production pair from the original secure source, or explicitly approve a controlled key rotation and user re-subscription plan.
 - `ENGAGEMENT_MARKETING_CONSENT_READY`: legacy flag; repository runbook says not to enable. Do not add or enable it.
-- `SUPPORT_AI_API_KEY` is already listed in the required bindings; do not substitute a Gemini/Groq provider key unless the configured support provider explicitly matches it.
 
 ## Manual secure transfer
 
