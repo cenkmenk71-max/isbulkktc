@@ -68,20 +68,13 @@ for (const name of names) {
 await writeFile(path, JSON.stringify(secrets), { mode: 0o600 });
 NODE
 
-secret_count="$(node --input-type=module - "$secret_file" <<'NODE'
-import { readFile } from "node:fs/promises";
-const [, , path] = process.argv;
-const values = JSON.parse(await readFile(path, "utf8"));
-process.stdout.write(String(Object.keys(values).length));
-NODE
-)"
-
-args=(deploy --prebuilt)
+# Always pass the secrets file, including an empty {} file. Cloudflare's
+# cf deploy keeps existing secret_text bindings only when --secrets-file is
+# supplied; omitting it can silently drop secrets added directly to the Worker.
+# Values absent from this file are preserved from the previous Worker version.
+args=(deploy --prebuilt --secrets-file "$secret_file")
 if [[ "${CF_DRY_RUN:-0}" == "1" ]]; then
   args+=(--dry-run)
-fi
-if [[ "$secret_count" -gt 0 ]]; then
-  args+=(--secrets-file "$secret_file")
 fi
 
 node_modules/.bin/cf "${args[@]}"
