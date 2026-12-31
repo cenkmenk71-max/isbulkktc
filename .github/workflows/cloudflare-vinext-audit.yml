@@ -135,7 +135,8 @@ jobs:
             worker/cron.ts \
             scripts/cloudflare/install-tools.sh \
             scripts/cloudflare/build.sh \
-            scripts/cloudflare/deploy.sh; do
+            scripts/cloudflare/deploy.sh \
+            scripts/cloudflare/validate-production-secrets.sh; do
             test -f "$file" || {
               echo "::error::Required Cloudflare deployment file is missing: $file"
               exit 1
@@ -148,11 +149,30 @@ jobs:
           }
 
           bash -n scripts/cloudflare/deploy.sh
+          bash -n scripts/cloudflare/validate-production-secrets.sh
           require_literal 'args=(deploy --prebuilt --secrets-file "$secret_file")' scripts/cloudflare/deploy.sh
+          require_literal 'bash scripts/cloudflare/validate-production-secrets.sh' scripts/cloudflare/deploy.sh
           if grep -Fq 'secret_count' scripts/cloudflare/deploy.sh; then
             echo "::error::Deploy must always pass a secrets file, even when it contains no values, to preserve existing Worker secrets."
             exit 1
           fi
+
+          # Validate the production secret guard without real credentials or deployments.
+          if env -i BUILD_ENVIRONMENT=production CF_DRY_RUN=0 bash scripts/cloudflare/validate-production-secrets.sh >/dev/null 2>&1; then
+            echo "::error::Production secret preflight accepted an empty environment."
+            exit 1
+          fi
+          env -i BUILD_ENVIRONMENT=staging bash scripts/cloudflare/validate-production-secrets.sh
+          env -i BUILD_ENVIRONMENT=production CF_DRY_RUN=1 bash scripts/cloudflare/validate-production-secrets.sh
+          env -i BUILD_ENVIRONMENT=production CF_DRY_RUN=0 \
+            SUPABASE_SERVICE_ROLE_KEY=eyJheader.eyJpayload.signature \
+            CRON_SECRET=ci-cron-secret \
+            ENGAGEMENT_CRON_SECRET=ci-engagement-secret \
+            MARKETING_CRON_SECRET=ci-marketing-secret \
+            RESEND_API_KEY=re_ci_test \
+            RESEND_WEBHOOK_SECRET=whsec_ci_test \
+            RESEND_FROM_EMAIL=ci@example.com \
+            bash scripts/cloudflare/validate-production-secrets.sh
 
           require_literal 'const isProductionBuild = buildEnvironment === "production";' cloudflare.config.ts
           require_literal 'const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";' cloudflare.config.ts
