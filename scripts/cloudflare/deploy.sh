@@ -24,6 +24,7 @@ if [[ "$build_environment" == "production" && "${CF_DRY_RUN:-0}" != "1" ]]; then
     echo "Production deploy requires APP_URL and NEXT_PUBLIC_APP_URL to equal https://isbulkktc.com." >&2
     exit 1
   fi
+  bash scripts/cloudflare/validate-production-secrets.sh
 fi
 
 # The Cloudflare config selects separate Worker names and R2 buckets by
