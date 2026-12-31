@@ -147,6 +147,13 @@ jobs:
             exit 1
           }
 
+          bash -n scripts/cloudflare/deploy.sh
+          require_literal 'args=(deploy --prebuilt --secrets-file "$secret_file")' scripts/cloudflare/deploy.sh
+          if grep -Fq 'secret_count' scripts/cloudflare/deploy.sh; then
+            echo "::error::Deploy must always pass a secrets file, even when it contains no values, to preserve existing Worker secrets."
+            exit 1
+          fi
+
           require_literal 'const isProductionBuild = buildEnvironment === "production";' cloudflare.config.ts
           require_literal 'const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";' cloudflare.config.ts
           require_literal '"isbulkktc-next-cache"' cloudflare.config.ts
