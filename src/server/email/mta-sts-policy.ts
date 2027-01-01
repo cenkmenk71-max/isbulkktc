@@ -9,6 +9,10 @@
  * of the rollout — the two DNS records are the other half (see the deliverability
  * runbook).
  *
+ * RFC 8461 §3.2 specifies CRLF-separated key/value lines. The helper includes a
+ * final CRLF so both the application route and the independent static policy host
+ * serve the exact same wire format.
+ *
  * `mode: testing` is deliberate for a first rollout: a sender that cannot
  * establish the pinned TLS still delivers the message and only reports the
  * failure through TLS-RPT. `enforce` would reject the message, so it is only safe
@@ -32,10 +36,12 @@ const MAX_AGE_SECONDS = 604800;
  */
 export function buildMtaStsPolicy(mxHosts: string[]): string {
   const hosts = mxHosts.map((host) => host.trim()).filter(Boolean);
-  return [
-    "version: STSv1",
-    "mode: testing",
-    `mx: ${hosts.join(" ")}`,
-    `max_age: ${MAX_AGE_SECONDS}`,
-  ].join("\n");
+  return (
+    [
+      "version: STSv1",
+      "mode: testing",
+      `mx: ${hosts.join(" ")}`,
+      `max_age: ${MAX_AGE_SECONDS}`,
+    ].join("\r\n") + "\r\n"
+  );
 }
