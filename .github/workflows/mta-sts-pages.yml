@@ -1,0 +1,60 @@
+name: MTA-STS policy Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mta-sts-pages.yml"
+      - "scripts/build-mta-sts-pages.ts"
+      - "src/server/email/mta-sts-policy.ts"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: mta-sts-policy-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Publish RFC 8461 policy
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4"
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build static MTA-STS policy artifact
+        run: bunx tsx scripts/build-mta-sts-pages.ts
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .mta-sts-pages
+
+      - name: Deploy policy host
+        id: deployment
+        uses: actions/deploy-pages@v4
