@@ -37,18 +37,20 @@ run application CI but do not publish Pages.
 2. In **Settings → Pages → Custom domain**, enter
    `mta-sts.isbulkktc.com` and save. Do not use an artifact `CNAME` file: the
    Pages custom domain is managed by the repository setting.
-3. Wait until GitHub reports the domain/DNS check and certificate provisioning
-   as valid. Enable **Enforce HTTPS** only after the certificate is issued.
-4. Only after the Pages hostname is ready and HTTPS is active should the owner
-   approve the separate Cloudflare DNS change:
+3. After GitHub accepts the custom-domain setting, the owner must make one
+   narrowly scoped Cloudflare DNS change to point the hostname at Pages:
    - Type: `CNAME`
    - Name: `mta-sts`
    - Target: `cenkmenk71-max.github.io`
    - Proxy: **DNS only** (grey cloud)
    - TTL: Auto
-5. Preserve the existing `_mta-sts` TXT record and all mail-related records
-   (MX, SPF, DKIM, DMARC, `_smtp._tls`, `hooks`, `send`, `rsend`). Do not
-   proxy the MTA-STS hostname through Cloudflare Bot Fight Mode or an app Worker.
+   Only this `mta-sts` CNAME is changed. Do not alter the apex, `www`, MX,
+   SPF, DKIM, DMARC, `_mta-sts`, `_smtp._tls`, `hooks`, `send` or `rsend`.
+4. Wait for DNS propagation and GitHub's TLS certificate provisioning. When
+   GitHub enables **Enforce HTTPS**, turn it on. The certificate cannot be
+   confirmed before the custom-domain CNAME resolves to Pages.
+5. Verify public HTTPS directly. Do not proxy the MTA-STS hostname through
+   Cloudflare Bot Fight Mode or an app Worker.
 
 ## Release verification
 
@@ -67,8 +69,10 @@ until TLS-RPT reports are reviewed and the owner explicitly approves that change
 
 ## Rollback
 
-If the Pages deployment or certificate fails, do not update Cloudflare DNS.
-The existing Vercel CNAME remains in place. If the new CNAME is later activated
-and the endpoint fails, restore the previous DNS-only target
-`cname.vercel-dns.com` only with owner approval; this is a mail-security
-configuration change and must be reverified over public HTTPS.
+The previous `cname.vercel-dns.com` target is currently known to return HTTP
+402 because the Vercel origin is disabled; restoring it is a configuration
+rollback, not a service recovery. If Pages validation or TLS fails after the
+CNAME switch, stop and diagnose the Pages deployment/certificate first. Only
+restore the old target after an explicit owner decision, and clearly report that
+the old origin is still unavailable. Any DNS rollback must preserve DNS-only
+(proxy-off) status and be reverified.
