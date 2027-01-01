@@ -4,7 +4,7 @@ import test from "node:test";
 import {
   buildMtaStsPagesFiles,
   MTA_STS_POLICY_PATH,
-} from "./build-mta-sts-pages";
+} from "./build-mta-sts-pages.ts";
 
 test("Pages artifact serves the same RFC 8461 policy as the application", () => {
   const files = buildMtaStsPagesFiles(["receive-euw1.forge.rmta.net"]);
