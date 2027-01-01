@@ -15,7 +15,7 @@ export const dynamic = "force-static";
 const MX_HOST = process.env.MTA_STS_MX_HOST || "receive-euw1.forge.rmta.net";
 
 export function GET() {
-  return new Response(`${buildMtaStsPolicy([MX_HOST])}\n`, {
+  return new Response(buildMtaStsPolicy([MX_HOST]), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=86400",
