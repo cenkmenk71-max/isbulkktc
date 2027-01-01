@@ -38,9 +38,6 @@ export const OPTIONAL_SECRETS = Object.freeze([
   "CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET",
   "ENGAGEMENT_UNSUBSCRIBE_SECRET",
   "VAPID_PRIVATE_KEY",
-  "META_WHATSAPP_ACCESS_TOKEN",
-  "META_WHATSAPP_APP_SECRET",
-  "META_WHATSAPP_VERIFY_TOKEN",
 ]);
 
 const ALL_SECRET_NAMES = Object.freeze([
@@ -248,15 +245,22 @@ export async function uploadProductionSecrets({
 async function main() {
   const args = process.argv.slice(2);
   const apply = args.includes("--apply");
+  const fromProcess = args.includes("--from-process");
   const file = args.find((arg) => !arg.startsWith("--"));
-  if (!file) {
+  if (!fromProcess && !file) {
     throw new Error(
-      "Usage: node scripts/cloudflare/import-production-secrets.mjs <env-file> [--apply]",
+      "Usage: node scripts/cloudflare/import-production-secrets.mjs --from-process [--apply] OR <env-file> [--apply]",
     );
   }
+  if (fromProcess && file) {
+    throw new Error("Use either --from-process or an env file, not both.");
+  }
 
-  const contents = await readFile(file, "utf8");
-  const env = parseEnv(contents);
+  // --from-process is the preferred mode with vercel env run: values are
+  // passed straight into this process and are never written to a plaintext file.
+  const env = fromProcess
+    ? process.env
+    : parseEnv(await readFile(file, "utf8"));
   const payload = buildProductionSecretPayload(env);
 
   if (!apply) {
