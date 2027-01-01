@@ -7,7 +7,7 @@ import {
   REQUIRED_SECRETS,
   uploadProductionSecrets,
   WORKER_NAME,
-} from "../../scripts/cloudflare/import-production-secrets.mjs";
+} from "./import-production-secrets.mjs";
 
 function jwt(payload) {
   const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
@@ -42,7 +42,7 @@ test("production import selects only the allowlisted secret bindings", () => {
   assert.equal(payload.vapidConfigured, false);
   assert.ok(!payload.names.includes("RESEND_FROM_EMAIL"));
   assert.ok(!payload.names.includes("NEXT_PUBLIC_SUPABASE_ANON_KEY"));
-  assert.ok(!payload.names.includes("RESEND_FROM_EMAIL"));
+  assert.ok(!payload.names.includes("META_WHATSAPP_ACCESS_TOKEN"));
 });
 
 test("production import accepts optional provider keys but never returns public config as secret", () => {
