@@ -102,25 +102,6 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
 
-      # These values only make the notification UI take its configured branch
-      # during E2E. Generate them per run, mask the private half and keep them
-      # out of static/database jobs and the repository history.
-      - name: Generate ephemeral VAPID keypair for E2E
-        shell: bash
-        run: |
-          node --input-type=module <<'NODE'
-          import { appendFileSync } from "node:fs";
-          import webpush from "web-push";
-
-          const { publicKey, privateKey } = webpush.generateVAPIDKeys();
-          console.log(`::add-mask::${privateKey}`);
-          appendFileSync(
-            process.env.GITHUB_ENV,
-            `VAPID_PUBLIC_KEY=${publicKey}\\nVAPID_PRIVATE_KEY=${privateKey}\\n`,
-            { encoding: "utf8", mode: 0o600 },
-          );
-          NODE
-
       # Docker Hub's anonymous pull limit (100 per 6h) is easily exhausted when
       # the database job and four E2E shards each pull the Supabase images. With
       # credentials the limit is per account and far higher.
@@ -191,6 +172,30 @@ jobs:
 
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+      # The notification UI exercises its configured branch during E2E only.
+      # Generate a disposable keypair per shard, mask the private half and keep
+      # the values out of the repository, static checks and Database job.
+      - name: Generate ephemeral VAPID keypair for E2E
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from "node:fs";
+          import webpush from "web-push";
+
+          const { publicKey, privateKey } = webpush.generateVAPIDKeys();
+          console.log(\`::add-mask::\${privateKey}\`);
+          const envLines = [
+            \`VAPID_PUBLIC_KEY=\${publicKey}\`,
+            \`VAPID_PRIVATE_KEY=\${privateKey}\`,
+            "",
+          ];
+          appendFileSync(
+            process.env.GITHUB_ENV,
+            envLines.join("\n"),
+            { encoding: "utf8", mode: 0o600 },
+          );
+          NODE
+
 
       # Docker Hub's anonymous pull limit (100 per 6h) is easily exhausted when
       # the database job and four E2E shards each pull the Supabase images. With
