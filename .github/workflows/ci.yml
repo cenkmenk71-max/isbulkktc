@@ -17,13 +17,6 @@ env:
   # Throwaway id so tests/e2e/analytics.spec.ts exercises the consent gate in CI
   # instead of skipping. Not a real property.
   NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-CITEST0000"
-  # Throwaway VAPID pair so the push control takes its configured branch in CI.
-  # Without it `isPushConfigured()` is false and the install page renders
-  # "notifications unavailable", which would let a regression in the sign-in gate
-  # pass unnoticed. The private key is fake and signs nothing.
-  VAPID_PUBLIC_KEY: "BDTiN9dfiTCTvoBonY7CUAOLWTbh7MSYlWOmIcQOINtoS7ym9_mHxMyTJd-eYL-r1-GujGHw25SDGtgMDunR5cQ"
-  VAPID_PRIVATE_KEY: "jlSWLkluvBHoQ74Fdjyjw9lgxX0prWhjLmW4R2hi8L0"
-  VAPID_SUBJECT: "mailto:ci@example.com"
 
 jobs:
   # Fast feedback: everything that needs neither Supabase nor a browser. Finishes
@@ -109,6 +102,25 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
 
+      # These values only make the notification UI take its configured branch
+      # during E2E. Generate them per run, mask the private half and keep them
+      # out of static/database jobs and the repository history.
+      - name: Generate ephemeral VAPID keypair for E2E
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from "node:fs";
+          import webpush from "web-push";
+
+          const { publicKey, privateKey } = webpush.generateVAPIDKeys();
+          console.log(`::add-mask::${privateKey}`);
+          appendFileSync(
+            process.env.GITHUB_ENV,
+            `VAPID_PUBLIC_KEY=${publicKey}\\nVAPID_PRIVATE_KEY=${privateKey}\\n`,
+            { encoding: "utf8", mode: 0o600 },
+          );
+          NODE
+
       # Docker Hub's anonymous pull limit (100 per 6h) is easily exhausted when
       # the database job and four E2E shards each pull the Supabase images. With
       # credentials the limit is per account and far higher.
@@ -156,6 +168,7 @@ jobs:
       # Cloudflare's always-pass public test site key. The local Supabase/CI
       # Turnstile secret recognizes this key; production secrets are never set here.
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA"
+      VAPID_SUBJECT: "mailto:ci@example.com"
     strategy:
       fail-fast: false
       max-parallel: 2

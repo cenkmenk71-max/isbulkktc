@@ -141,3 +141,14 @@ Open Cloudflare Dashboard → **Workers & Pages** → Worker **isbulkktc** → *
 - Live Cloudflare API verification on 2027-01-02 confirms both Workers still serve placeholder code, both have no runtime bindings, workers.dev is disabled, and no application routes/domains are attached. No production route, DNS record, Resend webhook target or Cron schedule has been activated.
 
 A successful CI run is not proof of live runtime credentials or production readiness.
+
+## Build environment isolation
+
+Every Cloudflare Worker build runs `scripts/cloudflare/validate-build-environment.mjs` before tool installation or compilation.
+
+- A Production build must resolve exactly to the Production Supabase project and `https://isbulkktc.com` for both application URL values.
+- A remote QA build must resolve exactly to the QA Supabase project and QA workers.dev host. It rejects Production runtime secrets (service-role, Resend, Cron, VAPID private key, AI provider and Meta WhatsApp credentials).
+- The only exception is the CI-only local Worker audit. It requires the explicit `ISBULKKTC_CLOUDFLARE_AUDIT=1` flag, the local Supabase API at `127.0.0.1:54321`, and the local Worker preview at `127.0.0.1:4173`. Its allowlist is restricted to that local Supabase service key and freshly generated push test credentials. Provider secrets are always rejected.
+- The guard is covered by `scripts/cloudflare/validate-build-environment.test.mjs` and is also run directly in the Cloudflare audit workflow.
+
+This check is not a substitute for Production secret validation. `validate-production-secrets.sh` and the owner-controlled final secret inventory remain required before any Production deploy.

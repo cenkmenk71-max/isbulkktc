@@ -19,6 +19,12 @@ export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_
 export BUILD_COMMIT_SHA="${WORKERS_CI_COMMIT_SHA:-${GITHUB_SHA:-${BUILD_COMMIT_SHA:-local}}}"
 export BUILD_ENVIRONMENT="${BUILD_ENVIRONMENT:-${WORKERS_CI_BRANCH:-staging}}"
 
+# Validate environment identity and secret separation before installing tools
+# or compiling any server bundle. QA builds are never allowed to inherit
+# Production-only credentials; only the explicitly marked local audit build
+# may use the disposable local Supabase service key and generated push test keys.
+node scripts/cloudflare/validate-build-environment.mjs
+
 if [[ ! -x node_modules/.bin/vite || ! -x node_modules/.bin/cf ]]; then
   bash scripts/cloudflare/install-tools.sh
 fi

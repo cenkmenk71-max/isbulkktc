@@ -57,6 +57,9 @@ jobs:
       - name: Test production cron dispatch contract
         run: bunx tsx --test tests/unit/cloudflare-cron.test.ts
 
+      - name: Test Cloudflare build environment boundary
+        run: node --test scripts/cloudflare/validate-build-environment.test.mjs
+
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
@@ -159,7 +162,8 @@ jobs:
             scripts/cloudflare/install-tools.sh \
             scripts/cloudflare/build.sh \
             scripts/cloudflare/deploy.sh \
-            scripts/cloudflare/validate-production-secrets.sh; do
+            scripts/cloudflare/validate-production-secrets.sh \
+            scripts/cloudflare/validate-build-environment.mjs; do
             test -f "$file" || {
               echo "::error::Required Cloudflare deployment file is missing: $file"
               exit 1
@@ -271,6 +275,7 @@ jobs:
         shell: bash
         env:
           ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
+          ISBULKKTC_CLOUDFLARE_AUDIT: "1"
           # This build is served only by the local Playwright preview below.
           # Its canonical origin must match the browser's loopback origin; the
           # actual Cloudflare Workers Build uses its own QA workers.dev origin.
@@ -285,6 +290,7 @@ jobs:
         shell: bash
         env:
           ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
+          ISBULKKTC_CLOUDFLARE_AUDIT: "1"
           # This build is served only by the local Playwright preview below.
           # Its canonical origin must match the browser's loopback origin; the
           # actual Cloudflare Workers Build uses its own QA workers.dev origin.
