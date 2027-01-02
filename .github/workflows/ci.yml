@@ -87,6 +87,7 @@ jobs:
   database:
     name: Database
     runs-on: ubuntu-26.04
+    timeout-minutes: 25
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -123,15 +124,12 @@ jobs:
         with:
           version: 2.120.0
 
-      # A previous CI run or another process may still hold the Supabase ports
-      # (54321 API, 54322 DB, 54323 Studio). Kill them so `supabase start` can
-      # bind cleanly instead of failing with "address already in use".
+      # A prior process can leave any port in Supabase's reserved 54320-54327
+      # block occupied. Remove only Supabase containers and clear the full block.
       - name: Free Supabase ports from previous runs
         run: |
-          # Remove any leftover Supabase containers from a previous run.
           docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
-          # Kill any process still holding the Supabase ports.
-          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 54324/tcp 2>/dev/null || true
+          sudo fuser -k 54320/tcp 54321/tcp 54322/tcp 54323/tcp 54324/tcp 54325/tcp 54326/tcp 54327/tcp 2>/dev/null || true
 
       # Studio (web UI) and imgproxy (image resizing) are used by no test, but
       # every job pulls them — the largest images and the fastest way to hit the
@@ -147,18 +145,20 @@ jobs:
         if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
         run: bun run db:stop -- --no-backup
 
-  # The end-to-end suite is the long pole (about 8 minutes serially). Split across
-  # four shards so it lands in about two. Playwright's --shard is deterministic:
-  # every spec runs in exactly one shard, so coverage is unchanged.
+  # Four deterministic Playwright shards preserve full coverage. Limit them to
+  # two simultaneous runners so local Supabase images are not pulled by five
+  # jobs (including Database and Cloudflare audit) at the same time.
   e2e:
     name: E2E (${{ matrix.shard }}/4)
     runs-on: ubuntu-26.04
+    timeout-minutes: 35
     env:
       # Cloudflare's always-pass public test site key. The local Supabase/CI
       # Turnstile secret recognizes this key; production secrets are never set here.
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA"
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         shard: [1, 2, 3, 4]
     steps:
@@ -230,15 +230,12 @@ jobs:
         with:
           version: 2.120.0
 
-      # A previous CI run or another process may still hold the Supabase ports
-      # (54321 API, 54322 DB, 54323 Studio). Kill them so `supabase start` can
-      # bind cleanly instead of failing with "address already in use".
+      # A prior process can leave any port in Supabase's reserved 54320-54327
+      # block occupied. Remove only Supabase containers and clear the full block.
       - name: Free Supabase ports from previous runs
         run: |
-          # Remove any leftover Supabase containers from a previous run.
           docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
-          # Kill any process still holding the Supabase ports.
-          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 54324/tcp 2>/dev/null || true
+          sudo fuser -k 54320/tcp 54321/tcp 54322/tcp 54323/tcp 54324/tcp 54325/tcp 54326/tcp 54327/tcp 2>/dev/null || true
 
       - name: Start the seeded local Supabase stack
         id: supabase_start
