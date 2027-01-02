@@ -10,6 +10,42 @@
 - No secret values belong in this document, GitHub, source files, command output or chat.
 
 - Read-only Workers Builds API verification on 2027-01-02 confirms both Worker build configurations currently watch `infra/cloudflare-vinext-staging-20261228`, with Previews disabled. Production build variables identify `BUILD_ENVIRONMENT=production`, `APP_URL=https://isbulkktc.com`, and the exact Production Supabase URL `https://uwmhquvzbilbfzdrlxmb.supabase.co`; its deploy command remains forced to `CF_DRY_RUN=1`. QA build variables identify `BUILD_ENVIRONMENT=staging`, the isolated QA workers.dev APP_URL, and `https://ihvbtzadkvchgafzaoqm.supabase.co`; its deploy command is an explicit echo-only gate. These are build-time settings, not live runtime bindings.
+
+### Required Production build-secret parity gate (not yet satisfied)
+
+The current real-deploy guard `scripts/cloudflare/validate-production-secrets.sh` requires the deployment process to receive all of:
+`SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `ENGAGEMENT_CRON_SECRET`,
+`MARKETING_CRON_SECRET`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, and the non-secret
+`RESEND_FROM_EMAIL`. The Worker config declares encrypted runtime secret bindings
+only when those values are present in the build/deploy process environment, and
+`scripts/cloudflare/deploy.sh` forwards the available allowlisted values to the Worker.
+
+The read-only Production Workers Builds environment-variable inventory currently
+has `CRON_SECRET`, `ENGAGEMENT_CRON_SECRET`, `MARKETING_CRON_SECRET` and
+`RESEND_WEBHOOK_SECRET`, but it does **not** have `SUPABASE_SERVICE_ROLE_KEY`
+or `RESEND_API_KEY`. It has `RESEND_FROM_EMAIL` marked as a secret although the
+runbook and config classify it as non-secret public sender configuration; correct
+that type classification at the final reviewed environment setup, without
+printing or changing its value now.
+
+Therefore a real Production deploy must currently fail its preflight even if
+the public Supabase URL/anon key and Cron secrets are present. Do not remove
+these checks or add placeholder values. At the final key-transfer stage, choose
+one explicit secure source-of-truth for the deploy process:
+
+- configure the exact missing Production values as **secret** Build environment
+  variables on the Production Worker Build before its trusted `main` build; or
+- run the pinned build/deploy from an owner-controlled protected terminal that
+  receives the approved values directly from the original providers without
+  writing plaintext files or logging values.
+
+Whichever route is selected, verify the deployment process receives every
+preflight-required name, the resulting Worker has the corresponding secret
+bindings, and the binding list confirms names only. Never place Production
+service-role or Resend credentials into QA, Preview, GitHub Actions logs,
+source, ordinary text variables or chat. The current production deploy
+command remains `CF_DRY_RUN=1`; no values or settings were changed as part
+of this finding.
 - Do not switch the Production Worker Builds branch to `main` or remove its dry-run guard until the reviewed code is merged and all release approvals are complete. At that point, update the production branch deliberately as a separate release step; keep QA's deployment gate in place until real QA Worker tests are approved.
 
 ## Important Vercel API distinction
