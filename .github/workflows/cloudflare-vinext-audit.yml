@@ -541,7 +541,7 @@ jobs:
           kill "$preview_pid" 2>/dev/null || true
           wait "$preview_pid" 2>/dev/null || true
 
-          ISBULKKTC_CLOUDFLARE_E2E=1 bun run build:cloudflare 2>&1 | tee vinext-e2e-build.log
+          ISBULKKTC_CLOUDFLARE_AUDIT=1 ISBULKKTC_CLOUDFLARE_E2E=1 bun run build:cloudflare 2>&1 | tee vinext-e2e-build.log
 
           bun run start:vinext -- --host 127.0.0.1 --port 4173 --strictPort \
             >> /tmp/isbulkktc-vinext-preview.log 2>&1 &
