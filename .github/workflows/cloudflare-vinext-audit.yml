@@ -98,15 +98,38 @@ jobs:
             printf 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$publishable_key"
             printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SERVICE_ROLE_KEY"
             printf 'APP_URL=https://isbulkktc-qa.muhammedali-kahraman.workers.dev\n'
-            printf 'PUSH_CRON_SECRET=isbulkktc-worker-audit-push-secret\n'
             printf 'BUILD_COMMIT_SHA=%s\n' "$(git rev-parse HEAD)"
             printf 'BUILD_ENVIRONMENT=staging\n'
             printf 'NEXT_PUBLIC_GA_MEASUREMENT_ID=G-CITEST0000\n'
             printf 'NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA\n'
-            printf 'VAPID_PUBLIC_KEY=BDTiN9dfiTCTvoBonY7CUAOLWTbh7MSYlWOmIcQOINtoS7ym9_mHxMyTJd-eYL-r1-GujGHw25SDGtgMDunR5cQ\n'
-            printf 'VAPID_PRIVATE_KEY=jlSWLkluvBHoQ74Fdjyjw9lgxX0prWhjLmW4R2hi8L0\n'
-            printf 'VAPID_SUBJECT=mailto:ci@example.com\n'
           } >> "$GITHUB_ENV"
+
+          # Generate throwaway CI-only credentials at runtime. Do not commit or
+          # echo a static private VAPID key or bearer token into public Actions logs.
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from "node:fs";
+          import { randomBytes } from "node:crypto";
+          import webpush from "web-push";
+
+          const vapid = webpush.generateVAPIDKeys();
+          const pushCronSecret = randomBytes(32).toString("base64url");
+
+          // Mask these before later actions print their environment.
+          console.log(`::add-mask::${vapid.privateKey}`);
+          console.log(`::add-mask::${pushCronSecret}`);
+
+          appendFileSync(
+            process.env.GITHUB_ENV,
+            [
+              `PUSH_CRON_SECRET=${pushCronSecret}`,
+              `VAPID_PUBLIC_KEY=${vapid.publicKey}`,
+              `VAPID_PRIVATE_KEY=${vapid.privateKey}`,
+              "VAPID_SUBJECT=mailto:ci@example.com",
+              "",
+            ].join("\n"),
+            { encoding: "utf8", mode: 0o600 },
+          );
+          NODE
 
       - name: Run pinned vinext compatibility scan
         shell: bash
