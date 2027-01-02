@@ -1,0 +1,623 @@
+name: Cloudflare vinext compatibility audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/cloudflare-vinext-audit.yml"
+      - "package.json"
+      - "bun.lock"
+      - "next.config.ts"
+      - "cloudflare.config.ts"
+      - "vite.config.ts"
+      - "tsconfig.cloudflare.json"
+      - "scripts/cloudflare/**"
+      - "src/**"
+      - "messages/**"
+      - "public/**"
+      - "supabase/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-vinext-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compatibility:
+    name: vinext compatibility scan and init preview
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4"
+
+      - name: Install locked project dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install pinned Cloudflare toolchain
+        run: bash scripts/cloudflare/install-tools.sh
+
+      - name: Type-check Cloudflare Worker configuration
+        run: bun run typecheck:cloudflare
+
+      - name: Test production cron dispatch contract
+        run: bunx tsx --test tests/unit/cloudflare-cron.test.ts
+
+      - name: Test Cloudflare build environment boundary
+        run: node --test scripts/cloudflare/validate-build-environment.test.mjs
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Set up Supabase CLI
+        id: supabase_cli
+        uses: supabase/setup-cli@v3
+        with:
+          version: 2.120.0
+
+      - name: Keep Supabase ports out of the ephemeral port range
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54327
+
+      - name: Free Supabase ports from previous runs
+        run: |
+          docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
+          sudo fuser -k 54320/tcp 54321/tcp 54322/tcp 54323/tcp 54324/tcp 54325/tcp 54326/tcp 54327/tcp 2>/dev/null || true
+
+      - name: Start seeded local Supabase for Worker runtime tests
+        id: supabase_start
+        run: bash scripts/ci-start-supabase.sh -x studio,imgproxy
+
+      - name: Configure isolated local Supabase credentials
+        shell: bash
+        run: |
+          supabase status -o env > /tmp/supabase.env
+          set -a
+          source /tmp/supabase.env
+          set +a
+          test -n "${API_URL:-}"
+          test -n "${ANON_KEY:-}"
+          test -n "${SERVICE_ROLE_KEY:-}"
+          publishable_key="${PUBLISHABLE_KEY:-$ANON_KEY}"
+          {
+            printf 'NEXT_PUBLIC_SUPABASE_URL=%s\n' "$API_URL"
+            printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$ANON_KEY"
+            printf 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$publishable_key"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SERVICE_ROLE_KEY"
+            printf 'APP_URL=https://isbulkktc-qa.muhammedali-kahraman.workers.dev\n'
+            printf 'BUILD_COMMIT_SHA=%s\n' "$(git rev-parse HEAD)"
+            printf 'BUILD_ENVIRONMENT=staging\n'
+            printf 'NEXT_PUBLIC_GA_MEASUREMENT_ID=G-CITEST0000\n'
+            printf 'NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA\n'
+          } >> "$GITHUB_ENV"
+
+          # Generate throwaway CI-only credentials at runtime. Do not commit or
+          # echo a static private VAPID key or bearer token into public Actions logs.
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from "node:fs";
+          import { randomBytes } from "node:crypto";
+          import webpush from "web-push";
+
+          const vapid = webpush.generateVAPIDKeys();
+          const pushCronSecret = randomBytes(32).toString("base64url");
+
+          // Mask these before later actions print their environment.
+          console.log(`::add-mask::${vapid.privateKey}`);
+          console.log(`::add-mask::${pushCronSecret}`);
+
+          appendFileSync(
+            process.env.GITHUB_ENV,
+            [
+              `PUSH_CRON_SECRET=${pushCronSecret}`,
+              `VAPID_PUBLIC_KEY=${vapid.publicKey}`,
+              `VAPID_PRIVATE_KEY=${vapid.privateKey}`,
+              "VAPID_SUBJECT=mailto:ci@example.com",
+              "",
+            ].join("\n"),
+            { encoding: "utf8", mode: 0o600 },
+          );
+          NODE
+
+      - name: Run pinned vinext compatibility scan
+        shell: bash
+        run: |
+          set -o pipefail
+          bunx vinext@1.4.9 check 2>&1 | tee vinext-check.log
+
+      - name: Validate committed Cloudflare Worker configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          require_literal() {
+            local expected="$1"
+            local file="$2"
+            if ! grep -Fq -- "$expected" "$file"; then
+              echo "::error::Missing required Worker config text: $expected"
+              exit 1
+            fi
+          }
+
+          for file in \
+            cloudflare.config.ts \
+            vite.config.ts \
+            worker/index.ts \
+            worker/cron.ts \
+            scripts/cloudflare/install-tools.sh \
+            scripts/cloudflare/build.sh \
+            scripts/cloudflare/deploy.sh \
+            scripts/cloudflare/validate-production-secrets.sh \
+            scripts/cloudflare/validate-build-environment.mjs; do
+            test -f "$file" || {
+              echo "::error::Required Cloudflare deployment file is missing: $file"
+              exit 1
+            }
+          done
+
+          test ! -e wrangler.jsonc || {
+            echo "::error::Remove the competing wrangler.jsonc; cf/config is the single source of Worker configuration."
+            exit 1
+          }
+
+          bash -n scripts/cloudflare/deploy.sh
+          bash -n scripts/cloudflare/validate-production-secrets.sh
+          require_literal 'args=(deploy --prebuilt --secrets-file "$secret_file")' scripts/cloudflare/deploy.sh
+          require_literal 'bash scripts/cloudflare/validate-production-secrets.sh' scripts/cloudflare/deploy.sh
+          if grep -Fq 'secret_count' scripts/cloudflare/deploy.sh; then
+            echo "::error::Deploy must always pass a secrets file, even when it contains no values, to preserve existing Worker secrets."
+            exit 1
+          fi
+
+          # Validate the production secret guard without real credentials or deployments.
+          if env -i BUILD_ENVIRONMENT=production CF_DRY_RUN=0 bash scripts/cloudflare/validate-production-secrets.sh >/dev/null 2>&1; then
+            echo "::error::Production secret preflight accepted an empty environment."
+            exit 1
+          fi
+          env -i BUILD_ENVIRONMENT=staging bash scripts/cloudflare/validate-production-secrets.sh
+          env -i BUILD_ENVIRONMENT=production CF_DRY_RUN=1 bash scripts/cloudflare/validate-production-secrets.sh
+          env -i BUILD_ENVIRONMENT=production CF_DRY_RUN=0 \
+            SUPABASE_SERVICE_ROLE_KEY=eyJheader.eyJpayload.signature \
+            CRON_SECRET=ci-cron-secret \
+            ENGAGEMENT_CRON_SECRET=ci-engagement-secret \
+            MARKETING_CRON_SECRET=ci-marketing-secret \
+            RESEND_API_KEY=re_ci_test \
+            RESEND_WEBHOOK_SECRET=whsec_ci_test \
+            RESEND_FROM_EMAIL=ci@example.com \
+            bash scripts/cloudflare/validate-production-secrets.sh
+
+          require_literal 'const isProductionBuild = buildEnvironment === "production";' cloudflare.config.ts
+          require_literal 'const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";' cloudflare.config.ts
+          require_literal 'VINEXT_KV_CACHE: bindings.kv()' cloudflare.config.ts
+          require_literal 'limits: { cpuMs: 10 }' cloudflare.config.ts
+          require_literal 'workersDev: true' cloudflare.config.ts
+          require_literal 'MAIL_INGRESS_WORKERS_DEV_HOST: bindings.text(' cloudflare.config.ts
+          require_literal '"isbulkktc.muhammedali-kahraman.workers.dev"' cloudflare.config.ts
+          require_literal 'isAllowedWorkersDevIngressRequest' worker/index.ts
+          require_literal 'if (!expectedIngressHost)' worker/index.ts
+          require_literal 'isWorkersDevMailIngressHost' worker/index.ts
+          require_literal 'entrypoint: "./worker/index.ts"' cloudflare.config.ts
+          require_literal 'const enableProductionRoutes =' cloudflare.config.ts
+          require_literal 'process.env.CLOUDFLARE_ENABLE_PUBLIC_ROUTES === "true"' cloudflare.config.ts
+          require_literal 'isProductionBuild &&' cloudflare.config.ts
+          require_literal 'triggers.fetch({ pattern: "isbulkktc.com/*", zone: "isbulkktc.com" })' cloudflare.config.ts
+          require_literal 'triggers.fetch({ pattern: "www.isbulkktc.com/*", zone: "isbulkktc.com" })' cloudflare.config.ts
+          require_literal 'const enableProductionCron =' cloudflare.config.ts
+          require_literal 'process.env.CLOUDFLARE_CRON_ENABLED === "true"' cloudflare.config.ts
+          require_literal 'isProductionBuild &&' cloudflare.config.ts
+          require_literal 'triggers.scheduled({ schedule: "*/5 * * * *" })' cloudflare.config.ts
+          require_literal 'triggers: workerTriggers' cloudflare.config.ts
+          require_literal 'createScheduledHandler' worker/index.ts
+          require_literal '/api/push/dispatch' worker/cron.ts
+          require_literal '/api/cron/send-application-notifications' worker/cron.ts
+          require_literal 'ASSETS: bindings.assets()' cloudflare.config.ts
+          require_literal 'IMAGES: bindings.images()' cloudflare.config.ts
+          require_literal '"!/_next/static/*"' cloudflare.config.ts
+          require_literal '"!/images/*"' cloudflare.config.ts
+          require_literal '"!/logos/*"' cloudflare.config.ts
+
+          forbidden=(
+            "kv_namespaces"
+            "bindings.r2("
+            "bindings.durableObject("
+            "createWorkersResponseStore"
+            "domains:"
+            "routes:"
+          )
+          for pattern in "${forbidden[@]}"; do
+            if grep -Fqi -- "$pattern" cloudflare.config.ts; then
+              echo "::error::QA Worker config must not declare paid storage or direct production domains/routes: $pattern"
+              exit 1
+            fi
+          done
+          # Production route and Cron declarations are permitted in source
+          # only behind BUILD_ENVIRONMENT=production and separate explicit flags.
+          require_literal 'isProductionBuild &&' cloudflare.config.ts
+          require_literal 'process.env.CLOUDFLARE_ENABLE_PUBLIC_ROUTES === "true"' cloudflare.config.ts
+          require_literal 'process.env.CLOUDFLARE_CRON_ENABLED === "true"' cloudflare.config.ts
+          # A Workers KV data binding is allowed on the Free plan; unlike
+          # R2/DO it does not provision a paid resource.
+          grep -Fq 'VINEXT_KV_CACHE: bindings.kv()' cloudflare.config.ts
+      - name: Validate declared public and secret runtime bindings
+        shell: bash
+        run: |
+          set -euo pipefail
+          for binding in \
+            NEXT_PUBLIC_SUPABASE_URL \
+            NEXT_PUBLIC_SUPABASE_ANON_KEY \
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            NEXT_PUBLIC_APP_URL \
+            APP_URL \
+            BUILD_COMMIT_SHA \
+            BUILD_ENVIRONMENT \
+            SUPABASE_SERVICE_ROLE_KEY \
+            CRON_SECRET \
+            NOTIFICATION_CRON_SECRET \
+            CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET \
+            PUSH_CRON_SECRET \
+            MAIL_INGRESS_WORKERS_DEV_HOST; do
+            grep -Fq "$binding" cloudflare.config.ts
+          done
+          test -n "${NEXT_PUBLIC_SUPABASE_URL:-}"
+          test -n "${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}"
+          test -n "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}"
+          test -n "${SUPABASE_SERVICE_ROLE_KEY:-}"
+          test -n "${BUILD_COMMIT_SHA:-}"
+          test -n "${BUILD_ENVIRONMENT:-}"
+          test -n "${APP_URL:-}"
+          test -n "${PUSH_CRON_SECRET:-}"
+      - name: Build Cloudflare Worker without deploying
+        shell: bash
+        env:
+          ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
+          ISBULKKTC_CLOUDFLARE_AUDIT: "1"
+          # This build is served only by the local Playwright preview below.
+          # Its canonical origin must match the browser's loopback origin; the
+          # actual Cloudflare Workers Build uses its own QA workers.dev origin.
+          APP_URL: "http://127.0.0.1:4173"
+          NEXT_PUBLIC_APP_URL: "http://127.0.0.1:4173"
+          BUILD_ENVIRONMENT: "staging"
+        run: |
+          set -o pipefail
+          bun run build:cloudflare 2>&1 | tee vinext-build.log
+
+      - name: Validate Worker upload package without deploying
+        shell: bash
+        env:
+          ISBULKKTC_CLOUDFLARE_WORKER_BUILD: "1"
+          ISBULKKTC_CLOUDFLARE_AUDIT: "1"
+          # This build is served only by the local Playwright preview below.
+          # Its canonical origin must match the browser's loopback origin; the
+          # actual Cloudflare Workers Build uses its own QA workers.dev origin.
+          APP_URL: "http://127.0.0.1:4173"
+          NEXT_PUBLIC_APP_URL: "http://127.0.0.1:4173"
+          BUILD_ENVIRONMENT: "staging"
+          CF_DRY_RUN: "1"
+        run: |
+          set -o pipefail
+          bash scripts/cloudflare/deploy.sh 2>&1 | tee cf-dry-run.log
+
+          # The free-tier package contains static assets, Cloudflare Images and
+          # a KV data-cache binding only. It must not include R2/DO or a page-level
+          # CDN response cache (session-bearing HTML is private/no-store).
+          if grep -Eiq 'R2 Bucket|R2 bucket|r2_bucket|CACHE_BODIES|CACHE_METADATA|Durable Object|durable_objects|SQLite' cf-dry-run.log cloudflare.config.ts vite.config.ts; then
+            echo "::error::The dry-run package unexpectedly contains a paid R2/DO cache resource."
+            exit 1
+          fi
+          grep -Fq 'VINEXT_KV_CACHE' cloudflare.config.ts
+          grep -Fq 'kvDataAdapter' vite.config.ts
+          grep -Fq 'limits: { cpuMs: 10 }' cloudflare.config.ts
+          grep -Fq 'VINEXT_KV_CACHE' cf-dry-run.log
+          grep -Fq 'env.ASSETS' cf-dry-run.log
+          grep -Fq 'env.IMAGES' cf-dry-run.log
+          grep -Fq 'NEXT_PUBLIC_SUPABASE_URL' cf-dry-run.log
+          grep -Fq 'NEXT_PUBLIC_SUPABASE_ANON_KEY' cf-dry-run.log
+          grep -Fq 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' cf-dry-run.log
+          grep -Fq 'BUILD_COMMIT_SHA' cf-dry-run.log
+          grep -Fq 'BUILD_ENVIRONMENT' cf-dry-run.log
+          grep -Fq 'env.APP_URL' cf-dry-run.log
+          grep -Fq 'SUPABASE_SERVICE_ROLE_KEY' cloudflare.config.ts
+          grep -Fq 'CRON_SECRET' cloudflare.config.ts
+          grep -Fq 'CANDIDATE_JOB_ANNOUNCEMENTS_CRON_SECRET' cloudflare.config.ts
+          grep -Fq 'CANDIDATE_JOB_ANNOUNCEMENTS_READY' cloudflare.config.ts
+          grep -Fq 'PUSH_CRON_SECRET' cloudflare.config.ts
+
+      - name: Install Playwright system dependencies for Worker E2E
+        run: bunx playwright install-deps chrome
+
+      - name: Install pinned Google Chrome Stable for Worker E2E
+        shell: bash
+        run: |
+          set -euo pipefail
+          chrome_version="159.0.8154.58"
+          package="$RUNNER_TEMP/google-chrome-stable_${chrome_version}-1_amd64.deb"
+          curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 \
+            "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${chrome_version}-1_amd64.deb" \
+            -o "$package"
+          sudo apt-get install -y --allow-downgrades "$package"
+          test "$(google-chrome --version | sed -E 's/[[:space:]]+$//')" = "Google Chrome $chrome_version"
+
+      - name: Preview built Worker locally without deploying
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # The vinext preview is bound to loopback, so SSR canonical URLs,
+          # sitemap entries, auth redirects and image URLs must use the same
+          # origin. The earlier GITHUB_ENV values target the remote QA Worker.
+          export APP_URL="http://127.0.0.1:4173"
+          export NEXT_PUBLIC_APP_URL="$APP_URL"
+
+          bun run start:vinext -- --host 127.0.0.1 --port 4173 --strictPort \
+            > /tmp/isbulkktc-vinext-preview.log 2>&1 &
+          preview_pid=$!
+
+          cleanup() {
+            kill "$preview_pid" 2>/dev/null || true
+            wait "$preview_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          response=""
+          for attempt in $(seq 1 30); do
+            if response="$(curl --silent --show-error --fail \
+              --max-time 5 http://127.0.0.1:4173/api/build-info 2>/dev/null)"; then
+              break
+            fi
+            if ! kill -0 "$preview_pid" 2>/dev/null; then
+              cat /tmp/isbulkktc-vinext-preview.log
+              echo "::error::Local Worker preview exited before becoming ready."
+              exit 1
+            fi
+            sleep 2
+          done
+
+          if [ -z "$response" ]; then
+            cat /tmp/isbulkktc-vinext-preview.log
+            echo "::error::Local Worker preview did not become ready."
+            exit 1
+          fi
+
+          printf '%s' "$response" | node --input-type=module -e '
+            let input = "";
+            for await (const chunk of process.stdin) input += chunk;
+            const data = JSON.parse(input);
+            if (typeof data.commit !== "string" || typeof data.environment !== "string") {
+              throw new Error("Unexpected /api/build-info response shape");
+            }
+            if (data.commit !== process.env.BUILD_COMMIT_SHA) {
+              throw new Error(`Build identity commit mismatch: ${data.commit} !== ${process.env.BUILD_COMMIT_SHA}`);
+            }
+            if (data.environment !== "staging") {
+              throw new Error(`Worker build environment mismatch: ${data.environment}`);
+            }
+            process.stdout.write(JSON.stringify({
+              route: "/api/build-info",
+              commit: data.commit,
+              environment: data.environment
+            }) + "\\n");
+          '
+
+          html_response="$(curl --silent --show-error --fail --max-time 20 \
+            http://127.0.0.1:4173/en/about)"
+          printf '%s' "$html_response" | node --input-type=module -e '
+            let input = "";
+            for await (const chunk of process.stdin) input += chunk;
+            if (!input.includes("lang=\"en\"")) {
+              throw new Error("Localized SSR route did not render the expected English html lang attribute");
+            }
+            if (!input.includes("About")) {
+              throw new Error("Localized SSR route did not include the English About content");
+            }
+            process.stdout.write("Localized SSR smoke passed: /en/about\\n");
+          '
+
+          # Smoke all seven real locales against the seeded local DB-backed Worker.
+          # The default Turkish locale uses unprefixed paths; all others are prefixed.
+          for locale in tr en ru el fa de he; do
+            prefix=""
+            if [ "$locale" != "tr" ]; then prefix="/$locale"; fi
+            for route in / /about /jobs /companies /packages /blog /contact /freelance /privacy /terms /cookies; do
+              path="${prefix}${route}"
+              if [ "$route" = "/" ] && [ -n "$prefix" ]; then path="$prefix"; fi
+              status="$(curl --silent --show-error --output /tmp/isbulkktc-public-route.html \
+                --write-out "%{http_code}" --max-time 20 "http://127.0.0.1:4173$path")"
+              if [ "$status" != "200" ]; then
+                echo "::error::Localized public route $path ($locale) returned HTTP $status."
+                cat /tmp/isbulkktc-public-route.html
+                exit 1
+              fi
+              if ! grep -Fq "lang=\"$locale\"" /tmp/isbulkktc-public-route.html; then
+                echo "::error::Localized public route $path did not render html lang=$locale."
+                exit 1
+              fi
+            done
+          done
+          echo "Seven-locale SSR smoke passed: 77 localized public route responses."
+
+          if grep -Eiq 'Managed (FAQ|listing plans|directory|legal content) could not be read' /tmp/isbulkktc-vinext-preview.log; then
+            cat /tmp/isbulkktc-vinext-preview.log
+            echo "::error::At least one managed-content RPC could not read from the seeded local Supabase database."
+            exit 1
+          fi
+
+          # Exercise the actual Next Image URL on the Worker preview, not only its build config.
+          node --input-type=module <<'NODE'
+          const origin = "http://127.0.0.1:4173";
+          const page = await fetch(origin + "/");
+          if (!page.ok) throw new Error(`Homepage returned HTTP ${page.status}`);
+          const html = await page.text();
+          // The header logo is also a next/image asset, but it uses the public
+          // /images path and the default quality. Select the statically imported
+          // Girne hero by its semantic data attribute so this contract verifies
+          // the production hero configuration rather than the header logo.
+          const heroTag = html.match(/<img\b(?=[^>]*data-home-hero-photo="girne")[^>]*>/);
+          if (!heroTag) throw new Error("Homepage did not render the Girne hero image element");
+          const match = heroTag[0].match(/\bsrc=["']([^"']*\/_next\/image\?[^"']*)["']/);
+          if (!match) throw new Error("Girne hero did not render a local optimized image URL");
+          const imageUrl = new URL(match[1].replaceAll("&amp;", "&"), origin);
+          const source = imageUrl.searchParams.get("url") ?? "";
+          const quality = imageUrl.searchParams.get("q");
+          const width = Number(imageUrl.searchParams.get("w"));
+          if (
+            imageUrl.pathname !== "/_next/image" ||
+            !source.startsWith("/_next/static/media/") ||
+            quality !== "90" ||
+            !Number.isInteger(width) ||
+            width <= 0
+          ) {
+            throw new Error("Worker image URL does not preserve the expected source, quality=90 and responsive width contract");
+          }
+          const image = await fetch(imageUrl, {
+            headers: { Accept: "image/avif,image/webp,*/*" }
+          });
+          const contentType = image.headers.get("content-type") ?? "";
+          const bytes = await image.arrayBuffer();
+          if (
+            !image.ok ||
+            !/^image\/(?:avif|webp)$/.test(contentType) ||
+            bytes.byteLength < 100 ||
+            bytes.byteLength > 2_500_000
+          ) {
+            throw new Error(`Image optimization failed: HTTP ${image.status}, ${contentType}, ${bytes.byteLength} bytes`);
+          }
+          process.stdout.write(`Cloudflare Images single-transform smoke passed: HTTP ${image.status}, ${contentType}, width=${width}, quality=${quality}, ${bytes.byteLength} bytes\\n`);
+          NODE
+
+          whatsapp_status="$(curl --silent --show-error --output /tmp/isbulkktc-whatsapp.json \
+            --write-out "%{http_code}" --max-time 20 \
+            http://127.0.0.1:4173/api/whatsapp/webhook)"
+          if [ "$whatsapp_status" != "503" ]; then
+            cat /tmp/isbulkktc-whatsapp.json
+            echo "::error::WhatsApp webhook did not return its expected unconfigured 503 response (got $whatsapp_status)."
+            exit 1
+          fi
+
+          push_status="$(curl --silent --show-error --output /tmp/isbulkktc-push.json \
+            --write-out "%{http_code}" --max-time 20 \
+            http://127.0.0.1:4173/api/push/dispatch)"
+          if [ "$push_status" != "401" ]; then
+            cat /tmp/isbulkktc-push.json
+            echo "::error::Push dispatcher did not reject an unauthenticated request (got $push_status)."
+            exit 1
+          fi
+
+          push_authorized_status="$(curl --silent --show-error --output /tmp/isbulkktc-push-authorized.json \
+            --write-out "%{http_code}" --max-time 20 \
+            -H "Authorization: Bearer $PUSH_CRON_SECRET" \
+            -X POST http://127.0.0.1:4173/api/push/dispatch)"
+          if [ "$push_authorized_status" != "200" ]; then
+            cat /tmp/isbulkktc-push-authorized.json
+            echo "::error::Push dispatcher could not complete its authenticated local-Supabase cycle (got $push_authorized_status)."
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const body = JSON.parse(await readFile("/tmp/isbulkktc-push-authorized.json", "utf8"));
+          if (body.message !== "Push dispatch complete" || typeof body.claimed !== "number") {
+            throw new Error("Authenticated push dispatch returned an unexpected response contract");
+          }
+          NODE
+
+          echo "Runtime compatibility smoke passed: public content, local image transform, WhatsApp fail-closed, unauthenticated push 401, authenticated push dispatch 200."
+
+          # Keep the optimized Worker profile bounded to one transformation.
+          # Cloudflare's offline Images simulator is intentionally low-fidelity;
+          # the full image mapping and UI checks run below against the original
+          # static assets, while normal Next.js CI retains the browser optimizer suite.
+
+          # Reuse the production E2E suite against the actual Workerd-backed preview.
+          # PLAYWRIGHT_EXTERNAL_SERVER prevents Playwright from starting the Next.js server.
+          # The optimized production-like preview above has already exercised
+          # /_next/image with the real Worker image binding. Build a second,
+          # test-only variant using original static images so the 411 browser
+          # assertions measure UI behavior instead of hundreds of transforms.
+          # This flag is read only by next.config.ts and is never enabled in
+          # Workers Builds or production deployments.
+          kill "$preview_pid" 2>/dev/null || true
+          wait "$preview_pid" 2>/dev/null || true
+
+          ISBULKKTC_CLOUDFLARE_AUDIT=1 ISBULKKTC_CLOUDFLARE_E2E=1 bun run build:cloudflare 2>&1 | tee vinext-e2e-build.log
+
+          bun run start:vinext -- --host 127.0.0.1 --port 4173 --strictPort \
+            >> /tmp/isbulkktc-vinext-preview.log 2>&1 &
+          preview_pid=$!
+
+          response=""
+          for attempt in $(seq 1 30); do
+            if response="$(curl --silent --show-error --fail \
+              --max-time 5 http://127.0.0.1:4173/api/build-info 2>/dev/null)"; then
+              break
+            fi
+            if ! kill -0 "$preview_pid" 2>/dev/null; then
+              cat /tmp/isbulkktc-vinext-preview.log
+              echo "::error::E2E Worker preview exited before becoming ready."
+              exit 1
+            fi
+            sleep 2
+          done
+
+          if [ -z "$response" ]; then
+            cat /tmp/isbulkktc-vinext-preview.log
+            echo "::error::E2E Worker preview did not become ready."
+            exit 1
+          fi
+
+          node --input-type=module <<'NODE'
+          const origin = "http://127.0.0.1:4173";
+          const html = await (await fetch(origin + "/")).text();
+          if (html.includes("/_next/image?")) {
+            throw new Error("E2E profile unexpectedly requested transformed images");
+          }
+          const match = html.match(/src=["'](\/images\/[^"'?]+\.(?:webp|png|jpe?g|avif))["']/i);
+          if (!match) throw new Error("E2E profile did not render a direct local image URL");
+          const image = await fetch(new URL(match[1], origin));
+          const contentType = image.headers.get("content-type") ?? "";
+          const bytes = await image.arrayBuffer();
+          if (!image.ok || !contentType.startsWith("image/") || bytes.byteLength < 100) {
+            throw new Error(`Static image smoke failed: HTTP ${image.status}, ${contentType}, ${bytes.byteLength} bytes`);
+          }
+          process.stdout.write(`E2E static image smoke passed: HTTP ${image.status}, ${contentType}, ${bytes.byteLength} bytes\\n`);
+          NODE
+
+          ISBULKKTC_CLOUDFLARE_E2E=1 \
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 \
+          PLAYWRIGHT_EXTERNAL_SERVER=1 \
+            bun run test:e2e -- --project=chromium
+
+      - name: Stop isolated local Supabase stack
+        if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
+        run: bun run db:stop -- --no-backup
+
+      - name: Upload compatibility and initialization reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vinext-migration-preview
+          path: |
+            vinext-check.log
+            vinext-build.log
+            cf-dry-run.log
+            /tmp/isbulkktc-vinext-preview.log
+            /tmp/isbulkktc-whatsapp.json
+            /tmp/isbulkktc-push.json
+            cloudflare.config.ts
+            vite.config.ts
+            scripts/cloudflare/*.sh
+          if-no-files-found: ignore
+          retention-days: 7

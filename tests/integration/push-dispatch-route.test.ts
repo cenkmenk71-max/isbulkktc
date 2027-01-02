@@ -198,6 +198,26 @@ test("Vercel CRON_SECRET authorizes the scheduled push route", async () => {
   }
 });
 
+test("dedicated PUSH_CRON_SECRET authorizes even when CRON_SECRET is different", async () => {
+  resetBoundary({}, serviceScript([]));
+  resetSendState();
+  const restore = withEnv({
+    CRON_SECRET: "different-shared-cron-secret",
+    PUSH_CRON_SECRET: CRON_SECRET,
+  });
+  try {
+    const { POST } = await dispatchRoute();
+    const response = await POST(request(`Bearer ${CRON_SECRET}`));
+
+    assert.equal(response.status, 200);
+    assertNoStore(response);
+    assert.equal(rpcCalls("claim_application_push_notifications").length, 1);
+  } finally {
+    restore();
+  }
+});
+
+
 test("Vercel Cron GET authorizes the scheduled push dispatcher", async () => {
   resetBoundary({}, serviceScript([]));
   resetSendState();
@@ -408,11 +428,10 @@ test("a target-lookup error leaves the row unmarked so it is retried", async () 
     const body = await res.json();
 
     assert.equal(body.failed, 1);
-    assert.deepEqual(
-      rpcCalls("finish_application_push_notification"),
-      [],
-      "an unmarked row is claimed again on the next run",
-    );
+    const releases = rpcCalls("finish_application_push_notification");
+    assert.equal(releases.length, 1, "the failed lookup must release its durable lease");
+    assert.equal(releases[0].args._notification_id, row.notification_id);
+    assert.equal(releases[0].args._delivered, false);
     assert.deepEqual(sentPayloads, []);
   } finally {
     restore();

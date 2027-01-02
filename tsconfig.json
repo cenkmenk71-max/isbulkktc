@@ -55,6 +55,9 @@
   "exclude": [
     "node_modules",
     "assets-src",
-    "supabase/functions"
+    "supabase/functions",
+    "cloudflare.config.ts",
+    "vite.config.ts",
+    "worker/index.ts"
   ]
 }

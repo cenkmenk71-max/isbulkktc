@@ -92,6 +92,7 @@ export function PackagesInteractiveShowcase({
   const [sceneStarted, setSceneStarted] = useState(false);
   const [sceneVisible, setSceneVisible] = useState(false);
   const [sceneUnavailable, setSceneUnavailable] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const controlsRef = useRef<VendControls | null>(null);
@@ -152,6 +153,7 @@ export function PackagesInteractiveShowcase({
 
   const onMachineReady = useCallback((controls: VendControls | null) => {
     controlsRef.current = controls;
+    setSceneReady(Boolean(controls));
     if (controls && pendingPress.current !== null) {
       controls.press(pendingPress.current);
       pendingPress.current = null;
@@ -163,6 +165,7 @@ export function PackagesInteractiveShowcase({
   }, []);
 
   const onSceneUnavailable = useCallback(() => {
+    setSceneReady(false);
     setSceneUnavailable(true);
   }, []);
 
@@ -232,6 +235,24 @@ export function PackagesInteractiveShowcase({
       }
     }
   }, []);
+
+  // The Three.js machine is progressive enhancement. If its lazy bundle,
+  // WebGL renderer, or GPU never becomes ready, expose the fully functional
+  // package controls instead of leaving an empty stage on slower/unsupported devices.
+  useEffect(() => {
+    if (!sceneStarted || sceneReady || sceneUnavailable) return;
+
+    const timeout = window.setTimeout(() => {
+      if (!controlsRef.current) {
+        console.warn(
+          "[packages-vend] 3D scene did not become ready; showing accessible package controls.",
+        );
+        setSceneUnavailable(true);
+      }
+    }, 12_000);
+
+    return () => window.clearTimeout(timeout);
+  }, [sceneReady, sceneStarted, sceneUnavailable]);
 
   const onMachineSelect = useCallback((index: number) => {
     selectedRef.current = index;

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { GET as buildInfoGet } from "@/app/api/build-info/route";
+import { GET as buildInfoGet, resolveBuildIdentity } from "@/app/api/build-info/route";
 
 /**
  * The response surface of the App Router API routes (issue #424, findings
@@ -99,6 +99,37 @@ test("GET /api/build-info returns only the build identity", async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), "application/json");
   assertBuildIdentityShape(await response.json());
+});
+
+test("Cloudflare build identity uses explicit source and environment metadata", () => {
+  assert.deepEqual(
+    resolveBuildIdentity({
+      BUILD_COMMIT_SHA: "abc1234",
+      BUILD_ENVIRONMENT: "production",
+      NODE_ENV: "production",
+    }),
+    { commit: "abc1234", environment: "production" },
+  );
+});
+
+test("Vercel build identity keeps precedence over generic build metadata", () => {
+  assert.deepEqual(
+    resolveBuildIdentity({
+      VERCEL_GIT_COMMIT_SHA: "def5678",
+      VERCEL_ENV: "preview",
+      BUILD_COMMIT_SHA: "abc1234",
+      BUILD_ENVIRONMENT: "production",
+      NODE_ENV: "production",
+    }),
+    { commit: "def5678", environment: "preview" },
+  );
+});
+
+test("build identity falls back safely in local development", () => {
+  assert.deepEqual(
+    resolveBuildIdentity({ NODE_ENV: "development" }),
+    { commit: "unknown", environment: "development" },
+  );
 });
 
 test("GET /api/build-info forbids shared caching in its own response", () => {

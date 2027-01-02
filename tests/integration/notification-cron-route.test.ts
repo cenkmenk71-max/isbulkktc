@@ -37,6 +37,7 @@ function withEnv(vars: Record<string, string | undefined>): () => void {
 async function runWithSecret(
   envName: "CRON_SECRET" | "NOTIFICATION_CRON_SECRET",
   method: "GET" | "POST",
+  sharedSecret?: string,
 ) {
   const originalFetch = globalThis.fetch;
   let requestedUrl = "";
@@ -59,7 +60,8 @@ async function runWithSecret(
   }) as typeof fetch;
 
   const restore = withEnv({
-    CRON_SECRET: envName === "CRON_SECRET" ? CRON_SECRET : undefined,
+    CRON_SECRET:
+      envName === "CRON_SECRET" ? CRON_SECRET : sharedSecret,
     NOTIFICATION_CRON_SECRET:
       envName === "NOTIFICATION_CRON_SECRET" ? CRON_SECRET : undefined,
     NEXT_PUBLIC_SUPABASE_URL: "https://uwmhquvzbilbfzdrlxmb.supabase.co",
@@ -107,6 +109,14 @@ test("authenticated manual POST dispatch remains supported", async () => {
 
 test("the legacy notification secret remains a fallback", async () => {
   await runWithSecret("NOTIFICATION_CRON_SECRET", "POST");
+});
+
+test("the dedicated notification secret is accepted alongside a different shared cron secret", async () => {
+  await runWithSecret(
+    "NOTIFICATION_CRON_SECRET",
+    "POST",
+    "different-shared-cron-secret",
+  );
 });
 
 test("an unauthenticated request is rejected before the Edge Function is called", async () => {

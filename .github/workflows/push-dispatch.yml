@@ -33,8 +33,15 @@ jobs:
         env:
           APP_URL: ${{ secrets.APP_URL || vars.APP_URL || secrets.NEXT_PUBLIC_APP_URL }}
           CRON_SECRET: ${{ secrets.PUSH_CRON_SECRET }}
+          # Set this repository variable to "true" only after the Cloudflare
+          # production Cron Trigger is deployed and verified. Keeping the
+          # GitHub fallback scheduled until that gate avoids a delivery gap.
+          CLOUDFLARE_PUSH_CRON_ACTIVE: ${{ vars.CLOUDFLARE_PUSH_CRON_ACTIVE }}
         run: |
-          if [ -n "${APP_URL:-}" ] && [ -n "${CRON_SECRET:-}" ]; then
+          if [ "${CLOUDFLARE_PUSH_CRON_ACTIVE:-}" = "true" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Cloudflare push scheduler active::GitHub push dispatch is intentionally skipped to avoid duplicate cron invocations."
+          elif [ -n "${APP_URL:-}" ] && [ -n "${CRON_SECRET:-}" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"

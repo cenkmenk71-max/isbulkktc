@@ -476,18 +476,37 @@ test("the local allowlist rejects encoded traversal under an image prefix (#356)
   }
 });
 
-test("every local pattern requires an image extension (self-test)", () => {
-  // Guards the guard: the extension gate is what closes the encoded-traversal
-  // bypass, so no local pattern may be a bare prefix.
+test("every local pattern is a narrow directory-and-extension allowlist (self-test)", () => {
+  // The supported glob subset is deliberately shared by Next.js and vinext:
+  // only * and ** are used. Every pattern must stay inside /images or /logos
+  // and terminate in one explicit image extension. Extglobs such as
+  // @(png|webp) are not portable to vinext's Worker matcher.
+  const allowed = new Set(
+    ["webp", "png", "jpg", "jpeg", "avif", "svg"].flatMap((extension) => [
+      `/images/**/*.${extension}`,
+      `/logos/**/*.${extension}`,
+    ]),
+  );
+  const actual = (localPatterns ?? []).map((pattern) => pattern.pathname ?? "");
+  assert.equal(actual.length, allowed.size, "the local allowlist must not gain or lose patterns");
+  assert.deepEqual(
+    [...actual].sort(),
+    [...allowed].sort(),
+    "local patterns must remain limited to approved image directories and extensions",
+  );
   for (const pattern of localPatterns ?? []) {
+    assert.equal(
+      pattern.search,
+      "",
+      `the local pattern ${JSON.stringify(pattern.pathname)} must continue rejecting query strings`,
+    );
     assert.match(
       pattern.pathname ?? "",
-      /\.@\((?:[a-z]+\|)*[a-z]+\)$/,
-      `the local pattern ${JSON.stringify(pattern.pathname)} does not require an image extension`,
+      /^\/(?:images|logos)\/\*\*\/\*\.(?:webp|png|jpg|jpeg|avif|svg)$/,
+      `the local pattern ${JSON.stringify(pattern.pathname)} must use a supported glob and explicit image extension`,
     );
   }
 });
-
 test("the local allowlist rejects a query string on an image path", () => {
   // `search: ""` pins an exact (empty) query, closing the enumeration surface
   // Next 16 warns about. A versioned local image would need its own entry.

@@ -1,10 +1,37 @@
 export const dynamic = "force-static";
 
-// Baked in at build time, so a response identifies exactly which commit this
-// deployment was built from. Vercel exposes these variables to the build; the
-// local dev server falls back to "unknown"/"development".
-const commit = process.env.VERCEL_GIT_COMMIT_SHA ?? "unknown";
-const environment = process.env.VERCEL_ENV ?? "development";
+export interface BuildIdentityEnvironment {
+  VERCEL_GIT_COMMIT_SHA?: string;
+  VERCEL_ENV?: string;
+  BUILD_COMMIT_SHA?: string;
+  BUILD_ENVIRONMENT?: string;
+  NODE_ENV?: string;
+}
+
+/**
+ * Resolve the build fingerprint without depending on a hosting vendor.
+ * Vercel values take precedence when present; other build systems may inject
+ * BUILD_COMMIT_SHA and BUILD_ENVIRONMENT. The response intentionally exposes
+ * only these two non-secret fields.
+ */
+export function resolveBuildIdentity(
+  env: BuildIdentityEnvironment = process.env,
+) {
+  const commit =
+    env.VERCEL_GIT_COMMIT_SHA?.trim() ||
+    env.BUILD_COMMIT_SHA?.trim() ||
+    "unknown";
+  const environment =
+    env.VERCEL_ENV?.trim() ||
+    env.BUILD_ENVIRONMENT?.trim() ||
+    (env.NODE_ENV === "production" ? "production" : "development");
+
+  return { commit, environment };
+}
+
+// The route is force-static, so the identity is captured by the build and
+// cannot drift between requests served by the same deployed artifact.
+const buildIdentity = resolveBuildIdentity();
 
 /**
  * Machine-readable build identity. The post-deploy guard polls this endpoint
@@ -14,7 +41,7 @@ const environment = process.env.VERCEL_ENV ?? "development";
  */
 export function GET() {
   return Response.json(
-    { commit, environment },
+    buildIdentity,
     { headers: { "Cache-Control": "no-store" } },
   );
 }

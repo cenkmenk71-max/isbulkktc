@@ -48,7 +48,14 @@ const nextConfig: NextConfig = {
   // Vercel's native Skew Protection pins supported Next.js client requests to
   // their originating deployment. Do not override that system-managed ID:
   // custom IDs are for prebuilt deployments and use a separate ID namespace.
-  output: "standalone",
+  // Cloudflare's vinext Worker build uses the Cloudflare Build Output format,
+  // not Node's standalone server bundle. Keep standalone output for the
+  // existing Vercel/Node build, and disable it only for the isolated Worker
+  // compatibility build.
+  output:
+    process.env.ISBULKKTC_CLOUDFLARE_WORKER_BUILD === "1"
+      ? undefined
+      : "standalone",
   // PDF.js resolves its Node worker relative to its own package entry point.
   // Keep the package external to Next's SSR bundle and trace its matching
   // worker into the standalone/Vercel server output.
@@ -85,6 +92,10 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // The production Worker build keeps Cloudflare Images optimization enabled.
+    // The browser E2E build uses original static assets so hundreds of parallel
+    // image transformations do not dominate navigation time in local workerd.
+    unoptimized: process.env.ISBULKKTC_CLOUDFLARE_E2E === "1",
     qualities: [75, 85, 90, 95, 100],
     formats: ["image/webp"],
     // The optimizer fetches `?url=` on the server, so without an allowlist a
@@ -105,8 +116,18 @@ const nextConfig: NextConfig = {
     // route ends in an image extension, so gating on the extension rejects every
     // encoded traversal while keeping the images this app actually serves.
     localPatterns: [
-      { pathname: "/images/**/*.@(webp|png|jpg|jpeg|avif|svg)", search: "" },
-      { pathname: "/logos/**/*.@(webp|png|jpg|jpeg|avif|svg)", search: "" },
+      { pathname: "/images/**/*.webp", search: "" },
+      { pathname: "/logos/**/*.webp", search: "" },
+      { pathname: "/images/**/*.png", search: "" },
+      { pathname: "/logos/**/*.png", search: "" },
+      { pathname: "/images/**/*.jpg", search: "" },
+      { pathname: "/logos/**/*.jpg", search: "" },
+      { pathname: "/images/**/*.jpeg", search: "" },
+      { pathname: "/logos/**/*.jpeg", search: "" },
+      { pathname: "/images/**/*.avif", search: "" },
+      { pathname: "/logos/**/*.avif", search: "" },
+      { pathname: "/images/**/*.svg", search: "" },
+      { pathname: "/logos/**/*.svg", search: "" },
     ],
     remotePatterns: [
       {

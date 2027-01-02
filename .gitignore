@@ -48,3 +48,9 @@ package-lock.json
 /outreach-sent.log
 /scripts/send-outreach-batch.ts
 /send-test-emails.ts
+
+# Cloudflare Worker build output and temporary deployment secrets
+/.cloudflare/
+/.cf-deploy-secrets.*.json
+/dist/
+/.vinext/

@@ -178,10 +178,11 @@ test("mobile and desktop-request layouts never clip the page or shared header", 
       // layouts. Desktop widths use a conventional viewport height.
       const height = width <= 740 ? 844 : width <= 1024 ? 768 : 900;
       await page.setViewportSize({ width, height });
-      await page.evaluate(
-        () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
-      );
-
+      // setViewportSize applies the new layout viewport. The metric snapshot
+      // below reads getBoundingClientRect/computed styles, which forces layout
+      // synchronously. Do not await requestAnimationFrame here: headless browsers
+      // can throttle RAF when a project page is backgrounded, hanging this matrix
+      // without improving the measurements.
       const metrics = await page.evaluate(() => {
         const root = document.documentElement;
         const header = document.querySelector<HTMLElement>(".header-inner");

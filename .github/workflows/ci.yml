@@ -17,13 +17,6 @@ env:
   # Throwaway id so tests/e2e/analytics.spec.ts exercises the consent gate in CI
   # instead of skipping. Not a real property.
   NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-CITEST0000"
-  # Throwaway VAPID pair so the push control takes its configured branch in CI.
-  # Without it `isPushConfigured()` is false and the install page renders
-  # "notifications unavailable", which would let a regression in the sign-in gate
-  # pass unnoticed. The private key is fake and signs nothing.
-  VAPID_PUBLIC_KEY: "BDTiN9dfiTCTvoBonY7CUAOLWTbh7MSYlWOmIcQOINtoS7ym9_mHxMyTJd-eYL-r1-GujGHw25SDGtgMDunR5cQ"
-  VAPID_PRIVATE_KEY: "jlSWLkluvBHoQ74Fdjyjw9lgxX0prWhjLmW4R2hi8L0"
-  VAPID_SUBJECT: "mailto:ci@example.com"
 
 jobs:
   # Fast feedback: everything that needs neither Supabase nor a browser. Finishes
@@ -87,6 +80,7 @@ jobs:
   database:
     name: Database
     runs-on: ubuntu-26.04
+    timeout-minutes: 25
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -123,15 +117,12 @@ jobs:
         with:
           version: 2.120.0
 
-      # A previous CI run or another process may still hold the Supabase ports
-      # (54321 API, 54322 DB, 54323 Studio). Kill them so `supabase start` can
-      # bind cleanly instead of failing with "address already in use".
+      # A prior process can leave any port in Supabase's reserved 54320-54327
+      # block occupied. Remove only Supabase containers and clear the full block.
       - name: Free Supabase ports from previous runs
         run: |
-          # Remove any leftover Supabase containers from a previous run.
           docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
-          # Kill any process still holding the Supabase ports.
-          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 2>/dev/null || true
+          sudo fuser -k 54320/tcp 54321/tcp 54322/tcp 54323/tcp 54324/tcp 54325/tcp 54326/tcp 54327/tcp 2>/dev/null || true
 
       # Studio (web UI) and imgproxy (image resizing) are used by no test, but
       # every job pulls them — the largest images and the fastest way to hit the
@@ -147,18 +138,21 @@ jobs:
         if: always() && steps.supabase_cli.outcome == 'success' && steps.supabase_start.outcome != 'skipped'
         run: bun run db:stop -- --no-backup
 
-  # The end-to-end suite is the long pole (about 8 minutes serially). Split across
-  # four shards so it lands in about two. Playwright's --shard is deterministic:
-  # every spec runs in exactly one shard, so coverage is unchanged.
+  # Four deterministic Playwright shards preserve full coverage. Limit them to
+  # two simultaneous runners so local Supabase images are not pulled by five
+  # jobs (including Database and Cloudflare audit) at the same time.
   e2e:
     name: E2E (${{ matrix.shard }}/4)
     runs-on: ubuntu-26.04
+    timeout-minutes: 35
     env:
       # Cloudflare's always-pass public test site key. The local Supabase/CI
       # Turnstile secret recognizes this key; production secrets are never set here.
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA"
+      VAPID_SUBJECT: "mailto:ci@example.com"
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         shard: [1, 2, 3, 4]
     steps:
@@ -178,6 +172,29 @@ jobs:
 
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+      # The notification UI exercises its configured branch during E2E only.
+      # Generate a disposable keypair per shard, mask the private half and keep
+      # the values out of the repository, static checks and Database job.
+      - name: Generate ephemeral VAPID keypair for E2E
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from "node:fs";
+          import webpush from "web-push";
+
+          const { publicKey, privateKey } = webpush.generateVAPIDKeys();
+          console.log("::add-mask::" + privateKey);
+          const envLines = [
+            "VAPID_PUBLIC_KEY=" + publicKey,
+            "VAPID_PRIVATE_KEY=" + privateKey,
+            "",
+          ];
+          appendFileSync(
+            process.env.GITHUB_ENV,
+            envLines.join("\n"),
+            { encoding: "utf8", mode: 0o600 },
+          );
+          NODE
 
       # Docker Hub's anonymous pull limit (100 per 6h) is easily exhausted when
       # the database job and four E2E shards each pull the Supabase images. With
@@ -230,15 +247,12 @@ jobs:
         with:
           version: 2.120.0
 
-      # A previous CI run or another process may still hold the Supabase ports
-      # (54321 API, 54322 DB, 54323 Studio). Kill them so `supabase start` can
-      # bind cleanly instead of failing with "address already in use".
+      # A prior process can leave any port in Supabase's reserved 54320-54327
+      # block occupied. Remove only Supabase containers and clear the full block.
       - name: Free Supabase ports from previous runs
         run: |
-          # Remove any leftover Supabase containers from a previous run.
           docker ps -a -q --filter "name=supabase_" | xargs -r docker rm -f || true
-          # Kill any process still holding the Supabase ports.
-          sudo fuser -k 54321/tcp 54322/tcp 54323/tcp 2>/dev/null || true
+          sudo fuser -k 54320/tcp 54321/tcp 54322/tcp 54323/tcp 54324/tcp 54325/tcp 54326/tcp 54327/tcp 2>/dev/null || true
 
       - name: Start the seeded local Supabase stack
         id: supabase_start
