@@ -16,10 +16,11 @@ permissions:
 
 concurrency:
   group: mta-sts-policy-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: Publish RFC 8461 policy
     runs-on: ubuntu-26.04
     timeout-minutes: 15
