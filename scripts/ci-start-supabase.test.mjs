@@ -75,12 +75,12 @@ test(
     try {
       const result = h.run();
       assert.equal(result.status, 0, result.stderr);
-      const calls = (await readFile(h.callsPath, "utf8")).trim().split(/\\r?\\n/);
+      const calls = (await readFile(h.callsPath, "utf8")).trim().split(/\r?\n/);
       assert.equal(calls.length, 3, "startup should be attempted three times");
       assert.ok(calls.every(call => call === "run db:start -- -x studio,imgproxy"));
 
       assert.deepEqual(
-        (await readFile(h.sleepsPath, "utf8")).trim().split(/\\r?\\n/),
+        (await readFile(h.sleepsPath, "utf8")).trim().split(/\r?\n/),
         ["15", "30"],
       );
       const cleanup = await readFile(h.cleanupPath, "utf8");
@@ -101,10 +101,10 @@ test(
       const result = h.run();
       assert.equal(result.status, 1);
       assert.match(result.stderr, /did not start after 3 attempts/);
-      const calls = (await readFile(h.callsPath, "utf8")).trim().split(/\\r?\\n/);
+      const calls = (await readFile(h.callsPath, "utf8")).trim().split(/\r?\n/);
       assert.equal(calls.length, 3);
       assert.deepEqual(
-        (await readFile(h.sleepsPath, "utf8")).trim().split(/\\r?\\n/),
+        (await readFile(h.sleepsPath, "utf8")).trim().split(/\r?\n/),
         ["15", "30"],
       );
     } finally {
