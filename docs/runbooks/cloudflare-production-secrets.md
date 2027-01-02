@@ -9,6 +9,9 @@
 - Production Worker source is still the 503 placeholder; workers.dev is disabled and no public Worker Routes are attached.
 - No secret values belong in this document, GitHub, source files, command output or chat.
 
+- Read-only Workers Builds API verification on 2027-01-02 confirms both Worker build configurations currently watch `infra/cloudflare-vinext-staging-20261228`, with Previews disabled. Production build variables identify `BUILD_ENVIRONMENT=production`, `APP_URL=https://isbulkktc.com`, and the exact Production Supabase URL `https://uwmhquvzbilbfzdrlxmb.supabase.co`; its deploy command remains forced to `CF_DRY_RUN=1`. QA build variables identify `BUILD_ENVIRONMENT=staging`, the isolated QA workers.dev APP_URL, and `https://ihvbtzadkvchgafzaoqm.supabase.co`; its deploy command is an explicit echo-only gate. These are build-time settings, not live runtime bindings.
+- Do not switch the Production Worker Builds branch to `main` or remove its dry-run guard until the reviewed code is merged and all release approvals are complete. At that point, update the production branch deliberately as a separate release step; keep QA's deployment gate in place until real QA Worker tests are approved.
+
 ## Important Vercel API distinction
 
 Do **not** copy values from the Vercel environment-variable *list* response. The list endpoint can return an encrypted envelope even when `decrypt=true`; the value is marked `decrypted:false`. In the 2027-01-01 audit, the service-role value from this endpoint decoded to a `{c,k,v}` wrapper and was not a usable Supabase API key. Any such envelope values previously added to Cloudflare were removed; Cloudflare now confirms zero runtime secrets.
