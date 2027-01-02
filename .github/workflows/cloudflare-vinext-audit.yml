@@ -302,16 +302,17 @@ jobs:
           set -o pipefail
           bash scripts/cloudflare/deploy.sh 2>&1 | tee cf-dry-run.log
 
-          # The package must contain static assets, Cloudflare Images, and the
-          # approved R2-backed Response Store with its SQLite Durable Object.
-          # KV is deliberately not enabled.
-          if grep -Eiq 'KV Namespace|kv_namespaces' cf-dry-run.log; then
-            echo "::error::The dry-run package unexpectedly contains a KV binding."
+          # The free-tier package contains static assets, Cloudflare Images and
+          # a KV data-cache binding only. It must not include R2/DO or a page-level
+          # CDN response cache (session-bearing HTML is private/no-store).
+          if grep -Eiq 'R2 Bucket|R2 bucket|r2_bucket|CACHE_BODIES|CACHE_METADATA|Durable Object|durable_objects|SQLite' cf-dry-run.log cloudflare.config.ts vite.config.ts; then
+            echo "::error::The dry-run package unexpectedly contains a paid R2/DO cache resource."
             exit 1
           fi
-          grep -Fq 'createWorkersResponseStoreSelfContainedConfig' cloudflare.config.ts
-          grep -Fq 'const responseStoreBucket = isProductionBuild' cloudflare.config.ts
-          grep -Fq 'responseStoreAdapter' vite.config.ts
+          grep -Fq 'VINEXT_KV_CACHE' cloudflare.config.ts
+          grep -Fq 'kvDataAdapter' vite.config.ts
+          grep -Fq 'limits: { cpuMs: 10 }' cloudflare.config.ts
+          grep -Fq 'VINEXT_KV_CACHE' cf-dry-run.log
           grep -Fq 'env.ASSETS' cf-dry-run.log
           grep -Fq 'env.IMAGES' cf-dry-run.log
           grep -Fq 'NEXT_PUBLIC_SUPABASE_URL' cf-dry-run.log
@@ -541,7 +542,7 @@ jobs:
           kill "$preview_pid" 2>/dev/null || true
           wait "$preview_pid" 2>/dev/null || true
 
-          ISBULKKTC_CLOUDFLARE_AUDIT=1 ISBULKKTC_CLOUDFLARE_AUDIT=1 ISBULKKTC_CLOUDFLARE_E2E=1 bun run build:cloudflare 2>&1 | tee vinext-e2e-build.log
+          ISBULKKTC_CLOUDFLARE_AUDIT=1 ISBULKKTC_CLOUDFLARE_E2E=1 bun run build:cloudflare 2>&1 | tee vinext-e2e-build.log
 
           bun run start:vinext -- --host 127.0.0.1 --port 4173 --strictPort \
             >> /tmp/isbulkktc-vinext-preview.log 2>&1 &

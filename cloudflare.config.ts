@@ -1,5 +1,4 @@
 import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
-import { createWorkersResponseStoreSelfContainedConfig } from "@vinext/cloudflare/cache/config";
 
 const buildBranch =
   process.env.WORKERS_CI_BRANCH ??
@@ -29,13 +28,6 @@ const cronTriggers = enableProductionCron
   : [];
 const workerTriggers = [...publicRouteTriggers, ...cronTriggers];
 const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";
-const responseStoreBucket = isProductionBuild
-  ? "isbulkktc-next-cache"
-  : "isbulkktc-qa-cache";
-const responseStore = await createWorkersResponseStoreSelfContainedConfig({
-  worker: workerName,
-  bucket: responseStoreBucket,
-});
 const appUrl =
   process.env.APP_URL ??
   (isProductionBuild
@@ -50,6 +42,8 @@ const buildCommit =
 const workerEnv = {
   ASSETS: bindings.assets(),
   IMAGES: bindings.images(),
+  // Free Workers KV stores only explicit Next data-cache entries.
+  VINEXT_KV_CACHE: bindings.kv(),
 
   // Supabase public client/auth configuration.
   NEXT_PUBLIC_SUPABASE_URL: bindings.text(
@@ -227,11 +221,12 @@ const workerEnv = {
 
 export default defineConfig({
   worker: defineWorker({
-    ...responseStore,
     name: workerName,
     entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-12-29",
     compatibilityFlags: ["nodejs_compat"],
+    // Match the Workers Free per-invocation CPU ceiling; never rely on Paid limits.
+    limits: { cpuMs: 10 },
     workersDev: true,
     triggers: workerTriggers,
     assets: {
@@ -260,10 +255,6 @@ export default defineConfig({
     },
     env: {
       ...workerEnv,
-      ...responseStore.env,
-    },
-    exports: {
-      ...responseStore.exports,
     },
     observability: {
       enabled: true,

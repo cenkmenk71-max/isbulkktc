@@ -27,9 +27,9 @@ if [[ "$build_environment" == "production" && "${CF_DRY_RUN:-0}" != "1" ]]; then
   bash scripts/cloudflare/validate-production-secrets.sh
 fi
 
-# The Cloudflare config selects separate Worker names and R2 buckets by
-# BUILD_ENVIRONMENT. QA remains on isbulkktc-qa/isbulkktc-qa-cache; production
-# is isolated on isbulkktc/isbulkktc-next-cache and needs an explicit deploy gate.
+# The Cloudflare config selects separate Worker names and isolated KV key prefixes
+# by BUILD_ENVIRONMENT. The KV namespace is provisioned only on a real deploy;
+# --dry-run remains read-only. No R2 bucket or Durable Object is required.
 secret_file="$(mktemp "$ROOT_DIR/.cf-deploy-secrets.XXXXXX.json")"
 cleanup() {
   rm -f "$secret_file"

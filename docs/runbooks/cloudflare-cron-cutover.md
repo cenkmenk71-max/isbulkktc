@@ -19,22 +19,28 @@ Move the two production delivery schedules from Vercel Cron to the custom Cloudf
 3. The in-process scheduled handler passes its unit tests and manual QA dispatch tests. Verify both endpoints return their expected success contract using synthetic QA inboxes and subscriptions; confirm the VAPID pair works with a synthetic QA browser. Do not contact production users.
 4. Database claim/finish RPCs are confirmed idempotent and safe under concurrent invocation.
 5. The production Worker is deployed with cron disabled and the HTTP app is validated before public routing.
-6. Confirm the actual Workers plan and per-request/Cron CPU limits before enabling traffic. Cloudflare documents a 10 ms CPU limit on Workers Free and 5 minutes by default on Workers Paid; scheduled invocations have a 15-minute wall-time ceiling. Measure representative SSR, image and cron workloads on the actual plan rather than assuming `usage_model: standard` establishes the account tier. The connected Cloudflare grant currently cannot read billing (`billing:read`), so plan/usage and the first Response Store provisioning costs still require owner-side verification. Document rollback and cost/usage approval.
+6. Confirm the actual Workers Free plan and validate the explicit 10 ms per-invocation CPU budget against representative SSR, image and Cron workloads. Do not assume `usage_model: standard` establishes the account tier. Read-only zone analytics (2026-12-26 through 2027-01-02 UTC) estimate about 26,428 total requests and 13,743 HTML requests for seven days, averaging 3,775 total requests/day and 1,963 HTML requests/day. These are current zone totals while the app still runs on the legacy origin; the Worker is not routed yet, and static assets are excluded from Worker-first routing. The connected Cloudflare grant cannot read billing (`billing:read`), so actual plan and free-quota status remain unverified. No paid upgrade or auto-recharge is permitted.
 
-## Workers Response Store edge-purge validation
+## Free-tier KV data-cache validation
 
-The pinned `vinext@1.4.9` Response Store uses `ctx.cache.purge()` and `ctx.cache.invalidate()` for edge-cache updates. Its `updateEdgeCache()` helper explicitly returns `false` and logs `ctx.cache is absent` when the runtime context does not expose that API. The local Miniflare/Workers preview used by the CI audit on 2027-01-02 exercised R2/metadata cleanup and surfaced repeated `Workers Response Store orphan cleanup failed` warnings for this reason. The same run still completed its 410 browser tests successfully; that does not establish that edge invalidation works.
+The application does not cache session-bearing HTML at the CDN. next.config.ts sends private, no-cache, no-store, max-age=0, must-revalidate for application pages; keep this policy unchanged. Static files are served through the Workers Assets binding and are excluded from runWorkerFirst, so they bypass Worker invocation where possible.
 
-This is a local-runtime limitation, not evidence of a production outage: Cloudflare's current Workers documentation says `ctx.cache` is available on the execution context passed to every handler, and documents `purge()` / `invalidate()` as the supported Worker cache APIs. However, do not infer production readiness from that documentation alone.
+The pinned @vinext/cloudflare 1.5.1 kvDataAdapter backs only explicit Next data-cache entries, including unstable_cache. It does not configure a CDN response-cache adapter, R2 bucket, SQLite Durable Object or auxiliary Response Store Worker. QA and Production use separate Worker names and separate KV key prefixes. The KV namespace is provisioned only by an approved real Worker deploy; cf deploy --dry-run does not provision bindings.
 
-**Mandatory QA release gate:** after the application Worker is deployed to the isolated QA Worker, run a real-runtime cache test that:
-1. requests and warms a cacheable QA page/response;
-2. mutates only synthetic QA content and invokes the same tag/path invalidation path used by the application;
-3. confirms `ctx.cache.invalidate()` or `purge()` reports success and the next request returns the new content;
-4. checks Worker logs for absence of `ctx.cache is absent`, failed edge purge, failed tombstone cleanup, and repeated orphan retry messages; and
-5. verifies the cache behavior again after a Worker version update/rollback simulation.
+Cloudflare Workers Free includes a KV allowance (verify the current plan in the account before enabling). The documented Free-tier ceiling is 100,000 reads/day, 1,000 writes/deletes/lists per day and 1 GB stored. Requests over the free allowance fail rather than triggering an automatic paid upgrade; monitor actual usage and keep the Worker on the Free plan. The data-cache adapter uses a one-day key TTL; tag markers use KV's default cache window, so cross-colo invalidation can take up to approximately 60 seconds to become visible. Do not promise immediate global invalidation.
 
-Do not suppress these warnings by changing production cache policy or marking the purge as successful. If real QA Workers still return no cache context or fail to accept purges, stop the migration and resolve the runtime/package compatibility before production routing.
+Mandatory QA release gate: after the isolated QA Worker and its free KV namespace are approved and deployed:
+1. Warm the managed legal, FAQ, plans and directory cache entries using synthetic QA data.
+2. Update only a QA-managed record and invoke the same revalidateTag / revalidatePath code path used by the admin interface.
+3. Verify the updated record appears on a second request and a separate Worker isolate within 60 seconds.
+4. Confirm QA and Production key prefixes differ; inspect KV read/write/list usage and confirm the test stays within the Free quota.
+5. Verify the Worker still returns private, no-store for session-bearing HTML and that no HTML response is stored in KV or Workers Cache.
+
+If the free KV quota is exhausted, stop and resolve the adapter/error behavior rather than enabling a paid plan. KV's eventual consistency and quota must be reflected in the editor's expected publication propagation. No R2 or Durable Object resources are to be provisioned for this cache design.
+
+### Workers Free CPU gate
+
+Workers Free permits 100,000 requests/day but only 10 ms CPU per invocation. A request-count estimate alone is not production readiness. Measure representative public SSR routes, authenticated application routes, image transforms and the actual Cron handler on the real QA Worker; confirm no CPU-limit errors in logs and successful responses under the 10 ms cap. The current local Workerd preview does not prove that the Workers Free CPU budget is sufficient. If the application repeatedly exceeds 10 ms, stop the Cloudflare Free cutover and evaluate the no-payment Netlify Free fallback described in docs/runbooks/free-hosting-and-quotas.md; do not upgrade to Workers Paid.
 
 ## Domain and machine-ingress cutover
 

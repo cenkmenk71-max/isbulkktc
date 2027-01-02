@@ -3953,3 +3953,14 @@ Kurulum: Resend paneli → Webhooks → endpoint ekle
 `src/server/email/resend-webhook-core.ts` (saf, 12 test); rota
 `src/app/api/email/resend-webhook/route.ts`.
 
+
+
+## Free-tier cache and runtime constraints — 2027-01-02
+
+- The application uses kvDataAdapter() for Next's explicit data cache only. It does not use a CDN response cache because application HTML is marked private, no-store for session/cookie safety.
+- No R2 bucket, SQLite Durable Object or Response Store Worker is needed. The Worker binds a Workers KV namespace with separate QA/Production key prefixes. This namespace is created only during an approved real deploy; dry-run and local audit do not create it.
+- cloudflare.config.ts pins Worker CPU to 10 ms per invocation, matching the documented Workers Free ceiling. A real QA Worker must be measured before production routing; the local Workerd build is not proof of CPU fit.
+- The current seven-day zone analytics estimate is approximately 26.4k total requests and 13.7k HTML requests, about 3.8k total/day. These are origin-zone measurements while traffic still targets the legacy origin, not Worker usage; static assets bypass Worker-first routing.
+- Keep the account on the Free plan. Do not enable auto-recharge, upgrade to Paid, or create R2/DO cache resources. Free quota exhaustion is an operational release blocker.
+
+See docs/runbooks/free-hosting-and-quotas.md and docs/runbooks/cloudflare-cron-cutover.md.
