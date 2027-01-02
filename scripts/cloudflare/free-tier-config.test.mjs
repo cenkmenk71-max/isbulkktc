@@ -26,11 +26,13 @@ test("session-bearing HTML remains private and is never made edge-cacheable", as
 });
 
 test("deployment helpers contain no R2 bucket or Durable Object cache provisioning", async () => {
-  const files = await Promise.all([
-    read("scripts/cloudflare/deploy.sh"),
-    read(".github/workflows/cloudflare-vinext-audit.yml"),
-  ]);
-  const source = files.join("\n");
-  assert.doesNotMatch(source, /isbulkktc-next-cache|isbulkktc-qa-cache|createWorkersResponseStore|CACHE_BODIES|CACHE_METADATA/);
-  assert.match(source, /VINEXT_KV_CACHE/);
+  const deploy = await read("scripts/cloudflare/deploy.sh");
+  const audit = await read(".github/workflows/cloudflare-vinext-audit.yml");
+
+  // The audit workflow intentionally mentions forbidden resource names in its
+  // negative guard. Assert that the deploy helper itself has no provisioning
+  // configuration, and separately assert that the audit protects against it.
+  assert.doesNotMatch(deploy, /isbulkktc-next-cache|isbulkktc-qa-cache|createWorkersResponseStore|r2_bucket|CACHE_BODIES|CACHE_METADATA/);
+  assert.match(audit, /R2 Bucket.*CACHE_BODIES.*CACHE_METADATA.*Durable Object/s);
+  assert.match(deploy + audit, /VINEXT_KV_CACHE/);
 });
