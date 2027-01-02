@@ -183,10 +183,10 @@ jobs:
           import webpush from "web-push";
 
           const { publicKey, privateKey } = webpush.generateVAPIDKeys();
-          console.log(\`::add-mask::\${privateKey}\`);
+          console.log("::add-mask::" + privateKey);
           const envLines = [
-            \`VAPID_PUBLIC_KEY=\${publicKey}\`,
-            \`VAPID_PRIVATE_KEY=\${privateKey}\`,
+            "VAPID_PUBLIC_KEY=" + publicKey,
+            "VAPID_PRIVATE_KEY=" + privateKey,
             "",
           ];
           appendFileSync(
@@ -195,7 +195,6 @@ jobs:
             { encoding: "utf8", mode: 0o600 },
           );
           NODE
-
 
       # Docker Hub's anonymous pull limit (100 per 6h) is easily exhausted when
       # the database job and four E2E shards each pull the Supabase images. With
