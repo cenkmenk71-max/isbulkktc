@@ -203,8 +203,8 @@ jobs:
 
           require_literal 'const isProductionBuild = buildEnvironment === "production";' cloudflare.config.ts
           require_literal 'const workerName = isProductionBuild ? "isbulkktc" : "isbulkktc-qa";' cloudflare.config.ts
-          require_literal '"isbulkktc-next-cache"' cloudflare.config.ts
-          require_literal '"isbulkktc-qa-cache"' cloudflare.config.ts
+          require_literal 'VINEXT_KV_CACHE: bindings.kv()' cloudflare.config.ts
+          require_literal 'limits: { cpuMs: 10 }' cloudflare.config.ts
           require_literal 'workersDev: true' cloudflare.config.ts
           require_literal 'MAIL_INGRESS_WORKERS_DEV_HOST: bindings.text(' cloudflare.config.ts
           require_literal '"isbulkktc.muhammedali-kahraman.workers.dev"' cloudflare.config.ts
