@@ -1,6 +1,6 @@
 # Cloudflare Production Secrets — İşBul KKTC
 
-## Current verified state — 2027-01-01
+## Current verified state — 2027-01-02
 
 - Production Worker: `isbulkktc`
 - QA Worker: `isbulkktc-qa`
@@ -91,12 +91,14 @@ Open Cloudflare Dashboard → **Workers & Pages** → Worker **isbulkktc** → *
 - Preserve the current Resend webhook event subscriptions. Do not change the webhook URL or rotate its signing secret until the replacement Worker passes a signed QA delivery and the coordinated cutover is approved.
 - Keep `CLOUDFLARE_ENABLE_PUBLIC_ROUTES` and `CLOUDFLARE_CRON_ENABLED` false for the first production code deploy. Public routes and Cron remain separate, gated cutovers.
 
-## Current release blockers
+## Current release blockers — 2027-01-02
 
-- The correct İşBul Supabase Production and QA project connections are not available through the current Supabase connector; the exact ref access attempts were denied. No database changes have been made.
-- The plaintext secret write operation to Cloudflare was blocked by the security control. Manual owner transfer is required.
-- Gemini/Groq and VAPID values require the original provider/source credentials.
-- Cloudflare billing read access is missing; review R2, Durable Objects and Images usage/cost before the first real deploy.
-- The production Worker remains a 503 placeholder; no production route, DNS, Resend webhook target or Cron schedule has been activated.
+- Supabase management access to the exact İşBul projects is confirmed. Both Production (`uwmhquvzbilbfzdrlxmb`) and QA (`ihvbtzadkvchgafzaoqm`) currently report `INACTIVE`. QA's additive push-dispatch lease migration (`20270101234840`) was applied and verified before QA was paused again; row counts were unchanged. Production remains paused and untouched: no Production SQL, migrations, Auth, Storage or data operation was performed.
+- QA database access is not a prerequisite for the code/CI audit. Restore only the QA project when the next isolated integration test is ready, then pause it immediately after verification. Do not restore Production as part of the runtime migration without a separate owner-approved data/availability plan.
+- The owner has confirmed that Vercel's payment-related deployment block is the reason for leaving Vercel. Treat Vercel as the unavailable legacy compute origin; do not spend time unblocking, paying for, upgrading or redeploying it. Its GitHub `Vercel` status (`Account is blocked`) is an expected legacy-provider failure, not a Cloudflare runtime validation.
+- The connected Cloudflare management path cannot write plaintext secret values from this chat session. No workaround was attempted. The owner-controlled local import/dashboard procedure above remains deferred to the final key-transfer stage; do not transfer any credentials now.
+- Gemini/Groq provider credentials remain unavailable from the source environment because those values are marked sensitive. VAPID is optional for the core site; preserve any existing matching pair and do not generate a replacement blindly.
+- Cloudflare billing read access is missing; confirm Workers/R2/Durable Objects/Images usage and costs before the first QA or Production deployment.
+- Live Cloudflare API verification on 2027-01-02 confirms both Workers still serve placeholder code, both have no runtime bindings, workers.dev is disabled, and no application routes/domains are attached. No production route, DNS record, Resend webhook target or Cron schedule has been activated.
 
 A successful CI run is not proof of live runtime credentials or production readiness.
