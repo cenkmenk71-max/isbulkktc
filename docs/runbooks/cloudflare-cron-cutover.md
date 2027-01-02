@@ -21,6 +21,21 @@ Move the two production delivery schedules from Vercel Cron to the custom Cloudf
 5. The production Worker is deployed with cron disabled and the HTTP app is validated before public routing.
 6. Confirm the actual Workers plan and per-request/Cron CPU limits before enabling traffic. Cloudflare documents a 10 ms CPU limit on Workers Free and 5 minutes by default on Workers Paid; scheduled invocations have a 15-minute wall-time ceiling. Measure representative SSR, image and cron workloads on the actual plan rather than assuming `usage_model: standard` establishes the account tier. The connected Cloudflare grant currently cannot read billing (`billing:read`), so plan/usage and the first Response Store provisioning costs still require owner-side verification. Document rollback and cost/usage approval.
 
+## Workers Response Store edge-purge validation
+
+The pinned `vinext@1.4.9` Response Store uses `ctx.cache.purge()` and `ctx.cache.invalidate()` for edge-cache updates. Its `updateEdgeCache()` helper explicitly returns `false` and logs `ctx.cache is absent` when the runtime context does not expose that API. The local Miniflare/Workers preview used by the CI audit on 2027-01-02 exercised R2/metadata cleanup and surfaced repeated `Workers Response Store orphan cleanup failed` warnings for this reason. The same run still completed its 410 browser tests successfully; that does not establish that edge invalidation works.
+
+This is a local-runtime limitation, not evidence of a production outage: Cloudflare's current Workers documentation says `ctx.cache` is available on the execution context passed to every handler, and documents `purge()` / `invalidate()` as the supported Worker cache APIs. However, do not infer production readiness from that documentation alone.
+
+**Mandatory QA release gate:** after the application Worker is deployed to the isolated QA Worker, run a real-runtime cache test that:
+1. requests and warms a cacheable QA page/response;
+2. mutates only synthetic QA content and invokes the same tag/path invalidation path used by the application;
+3. confirms `ctx.cache.invalidate()` or `purge()` reports success and the next request returns the new content;
+4. checks Worker logs for absence of `ctx.cache is absent`, failed edge purge, failed tombstone cleanup, and repeated orphan retry messages; and
+5. verifies the cache behavior again after a Worker version update/rollback simulation.
+
+Do not suppress these warnings by changing production cache policy or marking the purge as successful. If real QA Workers still return no cache context or fail to accept purges, stop the migration and resolve the runtime/package compatibility before production routing.
+
 ## Domain and machine-ingress cutover
 
 The production Worker has two distinct entry surfaces:
