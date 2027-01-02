@@ -233,16 +233,21 @@ jobs:
 
           forbidden=(
             "kv_namespaces"
-            "bindings.kv("
-            "domains:"
-            "routes:"
+            "bindings.r2("
+            "bindings.durableObject("
+            "createWorkersResponseStore"
+            "triggers.fetch("
+            "triggers.scheduled("
           )
           for pattern in "${forbidden[@]}"; do
             if grep -Fqi -- "$pattern" cloudflare.config.ts; then
-              echo "::error::QA Worker config must not declare persistent storage or production routes: $pattern"
+              echo "::error::QA Worker config must not declare paid storage or Production-only routes/triggers: $pattern"
               exit 1
             fi
           done
+          # A Workers KV data binding is allowed on the Free plan; unlike
+          # R2/DO it does not provision a paid resource.
+          grep -Fq 'VINEXT_KV_CACHE: bindings.kv()' cloudflare.config.ts
       - name: Validate declared public and secret runtime bindings
         shell: bash
         run: |
