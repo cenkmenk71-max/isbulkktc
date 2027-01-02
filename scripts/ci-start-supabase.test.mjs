@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -12,7 +12,7 @@ const skipShellTest = process.platform === "win32";
 async function createHarness(failuresBeforeSuccess) {
   const root = await mkdtemp(path.join(os.tmpdir(), "isbulkktc-supabase-start-"));
   const bin = path.join(root, "bin");
-  await import("node:fs/promises").then(({ mkdir }) => mkdir(bin));
+  await mkdir(bin);
 
   const callsPath = path.join(root, "bun-calls.log");
   const cleanupPath = path.join(root, "cleanup.log");
@@ -75,17 +75,17 @@ test(
     try {
       const result = h.run();
       assert.equal(result.status, 0, result.stderr);
-      const calls = (await readFile(h.callsPath, "utf8")).trim().split("\\n");
+      const calls = (await readFile(h.callsPath, "utf8")).trim().split(/\\r?\\n/);
       assert.equal(calls.length, 3, "startup should be attempted three times");
       assert.ok(calls.every(call => call === "run db:start -- -x studio,imgproxy"));
 
-      assert.equal((await readFile(h.sleepsPath, "utf8")).trim(), "15\\n30");
+      assert.deepEqual(
+        (await readFile(h.sleepsPath, "utf8")).trim().split(/\\r?\\n/),
+        ["15", "30"],
+      );
       const cleanup = await readFile(h.cleanupPath, "utf8");
       assert.equal((cleanup.match(/sudo fuser -k/g) ?? []).length, 2);
-      assert.match(
-        cleanup,
-        /sudo fuser -k 54320\\/tcp 54321\\/tcp 54322\\/tcp 54323\\/tcp 54324\\/tcp 54325\\/tcp 54326\\/tcp 54327\\/tcp/,
-      );
+      assert.ok(cleanup.includes("sudo fuser -k 54320/tcp 54321/tcp 54322/tcp 54323/tcp 54324/tcp 54325/tcp 54326/tcp 54327/tcp"));
     } finally {
       await rm(h.root, { recursive: true, force: true });
     }
@@ -101,9 +101,12 @@ test(
       const result = h.run();
       assert.equal(result.status, 1);
       assert.match(result.stderr, /did not start after 3 attempts/);
-      const calls = (await readFile(h.callsPath, "utf8")).trim().split("\\n");
+      const calls = (await readFile(h.callsPath, "utf8")).trim().split(/\\r?\\n/);
       assert.equal(calls.length, 3);
-      assert.equal((await readFile(h.sleepsPath, "utf8")).trim(), "15\\n30");
+      assert.deepEqual(
+        (await readFile(h.sleepsPath, "utf8")).trim().split(/\\r?\\n/),
+        ["15", "30"],
+      );
     } finally {
       await rm(h.root, { recursive: true, force: true });
     }
